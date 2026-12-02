@@ -12,10 +12,18 @@ class _LikeSource extends Source {
   final info = const m.SourceInfo(id: 'likes', name: 'Likes');
 
   @override
-  final ops = {Op.like};
+  final ops = {Op.like, Op.isLiked};
 
   final calls = <bool>[];
   final pending = <Completer<void>>[];
+  final pendingChecks = <Completer<Map<String, bool>>>[];
+
+  @override
+  Future<Map<String, bool>> isLiked(List<String> ids) {
+    final c = Completer<Map<String, bool>>();
+    pendingChecks.add(c);
+    return c.future;
+  }
 
   @override
   Future<void> like(String id, bool on) {
@@ -56,6 +64,23 @@ void main() {
     expect(src.calls, [true, false]);
     expect(app.liked, isNot(contains(t.key)));
     src.pending.last.complete();
+    await pumpEventQueue();
+  });
+
+  test('checkLiked 的旧结果不能覆盖用户刚刚执行的收藏操作', () async {
+    final check = app.checkLiked([t]);
+    expect(src.pendingChecks, hasLength(1));
+
+    app.toggleLike(t);
+    expect(app.liked, contains(t.key));
+
+    // The earlier server query reports "not liked", but the user's newer
+    // optimistic like must win.
+    src.pendingChecks.single.complete({'s1': false});
+    await check;
+    expect(app.liked, contains(t.key));
+
+    src.pending.single.complete();
     await pumpEventQueue();
   });
 
