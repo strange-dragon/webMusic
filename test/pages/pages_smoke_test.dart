@@ -14,7 +14,6 @@ import 'package:path/path.dart' as p;
 import 'package:yesplaymusic/data.dart';
 import 'package:yesplaymusic/l10n/l10n.dart';
 import 'package:ypm_core/ypm_core.dart' hide Album, LyricLine, Track;
-import 'package:ypm_core/ypm_core.dart' show LocalEntry;
 import 'package:ypm_core/ypm_core.dart' as m;
 import 'package:yesplaymusic/pages/settings.dart';
 import 'package:yesplaymusic/shell.dart';
