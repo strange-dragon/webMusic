@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:convert';
 import 'dart:io';
 
@@ -16,6 +17,26 @@ class _FakeLocal extends Source {
 
   @override
   final Set<String> ops = {Op.stream};
+
+  @override
+  Future<m.AudioStream> stream(String id, {String quality = 'high'}) async =>
+      m.AudioStream(url: 'file:///music/$id.flac', type: 'flac');
+}
+
+/// Plugin source with a controllable lyrics response for restart-race tests.
+class _LyricsSource extends Source {
+  _LyricsSource(this.pending);
+
+  final Completer<m.Lyrics> pending;
+
+  @override
+  final m.SourceInfo info = const m.SourceInfo(id: 'lyrics', name: 'Lyrics');
+
+  @override
+  final Set<String> ops = {Op.stream, Op.lyrics};
+
+  @override
+  Future<m.Lyrics> lyrics(String id) => pending.future;
 
   @override
   Future<m.AudioStream> stream(String id, {String quality = 'high'}) async =>
@@ -153,6 +174,36 @@ void main() {
     app.playList([for (final i in ids) _t(i)], shuffled: false);
     expect(app.shuffle, isFalse);
     expect(_ids(app), ids);
+  });
+
+  test('旧插件的歌词响应不能覆盖重启后的同 ID 插件状态', () async {
+    final previousFactory = AppState.engineFactory;
+    AppState.engineFactory = _FakeEngine.new;
+    addTearDown(() => AppState.engineFactory = previousFactory);
+
+    final oldLyrics = Completer<m.Lyrics>();
+    app.sources.add(_LyricsSource(oldLyrics));
+    final t = Track.of(
+      const m.Track(
+        id: 'song',
+        name: 'Song',
+        source: 'lyrics',
+        duration: 180000,
+      ),
+    );
+    app.playList([t]);
+    await Future<void>.delayed(const Duration(milliseconds: 380));
+
+    // Simulate an automatic plugin restart: same source ID, new instance.
+    await app.sources.remove('lyrics');
+    app.sources.add(_LyricsSource(Completer<m.Lyrics>()));
+
+    oldLyrics.complete(const m.Lyrics());
+    await pumpEventQueue();
+
+    // The replacement still advertises lyrics, but the old instance's
+    // response must not mark the current track's lyrics as loaded.
+    expect(app.lyricsLoading, isTrue);
   });
 
   test('next / prev / repeat', () async {

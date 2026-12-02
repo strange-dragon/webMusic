@@ -715,6 +715,8 @@ class AppState extends ChangeNotifier {
       return;
     }
     if (identical(sources[old.id], old)) sources.remove(old.id).ignore();
+    // Invalidate in-flight and cached data from the stopped plugin instance.
+    _dropCache(old.id);
     try {
       sources.add(s);
     } on StateError {
@@ -3708,8 +3710,7 @@ class AppState extends ChangeNotifier {
     }
     final src = sources[ref.source];
     bool current() =>
-        track.key == t.key &&
-        (ref.source != 'local' || identical(sources[ref.source], src));
+        track.key == t.key && identical(sources[ref.source], src);
     try {
       final l = src == null || !src.can(Op.lyrics)
           ? const m.Lyrics()
