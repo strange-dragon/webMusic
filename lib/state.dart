@@ -577,9 +577,13 @@ class AppState extends ChangeNotifier {
 
   /// (Re)loads all plugins in the plugin directory.
   Future<void> loadPlugins() async {
-    _pluginGen++;
+    final gen = ++_pluginGen;
     for (final s in plugins) {
+      // A reload creates new source instances. Drop cached and in-flight data
+      // first so a response from the previous instance cannot seed the new one.
+      _dropCache(s.id);
       await sources.remove(s.id);
+      if (gen != _pluginGen) return;
     }
     PluginSource.onAsk ??= (plugin, op, args) => switch (op) {
       'webSignIn' => webSignIn(args),
@@ -608,6 +612,13 @@ class AppState extends ChangeNotifier {
       failed: failed,
       onLog: (id, level, msg) => debugPrint('[plugin $id] $level: $msg'),
     );
+    // A newer reload superseded this request while the server was listing plugins.
+    if (gen != _pluginGen) {
+      for (final s in list) {
+        await s.close();
+      }
+      return;
+    }
     for (final s in list.toList()) {
       s.onStopped = _pluginStopped;
       try {
@@ -629,6 +640,8 @@ class AppState extends ChangeNotifier {
         // Plugin loading should remain available if this initialization fails.
       }
     }
+    // Do not let an older load overwrite the state installed by a newer one.
+    if (gen != _pluginGen) return;
     pluginErrors = failed;
     disabledPlugins = skipped;
     if (!pluginsLoaded) {
