@@ -9,7 +9,8 @@ import '../backend/api.dart';
 import '../l10n/l10n.dart';
 import 'server_path.dart';
 import '../log.dart';
-import '../media_session.dart';
+import '../media_session_stub.dart'
+    if (dart.library.js_interop) '../media_session.dart';
 import 'package:ypm_core/ypm_core.dart';
 import '../music/replay_gain.dart';
 import '../plugin/installer.dart';
