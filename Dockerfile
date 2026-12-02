@@ -38,8 +38,9 @@ RUN apt-get update \
 RUN test -s /src/web/main.dart.js \
     && mkdir -p /out \
     && dart compile exe bin/ypm_server.dart -o /out/ypm_server \
-    && mkdir -p /out/data /out/music \
-    && chown -R 10001:10001 /out/data /out/music
+    && mkdir -p /out/data /out/music /out/tmp /out/var/tmp \
+    && chown -R 10001:10001 /out/data /out/music \
+    && chmod 1777 /out/tmp /out/var/tmp
 
 # The official Dart runtime is designed to be copied into scratch. Using a
 # Debian base here makes /runtime/lib collide with Debian's merged-/usr /lib
@@ -51,6 +52,8 @@ COPY --from=build --chown=10001:10001 /src/server/native/out/libypm_qjs.so /app/
 COPY --from=build --chown=10001:10001 /src/web /app/web
 COPY --from=build --chown=10001:10001 /out/data /data
 COPY --from=build --chown=10001:10001 /out/music /music
+COPY --from=build /out/tmp /tmp
+COPY --from=build /out/var/tmp /var/tmp
 
 WORKDIR /app
 ENV HOME=/data \
