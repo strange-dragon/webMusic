@@ -4,7 +4,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:yesplaymusic/data.dart';
 import 'package:yesplaymusic/state.dart';
 import 'package:ypm_core/ypm_core.dart' as m;
-import 'package:ypm_core/ypm_core.dart';
+import 'package:ypm_core/ypm_core.dart' hide Album, LyricLine, Track;
 
 class _AlbumSaveSource extends Source {
   @override
