@@ -64,6 +64,9 @@ jobs:
       - name: Analyze shared package
         working-directory: packages/ypm_core
         run: dart analyze
+      - name: Build QuickJS native library
+        working-directory: server
+        run: ./native/build.sh
       - name: Test server
         working-directory: server
         run: dart test --reporter expanded
