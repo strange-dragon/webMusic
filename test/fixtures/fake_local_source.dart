@@ -8,8 +8,8 @@ import 'package:yesplaymusic/music/local/local_source.dart';
 class FakeLocalSource extends LocalSource {
   FakeLocalSource({
     required List<LocalEntry> entries,
-    List<String> folders = const [],
-  }) : super(folders: folders) {
+    super.folders = const [],
+  }) {
     hydrate(entries);
   }
 
