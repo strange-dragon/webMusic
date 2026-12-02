@@ -5,7 +5,6 @@ import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:path/path.dart' as p;
 import 'package:ypm_core/ypm_core.dart' as m;
-import 'package:ypm_core/ypm_core.dart' show LocalEntry;
 import 'package:ypm_core/ypm_core.dart';
 import 'package:yesplaymusic/pages/home_skeleton.dart';
 import 'package:yesplaymusic/pages/plugin_ui.dart' show SourceIcon;
