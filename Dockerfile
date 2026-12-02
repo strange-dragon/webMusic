@@ -48,8 +48,8 @@ COPY --from=build /runtime/ /
 COPY --from=build --chown=10001:10001 /out/ypm_server /app/ypm_server
 COPY --from=build --chown=10001:10001 /src/server/native/out/libypm_qjs.so /app/libypm_qjs.so
 COPY --from=build --chown=10001:10001 /src/web /app/web
-COPY --from=build /out/data /data
-COPY --from=build /out/music /music
+COPY --from=build --chown=10001:10001 /out/data /data
+COPY --from=build --chown=10001:10001 /out/music /music
 
 WORKDIR /app
 ENV HOME=/data \
