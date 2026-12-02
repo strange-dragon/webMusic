@@ -95,10 +95,9 @@ jobs:
         run: |
           docker run --detach --name webmusic-smoke \
             --publish 127.0.0.1:18080:8080 \
-            --env YPM_DATA_DIR=/tmp/webmusic-data \
-            --env YPM_MUSIC_DIR=/tmp/webmusic-music \
-            --entrypoint /bin/sh webmusic:ci \
-            -c 'mkdir -p /tmp/webmusic-data /tmp/webmusic-music && exec /app/ypm_server'
+            --env YPM_DATA_DIR=/data \
+            --env YPM_MUSIC_DIR=/music \
+            webmusic:ci
       - name: Wait for health endpoint
         run: |
           for attempt in $(seq 1 30); do
