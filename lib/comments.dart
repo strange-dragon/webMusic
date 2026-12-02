@@ -32,6 +32,7 @@ class CommentFeed extends ChangeNotifier {
   String? error;
 
   bool _disposed = false;
+  final Set<String> _liking = {};
 
   bool get canPost => source.can(Op.postComment);
   bool get canLike => source.can(Op.likeComment);
@@ -68,10 +69,10 @@ class CommentFeed extends ChangeNotifier {
     }
   }
 
-  /// Likes or unlikes. On failure reverts and throws so the UI can show a message.
+  /// Likes or unlikes. A comment accepts only one in-flight request; on failure it reverts and rethrows.
   Future<void> like(m.Comment c) async {
     final i = items.indexWhere((x) => x.id == c.id);
-    if (i < 0) return;
+    if (i < 0 || !_liking.add(c.id)) return;
     final on = !c.liked;
     items[i] = c.copyWith(
       liked: on,
@@ -85,6 +86,8 @@ class CommentFeed extends ChangeNotifier {
       if (j >= 0) items[j] = c;
       _notify();
       rethrow;
+    } finally {
+      _liking.remove(c.id);
     }
   }
 
