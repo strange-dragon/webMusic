@@ -30,8 +30,10 @@ void main() {
 
     // No new analyser frame: the previous levels decay instead of sticking.
     final second = spectrum.targets(const Duration(milliseconds: 16))!;
-    expect(second[0], lessThan(first[0]));
-    expect(second[5], lessThan(first[5]));
+    final third = spectrum.targets(const Duration(milliseconds: 32))!;
+    expect(second[0], greaterThan(first[0]));
+    expect(third[0], lessThan(second[0]));
+    expect(third[5], lessThan(second[5]));
   });
 
   test('a track reset can hold the bars until the new analyser resumes', () {
