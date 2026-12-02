@@ -3481,6 +3481,7 @@ class AppState extends ChangeNotifier {
     final k = tr.key;
     // The previous one hasn't returned yet: another tap would fight with the failure rollback, so ignore it for now
     if (_liking.contains(k)) return;
+    _advanceLikeRevision(k);
     final on = !liked.contains(k);
     void set(bool v) => v ? liked.add(k) : liked.remove(k);
     set(on);
@@ -3493,6 +3494,7 @@ class AppState extends ChangeNotifier {
         .like(ref.id, on)
         .then(
           (_) {
+            _advanceLikeRevision(k);
             _likeKnown.add(k);
             _libraryTrack(s, tr, on);
             // The local source's "Liked Songs" playlist is built from these
@@ -3502,6 +3504,7 @@ class AppState extends ChangeNotifier {
             }
           },
           onError: (Object e) {
+            _advanceLikeRevision(k);
             set(!on);
             notifyListeners();
             showToast(
@@ -3516,6 +3519,13 @@ class AppState extends ChangeNotifier {
 
   /// Songs (keys) whose like / unlike is being sent to the source.
   final _liking = <String>{};
+
+  /// Invalidates older isLiked responses when a newer optimistic like operation starts or settles.
+  final _likeRevision = <String, int>{};
+
+  void _advanceLikeRevision(String key) {
+    _likeRevision[key] = (_likeRevision[key] ?? 0) + 1;
+  }
 
   /// A streaming source's library is its liked songs and saved albums: after a successful like / save, update the loaded
   /// library directly instead of reloading it all. "Whole collection" sources like self-hosted servers are unaffected.
@@ -3574,10 +3584,12 @@ class AppState extends ChangeNotifier {
   /// Asks the source whether a batch of songs is liked and updates [liked]. Songs already asked aren't asked again; failures are ignored.
   Future<void> checkLiked(Iterable<Track> ts) async {
     final bySource = <String, Map<String, String>>{}; // source → song id → key
+    final revisions = <String, int>{};
     for (final t in ts) {
       final ref = t.ref;
       if (ref == null || ref.id.isEmpty || !_likeKnown.add(t.key)) continue;
       (bySource[ref.source] ??= {})[ref.id] = t.key;
+      revisions[t.key] = _likeRevision[t.key] ?? 0;
     }
     for (final MapEntry(key: src, value: ids) in bySource.entries) {
       final s = sources[src];
@@ -3586,7 +3598,11 @@ class AppState extends ChangeNotifier {
         final r = await s.isLiked(ids.keys.toList());
         for (final MapEntry(key: id, value: on) in r.entries) {
           final k = ids[id];
-          if (k == null) continue;
+          if (k == null ||
+              _liking.contains(k) ||
+              (_likeRevision[k] ?? 0) != revisions[k]) {
+            continue;
+          }
           on ? liked.add(k) : liked.remove(k);
         }
         notifyListeners();
