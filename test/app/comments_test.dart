@@ -43,7 +43,7 @@ void main() {
     final feed = CommentFeed(source, 'song', CommentSort.hot);
     addTearDown(feed.dispose);
 
-    await feed.loadMore();
+    await pumpEventQueue();
     final comment = feed.items.single;
 
     final first = feed.like(comment);
@@ -66,7 +66,7 @@ void main() {
     final feed = CommentFeed(source, 'song', CommentSort.hot);
     addTearDown(feed.dispose);
 
-    await feed.loadMore();
+    await pumpEventQueue();
     final comment = feed.items.single;
     final first = feed.like(comment);
     source.pending.single.completeError(
