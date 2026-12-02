@@ -18,7 +18,8 @@ import '../l10n/l10n.dart';
 import '../state.dart';
 import '../theme.dart';
 import '../ui/misc.dart' show showToast;
-import 'pip_bridge.dart';
+import 'pip_bridge_stub.dart'
+    if (dart.library.js_interop) 'pip_bridge.dart';
 import 'pip_snapshot.dart';
 
 /// The app has one window, so one controller. Created eagerly because the
