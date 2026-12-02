@@ -34,6 +34,7 @@ class _McpSession {
   final String id;
   DateTime lastSeen = DateTime.now();
   bool initialized = false;
+  String protocolVersion = _protocolVersion;
   final Set<StreamController<List<int>>> streams = {};
   final Set<Timer> heartbeats = {};
   void close() {
@@ -178,17 +179,33 @@ class McpRoutes {
       'server': 'webMusic',
     }));
 
-    router.add('OPTIONS', '/mcp', (req) => Response(204, headers: {
-      'access-control-allow-origin': '*',
-      'access-control-allow-methods': 'GET, POST, DELETE, OPTIONS',
-      'access-control-allow-headers': 'Authorization, Content-Type, Mcp-Session-Id, MCP-Protocol-Version, Last-Event-ID',
-      'access-control-expose-headers': 'Mcp-Session-Id, MCP-Protocol-Version',
-      'access-control-max-age': '600',
-    }));
+    router.add('OPTIONS', '/mcp', (req) {
+      final invalid = _originError(req);
+      if (invalid != null) return invalid;
+      return Response(204, headers: {
+        'access-control-allow-origin': '*',
+        'access-control-allow-methods': 'GET, POST, DELETE, OPTIONS',
+        'access-control-allow-headers': 'Authorization, Content-Type, Mcp-Session-Id, MCP-Protocol-Version, Last-Event-ID',
+        'access-control-expose-headers': 'Mcp-Session-Id, MCP-Protocol-Version',
+        'access-control-max-age': '600',
+      });
+    });
 
-    router.post('/mcp', (req) async => _cors(req, await _handlePost(req)));
-    router.delete('/mcp', (req) async => _cors(req, await _handleDelete(req)));
-    router.get('/mcp', (req) async => _cors(req, await _handleGet(req)));
+    router.post('/mcp', (req) async {
+      final invalid = _originError(req);
+      if (invalid != null) return invalid;
+      return _cors(req, await _handlePost(req));
+    });
+    router.delete('/mcp', (req) async {
+      final invalid = _originError(req);
+      if (invalid != null) return invalid;
+      return _cors(req, await _handleDelete(req));
+    });
+    router.get('/mcp', (req) async {
+      final invalid = _originError(req);
+      if (invalid != null) return invalid;
+      return _cors(req, await _handleGet(req));
+    });
   }
 
   Response _cors(Request req, Response response) {
@@ -200,6 +217,35 @@ class McpRoutes {
     });
   }
 
+  Response? _originError(Request req) {
+    final configured = Uri.tryParse(publicUrl);
+    final requestHost = req.headers['host'];
+    if (publicUrl.isNotEmpty) {
+      final hostUri = requestHost == null || configured == null
+          ? null
+          : Uri.tryParse('${configured.scheme}://$requestHost');
+      if (hostUri == null || hostUri.host != configured.host) {
+        return Response(403, body: 'Forbidden: invalid Host header');
+      }
+    }
+    final rawOrigin = req.headers['origin'];
+    // Native MCP clients commonly omit Origin; browser clients must be same-origin.
+    if (rawOrigin == null) return null;
+    final origin = Uri.tryParse(rawOrigin);
+    if (configured == null ||
+        origin == null ||
+        (origin.scheme != 'http' && origin.scheme != 'https') ||
+        origin.host.isEmpty ||
+        origin.userInfo.isNotEmpty ||
+        origin.path.isNotEmpty ||
+        origin.hasQuery ||
+        origin.hasFragment ||
+        origin.origin != configured.origin) {
+      return Response(403, body: 'Forbidden: Origin is not allowed');
+    }
+    return null;
+  }
+
   final Map<int, Map<String, _McpPending>> _inFlight = {};
 
   Future<Response> _handlePost(Request req) async {
@@ -207,6 +253,12 @@ class McpRoutes {
     if (user == null) return jsonError(401, 'Invalid MCP Bearer token');
     if (req.headers['content-type']?.split(';').first.trim() != 'application/json') {
       return jsonError(415, 'Content-Type must be application/json');
+    }
+    final accept = req.headers['accept'] ?? '';
+    final acceptedTypes = accept.split(',').map((value) => value.split(';').first.trim().toLowerCase()).toSet();
+    if (!acceptedTypes.contains('application/json') ||
+        !acceptedTypes.contains('text/event-stream')) {
+      return Response(406, body: 'Accept must include application/json and text/event-stream');
     }
 
     Object? decoded;
@@ -226,12 +278,20 @@ class McpRoutes {
     if (method is! String || method.isEmpty || decoded['jsonrpc'] != '2.0') {
       return json({'jsonrpc': '2.0', 'id': id, 'error': {'code': -32600, 'message': 'Invalid request'}}, status: 400);
     }
+    final requestedHeaderVersion = req.headers['mcp-protocol-version'];
+    if (requestedHeaderVersion != null &&
+        !_supportedVersions.contains(requestedHeaderVersion)) {
+      return json({'jsonrpc': '2.0', 'id': id, 'error': {'code': -32600, 'message': 'Unsupported MCP-Protocol-Version'}}, status: 400);
+    }
 
     _expireSessions(user.id);
     final sessions = _sessions.putIfAbsent(user.id, () => <String, _McpSession>{});
     final sid = req.headers['mcp-session-id'];
     _McpSession session;
     if (method == 'initialize') {
+      if (id == null) {
+        return json({'jsonrpc': '2.0', 'id': null, 'error': {'code': -32600, 'message': 'initialize must be a request'}}, status: 400);
+      }
       session = _McpSession(_id());
       sessions[session.id] = session;
     } else if (sid != null && sessions.containsKey(sid)) {
@@ -239,12 +299,27 @@ class McpRoutes {
     } else if (sid != null) {
       return json({'jsonrpc': '2.0', 'id': id, 'error': {'code': -32600, 'message': 'Session not found'}}, status: 404);
     } else {
-      session = _McpSession(_id());
+      return json({'jsonrpc': '2.0', 'id': id, 'error': {'code': -32600, 'message': 'Mcp-Session-Id is required after initialization'}}, status: 400);
     }
 
-    if (method == 'notifications/initialized' || id == null) {
+    if (method != 'initialize' &&
+        (requestedHeaderVersion == null ||
+            requestedHeaderVersion != session.protocolVersion)) {
+      return json({'jsonrpc': '2.0', 'id': id, 'error': {'code': -32600, 'message': 'MCP-Protocol-Version is required and must match the negotiated version'}}, status: 400);
+    }
+
+    if (method == 'notifications/initialized') {
+      if (id != null) {
+        return json({'jsonrpc': '2.0', 'id': id, 'error': {'code': -32600, 'message': 'notifications/initialized must not include an id'}}, status: 400);
+      }
       session.initialized = true;
-      return Response(202, headers: {'mcp-session-id': sessions.containsKey(session.id) ? session.id : ''});
+      return Response(202, headers: {'mcp-session-id': session.id});
+    }
+    // Other notifications are accepted without a response, but must not
+    // accidentally mark the session initialized.
+    if (id == null) return Response(202);
+    if (!session.initialized) {
+      return json({'jsonrpc': '2.0', 'id': id, 'error': {'code': -32002, 'message': 'Send notifications/initialized before making requests'}}, status: 400);
     }
 
     final cfg = db.readState(user.id, 'mcpConfig');
@@ -253,6 +328,7 @@ class McpRoutes {
       final requested = params['protocolVersion'];
       final version = requested is String && _supportedVersions.contains(requested)
           ? requested : _protocolVersion;
+      session.protocolVersion = version;
       // The browser is not needed to negotiate protocol capabilities.
       return json({
         'jsonrpc': '2.0',
@@ -296,8 +372,13 @@ class McpRoutes {
     final sid = req.headers['mcp-session-id'];
     final session = sid == null ? null : _sessions[user.id]?[sid];
     if (session == null) return jsonError(404, 'MCP session not found');
+    if (!session.initialized) return Response(409, body: 'MCP session is not initialized');
+    final protocolVersion = req.headers['mcp-protocol-version'];
+    if (protocolVersion == null || protocolVersion != session.protocolVersion) {
+      return Response(400, body: 'MCP-Protocol-Version is required and must match the negotiated version');
+    }
     final accept = req.headers['accept'] ?? '';
-    if (!accept.contains('text/event-stream')) {
+    if (!accept.split(',').any((value) => value.split(';').first.trim().toLowerCase() == 'text/event-stream')) {
       return Response(406, body: 'Accept must include text/event-stream');
     }
     session.lastSeen = DateTime.now();
@@ -325,9 +406,14 @@ class McpRoutes {
     final user = _userForToken(req);
     if (user == null) return jsonError(401, 'Invalid MCP Bearer token');
     final sid = req.headers['mcp-session-id'];
-    if (sid != null) {
-      _sessions[user.id]?.remove(sid)?.close();
+    if (sid == null) return Response(400, body: 'Mcp-Session-Id is required');
+    final session = _sessions[user.id]?[sid];
+    if (session == null) return Response(404, body: 'MCP session not found');
+    final protocolVersion = req.headers['mcp-protocol-version'];
+    if (protocolVersion == null || protocolVersion != session.protocolVersion) {
+      return Response(400, body: 'MCP-Protocol-Version is required and must match the negotiated version');
     }
+    _sessions[user.id]?.remove(sid)?.close();
     return Response(200);
   }
 

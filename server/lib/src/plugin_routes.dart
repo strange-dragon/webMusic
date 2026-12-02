@@ -612,8 +612,24 @@ class PluginRoutes {
           _invalidateStreamCache();
           try {
             await Directory(currentDir).delete(recursive: true);
-            final data = Directory(p.join(config.pluginDataDir, id));
-            if (await data.exists()) await data.delete(recursive: true);
+            final legacyData = Directory(p.join(config.pluginDataDir, id));
+            if (await legacyData.exists()) {
+              await legacyData.delete(recursive: true);
+            }
+            // Plugin data is isolated by NAS account; uninstall must remove
+            // every account's copy, not just the pre-isolation legacy path.
+            final usersRoot = Directory(p.join(config.pluginDataDir, 'users'));
+            if (await usersRoot.exists()) {
+              for (final entry in usersRoot.listSync(followLinks: false)) {
+                if (entry is! Directory || FileSystemEntity.isLinkSync(entry.path)) {
+                  continue;
+                }
+                final userData = Directory(p.join(entry.path, id));
+                if (await userData.exists()) {
+                  await userData.delete(recursive: true);
+                }
+              }
+            }
             return json({'ok': true});
           } on FileSystemException catch (e) {
             return jsonError(500, '卸载插件失败：${e.message}');

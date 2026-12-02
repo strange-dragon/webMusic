@@ -2445,14 +2445,10 @@ class _McpTabState extends State<_McpTab> {
                     _row(
                       72,
                       l.mcpRequireToken,
-                      Toggle(
-                        value: cfg.requireAuth,
-                        onChanged: (v) =>
-                            app.updateMcpConfig(cfg.copyWith(requireAuth: v)),
-                      ),
+                      Ico('lock', size: 16, color: P.muted),
                       hint: l.mcpRequireTokenHint,
                     ),
-                    if (cfg.requireAuth && cfg.token.isNotEmpty) ...[
+                    if (cfg.token.isNotEmpty) ...[
                       _rule(),
                       Padding(
                         padding: const EdgeInsets.symmetric(vertical: 16),

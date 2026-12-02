@@ -3,7 +3,7 @@
 // plugin calls and converts the resulting JSON into models.
 //
 // Plugin directory: <app support dir>/plugins/<id>/plugin.json
-// Plugin data: <app support dir>/plugin-data/<id>/ (storage.json, settings.json)
+// Plugin data: <app support dir>/plugin-data/users/<userId>/<id>/ (storage.json, settings.json)
 
 import 'dart:async';
 import 'dart:convert';

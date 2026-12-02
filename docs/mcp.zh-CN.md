@@ -53,6 +53,7 @@ Resources：
 ## 安全说明
 
 - Bearer Token 按 NAS 用户隔离，建议通过 HTTPS 和可信反向代理访问。
+- 若请求带有 `Origin`，服务端只接受与 `publicUrl` 同源的请求；未配置 `publicUrl` 时拒绝所有带 `Origin` 的请求。反向代理应保留正确的 `Host`，并将 `publicUrl` 配置为 NAS 对外访问地址。原生 MCP 客户端通常不发送 `Origin`，不受此限制。
 - MCP endpoint 不使用浏览器登录 Cookie 作为外部客户端凭据。
 - MCP 工具只能访问当前用户浏览器加载的音乐源与播放器状态。
 - 浏览器桥接请求通过当前用户的登录 Cookie 认证；其他用户不能读取或领取该用户的待处理请求。

@@ -35,9 +35,17 @@ Future<void> main(List<String> args) async {
   final endpoint = endpointArg.isNotEmpty
       ? Uri.parse(endpointArg)
       : Uri.parse('http://127.0.0.1:$port/mcp');
-  final healthUrl = endpoint.replace(path: '/health', query: null, fragment: null);
+  final endpointPath = endpoint.path.replaceFirst(RegExp(r'/+$'), '');
+  final healthUrl = endpoint.replace(
+    path: endpointPath.endsWith('/mcp')
+        ? '$endpointPath/health'
+        : '$endpointPath/mcp/health',
+    query: null,
+    fragment: null,
+  );
   String? sessionId;
   var ensured = false;
+  var protocolVersion = '2025-03-26';
 
   Future<bool> isHealthy() async {
     try {
@@ -77,18 +85,28 @@ Future<void> main(List<String> args) async {
   Future<(int, String)> post(String body) async {
     final req = await client.postUrl(endpoint);
     req.headers.contentType = ContentType.json;
-    req.headers.set(HttpHeaders.acceptHeader, 'application/json');
+    req.headers.set(HttpHeaders.acceptHeader, 'application/json, text/event-stream');
     if (token.isNotEmpty) {
       req.headers.set(HttpHeaders.authorizationHeader, 'Bearer $token');
     }
     if (sessionId != null) {
       req.headers.set('Mcp-Session-Id', sessionId!);
+      req.headers.set('MCP-Protocol-Version', protocolVersion);
     }
     req.write(body);
     final res = await req.close();
     final nextSid = res.headers.value('mcp-session-id');
     if (nextSid != null && nextSid.isNotEmpty) sessionId = nextSid;
-    return (res.statusCode, await utf8.decoder.bind(res).join());
+    final body = await utf8.decoder.bind(res).join();
+    if (body.isNotEmpty) {
+      try {
+        final decoded = jsonDecode(body);
+        final result = decoded is Map ? decoded['result'] : null;
+        final version = result is Map ? result['protocolVersion'] : null;
+        if (version is String && version.isNotEmpty) protocolVersion = version;
+      } catch (_) {}
+    }
+    return (res.statusCode, body);
   }
 
   Future<void> forwardLine(String line) async {
@@ -151,7 +169,7 @@ Future<void> main(List<String> args) async {
             'error': {
               'code': -32001,
               'message':
-                  'Cannot connect to YesPlayMusic MCP Server on 127.0.0.1:$port ($e). '
+                  'Cannot connect to webMusic MCP endpoint $endpoint ($e). '
                   'Check the NAS endpoint and ensure MCP is enabled in webMusic Settings.',
             },
           }),

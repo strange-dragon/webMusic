@@ -72,16 +72,28 @@ void main() {
 
     final denied = await client.post(
       base.resolve('/mcp'),
-      headers: {'content-type': 'application/json'},
+      headers: {'content-type': 'application/json', 'accept': 'application/json, text/event-stream'},
       body: jsonEncode({'jsonrpc': '2.0', 'id': 1, 'method': 'initialize'}),
     );
     expect(denied.statusCode, 401);
+
+    final rejectedOrigin = await client.post(
+      base.resolve('/mcp'),
+      headers: {
+        'origin': 'https://attacker.example',
+        'content-type': 'application/json',
+        'accept': 'application/json, text/event-stream',
+      },
+      body: jsonEncode({'jsonrpc': '2.0', 'id': 8, 'method': 'initialize'}),
+    );
+    expect(rejectedOrigin.statusCode, 403);
 
     final accepted = await client.post(
       base.resolve('/mcp'),
       headers: {
         'authorization': 'Bearer $bearer',
         'content-type': 'application/json',
+        'accept': 'application/json, text/event-stream',
       },
       body: jsonEncode({
         'jsonrpc': '2.0',
@@ -93,6 +105,118 @@ void main() {
     expect(accepted.statusCode, 200);
     expect(accepted.headers['mcp-session-id'], isNotEmpty);
     expect(jsonDecode(accepted.body)['result']['serverInfo']['name'], 'yesplaymusic');
+  });
+
+  test('MCP allows only the explicitly configured public browser origin', () async {
+    final router = Router();
+    McpRoutes(db, publicUrl: 'https://nas.example').install(router, ApiRouter(auth, db));
+    final configuredServer = await shelf_io.serve(router, InternetAddress.loopbackIPv4, 0);
+    addTearDown(() async {
+      await configuredServer.close(force: true);
+    });
+    final allowed = await client.send(http.Request(
+      'OPTIONS', Uri.parse('http://127.0.0.1:${configuredServer.port}/mcp'),
+    )..headers.addAll({
+      'origin': 'https://nas.example',
+      'access-control-request-method': 'POST',
+      'access-control-request-headers': 'authorization,content-type',
+    }));
+    expect(allowed.statusCode, 204);
+    expect(allowed.headers['access-control-allow-origin'], 'https://nas.example');
+    final wrongPort = await client.send(http.Request(
+      'OPTIONS', Uri.parse('http://127.0.0.1:${configuredServer.port}/mcp'),
+    )..headers['origin'] = 'https://nas.example:444');
+    expect(wrongPort.statusCode, 403);
+  });
+
+  test('MCP rejects requests until the initialized notification arrives', () async {
+    final configured = await client.post(
+      base.resolve('/api/mcp/config'),
+      headers: {'cookie': cookie, 'content-type': 'application/json'},
+      body: jsonEncode({'enabled': true, 'token': ''}),
+    );
+    final token = (jsonDecode(configured.body)['config'] as Map)['token'] as String;
+    final init = await client.post(
+      base.resolve('/mcp'),
+      headers: {
+        'authorization': 'Bearer $token',
+        'content-type': 'application/json',
+        'accept': 'application/json, text/event-stream',
+      },
+      body: jsonEncode({'jsonrpc': '2.0', 'id': 1, 'method': 'initialize'}),
+    );
+    final sid = init.headers['mcp-session-id']!;
+    final premature = await client.post(
+      base.resolve('/mcp'),
+      headers: {
+        'authorization': 'Bearer $token',
+        'content-type': 'application/json',
+        'accept': 'application/json, text/event-stream',
+        'mcp-session-id': sid,
+        'mcp-protocol-version': '2025-03-26',
+      },
+      body: jsonEncode({'jsonrpc': '2.0', 'id': 2, 'method': 'tools/list'}),
+    );
+    expect(premature.statusCode, 400);
+    final notification = await client.post(
+      base.resolve('/mcp'),
+      headers: {
+        'authorization': 'Bearer $token',
+        'content-type': 'application/json',
+        'accept': 'application/json, text/event-stream',
+        'mcp-session-id': sid,
+        'mcp-protocol-version': '2025-03-26',
+      },
+      body: jsonEncode({'jsonrpc': '2.0', 'method': 'notifications/initialized'}),
+    );
+    expect(notification.statusCode, 202);
+  });
+
+  test('POST requires both MCP response media types and a valid session', () async {
+    final configured = await client.post(
+      base.resolve('/api/mcp/config'),
+      headers: {'cookie': cookie, 'content-type': 'application/json'},
+      body: jsonEncode({'enabled': true, 'token': ''}),
+    );
+    final token = (jsonDecode(configured.body)['config'] as Map)['token'];
+    final missingAccept = await client.post(
+      base.resolve('/mcp'),
+      headers: {'authorization': 'Bearer $token', 'content-type': 'application/json'},
+      body: jsonEncode({'jsonrpc': '2.0', 'id': 1, 'method': 'initialize'}),
+    );
+    expect(missingAccept.statusCode, 406);
+    final missingSession = await client.post(
+      base.resolve('/mcp'),
+      headers: {
+        'authorization': 'Bearer $token',
+        'content-type': 'application/json',
+        'accept': 'application/json, text/event-stream',
+      },
+      body: jsonEncode({'jsonrpc': '2.0', 'id': 2, 'method': 'tools/list'}),
+    );
+    expect(missingSession.statusCode, 400);
+
+    final initialized = await client.post(
+      base.resolve('/mcp'),
+      headers: {
+        'authorization': 'Bearer $token',
+        'content-type': 'application/json',
+        'accept': 'application/json, text/event-stream',
+      },
+      body: jsonEncode({'jsonrpc': '2.0', 'id': 3, 'method': 'initialize'}),
+    );
+    final sid = initialized.headers['mcp-session-id']!;
+    final missingVersion = await client.post(
+      base.resolve('/mcp'),
+      headers: {
+        'authorization': 'Bearer $token',
+        'content-type': 'application/json',
+        'accept': 'application/json, text/event-stream',
+        'mcp-session-id': sid,
+      },
+      body: jsonEncode({'jsonrpc': '2.0', 'id': 4, 'method': 'tools/list'}),
+    );
+    expect(missingVersion.statusCode, 400);
   });
 
   test('tool requests are executed by the authenticated browser bridge', () async {
@@ -108,6 +232,7 @@ void main() {
       headers: {
         'authorization': 'Bearer $bearer',
         'content-type': 'application/json',
+        'accept': 'application/json, text/event-stream',
       },
       body: jsonEncode({
         'jsonrpc': '2.0',
@@ -118,12 +243,27 @@ void main() {
     );
     final sid = initialized.headers['mcp-session-id']!;
 
+    final initializedNotification = await client.post(
+      base.resolve('/mcp'),
+      headers: {
+        'authorization': 'Bearer $bearer',
+        'content-type': 'application/json',
+        'accept': 'application/json, text/event-stream',
+        'mcp-session-id': sid,
+        'mcp-protocol-version': '2025-03-26',
+      },
+      body: jsonEncode({'jsonrpc': '2.0', 'method': 'notifications/initialized'}),
+    );
+    expect(initializedNotification.statusCode, 202);
+
     final toolFuture = client.post(
       base.resolve('/mcp'),
       headers: {
         'authorization': 'Bearer $bearer',
         'content-type': 'application/json',
+        'accept': 'application/json, text/event-stream',
         'mcp-session-id': sid,
+        'mcp-protocol-version': '2025-03-26',
       },
       body: jsonEncode({'jsonrpc': '2.0', 'id': 2, 'method': 'tools/list'}),
     );
@@ -174,23 +314,50 @@ void main() {
 
     final initA = await client.post(
       base.resolve('/mcp'),
-      headers: {'authorization': 'Bearer $tokenA', 'content-type': 'application/json'},
+      headers: {'authorization': 'Bearer $tokenA', 'content-type': 'application/json', 'accept': 'application/json, text/event-stream'},
       body: jsonEncode({'jsonrpc': '2.0', 'id': 1, 'method': 'initialize'}),
     );
     final sidA = initA.headers['mcp-session-id'];
     final crossUser = await client.delete(
       base.resolve('/mcp'),
-      headers: {'authorization': 'Bearer $tokenB', 'mcp-session-id': sidA!},
+      headers: {'authorization': 'Bearer $tokenB', 'mcp-session-id': sidA!, 'mcp-protocol-version': '2025-03-26'},
     );
-    expect(crossUser.statusCode, 200);
+    expect(crossUser.statusCode, 404);
+    final initializedA = await client.post(
+      base.resolve('/mcp'),
+      headers: {
+        'authorization': 'Bearer $tokenA',
+        'content-type': 'application/json',
+        'accept': 'application/json, text/event-stream',
+        'mcp-session-id': sidA,
+        'mcp-protocol-version': '2025-03-26',
+      },
+      body: jsonEncode({'jsonrpc': '2.0', 'method': 'notifications/initialized'}),
+    );
+    expect(initializedA.statusCode, 202);
     final sseRequest = http.Request('GET', base.resolve('/mcp'))
       ..headers.addAll({
         'authorization': 'Bearer $tokenA',
         'mcp-session-id': sidA,
+        'mcp-protocol-version': '2025-03-26',
         'accept': 'text/event-stream',
       });
     final stillExists = await client.send(sseRequest);
     expect(stillExists.statusCode, 200);
     await stillExists.stream.listen((_) {}).cancel();
+    final missingVersionDelete = await client.delete(
+      base.resolve('/mcp'),
+      headers: {'authorization': 'Bearer $tokenA', 'mcp-session-id': sidA},
+    );
+    expect(missingVersionDelete.statusCode, 400);
+    final closed = await client.delete(
+      base.resolve('/mcp'),
+      headers: {
+        'authorization': 'Bearer $tokenA',
+        'mcp-session-id': sidA,
+        'mcp-protocol-version': '2025-03-26',
+      },
+    );
+    expect(closed.statusCode, 200);
   });
 }
