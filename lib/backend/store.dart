@@ -10,7 +10,8 @@
 import 'dart:async';
 import 'dart:convert';
 
-import 'package:web/web.dart' as web;
+import 'local_storage_stub.dart'
+    if (dart.library.js_interop) 'local_storage_web.dart';
 
 import 'api.dart';
 
@@ -24,18 +25,13 @@ class Store {
   /// Optional server mirror. Off until the session is known.
   bool syncToServer = false;
 
+  final _localStorage = LocalStorage();
   final _memory = <String, String>{};
   final _pending = <String>{};
   final _pendingDeletes = <String>{};
   Timer? _flushTimer;
 
-  bool get _hasLocalStorage {
-    try {
-      return web.window.localStorage.length >= 0;
-    } catch (_) {
-      return false;
-    }
-  }
+  bool get _hasLocalStorage => _localStorage.available;
 
   String _k(String key) => 'ypm:$userId:$key';
 
@@ -43,7 +39,7 @@ class Store {
     final k = _k(key);
     if (_hasLocalStorage) {
       try {
-        return web.window.localStorage.getItem(k);
+        return _localStorage.getItem(k);
       } catch (_) {}
     }
     return _memory[k];
@@ -55,7 +51,7 @@ class Store {
     _memory[k] = value;
     if (_hasLocalStorage) {
       try {
-        web.window.localStorage.setItem(k, value);
+        _localStorage.setItem(k, value);
       } catch (_) {
         // Quota exceeded: drop the biggest removable document and retry once.
         _evictOne(k);
@@ -73,7 +69,7 @@ class Store {
     _memory.remove(k);
     if (_hasLocalStorage) {
       try {
-        web.window.localStorage.removeItem(k);
+        _localStorage.removeItem(k);
       } catch (_) {}
     }
     if (syncToServer) {
@@ -85,7 +81,7 @@ class Store {
 
   void _evictOne(String keep) {
     try {
-      final s = web.window.localStorage;
+      final s = _localStorage;
       for (var i = 0; i < s.length; i++) {
         final k = s.key(i);
         if (k == null || k == keep) continue;
