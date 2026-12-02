@@ -222,6 +222,8 @@ export async function stream({ id }) {
 | `host.language()` | NAS 级插件运行语言（BCP-47），例如 `zh-CN`、`zh-TW`、`en`、`ja`。管理员修改后会广播给所有正在运行的插件实例，并保存供后续启动使用；不会按浏览器分别设置。 |
 | `host.t(text)` | 用插件目录里 `locales/<语言>.json` 翻译一句话（支持按前缀回退，例如 `zh-CN` → `zh`、`zh-TW` → `zh-Hant`、`en` → `en-US`），没有翻译时原样返回。同一份翻译表也会用于翻译 `plugin.json` 里的 `name`、`description`、`settings`（`label`、`help`、`options[].label`）和 `navigation[].title`。 |
 | `host.openURL(url)` | 浏览器 / NAS 版不支持。该 API 在原版是同步调用，服务端无法可靠触发用户浏览器弹窗；插件应在自己的页面中渲染可点击的 HTTP(S) 链接。 |
+| `host.ui.toast(text)` | 在发起本次插件调用的浏览器会话显示短提示；`text` 必须是字符串，最长 120 个字符。 |
+| `host.ui.dialog(options)` | 显示确认弹窗，返回 `Promise<boolean>`；确认返回 `true`，取消、关闭或按 Esc 返回 `false`。支持 `title`（必填，最长 80）、`message`（最长 1000）、`confirmText` / `cancelText`（各最长 24）和 `danger`（布尔值）。弹窗只会显示给发起调用的浏览器会话；建议在插件函数中使用 `await`。为避免插件调用一直挂起，用户需在约 25 秒内作答，否则按取消处理。 |
 | `host.crypto.md5(text)` | 返回十六进制字符串。 |
 | `host.crypto.aesEcbEncrypt(key, text)` | AES-128-ECB + PKCS7，返回十六进制字符串。 |
 | `host.signInPrompt({ qr, text })` | 在浏览器版的登录弹窗里显示二维码（`qr` 是要编码的内容）和一句说明。在 `signIn` 里反复调用来更新状态（比如「已扫码，请在手机上确认」）。插件账号是 NAS 全局共享的，只有管理员可以发起登录。 |

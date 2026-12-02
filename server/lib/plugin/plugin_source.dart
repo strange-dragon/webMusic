@@ -154,6 +154,86 @@ class PluginSource extends Source {
   bool _invalidateAllPluginCaches = false;
   final Set<String> _pendingCacheInvalidations = {};
 
+  /// Request identity is scoped to the authenticated browser invocation.
+  String? invokingUserId;
+  String? invokingUiSession;
+  int _nextUiDialog = 0;
+  final List<_PluginUiDialog> _uiDialogs = [];
+  final List<String> _pendingUiToasts = [];
+
+  void queueUiToast(String text) {
+    if (text.isEmpty) return;
+    if (_pendingUiToasts.length < 8) _pendingUiToasts.add(text);
+  }
+
+  List<String> takeUiToasts() {
+    final result = List<String>.of(_pendingUiToasts);
+    _pendingUiToasts.clear();
+    return result;
+  }
+
+  Future<bool> requestUiDialog(
+    String userId,
+    String sessionId,
+    Map<String, Object?> options,
+  ) {
+    if (_uiDialogs.where((d) => d.sessionId == sessionId).length >= 2) {
+      throw StateError('ui.dialog: too many queued dialogs for this invocation');
+    }
+    if (_uiDialogs.length >= 5) {
+      throw StateError('ui.dialog: too many queued dialogs');
+    }
+    final request = _PluginUiDialog(
+      id: '${++_nextUiDialog}',
+      userId: userId,
+      sessionId: sessionId,
+      options: Map.unmodifiable(options),
+    );
+    _uiDialogs.add(request);
+    return request.future.whenComplete(() {
+      _uiDialogs.remove(request);
+    });
+  }
+
+  Map<String, Object?>? pollUiDialog(String userId, String sessionId) {
+    final request = _uiDialogs.where(
+      (d) => d.userId == userId && d.sessionId == sessionId,
+    ).firstOrNull;
+    if (request == null) return null;
+    return {'id': request.id, ...request.options};
+  }
+
+  Future<void> waitForUiDialogs(String userId, String sessionId) async {
+    final pending = _uiDialogs
+        .where((d) => d.userId == userId && d.sessionId == sessionId)
+        .map((d) => d.future)
+        .toList();
+    if (pending.isNotEmpty) await Future.wait(pending);
+  }
+
+  bool completeUiDialog(
+    String userId,
+    String sessionId,
+    String id,
+    bool confirmed,
+  ) {
+    final request = _uiDialogs.where((d) =>
+      d.id == id && d.userId == userId && d.sessionId == sessionId
+    ).firstOrNull;
+    if (request == null || request.completer.isCompleted) return false;
+    request.completer.complete(confirmed);
+    return true;
+  }
+
+  void cancelUiDialogs() {
+    for (final request in _uiDialogs.toList()) {
+      if (!request.completer.isCompleted) request.completer.complete(false);
+    }
+    _uiDialogs.clear();
+    invokingUserId = null;
+    invokingUiSession = null;
+  }
+
   /// Queues a cache invalidation raised by the isolated plugin runtime.
   void queueCacheInvalidation(List<String>? paths) {
     _hasCacheInvalidations = true;
@@ -810,7 +890,25 @@ class PluginSource extends Source {
     }
     _from.close();
     _failPending();
+    cancelUiDialogs();
+    _pendingUiToasts.clear();
   }
+}
+
+class _PluginUiDialog {
+  _PluginUiDialog({
+    required this.id,
+    required this.userId,
+    required this.sessionId,
+    required this.options,
+  });
+  final String id, userId, sessionId;
+  final Map<String, Object?> options;
+  final Completer<bool> completer = Completer<bool>();
+  Future<bool> get future => completer.future.timeout(
+    const Duration(seconds: 25),
+    onTimeout: () => false,
+  );
 }
 
 /// Starts the plugin in each subdirectory of [root]. Failures go into [failed] (directory → reason).

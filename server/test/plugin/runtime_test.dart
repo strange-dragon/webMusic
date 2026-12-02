@@ -13,7 +13,11 @@ void main() {
   late PluginRuntime rt;
   final logs = <String>[];
 
-  PluginRuntime make({int sliceMs = 5000, Duration? timeout}) {
+  PluginRuntime make({
+    int sliceMs = 5000,
+    Duration? timeout,
+    Future<Object?> Function(String, Map<String, Object?>)? onAsk,
+  }) {
     final dir = writeFixture(p.join(tmp.path, 'plugins'));
     return PluginRuntime(
       manifest: PluginManifest.parse(
@@ -23,6 +27,7 @@ void main() {
       dataDir: p.join(tmp.path, 'data'),
       settings: {'server': 'http://127.0.0.1:${server.port}'},
       onLog: (l, m) => logs.add('$l $m'),
+      onAsk: onAsk,
       sliceMs: sliceMs,
       callTimeout: timeout ?? const Duration(seconds: 10),
     );
@@ -117,6 +122,35 @@ void main() {
     await expectLater(
       rt.call('nope'),
       throwsA(isA<PluginError>().having((e) => e.code, 'code', 'unsupported')),
+    );
+  });
+
+  test('host UI toast and dialog are forwarded with validated options', () async {
+    final asks = <(String, Map<String, Object?>)>[];
+    rt.dispose();
+    rt = make(onAsk: (op, args) async {
+      asks.add((op, args));
+      return true;
+    });
+    await rt.load();
+
+    expect(await rt.call('ui'), isTrue);
+    expect(asks.map((x) => x.$1), ['ui.toast', 'ui.dialog']);
+    expect(asks.first.$2, {'text': 'plugin toast'});
+    expect(asks.last.$2, {
+      'title': 'Confirm',
+      'message': 'Proceed?',
+      'confirmText': 'Continue',
+      'cancelText': 'Cancel',
+      'danger': true,
+    });
+    await expectLater(
+      rt.call('uiBad'),
+      throwsA(isA<PluginError>().having(
+        (e) => e.message,
+        'message',
+        contains('title must be a string'),
+      )),
     );
   });
 

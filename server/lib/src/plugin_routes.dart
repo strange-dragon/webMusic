@@ -81,6 +81,22 @@ class PluginRoutes {
     String op,
     Map<String, Object?> args,
   ) async {
+    if (op == 'ui.toast') {
+      final text = args['text'];
+      if (text is! String || plugin.invokingUserId == null) {
+        throw StateError('ui.toast: no active browser invocation');
+      }
+      plugin.queueUiToast(text);
+      return null;
+    }
+    if (op == 'ui.dialog') {
+      final userId = plugin.invokingUserId;
+      final sessionId = plugin.invokingUiSession;
+      if (userId == null || sessionId == null || sessionId.isEmpty) {
+        throw StateError('ui.dialog: no active browser invocation');
+      }
+      return plugin.requestUiDialog(userId, sessionId, args);
+    }
     if (op == 'cache.invalidate') {
       final raw = args['paths'];
       if (raw == null) {
@@ -207,8 +223,15 @@ class PluginRoutes {
         final typedParams = params is Map
             ? params.cast<String, Object?>()
             : null;
+        final rawUiSession = body['uiSession'];
+        final uiSession = rawUiSession is String &&
+                rawUiSession.length >= 16 &&
+                rawUiSession.length <= 128
+            ? rawUiSession
+            : '';
         _PluginSignInSession? signInSession;
         Map<String, Object?>? cacheInvalidations;
+        List<String> uiToasts = const [];
         if (op == Op.signIn) {
           if (_signInSessions.containsKey(s.manifest.id)) {
             return jsonError(409, '这个音乐源正在另一个登录流程中');
@@ -216,38 +239,50 @@ class PluginRoutes {
           signInSession = _PluginSignInSession(user.id);
           _signInSessions[s.manifest.id] = signInSession;
         }
+        if (op == Op.stream && '${typedParams?['id'] ?? ''}'.isEmpty) {
+          return jsonError(400, '缺少歌曲 ID');
+        }
         try {
           final Object? data;
-          if (op == Op.stream) {
-            final trackId = '${typedParams?['id'] ?? ''}';
-            final quality = '${typedParams?['quality'] ?? 'high'}';
-            if (trackId.isEmpty) return jsonError(400, '缺少歌曲 ID');
-            final prepared = await _preparedStream(s, trackId, quality);
-            data = _streamJson(s.manifest.id, trackId, quality, prepared.stream);
-          } else {
-            data = await _withPluginLock(s.manifest.id, () async {
-              try {
-                return await s.invoke(op, typedParams);
-              } finally {
-                cacheInvalidations = s.takeCacheInvalidations();
+          data = await _withPluginLock(s.manifest.id, () async {
+            s
+              ..invokingUserId = user.id
+              ..invokingUiSession = uiSession;
+            try {
+              if (op == Op.stream) {
+                final trackId = '${typedParams?['id'] ?? ''}';
+                final quality = '${typedParams?['quality'] ?? 'high'}';
+                final prepared = await _preparedStream(s, trackId, quality);
+                return _streamJson(s.manifest.id, trackId, quality, prepared.stream);
               }
-            });
-          }
+              return await s.invoke(op, typedParams);
+            } finally {
+              await s.waitForUiDialogs(user.id, uiSession);
+              cacheInvalidations = s.takeCacheInvalidations();
+              uiToasts = s.takeUiToasts();
+              s
+                ..invokingUserId = null
+                ..invokingUiSession = null;
+            }
+          });
           return json({
             'data': data,
             if (cacheInvalidations != null) 'cacheInvalidations': cacheInvalidations,
+            if (uiToasts.isNotEmpty) 'uiToasts': uiToasts,
             if (s.stopped != null) 'stopped': s.stopped,
           });
         } on SourceError catch (e) {
           return json({
             'error': e.reason,
             if (cacheInvalidations != null) 'cacheInvalidations': cacheInvalidations,
+            if (uiToasts.isNotEmpty) 'uiToasts': uiToasts,
             if (s.stopped != null) 'stopped': s.stopped,
           });
         } catch (e) {
           return json({
             'error': '$e',
             if (cacheInvalidations != null) 'cacheInvalidations': cacheInvalidations,
+            if (uiToasts.isNotEmpty) 'uiToasts': uiToasts,
             if (s.stopped != null) 'stopped': s.stopped,
           });
         } finally {
@@ -256,6 +291,38 @@ class PluginRoutes {
             _signInSessions.remove(s.manifest.id);
           }
         }
+      }),
+    );
+
+    router.get(
+      '/api/plugins/<id>/ui-dialog',
+      api.authed((req, user) async {
+        final source = _find(req.params['id']!);
+        if (source == null) return jsonError(404, '插件未运行');
+        final session = req.url.queryParameters['session'] ?? '';
+        if (session.length < 16 || session.length > 128) {
+          return jsonError(400, '无效的 UI 会话标识');
+        }
+        return json({'dialog': source.pollUiDialog(user.id, session)});
+      }),
+    );
+
+    router.post(
+      '/api/plugins/<id>/ui-dialog/answer',
+      api.authed((req, user) async {
+        final source = _find(req.params['id']!);
+        if (source == null) return jsonError(404, '插件未运行');
+        final body = await readJson(req);
+        final session = body['session'];
+        final id = body['id'];
+        if (session is! String || session.length < 16 || session.length > 128 ||
+            id is! String || id.isEmpty || id.length > 32) {
+          return jsonError(400, '无效的 UI 对话请求');
+        }
+        final accepted = source.completeUiDialog(
+          user.id, session, id, body['confirmed'] == true,
+        );
+        return json({'ok': accepted});
       }),
     );
 

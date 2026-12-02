@@ -14,6 +14,7 @@ import 'pages/coverflow.dart';
 import 'pages/library.dart';
 import 'pages/now_playing.dart';
 import 'pages/plugin_ui.dart';
+import 'pages/plugin_dialog.dart';
 import 'pages/profile.dart';
 import 'pages/remote.dart';
 import 'pages/settings.dart';
@@ -245,6 +246,7 @@ class Shell extends StatelessWidget {
           ],
           const Positioned.fill(child: NowPlayingHost()),
           const Positioned.fill(child: SignInPromptLayer()),
+          const Positioned.fill(child: PluginDialogLayer()),
           // Toasts sit at the bottom, 12 above the player bar, centered in the page area like the player bar:
           // floating player bar bottom 16 + height 64; on Now Playing the bar's bottom is 32 + height 72.
           Positioned(

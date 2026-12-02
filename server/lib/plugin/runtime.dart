@@ -249,6 +249,8 @@ class PluginRuntime {
       'storage.set' => _storeSet(args['key'] as String, args['value']),
       'storage.remove' => _storeSet(args['key'] as String, null),
       'cache.invalidate' => _cacheInvalidate(args),
+      'ui.toast' => _uiToast(args),
+      'ui.dialog' => _uiDialog(args),
       'files.write' => _fileWrite(args),
       'files.read' => _fileRead(args),
       'files.url' => _fileUrl(args),
@@ -327,6 +329,61 @@ class PluginRuntime {
     if (paths != null && paths.isEmpty) return null;
     ask('cache.invalidate', {'paths': paths}).ignore();
     return null;
+  }
+
+  static String _uiString(
+    Map<String, Object?> args,
+    String op,
+    String key, {
+    required bool required,
+    required int max,
+  }) {
+    if (!args.containsKey(key)) {
+      if (required) throw HostError('$op: $key is required');
+      return '';
+    }
+    final value = args[key];
+    if (value == null && required) throw HostError('$op: $key is required');
+    if (value is! String) throw HostError('$op: $key must be a string');
+    if (value.length > max) {
+      throw HostError('$op: $key is limited to $max characters');
+    }
+    return value;
+  }
+
+  Object? _uiToast(Map<String, Object?> args) {
+    final text = _uiString(args, 'ui.toast', 'text', required: true, max: 120);
+    final ask = onAsk;
+    if (ask == null) throw HostError('host.ui is not available here');
+    ask('ui.toast', {'text': text}).ignore();
+    return null;
+  }
+
+  Object? _uiDialog(Map<String, Object?> args) {
+    final raw = args['options'];
+    if (raw is! Map) throw HostError('ui.dialog: options must be an object');
+    final options = raw.cast<String, Object?>();
+    final title = _uiString(options, 'ui.dialog', 'title', required: true, max: 80);
+    if (title.isEmpty) throw HostError('ui.dialog: title is required');
+    final message = _uiString(options, 'ui.dialog', 'message', required: false, max: 1000);
+    final confirmText = _uiString(options, 'ui.dialog', 'confirmText', required: false, max: 24);
+    final cancelText = _uiString(options, 'ui.dialog', 'cancelText', required: false, max: 24);
+    final danger = options['danger'];
+    if (options.containsKey('danger') && danger is! bool) {
+      throw HostError('ui.dialog: danger must be a boolean');
+    }
+    final ask = onAsk;
+    if (ask == null) throw HostError('host.ui is not available here');
+    return _later(
+      args,
+      () async => await ask('ui.dialog', {
+        'title': title,
+        'message': message,
+        'confirmText': confirmText,
+        'cancelText': cancelText,
+        'danger': danger == true,
+      }) == true,
+    );
   }
 
   Object? _settle(Map<String, Object?> a) {

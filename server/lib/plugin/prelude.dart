@@ -368,6 +368,24 @@ g.fetch = (input, init = {}) => {
 
 // ── host ──
 const info = sync("info");
+const normalizeUiDialogOptions = (options) => {
+  if (options === null || typeof options !== "object" || Array.isArray(options)) {
+    throw new TypeError("ui.dialog: options must be an object");
+  }
+  const out = {};
+  for (const key of ["title", "message", "confirmText", "cancelText"]) {
+    const value = options[key];
+    if (value !== undefined) {
+      if (typeof value !== "string") throw new TypeError("ui.dialog: " + key + " must be a string");
+      out[key] = value;
+    }
+  }
+  if (options.danger !== undefined) {
+    if (typeof options.danger !== "boolean") throw new TypeError("ui.dialog: danger must be a boolean");
+    out.danger = options.danger;
+  }
+  return out;
+};
 const unsupported = (name) => () => {
   const e = new Error(`host.${name} is not supported by this app yet`);
   e.code = "unsupported";
@@ -407,6 +425,14 @@ g.host = Object.freeze({
   t: (text) => sync("t", { text: String(text) }),
   setting: (key) => sync("setting", { key: String(key) }),
   openURL: (url) => { sync("openURL", { url: String(url) }); },
+  ui: Object.freeze({
+    toast: (text) => {
+      if (text === undefined || text === null) throw new TypeError("ui.toast: text is required");
+      if (typeof text !== "string") throw new TypeError("ui.toast: text must be a string");
+      sync("ui.toast", { text });
+    },
+    dialog: (options) => later("ui.dialog", { options: normalizeUiDialogOptions(options) }).promise,
+  }),
   crypto: Object.freeze({
     md5: (text) => sync("md5", { text: String(text) }),
     aesEcbEncrypt: (key, text) => sync("aesEcbEncrypt", { key: String(key), text: String(text) }),

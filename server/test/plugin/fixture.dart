@@ -81,6 +81,19 @@ export function files() {
   host.files.remove("covers/a.jpg");
   return { bin, text, bad, got, read, missing, url, gone: host.files.url("covers/a.jpg") };
 }
+export async function ui() {
+  host.ui.toast("plugin toast");
+  return await host.ui.dialog({
+    title: "Confirm",
+    message: "Proceed?",
+    confirmText: "Continue",
+    cancelText: "Cancel",
+    danger: true,
+  });
+}
+export function uiBad() {
+  return host.ui.dialog({ title: 42 });
+}
 export function misc() {
   return {
     md5: host.crypto.md5("abc"),

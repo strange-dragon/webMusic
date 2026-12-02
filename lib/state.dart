@@ -579,6 +579,7 @@ class AppState extends ChangeNotifier {
   Future<void> loadPlugins() async {
     final gen = ++_pluginGen;
     for (final s in plugins) {
+      _cancelPluginDialogsFor(s);
       // A reload creates new source instances. Drop cached and in-flight data
       // first so a response from the previous instance cannot seed the new one.
       _dropCache(s.id);
@@ -586,6 +587,8 @@ class AppState extends ChangeNotifier {
       if (gen != _pluginGen) return;
     }
     PluginSource.onCacheInvalidated = _invalidatePluginCache;
+    PluginSource.onUiDialog = _showPluginDialog;
+    PluginSource.onUiToast = showToast;
     PluginSource.onAsk ??= (plugin, op, args) => switch (op) {
       'webSignIn' => webSignIn(args),
       'signInPrompt' => _signInPrompted(plugin, args),
@@ -680,6 +683,7 @@ class AppState extends ChangeNotifier {
   /// if it stops again within 60 seconds, move it to a failure card on the settings page showing the reason, and the user clicks "Reload" to start it again.
   /// The music source selection stays as is.
   void _pluginStopped(PluginSource s) {
+    _cancelPluginDialogsFor(s);
     if (!plugins.contains(s)) return;
     debugPrint('[plugin ${s.id}] stopped: ${s.stopped}');
     final now = DateTime.now();
@@ -1032,6 +1036,73 @@ class AppState extends ChangeNotifier {
     } else {
       notifyListeners();
     }
+  }
+
+  /// Active confirmation requested by host.ui.dialog in this browser session.
+  PluginDialogPrompt? pluginDialog;
+  final List<PluginDialogPrompt> _pluginDialogQueue = [];
+
+  Future<bool> _showPluginDialog(
+    PluginSource plugin,
+    Map<String, Object?> options,
+  ) async {
+    if (_disposed) return false;
+    if (_pluginDialogQueue.where((p) => identical(p.owner, plugin)).length >= 2 ||
+        _pluginDialogQueue.length >= 5) {
+      return false;
+    }
+    final prompt = PluginDialogPrompt(
+      owner: plugin,
+      source: plugin.id,
+      name: plugin.info.name,
+      title: options['title'] as String? ?? '',
+      message: options['message'] as String? ?? '',
+      confirmText: options['confirmText'] as String? ?? '',
+      cancelText: options['cancelText'] as String? ?? '',
+      danger: options['danger'] == true,
+    );
+    if (pluginDialog == null) {
+      pluginDialog = prompt;
+    } else {
+      _pluginDialogQueue.add(prompt);
+    }
+    notifyListeners();
+    return prompt.future;
+  }
+
+  void completePluginDialog(PluginDialogPrompt prompt, bool confirmed) {
+    if (!identical(pluginDialog, prompt)) return;
+    pluginDialog = null;
+    prompt.complete(confirmed);
+    if (_pluginDialogQueue.isNotEmpty) {
+      pluginDialog = _pluginDialogQueue.removeAt(0);
+    }
+    notifyListeners();
+  }
+
+  void _cancelPluginDialogsFor(PluginSource plugin) {
+    var changed = false;
+    final active = pluginDialog;
+    if (active != null && identical(active.owner, plugin)) {
+      pluginDialog = null;
+      active!.complete(false);
+      changed = true;
+    }
+    final removed = _pluginDialogQueue
+        .where((p) => identical(p.owner, plugin))
+        .toList();
+    if (removed.isNotEmpty) {
+      _pluginDialogQueue.removeWhere((p) => identical(p.owner, plugin));
+      for (final prompt in removed) {
+        prompt.complete(false);
+      }
+      changed = true;
+    }
+    if (pluginDialog == null && _pluginDialogQueue.isNotEmpty) {
+      pluginDialog = _pluginDialogQueue.removeAt(0);
+      changed = true;
+    }
+    if (changed) notifyListeners();
   }
 
   /// What to show while a plugin signs in (host.signInPrompt): a QR code and instructions.
@@ -3987,6 +4058,13 @@ class AppState extends ChangeNotifier {
   @override
   void dispose() {
     _disposed = true;
+    final pendingPluginDialog = pluginDialog;
+    pluginDialog = null;
+    pendingPluginDialog?.complete(false);
+    for (final prompt in _pluginDialogQueue) {
+      prompt.complete(false);
+    }
+    _pluginDialogQueue.clear();
     _scanGen++;
     _scanSrc?.cancelScan();
     _pluginGen++; // plugins being auto-restarted aren't put back
@@ -4072,6 +4150,28 @@ class LibraryArtist {
 
   /// Number of songs (or albums) by this artist in the library, which decides the bubble size.
   final int weight;
+}
+
+class PluginDialogPrompt {
+  PluginDialogPrompt({
+    required this.owner,
+    required this.source,
+    required this.name,
+    required this.title,
+    required this.message,
+    required this.confirmText,
+    required this.cancelText,
+    required this.danger,
+  });
+
+  final PluginSource owner;
+  final String source, name, title, message, confirmText, cancelText;
+  final bool danger;
+  final Completer<bool> _done = Completer<bool>();
+  Future<bool> get future => _done.future;
+  void complete(bool value) {
+    if (!_done.isCompleted) _done.complete(value);
+  }
 }
 
 /// What the app should show while a plugin signs in.

@@ -276,6 +276,24 @@ class Api {
     if (r.statusCode >= 400) _fail(r, '删除设置');
   }
 
+  Future<Map<String, Object?>> pluginUiDialog(String id, String session) =>
+      getJson(
+        '/api/plugins/${Uri.encodeComponent(id)}/ui-dialog',
+        query: {'session': session},
+      );
+
+  Future<void> answerPluginUiDialog(
+    String id,
+    String session,
+    String requestId,
+    bool confirmed,
+  ) async {
+    await postJson(
+      '/api/plugins/${Uri.encodeComponent(id)}/ui-dialog/answer',
+      {'session': session, 'id': requestId, 'confirmed': confirmed},
+    );
+  }
+
   Future<Map<String, Object?>> pluginSignInPrompt(String id) async {
     return getJson('/api/plugins/${Uri.encodeComponent(id)}/sign-in-prompt');
   }
