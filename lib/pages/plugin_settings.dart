@@ -85,11 +85,14 @@ class _PluginSettingsState extends State<_PluginSettings> {
   static bool _isText(m.Setting s) =>
       s.type != 'boolean' && !(s.type == 'select' && s.options.isNotEmpty);
 
-  Map<String, String> _readSaved() => {
-    if (widget.running case final running?)
+  Map<String, String> _readSaved() {
+    final running = widget.running;
+    if (running == null) return {};
+    return {
       for (final setting in _items)
         setting.key: running.setting(setting.key),
-  };
+    };
+  }
 
   Map<String, String> _defaultValues(Map<String, String> saved) => {
     for (final setting in _items)
