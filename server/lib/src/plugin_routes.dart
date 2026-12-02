@@ -24,6 +24,7 @@ import 'package:shelf_router/shelf_router.dart';
 
 import '../plugin/installer.dart';
 import '../plugin/locale.dart';
+import '../plugin/manifest.dart';
 import '../plugin/plugin_source.dart';
 import 'package:ypm_core/ypm_core.dart' show AudioStream, Op, SourceError;
 import 'api.dart';
@@ -85,12 +86,11 @@ class PluginRoutes {
     }
     final session = _signInSessions[plugin.manifest.id];
     if (session == null) return null;
-    session
-      ..prompt = {
-        'qr': '${args['qr'] ?? ''}',
-        'text': '${args['text'] ?? ''}',
-      }
-      ..revision++;
+    session.prompt = {
+      'qr': '${args['qr'] ?? ''}',
+      'text': '${args['text'] ?? ''}',
+    };
+    session.revision++;
     return null;
   }
 
@@ -810,11 +810,6 @@ class PluginRoutes {
     'published': pkg.published?.toIso8601String() ?? '',
   };
 
-  static Map<String, Object?> _manifestRaw(String dir) {
-    final j = jsonDecode(File(p.join(dir, 'plugin.json')).readAsStringSync());
-    return j is Map ? j.cast<String, Object?>() : const {};
-  }
-
   /// [path] if it is inside `plugins/` (and, with [stagingOnly], is a staging
   /// directory); null otherwise. Everything that takes a path from the browser
   /// goes through this.
@@ -833,11 +828,6 @@ class PluginRoutes {
       return null;
     }
   }
-
-  static Set<String> _strings(Object? v) => {
-    for (final x in (v is List ? v : const []))
-      if (x is String && x.isNotEmpty) x,
-  };
 
   static String _iconType(String path) => switch (p.extension(path).toLowerCase()) {
     '.png' => 'image/png',
