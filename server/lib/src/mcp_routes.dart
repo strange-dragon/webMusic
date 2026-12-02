@@ -613,9 +613,7 @@ class McpRoutes {
     }
     final controller = StreamController<List<int>>();
     session.streams.add(controller);
-    final replay = lastEventId == null
-        ? const <String>[]
-        : session.eventsAfter(lastEventId);
+    final replay = session.eventsAfter(lastEventId ?? 0);
     if (replay.isEmpty) {
       controller.add(utf8.encode(': connected\n\n'));
     } else {

@@ -337,21 +337,21 @@ void main() {
       }),
     );
 
-    Future<String> reconnect(String lastId) async {
+    Future<String> reconnect([String? lastId]) async {
       final request = http.Request('GET', base.resolve('/mcp'))
         ..headers.addAll({
           'authorization': 'Bearer $token',
           'mcp-session-id': sid,
           'mcp-protocol-version': '2025-03-26',
           'accept': 'text/event-stream',
-          'last-event-id': lastId,
+          if (lastId != null) 'last-event-id': lastId,
         });
       final response = await client.send(request);
       expect(response.statusCode, 200);
       return utf8.decode(await response.stream.first);
     }
 
-    final first = await reconnect('0');
+    final first = await reconnect();
     expect(first, contains('id: 1'));
     expect(first, contains('notifications/tools/list_changed'));
     await client.post(
