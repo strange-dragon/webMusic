@@ -31,6 +31,7 @@ RUN apt-get update \
     && multiarch="$(gcc -print-multiarch)" \
     && mkdir -p "/runtime/usr/lib/${multiarch}" /runtime/etc \
     && cp -a /usr/lib/"${multiarch}"/libsqlite3.so.0* "/runtime/usr/lib/${multiarch}/" \
+    && ln -s libsqlite3.so.0 "/runtime/usr/lib/${multiarch}/libsqlite3.so" \
     && printf '%s\n' 'ypm:x:10001:10001:webMusic:/data:/usr/sbin/nologin' > /runtime/etc/passwd \
     && printf '%s\n' 'ypm:x:10001:' > /runtime/etc/group
 
