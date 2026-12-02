@@ -75,6 +75,10 @@ class _DemoSource extends Source {
         );
 
   @override
+  Future<AudioStream> stream(String id, {String quality = 'high'}) async =>
+      AudioStream(url: 'https://example.com/$id.mp3', type: 'mp3');
+
+  @override
   Future<m.ArtistPage> artist(String id) async => m.ArtistPage(
     artist: m.Artist(
       id: id,
