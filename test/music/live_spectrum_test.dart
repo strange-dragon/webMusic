@@ -23,14 +23,18 @@ void main() {
     spectrum.playing = true;
     spectrum.push(const [1, 0.8, 0.6, 0.4, 0.2, 0.1]);
 
-    final first = spectrum.targets(Duration.zero)!;
+    final first = List<double>.of(spectrum.targets(Duration.zero)!);
     expect(first, hasLength(6));
     expect(first[0], closeTo(0.45, 1e-9));
     expect(first[5], closeTo(0.045, 1e-9));
 
     // No new analyser frame: the previous levels decay instead of sticking.
-    final second = spectrum.targets(const Duration(milliseconds: 16))!;
-    final third = spectrum.targets(const Duration(milliseconds: 32))!;
+    final second = List<double>.of(
+      spectrum.targets(const Duration(milliseconds: 16))!,
+    );
+    final third = List<double>.of(
+      spectrum.targets(const Duration(milliseconds: 32))!,
+    );
     expect(second[0], greaterThan(first[0]));
     expect(third[0], lessThan(second[0]));
     expect(third[5], lessThan(second[5]));
