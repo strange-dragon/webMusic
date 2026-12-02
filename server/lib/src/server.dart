@@ -17,6 +17,7 @@ import 'favorites_routes.dart';
 import 'library_routes.dart';
 import 'media.dart';
 import 'plugin_routes.dart';
+import 'mcp_routes.dart';
 import 'web_static.dart';
 import '../library/local_source.dart';
 
@@ -104,6 +105,7 @@ class YpmServer {
       libraryStats: library.stats,
     ).install(router, api);
     plugins.install(router, api);
+    McpRoutes(db, publicUrl: config.publicUrl).install(router, api);
     FavoriteRoutes(db: db).install(router, api);
 
     // Create the admin account before the socket opens, so the first request

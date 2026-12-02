@@ -175,7 +175,7 @@ class _AppState extends State<_App> {
     pip.attach(state);
     _lifecycle = AppLifecycleListener(onResume: state.onAppResume);
     state.initLocalLibrary();
-    state.loadPlugins();
+    state.loadPlugins().then((_) => state.startMcpIfEnabled());
     _sessionWatch = Api.instance.authChanges.listen((ok) {
       if (!ok && mounted) widget.onSignedOut();
     });

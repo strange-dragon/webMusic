@@ -4130,14 +4130,18 @@ class AppState extends ChangeNotifier {
 
   Future<void> startMcpIfEnabled() async {
     if (mcpConfig.enabled) {
-      await mcp.applyConfig(mcpConfig);
+      await updateMcpConfig(mcpConfig);
     }
   }
 
   Future<void> updateMcpConfig(McpConfig next) async {
-    final normalized = (next.requireAuth && next.token.isEmpty)
-        ? next.copyWith(token: McpConfig.generateToken())
-        : next;
+    // A NAS endpoint is reachable beyond localhost and must always be bound
+    // to one account. Unlike the desktop build, disabling Bearer auth here
+    // would make it impossible to select a user safely.
+    final normalized = next.copyWith(
+      requireAuth: true,
+      token: next.token.isEmpty ? McpConfig.generateToken() : next.token,
+    );
     mcpConfig = normalized;
     _savePrefs({'mcp': normalized.toJson()});
     await mcp.applyConfig(normalized);

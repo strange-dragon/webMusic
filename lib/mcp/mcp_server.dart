@@ -1,59 +1,233 @@
-// MCP server, browser side.
-//
-// The desktop build ran the MCP endpoint inside the app on 127.0.0.1. In the web
-// fork the endpoint belongs to the server process (it owns the library, the
-// plugins and the playback state), so all this class does is forward the config
-// the settings page edits. The UI keeps the same object and fields, including
-// the status line, which the server reports.
+// MCP browser bridge. The NAS server owns HTTP transport and authentication;
+// this side executes upstream tool handlers against the signed-in AppState.
+import 'dart:async';
+import 'dart:math';
 
+import 'package:ypm_core/ypm_core.dart' show McpConfig;
+import '../analytics.dart';
 import '../backend/api.dart';
-import 'config.dart';
+import '../state.dart';
+import 'json_rpc.dart';
+import 'resources.dart';
+import 'tool_registry.dart';
+import 'tools_core.dart';
+import 'tools_source.dart';
 
-/// Applies MCP settings on the server and exposes its status.
 class McpServer {
-  McpServer(this.app, {this.onStatusChanged});
+  McpServer(this.app, {this.onStatusChanged})
+    : registry = McpToolRegistry([...buildCoreTools(), ...buildLazyTools()]);
 
-  /// The AppState that owns the config; kept for call-site compatibility.
   final Object app;
-
-  /// Called when the status line should refresh.
   final void Function()? onStatusChanged;
-
-  /// Last status reported by the server: '' | 'running' | 'error: …'.
+  final McpToolRegistry registry;
+  Timer? _pollTimer;
+  bool _polling = false;
+  bool _disposed = false;
+  final String _bridgeId = List.generate(
+    24,
+    (_) => Random.secure().nextInt(256).toRadixString(16).padLeft(2, '0'),
+  ).join();
+  final Map<String, McpSession> _sessions = {};
   String status = '';
-
-  /// Whether the server currently has the endpoint up.
-  bool get running => status == 'running';
-
-  /// Sessions served since the server started.
-  int sessionCount = 0;
-
-  /// How many tools the endpoint exposes, for the lazy-mode hint.
-  ({int core, int lazy, int total}) get toolCounts =>
-      (core: 0, lazy: 0, total: _tools);
-  int _tools = 0;
-
-  /// Stops the endpoint (no-op here: the server owns the lifecycle).
-  void stop({bool notify = true}) {
-    status = '';
-    if (notify) onStatusChanged?.call();
-  }
   String? error;
   String endpoint = '';
+  int sessionCount = 0;
 
-  /// Pushes [config] to the server and refreshes the status.
+  bool get running => status == 'running';
+
+  ({int core, int lazy, int total}) get toolCounts =>
+      registry.counts(app as AppState, McpConfig.fromJson(_lastConfig));
+
+  Map<String, Object?> _lastConfig = const {};
+
   Future<void> applyConfig(McpConfig config) async {
+    _lastConfig = config.toJson();
+    _disposed = false;
     try {
       final j = await Api.instance.postJson('/api/mcp/config', config.toJson());
       status = '${j['status'] ?? ''}';
       error = j['error'] is String ? j['error'] as String : null;
       endpoint = '${j['endpoint'] ?? ''}';
-      _tools = (j['tools'] as num?)?.toInt() ?? 0;
       sessionCount = (j['sessions'] as num?)?.toInt() ?? 0;
+      if (config.enabled && error == null) {
+        _startPolling();
+      } else {
+        _stopPolling();
+        _sessions.clear();
+      }
     } catch (e) {
       status = 'error';
       error = '$e';
+      _stopPolling();
     }
     onStatusChanged?.call();
+  }
+
+  void _startPolling() {
+    _pollTimer?.cancel();
+    _pollTimer = Timer.periodic(
+      const Duration(milliseconds: 450),
+      (_) => _poll(),
+    );
+    _poll();
+  }
+
+  void _stopPolling() {
+    _pollTimer?.cancel();
+    _pollTimer = null;
+  }
+
+  Future<void> _poll() async {
+    if (_disposed || _polling || !Api.instance.signedIn) return;
+    _polling = true;
+    try {
+      final response = await Api.instance.getJson(
+        '/api/mcp/bridge/poll',
+        query: {'bridgeId': _bridgeId},
+      );
+      final nextSessionCount = (response['sessions'] as num?)?.toInt() ?? sessionCount;
+      if (nextSessionCount != sessionCount) {
+        sessionCount = nextSessionCount;
+        onStatusChanged?.call();
+      }
+      _sessions.removeWhere(
+        (_, session) => DateTime.now().difference(session.lastSeen) > const Duration(minutes: 30),
+      );
+      if (response['owner'] == false) return;
+      final raw = response['request'];
+      if (raw is Map) {
+        final request = raw.cast<String, Object?>();
+        final id = request['id'];
+        if (id is String) {
+          final result = await _dispatchBridge(request);
+          await Api.instance.postJson('/api/mcp/bridge/answer', {
+            'id': id,
+            'response': result,
+          });
+        }
+      }
+    } catch (e) {
+      if (e is ApiException && e.unauthorized) _stopPolling();
+    } finally {
+      _polling = false;
+    }
+  }
+
+  Future<Map<String, Object?>> _dispatchBridge(
+    Map<String, Object?> bridge,
+  ) async {
+    final message = bridge['message'];
+    final sid = bridge['sessionId'];
+    final rawConfig = bridge['config'];
+    if (message is! Map || sid is! String || rawConfig is! Map) {
+      return _errorResponse(
+        null,
+        JsonRpcCode.invalidRequest,
+        'Invalid browser bridge payload',
+      );
+    }
+    final msg = message.cast<String, Object?>();
+    final id = msg['id'];
+    final method = msg['method'];
+    final params = msg['params'] is Map
+        ? (msg['params'] as Map).cast<String, Object?>()
+        : <String, Object?>{};
+    if (method is! String || method.isEmpty) {
+      return _errorResponse(id, JsonRpcCode.invalidRequest, 'Missing method');
+    }
+    final session = _sessions.putIfAbsent(
+      sid,
+      () => McpSession(
+        sid,
+        onNotification: (method, [params]) {
+          unawaited(
+            Api.instance
+                .postJson('/api/mcp/bridge/notify', {
+                  'sessionId': sid,
+                  'method': method,
+                  'params': params ?? const <String, Object?>{},
+                })
+                .then<void>((_) {}, onError: (Object _) {}),
+          );
+        },
+      ),
+    );
+    session.lastSeen = DateTime.now();
+    final config = McpConfig.fromJson(rawConfig);
+    try {
+      final Object result = switch (method) {
+        'ping' => const <String, Object?>{},
+        'tools/list' => {
+          'tools': registry.listTools(app as AppState, config, session),
+        },
+        'tools/call' => await _onToolsCall(params, session, config),
+        'resources/list' => {'resources': mcpResourceDescriptors},
+        'resources/read' => _onResourcesRead(params),
+        _ => throw JsonRpcException(
+          JsonRpcCode.methodNotFound,
+          'Method not found: $method',
+        ),
+      };
+      return jsonRpcResult(id, result);
+    } on JsonRpcException catch (e) {
+      return _errorResponse(id, e.code, e.message, e.data);
+    } catch (e) {
+      return _errorResponse(id, JsonRpcCode.internalError, '$e');
+    }
+  }
+
+  Future<Map<String, Object?>> _onToolsCall(
+    Map<String, Object?> params,
+    McpSession session,
+    McpConfig config,
+  ) async {
+    final name = params['name'];
+    if (name is! String || name.isEmpty) {
+      throw const JsonRpcException(
+        JsonRpcCode.invalidParams,
+        'Missing tool "name".',
+      );
+    }
+    final args = params['arguments'] is Map
+        ? (params['arguments'] as Map).cast<String, Object?>()
+        : <String, Object?>{};
+    final result = await registry.callTool(
+      name,
+      args,
+      app as AppState,
+      config,
+      session,
+    );
+    Analytics.instance.event('mcp_tool_call', {
+      'tool_name': name,
+      'success': '${result['isError'] != true}',
+    });
+    return result;
+  }
+
+  Map<String, Object?> _onResourcesRead(Map<String, Object?> params) {
+    final uri = params['uri'];
+    if (uri is! String || uri.isEmpty) {
+      throw const JsonRpcException(
+        JsonRpcCode.invalidParams,
+        'Missing resource "uri".',
+      );
+    }
+    return readMcpResource(uri, app as AppState);
+  }
+
+  Map<String, Object?> _errorResponse(
+    Object? id,
+    int code,
+    String message, [
+    Object? data,
+  ]) => jsonRpcError(id, code, message, data);
+
+  void stop({bool notify = true}) {
+    _disposed = true;
+    _stopPolling();
+    _sessions.clear();
+    status = '';
+    if (notify) onStatusChanged?.call();
   }
 }

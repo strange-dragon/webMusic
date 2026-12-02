@@ -107,7 +107,7 @@ See the [plugin development guide](docs/plugins.md) for the full API.
 
 ## Current limitations
 
-The browser / NAS branch has not ported the original desktop MCP server yet. The UI does not expose a non-functional MCP toggle. Use the original desktop client for MCP until the NAS-side implementation is completed.
+The NAS edition includes an authenticated MCP Streamable HTTP endpoint. See [MCP setup and limitations](docs/mcp.zh-CN.md) for connection details; the signed-in browser must remain online to execute playback and music-source tools.
 
 
 ## Building and deploying

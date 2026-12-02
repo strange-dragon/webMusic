@@ -13,7 +13,8 @@ import 'dart:io';
 Future<void> main(List<String> args) async {
   var port = int.tryParse(Platform.environment['YPM_MCP_PORT'] ?? '') ?? 18888;
   var token = Platform.environment['YPM_MCP_TOKEN'] ?? '';
-  var autoLaunch = true;
+  var autoLaunch = false;
+  var endpointArg = Platform.environment['YPM_MCP_URL'] ?? '';
 
   for (var i = 0; i < args.length; i++) {
     switch (args[i]) {
@@ -21,6 +22,8 @@ Future<void> main(List<String> args) async {
         if (i + 1 < args.length) {
           port = int.tryParse(args[++i]) ?? port;
         }
+      case '--url':
+        if (i + 1 < args.length) endpointArg = args[++i];
       case '--token':
         if (i + 1 < args.length) token = args[++i];
       case '--no-auto-launch':
@@ -29,8 +32,10 @@ Future<void> main(List<String> args) async {
   }
 
   final client = HttpClient()..connectionTimeout = const Duration(seconds: 5);
-  final endpoint = Uri.parse('http://127.0.0.1:$port/mcp');
-  final healthUrl = Uri.parse('http://127.0.0.1:$port/health');
+  final endpoint = endpointArg.isNotEmpty
+      ? Uri.parse(endpointArg)
+      : Uri.parse('http://127.0.0.1:$port/mcp');
+  final healthUrl = endpoint.replace(path: '/health', query: null, fragment: null);
   String? sessionId;
   var ensured = false;
 
@@ -147,7 +152,7 @@ Future<void> main(List<String> args) async {
               'code': -32001,
               'message':
                   'Cannot connect to YesPlayMusic MCP Server on 127.0.0.1:$port ($e). '
-                  'Make sure YesPlayMusic is running and MCP Server is enabled in Settings.',
+                  'Check the NAS endpoint and ensure MCP is enabled in webMusic Settings.',
             },
           }),
         );
