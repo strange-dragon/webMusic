@@ -87,8 +87,8 @@ class PluginRoutes {
     final session = _signInSessions[plugin.manifest.id];
     if (session == null) return null;
     session.prompt = {
-      'qr': '${args['qr'] ?? ''}',
-      'text': '${args['text'] ?? ''}',
+      'qr': args['qr']?.toString() ?? '',
+      'text': args['text']?.toString() ?? '',
     };
     session.revision++;
     return null;
