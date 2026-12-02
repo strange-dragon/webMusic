@@ -1,7 +1,7 @@
 name: yesplaymusic
 description: "webMusic — a browser and NAS adaptation based on YesPlayMusic."
 publish_to: 'none'
-version: 3.0.0+1
+version: 3.1.1+1
 
 environment:
   sdk: ^3.14.0

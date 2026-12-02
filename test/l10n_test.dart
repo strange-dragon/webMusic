@@ -4,8 +4,8 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:yesplaymusic/l10n/l10n.dart';
 
 void main() {
-  test('所有 9 种语言均可正常加载且关键文案非空', () {
-    expect(AppLocalizations.supportedLocales.length, 9);
+  test('所有 17 种语言均可正常加载且关键文案非空', () {
+    expect(AppLocalizations.supportedLocales.length, 17);
     for (final loc in AppLocalizations.supportedLocales) {
       final l = lookupAppLocalizations(loc);
       expect(l.navHome, isNotEmpty);
@@ -56,7 +56,7 @@ void main() {
     // Unknown languages fall back to English
     expect(
       resolveAppLocale([const Locale('it', 'IT')], supported),
-      const Locale('en'),
+      const Locale('it'),
     );
   });
 
@@ -93,6 +93,8 @@ void main() {
     );
     expect(bcp47Of(const Locale('zh')), 'zh-CN');
     expect(bcp47Of(const Locale('ja')), 'ja');
+    expect(AppLanguage.byCode('id').bcp47, 'id');
+    expect(AppLanguage.byCode('pt').locale, const Locale('pt'));
   });
 
   // The plugin isolate picks strings by BCP-47 tag: Traditional Chinese, unknown languages fall back to English.

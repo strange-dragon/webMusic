@@ -1,0 +1,1780 @@
+{
+  "@@locale": "vi",
+  "navHome": "Trang chủ",
+  "navDiscover": "Khám phá",
+  "navLibrary": "Thư viện",
+  "navSearch": "Tìm kiếm",
+  "navSearchPage": "Tìm kiếm",
+  "navSettings": "Cài đặt",
+  "navProfile": "Hồ sơ",
+  "actionPlay": "Phát",
+  "actionPause": "Tạm dừng",
+  "actionPlayAll": "Phát tất cả",
+  "actionShuffle": "Phát ngẫu nhiên",
+  "actionNext": "Bài tiếp",
+  "actionPrev": "Bài trước",
+  "actionLike": "Thích",
+  "actionUnlike": "Bỏ thích",
+  "actionSaveAlbum": "Lưu album",
+  "actionSavePlaylist": "Lưu danh sách phát",
+  "@actionSavePlaylist": {
+    "description": "Button and menu item to save a playlist to library"
+  },
+  "actionUnsave": "Xóa khỏi thư viện",
+  "actionFollow": "Theo dõi",
+  "actionFollowing": "Đang theo dõi",
+  "actionMore": "Thêm",
+  "actionBack": "Quay lại",
+  "actionClose": "Đóng",
+  "windowMinimize": "Thu nhỏ",
+  "@windowMinimize": {
+    "description": "Windows title bar button"
+  },
+  "windowMaximize": "Phóng to",
+  "@windowMaximize": {
+    "description": "Windows title bar button"
+  },
+  "windowRestore": "Khôi phục kích thước",
+  "@windowRestore": {
+    "description": "Windows title bar button, shown instead of Maximize when the window is maximized"
+  },
+  "actionCancel": "Hủy",
+  "actionConfirm": "OK",
+  "actionClear": "Xóa",
+  "actionClearShort": "Xóa",
+  "actionRetry": "Thử lại",
+  "actionOpen": "Mở",
+  "actionSave": "Lưu",
+  "actionSaving": "Đang lưu…",
+  "actionDone": "Xong",
+  "actionApply": "Áp dụng",
+  "actionCopy": "Sao chép",
+  "actionReset": "Đặt lại",
+  "actionAdd": "Thêm",
+  "actionSelect": "Chọn",
+  "actionAll": "Tất cả",
+  "actionCollapse": "Thu gọn",
+  "actionExpandAllCategories": "Tất cả danh mục",
+  "actionPrevPage": "Trang trước",
+  "actionNextPage": "Trang sau",
+  "actionViewFullText": "Xem thêm",
+  "actionShow": "Hiện",
+  "actionHide": "Ẩn",
+  "actionReload": "Tải lại",
+  "actionInstall": "Cài đặt",
+  "actionUpdate": "Cập nhật",
+  "actionUninstall": "Gỡ cài đặt",
+  "actionEnable": "Bật",
+  "actionSignIn": "Đăng nhập",
+  "actionSignOut": "Đăng xuất",
+  "actionManageSources": "Quản lý nguồn nhạc",
+  "actionManagePlugins": "Quản lý plugin",
+  "actionGoSearch": "Đi tới Tìm kiếm",
+  "actionLoadMore": "Tải thêm",
+  "stateLoading": "Đang tải…",
+  "stateLoadingShort": "Đang tải…",
+  "stateLoadFailed": "Tải thất bại",
+  "stateCouldNotLoad": "Không thể tải",
+  "stateSigningIn": "Đang đăng nhập…",
+  "stateSigningInShort": "Đăng nhập…",
+  "stateSignedIn": "Đã đăng nhập",
+  "stateNotSignedIn": "Chưa đăng nhập",
+  "stateNone": "Không có",
+  "statePleaseSelect": "Chọn",
+  "stateCopied": "Đã sao chép",
+  "stateSaved": "Đã lưu",
+  "stateSaveFailed": "Lưu thất bại: {error}",
+  "@stateSaveFailed": {
+    "placeholders": {
+      "error": {
+        "type": "String"
+      }
+    }
+  },
+  "miniShuffleOn": "Phát ngẫu nhiên: Bật",
+  "miniRepeatOn": "Lặp lại tất cả",
+  "miniRepeatOne": "Lặp lại một bài",
+  "@miniRepeatOne": {
+    "description": "Tooltip for repeat-one playback mode"
+  },
+  "miniRepeatOff": "Không lặp lại",
+  "miniPip": "Mini player window",
+  "@miniPip": {
+    "description": "Tooltip of the player bar button that pops the player into a small always-on-top window"
+  },
+  "miniPipClose": "Close the mini player window",
+  "@miniPipClose": {
+    "description": "Tooltip of the same button while the small window is open"
+  },
+  "miniQueue": "Danh sách chờ",
+  "miniOpenNowPlaying": "Mở Đang phát",
+  "miniMute": "Tắt tiếng",
+  "npTitle": "Đang phát",
+  "npComments": "Bình luận",
+  "npSimilar": "Tương tự",
+  "npSimilarTo": "Tương tự {title}",
+  "@npSimilarTo": {
+    "placeholders": {
+      "title": {
+        "type": "String"
+      }
+    }
+  },
+  "npNoSimilar": "Không tìm thấy bài hát tương tự",
+  "npUpNext": "Tiếp theo",
+  "npQueueEmpty": "Không còn bài hát nào trong hàng đợi",
+  "npFromPrefix": "Từ ",
+  "npViewAlbum": "Xem album",
+  "npViewArtist": "Xem nghệ sĩ",
+  "menuPlayNext": "Phát tiếp theo",
+  "menuAddedNext": "Sẽ phát tiếp theo",
+  "menuAddToQueue": "Thêm vào danh sách chờ",
+  "menuAddedToQueue": "Đã thêm vào danh sách chờ",
+  "menuAddToPlaylist": "Thêm vào danh sách phát",
+  "menuCreatePlaylist": "Danh sách phát mới",
+  "menuPlaylistNamePlaceholder": "Tên danh sách phát",
+  "menuCreateAndAdd": "Tạo và thêm",
+  "menuPlaySimilar": "Phát nhạc tương tự",
+  "menuDislike": "Không thích",
+  "menuRemoveFromPlaylist": "Xóa khỏi danh sách phát",
+  "shortcutGroupPlayback": "Phát nhạc",
+  "shortcutGroupUi": "Giao diện",
+  "shortcutGroupMediaKeys": "Phím đa phương tiện",
+  "shortcutPlayPause": "Phát / Tạm dừng",
+  "shortcutSpaceKey": "Phím cách",
+  "shortcutSeekForward": "Tua tới 5 giây",
+  "shortcutSeekBackward": "Tua lùi 5 giây",
+  "shortcutVolumeUp": "Tăng âm lượng",
+  "shortcutVolumeDown": "Giảm âm lượng",
+  "shortcutMute": "Tắt tiếng",
+  "shortcutRepeat": "Chế độ lặp lại",
+  "shortcutLikeCurrent": "Thích / Bỏ thích bài hiện tại",
+  "shortcutDismissOverlay": "Đóng Đang phát / Hộp thoại",
+  "shortcutBack": "Quay lại",
+  "shortcutForward": "Tiến tới",
+  "shortcutSwitchTab": "Chuyển tab thanh bên",
+  "shortcutKeyRangeTo": "đến",
+  "shortcutMediaKeysLabel": "Phím đa phương tiện bàn phím và nút tai nghe",
+  "shortcutTypingHintMac": "Khi đang nhập văn bản, chỉ ⌘F và Esc có hiệu lực",
+  "shortcutTypingHintOther": "Khi đang nhập văn bản, chỉ Ctrl+F và Esc có hiệu lực",
+  "menuBarSettings": "Cài đặt…",
+  "menuBarView": "Hiển thị",
+  "menuBarWindow": "Cửa sổ",
+  "swatchLilac": "Tử đinh hương",
+  "swatchSky": "Xanh trời",
+  "swatchMint": "Bạc hà",
+  "swatchSun": "Ánh nắng",
+  "swatchRose": "Hoa hồng",
+  "swatchFlame": "Ngọn lửa",
+  "settingsGeneral": "Chung",
+  "settingsShortcuts": "Phím tắt",
+  "settingsPlugins": "Plugin",
+  "settingsAbout": "Giới thiệu",
+  "settingsAppearance": "Giao diện",
+  "settingsLyrics": "Lời bài hát",
+  "settingsPlayback": "Phát nhạc",
+  "settingsStorage": "Lưu trữ",
+  "settingsAccentColor": "Màu chủ đạo",
+  "settingsLanguage": "Ngôn ngữ",
+  "settingsLibraryDefaultPage": "Trang mặc định của Thư viện",
+  "@settingsLibraryDefaultPage": {
+    "description": "Settings label: default tab opened when entering the Library page"
+  },
+  "langSystem": "Theo hệ thống",
+  "settingsMiniLyric": "Luôn hiện lời bài hát trên trình phát thu gọn",
+  "@settingsMiniLyric": {
+    "description": "Settings toggle: on, the mini player always shows the current lyric; off, only while hovering its progress bar"
+  },
+  "settingsKeepRunning": "Tiếp tục chạy nền khi đóng cửa sổ",
+  "@settingsKeepRunning": {
+    "description": "Settings toggle: closing the window hides it and the app keeps running (macOS: reopen from the Dock; Windows: from the tray icon; Linux: the window is minimized)"
+  },
+  "settingsTrackChangeNotification": "Thông báo khi chuyển bài",
+  "@settingsTrackChangeNotification": {
+    "description": "Settings toggle: show a system notification when playback switches to a new track"
+  },
+  "trayShowWindow": "Hiện cửa sổ",
+  "@trayShowWindow": {
+    "description": "Windows tray icon menu item that brings the hidden window back"
+  },
+  "trayQuit": "Thoát",
+  "@trayQuit": {
+    "description": "Windows tray icon menu item that quits the app"
+  },
+  "settingsDynamicIsland": "Dynamic Island",
+  "settingsDynamicIslandHint": "Hiển thị bài đang phát quanh phần tai thỏ trên cùng; di chuột vào để mở điều khiển",
+  "aboutDownloadVersion": "Tải {version}",
+  "@aboutDownloadVersion": {
+    "placeholders": {
+      "version": {
+        "type": "String"
+      }
+    }
+  },
+  "aboutChecking": "Đang kiểm tra…",
+  "aboutCheckUpdate": "Kiểm tra cập nhật",
+  "aboutVersionPort": "Version {version} (web/NAS port)",
+  "@aboutVersionPort": {
+    "placeholders": {
+      "version": {
+        "type": "String"
+      }
+    }
+  },
+  "aboutSourcePort": "Source code (web port) · based on upstream YesPlayMusic",
+  "aboutAutoCheck": "Tự động kiểm tra cập nhật",
+  "aboutAnalytics": "Gửi thống kê sử dụng ẩn danh",
+  "aboutSourceAndFeedback": "Mã nguồn & Phản hồi",
+  "aboutVersion": "Phiên bản {version}",
+  "@aboutVersion": {
+    "placeholders": {
+      "version": {
+        "type": "String"
+      }
+    }
+  },
+  "aboutLogs": "Tệp nhật ký",
+  "aboutLogsHint": "Đính kèm khi báo lỗi",
+  "aboutOpenFolder": "Mở thư mục",
+  "aboutOpen": "Mở",
+  "updaterNewVersion": "Đã có phiên bản mới {version}",
+  "@updaterNewVersion": {
+    "placeholders": {
+      "version": {
+        "type": "String"
+      }
+    }
+  },
+  "updaterUpToDate": "Bạn đang dùng phiên bản mới nhất",
+  "updaterCheckFailed": "Kiểm tra cập nhật thất bại",
+  "storageClearTitle": "Xóa {size} bộ nhớ đệm?",
+  "@storageClearTitle": {
+    "placeholders": {
+      "size": {
+        "type": "String"
+      }
+    }
+  },
+  "storageClearMessage": "Bộ nhớ đệm API, âm thanh và hình ảnh sẽ bị xóa\nvà được tải lại khi cần.",
+  "storageCleared": "Đã xóa {size} bộ nhớ đệm",
+  "@storageCleared": {
+    "placeholders": {
+      "size": {
+        "type": "String"
+      }
+    }
+  },
+  "storageDiskTotal": "/ {total} total",
+  "@storageDiskTotal": {
+    "placeholders": {
+      "total": {
+        "type": "String"
+      }
+    }
+  },
+  "storageFree": "Free {free}",
+  "@storageFree": {
+    "placeholders": {
+      "free": {
+        "type": "String"
+      }
+    }
+  },
+  "storageOther": "Other {size}",
+  "@storageOther": {
+    "placeholders": {
+      "size": {
+        "type": "String"
+      }
+    }
+  },
+  "storageLibrary": "Library {count} tracks · {size}",
+  "@storageLibrary": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      },
+      "size": {
+        "type": "String"
+      }
+    }
+  },
+  "storageAudio": "Âm thanh {size}",
+  "@storageAudio": {
+    "placeholders": {
+      "size": {
+        "type": "String"
+      }
+    }
+  },
+  "storageImage": "Hình ảnh {size}",
+  "@storageImage": {
+    "placeholders": {
+      "size": {
+        "type": "String"
+      }
+    }
+  },
+  "storageClearing": "Đang xóa…",
+  "storageClearCache": "Xóa bộ nhớ đệm",
+  "sourceMusicSource": "Nguồn nhạc",
+  "sourceLocal": "Nhạc trên máy",
+  "sourceLocalDesc": "Phát tệp âm thanh lưu trên máy tính của bạn",
+  "sourceBuiltIn": "Tích hợp sẵn",
+  "sourceInUse": "Đang dùng",
+  "sourceScanning": "Đang quét…",
+  "sourceNoFolders": "Chưa thêm thư mục nào",
+  "sourceFolderAlbums": "{folders} thư mục, {albums} album",
+  "@sourceFolderAlbums": {
+    "placeholders": {
+      "folders": {
+        "type": "int"
+      },
+      "albums": {
+        "type": "int"
+      }
+    }
+  },
+  "sourceAddFolderEllipsis": "Thêm thư mục nhạc…",
+  "sourceAddFolder": "Thêm thư mục",
+  "sourceAddMusicFolder": "Thêm thư mục nhạc",
+  "sourceRescan": "Quét lại",
+  "sourceMusicFolders": "Thư mục nhạc",
+  "sourceNoFoldersAdded": "Chưa thêm thư mục nhạc nào",
+  "sourceOpenInFileManager": "Mở trong trình quản lý tệp",
+  "sourceShowInFileManager": "Hiện trong trình quản lý tệp",
+  "sourceStopScanningFolder": "Ngừng quét thư mục này",
+  "sourceSwitchedTo": "Đã chuyển sang \"{name}\"",
+  "@sourceSwitchedTo": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "sourceFolderAlreadyScanned": "Thư mục này đã nằm trong danh sách quét",
+  "sourceNoMusicFound": "Không tìm thấy nhạc",
+  "sourceScanningCount": "Đang quét… Đã đọc {count} bài",
+  "@sourceScanningCount": {
+    "description": "Scan progress: number of audio files read so far",
+    "placeholders": {
+      "count": {
+        "type": "int",
+        "format": "decimalPattern"
+      }
+    }
+  },
+  "sourceFoldersUnreadable": "Không thể đọc {count} thư mục, đã bỏ qua",
+  "@sourceFoldersUnreadable": {
+    "description": "Toast after a scan: music folders that failed or stopped responding were skipped",
+    "placeholders": {
+      "count": {
+        "type": "int",
+        "format": "decimalPattern"
+      }
+    }
+  },
+  "sourceFolderUnreadable": "Không thể đọc, đã bỏ qua",
+  "@sourceFolderUnreadable": {
+    "description": "Shown under a music folder the last scan skipped"
+  },
+  "sourceCancelScan": "Hủy quét",
+  "@sourceCancelScan": {
+    "description": "Button that stops a running local music scan"
+  },
+  "sourceNotFound": "Không tìm thấy nguồn nhạc này",
+  "pluginsLoadedToast": "Đã tải {count} plugin",
+  "@pluginsLoadedToast": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "pluginFind": "Tìm plugin",
+  "pluginInstallTitle": "Cài đặt plugin",
+  "pluginTabInstalled": "Đã cài",
+  "pluginTabOfficial": "Chính thức",
+  "pluginOpenDir": "Mở thư mục plugin",
+  "pluginThirdPartyHint": "Plugin bên thứ ba do tác giả tương ứng duy trì",
+  "pluginDevDocs": "Tài liệu phát triển plugin ›",
+  "pluginComingSoon": "Sắp ra mắt",
+  "pluginInstallFromLink": "Cài đặt từ liên kết",
+  "pluginInstallFromLinkHint": "Kho lưu trữ GitHub, Release hoặc .zip",
+  "pluginUninstallTitle": "Gỡ cài đặt \"{name}\"?",
+  "@pluginUninstallTitle": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "pluginUninstallMessage": "Cài đặt và trạng thái đăng nhập của plugin cũng sẽ bị xóa",
+  "pluginUninstalled": "Đã gỡ cài đặt \"{name}\"",
+  "@pluginUninstalled": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "pluginUpdateAvailable": "Có bản cập nhật: {version}",
+  "@pluginUpdateAvailable": {
+    "placeholders": {
+      "version": {
+        "type": "String"
+      }
+    }
+  },
+  "pluginNeedSetting": "Cần nhập {field}",
+  "@pluginNeedSetting": {
+    "placeholders": {
+      "field": {
+        "type": "String"
+      }
+    }
+  },
+  "pluginSignedInAs": "Đã đăng nhập với tên {name}",
+  "@pluginSignedInAs": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "pluginDisabledToast": "Đã tắt \"{name}\"",
+  "@pluginDisabledToast": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "pluginEnabledToast": "Đã bật \"{name}\"",
+  "@pluginEnabledToast": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "pluginHasUpdate": "Có bản cập nhật",
+  "pluginSignInAccount": "Đăng nhập",
+  "pluginSettingsEllipsis": "Cài đặt plugin…",
+  "pluginDisable": "Tắt plugin",
+  "pluginReload": "Tải lại plugin",
+  "pluginUninstallEllipsis": "Gỡ cài đặt plugin…",
+  "pluginDeleteEllipsis": "Xóa plugin…",
+  "pluginDisabledBadge": "Đã tắt",
+  "pluginNotLoadedBadge": "Chưa tải",
+  "pluginNotLoadedStatus": "Không tải được plugin",
+  "pluginEmptyTitle": "Chưa cài plugin nào",
+  "pluginEmptyHint": "Hỗ trợ liên kết GitHub",
+  "pluginSettingsTitle": "Cài đặt plugin",
+  "pluginTestConnection": "Kiểm tra kết nối",
+  "@pluginTestConnection": {
+    "description": "Button in plugin settings that tries the unsaved settings"
+  },
+  "pluginTesting": "Đang kiểm tra…",
+  "@pluginTesting": {
+    "description": "Shown on the Test Connection button while the test runs"
+  },
+  "pluginTestOk": "Đã kết nối",
+  "@pluginTestOk": {
+    "description": "Result of Test Connection when it succeeds without a message"
+  },
+  "pluginSectionAccount": "Tài khoản",
+  "pluginSectionCapabilities": "Tính năng",
+  "pluginSectionPermissions": "Quyền hạn",
+  "pluginDisabledHint": "Plugin đang tắt. Hãy bật để sử dụng",
+  "pluginUninstallBtn": "Gỡ cài đặt plugin",
+  "pluginSignInSyncHint": "Đăng nhập để đồng bộ yêu thích và danh sách phát",
+  "pluginGetIt": "Nhận ›",
+  "pluginUpdatedToast": "Đã cập nhật \"{name}\"",
+  "@pluginUpdatedToast": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "pluginInstalledToast": "Đã cài đặt \"{name}\"",
+  "@pluginInstalledToast": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "pluginInstallFailed": "Cài đặt thất bại: {error}",
+  "@pluginInstallFailed": {
+    "placeholders": {
+      "error": {
+        "type": "String"
+      }
+    }
+  },
+  "pluginInstallPrompt": "Dán địa chỉ kho lưu trữ GitHub\nhoặc liên kết tải plugin",
+  "pluginInstallPlaceholder": "github.com/tac-gia/kho-luu-tru",
+  "pluginInstallSupportHint": "Hỗ trợ kho GitHub, Release, plugin.json và liên kết .zip",
+  "pluginReading": "Đang đọc…",
+  "pluginNextStep": "Tiếp theo",
+  "pluginInstallFromLocal": "Cài từ thư mục cục bộ…",
+  "pluginPublishedAgo": ", phát hành {ago}",
+  "@pluginPublishedAgo": {
+    "placeholders": {
+      "ago": {
+        "type": "String"
+      }
+    }
+  },
+  "pluginLocalFolder": "Thư mục cục bộ",
+  "pluginLatestCode": "Mã nguồn mới nhất",
+  "pluginInstalledVersion": "Đã cài {version}",
+  "@pluginInstalledVersion": {
+    "placeholders": {
+      "version": {
+        "type": "String"
+      }
+    }
+  },
+  "pluginPermissionsNeeded": "Quyền cần thiết",
+  "pluginPermNoNetwork": "Không truy cập mạng",
+  "pluginPermNoNetworkDetail": "Không kết nối tới bất kỳ trang web nào",
+  "pluginPermAnyWebsite": "Bất kỳ trang web nào",
+  "pluginPermAnyWebsiteDetail": "Có thể kết nối tới bất kỳ trang web nào",
+  "pluginPermAnyWebsiteFull": "Có thể truy cập bất kỳ trang web nào",
+  "pluginPermNetwork": "Truy cập mạng",
+  "pluginPermSignInDetail": "Mở trang đăng nhập và đọc cookie sau khi đăng nhập",
+  "pluginPermProcess": "Chạy chương trình cục bộ",
+  "pluginPermProcessBadge": "Cần cấp phép riêng",
+  "pluginPermProcessDetail": "{programs}. Mặc định tắt; có thể bật trong cài đặt plugin",
+  "@pluginPermProcessDetail": {
+    "placeholders": {
+      "programs": {
+        "type": "String"
+      }
+    }
+  },
+  "pluginPermIpc": "Kết nối ứng dụng cục bộ",
+  "@pluginPermIpc": {
+    "description": "Install dialog permission row: the plugin connects to local apps over IPC"
+  },
+  "pluginPermIpcDetail": "Giao tiếp với ứng dụng khác trên máy này: {names}",
+  "@pluginPermIpcDetail": {
+    "description": "Install dialog permission detail; names are the IPC channel names the plugin may use",
+    "placeholders": {
+      "names": {
+        "type": "String"
+      }
+    }
+  },
+  "pluginPermStorage": "Lưu trữ cục bộ",
+  "pluginPermStorageDetail": "Lưu cài đặt, trạng thái đăng nhập và bộ nhớ đệm",
+  "pluginCapabilitiesProvided": "Tính năng cung cấp",
+  "pluginNavIconHint": "Mục có biểu tượng sẽ được thêm vào thanh bên",
+  "pluginTrustHint": "Chỉ cài đặt plugin từ nguồn bạn tin cậy",
+  "pluginInstalling": "Đang cài đặt…",
+  "pluginYourServer": "máy chủ bạn đã cấu hình",
+  "pluginCanAccessHosts": "Truy cập {hosts}",
+  "@pluginCanAccessHosts": {
+    "placeholders": {
+      "hosts": {
+        "type": "String"
+      }
+    }
+  },
+  "pluginCanAccessHostsMore": "Truy cập {hosts} và tổng cộng {count} địa chỉ",
+  "@pluginCanAccessHostsMore": {
+    "placeholders": {
+      "hosts": {
+        "type": "String"
+      },
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "pluginOnlyYourServer": "Chỉ truy cập máy chủ đã cấu hình trong cài đặt",
+  "pluginAndYourServer": "{hosts} và máy chủ đã cấu hình trong cài đặt",
+  "@pluginAndYourServer": {
+    "placeholders": {
+      "hosts": {
+        "type": "String"
+      }
+    }
+  },
+  "pluginAnyProgram": "Bất kỳ chương trình cục bộ nào",
+  "officialJellyfinDesc": "Kết nối tới máy chủ Jellyfin",
+  "officialPlexDesc": "Kết nối tới Plex Media Server",
+  "officialSubsonicDesc": "Kết nối tới Navidrome và các máy chủ Subsonic khác",
+  "officialEmbyDesc": "Kết nối tới máy chủ Emby",
+  "officialLastfmDesc": "Ghi nhận lịch sử nghe nhạc lên Last.fm",
+  "@officialLastfmDesc": {
+    "description": "Description of the official Last.fm plugin"
+  },
+  "officialListenbrainzDesc": "Scrobble lên ListenBrainz hoặc máy chủ tự lưu trữ",
+  "@officialListenbrainzDesc": {
+    "description": "Description of the official ListenBrainz plugin"
+  },
+  "officialDiscordDesc": "Hiển thị bài bạn đang nghe trên Discord",
+  "@officialDiscordDesc": {
+    "description": "Description of the official Discord plugin"
+  },
+  "officialWebdavDesc": "Phát nhạc từ máy chủ WebDAV như NAS, Nextcloud hoặc OpenList",
+  "@officialWebdavDesc": {
+    "description": "Description of the official WebDAV plugin"
+  },
+  "capSuggest": "Gợi ý tìm kiếm",
+  "capLyrics": "Lời bài hát",
+  "capPlaylist": "Danh sách phát",
+  "capEditPlaylist": "Sửa danh sách phát",
+  "capFavorites": "Yêu thích",
+  "capAlbum": "Album",
+  "capArtist": "Nghệ sĩ",
+  "capRadio": "Radio",
+  "capSimilar": "Tương tự",
+  "capHistory": "Lịch sử",
+  "capScrobble": "Scrobbling",
+  "@capScrobble": {
+    "description": "Plugin capability chip: reports listens to services like Last.fm"
+  },
+  "capPlaybackStatus": "Trạng thái phát",
+  "@capPlaybackStatus": {
+    "description": "Plugin capability chip: receives playback state (e.g. for Discord status)"
+  },
+  "capDislike": "Không thích",
+  "capTrackMenu": "Menu bài hát",
+  "mcpPortRangeError": "Số cổng phải nằm trong khoảng 1024 đến 65535",
+  "mcpPortUpdated": "Đã cập nhật cổng thành {port}",
+  "@mcpPortUpdated": {
+    "placeholders": {
+      "port": {
+        "type": "int"
+      }
+    }
+  },
+  "mcpCopiedLabel": "Đã sao chép {label}",
+  "@mcpCopiedLabel": {
+    "placeholders": {
+      "label": {
+        "type": "String"
+      }
+    }
+  },
+  "mcpRunning": "Đang chạy · {url}",
+  "@mcpRunning": {
+    "placeholders": {
+      "url": {
+        "type": "String"
+      }
+    }
+  },
+  "mcpStopped": "Đã dừng",
+  "mcpEnableLocal": "Bật máy chủ MCP cục bộ",
+  "mcpEnableHint": "Chỉ lắng nghe trên 127.0.0.1 để các ứng dụng AI bên ngoài điều khiển phát nhạc và tìm kiếm",
+  "mcpSessions": "{count} phiên",
+  "@mcpSessions": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "mcpListenPort": "Cổng lắng nghe",
+  "mcpPortHint": "Mặc định 18888 (Streamable HTTP)",
+  "mcpLazyMode": "Chế độ tải lười MCP",
+  "mcpLazyHintOn": "Ban đầu chỉ hiển thị {core} công cụ cốt lõi + {lazy} công cụ mở rộng theo nhu cầu",
+  "@mcpLazyHintOn": {
+    "placeholders": {
+      "core": {
+        "type": "int"
+      },
+      "lazy": {
+        "type": "int"
+      }
+    }
+  },
+  "mcpLazyHintOff": "Hiển thị toàn bộ {total} công cụ mà nguồn nhạc hiện tại hỗ trợ",
+  "@mcpLazyHintOff": {
+    "placeholders": {
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "mcpReadOnly": "Chế độ an toàn chỉ đọc",
+  "mcpReadOnlyHint": "Chặn các thao tác ghi như sửa danh sách phát, bình luận và thích",
+  "mcpAuthSection": "Xác thực",
+  "mcpRequireToken": "Yêu cầu Bearer Token",
+  "mcpRequireTokenHint": "Máy khách phải gửi tiêu đề Authorization: Bearer <token>",
+  "mcpHttpConfigTitle": "Cấu hình máy khách (Streamable HTTP)",
+  "mcpHttpConfigDesc": "Dành cho các ứng dụng HTTP MCP như Antigravity, Cursor và Claude:",
+  "mcpCopyHttpConfig": "Sao chép cấu hình HTTP",
+  "mcpHttpConfigLabel": "Cấu hình Streamable HTTP",
+  "mcpStdioConfigTitle": "Cấu hình cầu nối Stdio (Tự động đánh thức)",
+  "mcpStdioConfigDesc": "Dành cho máy khách chỉ hỗ trợ stdio; tự động khởi chạy nền nếu ứng dụng chưa mở:",
+  "mcpCopyStdioConfig": "Sao chép cấu hình Stdio",
+  "mcpStdioConfigLabel": "Cấu hình cầu nối Stdio",
+  "mcpPortStartFailed": "Không thể khởi động trên cổng {port}: {error}",
+  "@mcpPortStartFailed": {
+    "placeholders": {
+      "port": {
+        "type": "int"
+      },
+      "error": {
+        "type": "String"
+      }
+    }
+  },
+  "tabSongs": "Bài hát",
+  "tabAlbums": "Album",
+  "tabPlaylists": "Danh sách phát",
+  "tabArtists": "Nghệ sĩ",
+  "tabArtistSearch": "Nghệ sĩ",
+  "sortTitleAZ": "Tiêu đề A-Z",
+  "sortReleaseDate": "Ngày phát hành",
+  "sortDefault": "Mặc định",
+  "sortAlbumAZ": "Album A-Z",
+  "libraryEmptyTitle": "Thư viện của bạn đang trống",
+  "libraryAddSource": "Thêm nguồn nhạc",
+  "libraryNoAlbums": "Chưa có album nào",
+  "libraryNoSongs": "Chưa có bài hát nào",
+  "libraryLiked": "Liked Songs",
+  "libraryNoPlaylists": "Chưa có danh sách phát nào",
+  "libraryNoArtists": "Chưa có nghệ sĩ nào",
+  "libraryEarlier": "Trước đó",
+  "libraryCreatedByMe": "Do tôi tạo",
+  "libraryCollected": "Đã lưu",
+  "countTracks": "{count} bài",
+  "@countTracks": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "countSongs": "{count} bài hát",
+  "@countSongs": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "countAlbums": "{count} album",
+  "@countAlbums": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "countPlays": "{count} lượt nghe",
+  "@countPlays": {
+    "placeholders": {
+      "count": {
+        "type": "String"
+      }
+    }
+  },
+  "countComments": "{count} bình luận",
+  "@countComments": {
+    "placeholders": {
+      "count": {
+        "type": "String"
+      }
+    }
+  },
+  "durationHours": "{count} giờ",
+  "@durationHours": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "durationMinutes": "{count} phút",
+  "@durationMinutes": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "albumTracksDuration": "{tracks} bài · {minutes} phút",
+  "@albumTracksDuration": {
+    "placeholders": {
+      "tracks": {
+        "type": "int"
+      },
+      "minutes": {
+        "type": "int"
+      }
+    }
+  },
+  "albumNotFound": "Không tìm thấy album này",
+  "albumKindAlbum": "Album",
+  "albumKindSingle": "Đĩa đơn",
+  "albumKindCompilation": "Tuyển tập",
+  "albumTracksTitle": "Danh sách bài",
+  "albumReleasedIn": "Phát hành năm {year}",
+  "@albumReleasedIn": {
+    "placeholders": {
+      "year": {
+        "type": "int"
+      }
+    }
+  },
+  "albumReleasedOn": "Phát hành ngày {date}",
+  "@albumReleasedOn": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "artistFollowed": "Đã theo dõi {name}",
+  "@artistFollowed": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "artistUnfollowed": "Đã bỏ theo dõi",
+  "artistFollowFailed": "Không thể theo dõi, hãy thử lại sau",
+  "artistUnfollowFailed": "Không thể bỏ theo dõi, hãy thử lại sau",
+  "artistSimilar": "Nghệ sĩ tương tự",
+  "artistHotTracksOf": "Bài hát nổi bật của {name}",
+  "@artistHotTracksOf": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "artistLatestRelease": "Phát hành mới nhất",
+  "artistHotTracks": "Bài hát nổi bật",
+  "artistSinglesAndEps": "Đĩa đơn & EP",
+  "playlistSearchPlaceholder": "Tìm trong danh sách phát",
+  "playlistColTitle": "Tiêu đề",
+  "playlistColAlbum": "Album",
+  "playlistColAdded": "Ngày thêm",
+  "playlistEmpty": "Chưa có bài hát nào trong danh sách phát này",
+  "playlistNoMatch": "Không tìm thấy \"{query}\"",
+  "@playlistNoMatch": {
+    "placeholders": {
+      "query": {
+        "type": "String"
+      }
+    }
+  },
+  "playlistTagCount": "\"{tag}\" có {count} bài",
+  "@playlistTagCount": {
+    "placeholders": {
+      "tag": {
+        "type": "String"
+      },
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "searchPlaceholder": "Tìm bài hát, album, nghệ sĩ và danh sách phát",
+  "searchUnsupported": "Plugin này không hỗ trợ tìm kiếm.",
+  "searchRecent": "Tìm kiếm gần đây",
+  "searchRecentResults": "Kết quả gần đây",
+  "searchHot": "Thịnh hành",
+  "searchRemoveHistory": "Xóa khỏi lịch sử",
+  "searchNoSongs": "Không tìm thấy bài hát",
+  "searchNoAlbums": "Không tìm thấy album",
+  "searchNoArtists": "Không tìm thấy nghệ sĩ",
+  "searchNoPlaylists": "Không tìm thấy danh sách phát",
+  "searchNoResults": "Không có kết quả cho \"{query}\"",
+  "@searchNoResults": {
+    "placeholders": {
+      "query": {
+        "type": "String"
+      }
+    }
+  },
+  "searchViewAllSongs": "Xem tất cả {count} bài hát",
+  "@searchViewAllSongs": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "searchViewAllAlbums": "Xem tất cả {count} album",
+  "@searchViewAllAlbums": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "searchAllCount": "Tất cả ({count})",
+  "@searchAllCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "searchQueueName": "Tìm \"{query}\"",
+  "@searchQueueName": {
+    "placeholders": {
+      "query": {
+        "type": "String"
+      }
+    }
+  },
+  "searchMcpQueueName": "Tìm kiếm: {query}",
+  "@searchMcpQueueName": {
+    "placeholders": {
+      "query": {
+        "type": "String"
+      }
+    }
+  },
+  "commentSortHot": "Nổi bật",
+  "commentSortLatest": "Mới nhất",
+  "commentWrite": "Viết bình luận",
+  "commentEmpty": "Chưa có bình luận nào",
+  "commentLoadFailed": "Tải bình luận thất bại",
+  "commentLikeFailed": "Thích thất bại",
+  "commentAnonymous": "Ẩn danh",
+  "commentReply": "Trả lời",
+  "commentPosted": "Đã đăng bình luận",
+  "commentReplyPosted": "Đã đăng phản hồi",
+  "commentPostFailed": "Đăng thất bại",
+  "commentWriteTo": "Bình luận về",
+  "commentPosting": "Đang đăng…",
+  "commentPost": "Đăng",
+  "commentPlaceholder": "Viết bình luận…",
+  "commentReplyPlaceholder": "Trả lời {name}…",
+  "@commentReplyPlaceholder": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "profileLocalUnsupported": "Nhạc trên máy không có trang hồ sơ.",
+  "profileSourceUnsupported": "\"{name}\" không có trang hồ sơ.",
+  "@profileSourceUnsupported": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "profileSignInHint": "Đăng nhập \"{name}\" để xem hồ sơ của bạn.",
+  "@profileSignInHint": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "profileTopArtists": "Nghệ sĩ nghe nhiều nhất",
+  "profileMostPlayed": "Nghe nhiều nhất",
+  "profileMyPlaylists": "Danh sách phát của tôi",
+  "signOutConfirmTitle": "Đăng xuất khỏi \"{name}\"?",
+  "@signOutConfirmTitle": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "signOutConfirmMessage": "Thư viện, danh sách phát và gợi ý từ nguồn này sẽ bị ẩn\ncho đến khi bạn đăng nhập lại.",
+  "signInDialogTitle": "Đăng nhập {name}",
+  "@signInDialogTitle": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "signInQrFailed": "Tạo mã QR thất bại",
+  "remoteNeedSignIn": "Cần đăng nhập",
+  "remoteErrorKind": "Đã xảy ra lỗi ({kind})",
+  "@remoteErrorKind": {
+    "placeholders": {
+      "kind": {
+        "type": "String"
+      }
+    }
+  },
+  "remotePluginMissing": "Plugin {id} chưa được tải. Bạn có thể tải lại plugin trong Cài đặt.",
+  "@remotePluginMissing": {
+    "placeholders": {
+      "id": {
+        "type": "String"
+      }
+    }
+  },
+  "remoteSwitchToLocalHint": "Bạn có thể chuyển lại về Nhạc trên máy trong Cài đặt",
+  "remoteNoDiscover": "Plugin này không có trang Khám phá. Hãy thử Tìm kiếm.",
+  "remoteNoHome": "Plugin này không có Trang chủ. Hãy thử Tìm kiếm.",
+  "remoteNoContent": "Chưa có nội dung nào ở đây.",
+  "remotePlayAlbumFailed": "Không thể phát album này, hãy thử lại sau",
+  "greetingLateNight": "Đêm muộn rồi",
+  "greetingMorning": "Chào buổi sáng",
+  "greetingNoon": "Chào buổi trưa",
+  "greetingAfternoon": "Chào buổi chiều",
+  "greetingEvening": "Chào buổi tối",
+  "localRecentlyAdded": "Mới thêm gần đây",
+  "localEmptyHint": "Chưa có bài hát nào. Hãy thêm thư mục nhạc trong Cài đặt",
+  "localArtistNotFound": "Không tìm thấy nghệ sĩ này",
+  "localFileMovedOrDeleted": "Tệp đã bị di chuyển hoặc xóa",
+  "timeJustNow": "Vừa xong",
+  "timeMinutesAgo": "{count} phút trước",
+  "@timeMinutesAgo": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "timeHoursAgo": "{count} giờ trước",
+  "@timeHoursAgo": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "timeDaysAgo": "{count} ngày trước",
+  "@timeDaysAgo": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "timeMonthsAgo": "{count} tháng trước",
+  "@timeMonthsAgo": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "timeYearsAgo": "{count} năm trước",
+  "@timeYearsAgo": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "timeToday": "Hôm nay",
+  "timeYesterday": "Hôm qua",
+  "dateYear": "Năm {year}",
+  "@dateYear": {
+    "placeholders": {
+      "year": {
+        "type": "int"
+      }
+    }
+  },
+  "dateYearMonth": "{month}/{year}",
+  "@dateYearMonth": {
+    "placeholders": {
+      "year": {
+        "type": "int"
+      },
+      "month": {
+        "type": "int"
+      }
+    }
+  },
+  "dateMonthDay": "{day}/{month}",
+  "@dateMonthDay": {
+    "placeholders": {
+      "month": {
+        "type": "int"
+      },
+      "day": {
+        "type": "int"
+      }
+    }
+  },
+  "dateYearMonthDay": "{day}/{month}/{year}",
+  "@dateYearMonthDay": {
+    "placeholders": {
+      "year": {
+        "type": "int"
+      },
+      "month": {
+        "type": "int"
+      },
+      "day": {
+        "type": "int"
+      }
+    }
+  },
+  "toastSignedInAs": "Đã đăng nhập: {name}",
+  "@toastSignedInAs": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "toastPipBlocked": "Could not open the mini window — allow pop-ups for this site and try again",
+  "@toastPipBlocked": {
+    "description": "Toast when the browser refused to open the small window (popup blocked or no user activation)"
+  },
+  "toastNotSignedIn": "Chưa đăng nhập",
+  "toastSignOutFailed": "Đăng xuất thất bại",
+  "toastPlayAlbumFailed": "Không thể phát album này",
+  "toastPlayPlaylistFailed": "Không thể phát danh sách phát này",
+  "toastPlaybackError": "Lỗi phát nhạc: {error}",
+  "@toastPlaybackError": {
+    "placeholders": {
+      "error": {
+        "type": "String"
+      }
+    }
+  },
+  "toastCannotPlayTrack": "Không thể phát \"{title}\"",
+  "@toastCannotPlayTrack": {
+    "placeholders": {
+      "title": {
+        "type": "String"
+      }
+    }
+  },
+  "toastStationEmpty": "{name} chưa có bài hát nào",
+  "@toastStationEmpty": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "toastStationOpenFailed": "Không thể mở {name}",
+  "@toastStationOpenFailed": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "toastAddedToPlaylist": "Đã thêm vào \"{name}\"",
+  "@toastAddedToPlaylist": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "toastAddToPlaylistFailed": "Không thể thêm vào \"{name}\"",
+  "@toastAddToPlaylistFailed": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "toastPlaylistCreated": "Đã tạo danh sách phát \"{name}\"",
+  "@toastPlaylistCreated": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "toastCreatePlaylistFailed": "Không thể tạo danh sách phát",
+  "toastRemovedFromPlaylist": "Đã xóa khỏi danh sách phát",
+  "toastRemoveFromPlaylistFailed": "Không thể xóa khỏi danh sách phát",
+  "toastNoSimilarFound": "Không tìm thấy bài hát tương tự",
+  "toastSimilarQueueName": "Tương tự \"{title}\"",
+  "@toastSimilarQueueName": {
+    "placeholders": {
+      "title": {
+        "type": "String"
+      }
+    }
+  },
+  "toastFindSimilarFailed": "Không thể tìm bài hát tương tự",
+  "toastActionFailed": "\"{title}\" thất bại",
+  "@toastActionFailed": {
+    "placeholders": {
+      "title": {
+        "type": "String"
+      }
+    }
+  },
+  "toastDisliked": "Sẽ giảm gợi ý những bài hát tương tự",
+  "toastDislikeFailed": "Không thể thông báo cho {name}",
+  "@toastDislikeFailed": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "toastLikeFailed": "Không thể thích bài hát này",
+  "toastUnlikeFailed": "Không thể bỏ thích",
+  "toastSaveAlbumFailed": "Không thể lưu album này",
+  "toastUnsaveAlbumFailed": "Không thể xóa album này",
+  "toastAlbumSaved": "Đã lưu \"{title}\"",
+  "@toastAlbumSaved": {
+    "placeholders": {
+      "title": {
+        "type": "String"
+      }
+    }
+  },
+  "toastAlbumUnsaved": "Đã xóa khỏi thư viện",
+  "toastSavePlaylistFailed": "Không thể lưu danh sách phát này",
+  "@toastSavePlaylistFailed": {
+    "description": "Toast when saving a playlist fails"
+  },
+  "toastUnsavePlaylistFailed": "Không thể xóa danh sách phát này",
+  "@toastUnsavePlaylistFailed": {
+    "description": "Toast when unsaving a playlist fails"
+  },
+  "toastPlaylistSaved": "Đã lưu \"{title}\"",
+  "@toastPlaylistSaved": {
+    "description": "Toast when a playlist is saved",
+    "placeholders": {
+      "title": {
+        "type": "String"
+      }
+    }
+  },
+  "toastPlaylistUnsaved": "Đã xóa khỏi thư viện",
+  "@toastPlaylistUnsaved": {
+    "description": "Toast when a playlist is unsaved"
+  },
+  "pluginErrIdTaken": "id {id} đã được sử dụng",
+  "@pluginErrIdTaken": {
+    "placeholders": {
+      "id": {
+        "type": "String"
+      }
+    }
+  },
+  "pluginErrMinAppVersion": "Yêu cầu YesPlayMusic {required} trở lên (hiện tại: {current})",
+  "@pluginErrMinAppVersion": {
+    "placeholders": {
+      "required": {
+        "type": "String"
+      },
+      "current": {
+        "type": "String"
+      }
+    }
+  },
+  "pluginErrEmptyLink": "Vui lòng nhập liên kết",
+  "pluginErrInvalidLink": "Không nhận diện được liên kết này",
+  "pluginErrDownloadNetwork": "Tải xuống thất bại, hãy kiểm tra mạng: {error}",
+  "@pluginErrDownloadNetwork": {
+    "placeholders": {
+      "error": {
+        "type": "String"
+      }
+    }
+  },
+  "pluginErrRepoNotFound": "Không tìm thấy kho lưu trữ GitHub {slug}",
+  "@pluginErrRepoNotFound": {
+    "placeholders": {
+      "slug": {
+        "type": "String"
+      }
+    }
+  },
+  "pluginErrNoManifestInPath": "Không tìm thấy plugin.json trong {path}",
+  "@pluginErrNoManifestInPath": {
+    "placeholders": {
+      "path": {
+        "type": "String"
+      }
+    }
+  },
+  "pluginErrNoManifestInLink": "Không tìm thấy plugin.json ở liên kết này",
+  "pluginErrMissingEntry": "Plugin thiếu tệp khởi chạy {file}",
+  "@pluginErrMissingEntry": {
+    "placeholders": {
+      "file": {
+        "type": "String"
+      }
+    }
+  },
+  "pluginErrNotFoundUrl": "Không tìm thấy: {url}",
+  "@pluginErrNotFoundUrl": {
+    "placeholders": {
+      "url": {
+        "type": "String"
+      }
+    }
+  },
+  "pluginErrGithubRateLimit": "GitHub tạm thời từ chối yêu cầu (giới hạn tần suất). Vui lòng thử lại sau",
+  "pluginErrDownloadHttp": "Tải xuống thất bại: HTTP {code}",
+  "@pluginErrDownloadHttp": {
+    "placeholders": {
+      "code": {
+        "type": "int"
+      }
+    }
+  },
+  "pluginErrTooLarge": "Plugin quá lớn (vượt quá 50 MB)",
+  "pluginErrInvalidZip": "Tệp đã tải không phải tệp .zip hợp lệ",
+  "pluginErrManifestJson": "plugin.json không phải JSON hợp lệ: {error}",
+  "@pluginErrManifestJson": {
+    "placeholders": {
+      "error": {
+        "type": "String"
+      }
+    }
+  },
+  "pluginErrManifestObject": "plugin.json phải là một đối tượng JSON",
+  "pluginErrManifestIdChars": "id \"{id}\" chỉ được chứa chữ thường, chữ số và . _ -",
+  "@pluginErrManifestIdChars": {
+    "placeholders": {
+      "id": {
+        "type": "String"
+      }
+    }
+  },
+  "pluginErrManifestIdLocal": "id \"local\" được dành riêng",
+  "pluginErrManifestNoName": "Thiếu trường name",
+  "pluginErrManifestMain": "main \"{file}\" phải là tệp .js nằm trong thư mục plugin",
+  "@pluginErrManifestMain": {
+    "placeholders": {
+      "file": {
+        "type": "String"
+      }
+    }
+  },
+  "pluginErrManifestIcon": "icon \"{file}\" phải là tệp png, jpg hoặc webp nằm trong thư mục plugin",
+  "@pluginErrManifestIcon": {
+    "placeholders": {
+      "file": {
+        "type": "String"
+      }
+    }
+  },
+  "pluginErrStopped": "{name} đã dừng",
+  "@pluginErrStopped": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "pluginErrNoManifestDir": "{dir}: thiếu plugin.json",
+  "@pluginErrNoManifestDir": {
+    "placeholders": {
+      "dir": {
+        "type": "String"
+      }
+    }
+  },
+  "pluginErrMinVersionSimple": "{name} yêu cầu YesPlayMusic {version} trở lên",
+  "@pluginErrMinVersionSimple": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "version": {
+        "type": "String"
+      }
+    }
+  },
+  "pluginErrProcessExited": "{name}: tiến trình plugin đã thoát bất ngờ",
+  "@pluginErrProcessExited": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "pluginErrNotObject": "{name}.{op} không trả về một đối tượng",
+  "@pluginErrNotObject": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "op": {
+        "type": "String"
+      }
+    }
+  },
+  "pluginErrNotArray": "{name}.{op} không trả về một mảng",
+  "@pluginErrNotArray": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "op": {
+        "type": "String"
+      }
+    }
+  },
+  "pluginErrInvalidStreamUrl": "{name} trả về địa chỉ phát không hợp lệ",
+  "@pluginErrInvalidStreamUrl": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "pluginErrDuplicateId": "Trùng id với plugin khác: {id}",
+  "@pluginErrDuplicateId": {
+    "placeholders": {
+      "id": {
+        "type": "String"
+      }
+    }
+  },
+  "pluginErrTimeoutDisabled": "Plugin không phản hồi sau {seconds} giây và đã bị tắt",
+  "@pluginErrTimeoutDisabled": {
+    "placeholders": {
+      "seconds": {
+        "type": "int"
+      }
+    }
+  },
+  "pluginErrOomDisabled": "Plugin hết bộ nhớ và đã bị tắt",
+  "pluginErrLoadTimeout": "Hết thời gian tải",
+  "pluginErrOpTimeout": "{op} quá thời gian chờ ({seconds} giây)",
+  "@pluginErrOpTimeout": {
+    "placeholders": {
+      "op": {
+        "type": "String"
+      },
+      "seconds": {
+        "type": "int"
+      }
+    }
+  },
+  "pluginErrClosed": "Plugin đã đóng",
+  "sourceErrUnsupported": "{name} không hỗ trợ {op}",
+  "@sourceErrUnsupported": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "op": {
+        "type": "String"
+      }
+    }
+  },
+  "sourceErrNotFound": "Không tìm thấy nguồn: {source}",
+  "@sourceErrNotFound": {
+    "placeholders": {
+      "source": {
+        "type": "String"
+      }
+    }
+  },
+  "actionReplace": "Thay thế",
+  "@actionReplace": {
+    "description": "Install button when it replaces a different plugin that has the same id"
+  },
+  "pluginIdConflict": "\"{name}\" đã được cài từ {source}, một nguồn khác có cùng id. Thay thế sẽ xóa cài đặt, trạng thái đăng nhập và các quyền đã cấp.",
+  "@pluginIdConflict": {
+    "description": "Install dialog warning: a plugin with the same id from a different source is installed",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "source": {
+        "type": "String"
+      }
+    }
+  },
+  "pluginIdConflictUnknown": "\"{name}\" đã được cài với cùng id nhưng không thể xác nhận cùng nguồn. Thay thế sẽ xóa cài đặt, trạng thái đăng nhập và các quyền đã cấp.",
+  "@pluginIdConflictUnknown": {
+    "description": "Install dialog warning: a plugin with the same id is installed and its source is unknown (local folder or placed manually)",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "pluginCheckUpdate": "Kiểm tra cập nhật",
+  "@pluginCheckUpdate": {
+    "description": "Plugin card menu item: check this plugin for a new Release now"
+  },
+  "pluginUpToDate": "\"{name}\" đã là phiên bản mới nhất",
+  "@pluginUpToDate": {
+    "description": "Toast after checking: the plugin is already the latest version",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "pluginUpdateFoundToast": "\"{name}\" có thể cập nhật lên {version}",
+  "@pluginUpdateFoundToast": {
+    "description": "Toast after checking: a new version of the plugin is available",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "version": {
+        "type": "String"
+      }
+    }
+  },
+  "pluginUpdateCheckFailed": "Không thể kiểm tra cập nhật: {error}",
+  "@pluginUpdateCheckFailed": {
+    "description": "Toast when the update check could not reach GitHub",
+    "placeholders": {
+      "error": {
+        "type": "String"
+      }
+    }
+  },
+  "pluginSectionUpdates": "Cập nhật",
+  "@pluginSectionUpdates": {
+    "description": "Section title in the plugin settings dialog"
+  },
+  "pluginAutoUpdate": "Tự động cập nhật",
+  "@pluginAutoUpdate": {
+    "description": "Toggle in plugin settings: install new versions in the background"
+  },
+  "pluginAutoUpdateDetail": "Cài đặt phiên bản mới ở chế độ nền. Phiên bản yêu cầu quyền mới vẫn cần bạn xác nhận.",
+  "@pluginAutoUpdateDetail": {
+    "description": "Explains the auto update toggle"
+  },
+  "pluginAutoUpdateUnsupported": "Chỉ hỗ trợ plugin cài từ GitHub hoặc khai báo kho GitHub trong plugin.json.",
+  "@pluginAutoUpdateUnsupported": {
+    "description": "Explains why auto update is disabled for non-GitHub plugins"
+  },
+  "pluginAutoUpdatedToast": "Đã cập nhật \"{name}\" lên {version}",
+  "@pluginAutoUpdatedToast": {
+    "description": "Toast after a plugin was updated in the background",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "version": {
+        "type": "String"
+      }
+    }
+  },
+  "settingsReplayGain": "Cân bằng âm lượng",
+  "@settingsReplayGain": {
+    "description": "Settings > Playback row title: volume normalization (ReplayGain)"
+  },
+  "settingsReplayGainHint": "Giữ âm lượng đồng đều giữa các bài hát",
+  "@settingsReplayGainHint": {
+    "description": "First line of the volume normalization info dialog: what the feature does"
+  },
+  "gainModeOff": "Tắt",
+  "@gainModeOff": {
+    "description": "Volume normalization mode: off"
+  },
+  "gainModeTrack": "Theo bài hát",
+  "@gainModeTrack": {
+    "description": "Volume normalization mode: per-track gain"
+  },
+  "gainModeAlbum": "Theo album",
+  "@gainModeAlbum": {
+    "description": "Volume normalization mode: per-album gain"
+  },
+  "gainModeSmart": "Thông minh",
+  "@gainModeSmart": {
+    "description": "Volume normalization mode: album gain when an album plays in order, track gain otherwise"
+  },
+  "gainModeOffInfo": "Phát bài hát theo âm lượng gốc, không điều chỉnh.",
+  "@gainModeOffInfo": {
+    "description": "Info dialog: explains the Off mode"
+  },
+  "gainModeTrackInfo": "Mỗi bài hát được điều chỉnh về mức âm lượng tương đương. Phù hợp khi phát ngẫu nhiên hoặc nghe danh sách phát từ nhiều album.",
+  "@gainModeTrackInfo": {
+    "description": "Info dialog: explains the Per Track mode"
+  },
+  "gainModeAlbumInfo": "Điều chỉnh cả album cùng nhau để giữ nguyên sắc thái to nhỏ giữa các bài. Phù hợp khi nghe trọn album.",
+  "@gainModeAlbumInfo": {
+    "description": "Info dialog: explains the Per Album mode"
+  },
+  "gainModeSmartInfo": "Dùng Theo album khi phát album theo thứ tự, và Theo bài hát trong các trường hợp khác (ngẫu nhiên, danh sách phát, radio).",
+  "@gainModeSmartInfo": {
+    "description": "Info dialog: explains the Smart mode"
+  },
+  "gainModeNote": "Cần thẻ ReplayGain trong tệp nhạc hoặc thông tin âm lượng từ plugin. Bài hát không có cả hai sẽ không được điều chỉnh.",
+  "@gainModeNote": {
+    "description": "Info dialog footnote: which tracks can be normalized"
+  },
+  "settingsEqualizer": "Bộ cân bằng âm thanh",
+  "@settingsEqualizer": {
+    "description": "Settings section title for the 10-band equalizer"
+  },
+  "eqPresetFlat": "Phẳng",
+  "@eqPresetFlat": {
+    "description": "Equalizer preset: flat (all bands at 0 dB)"
+  },
+  "eqPresetPop": "Pop",
+  "@eqPresetPop": {
+    "description": "Equalizer preset: pop"
+  },
+  "eqPresetRock": "Rock",
+  "@eqPresetRock": {
+    "description": "Equalizer preset: rock"
+  },
+  "eqPresetVocal": "Giọng hát",
+  "@eqPresetVocal": {
+    "description": "Equalizer preset: vocal"
+  },
+  "eqPresetBassBoost": "Tăng âm trầm",
+  "@eqPresetBassBoost": {
+    "description": "Equalizer preset: bass boost"
+  },
+  "eqPresetTrebleBoost": "Tăng âm bổng",
+  "@eqPresetTrebleBoost": {
+    "description": "Equalizer preset: treble boost"
+  },
+  "eqPresetClassical": "Cổ điển",
+  "@eqPresetClassical": {
+    "description": "Equalizer preset: classical"
+  },
+  "eqPresetJazz": "Jazz",
+  "@eqPresetJazz": {
+    "description": "Equalizer preset: jazz"
+  },
+  "eqPresetElectronic": "Điện tử",
+  "@eqPresetElectronic": {
+    "description": "Equalizer preset: electronic"
+  },
+  "eqPresetCustom": "Tùy chỉnh",
+  "@eqPresetCustom": {
+    "description": "Equalizer preset: the user's own band settings"
+  },
+  "sleepTimer": "Hẹn giờ tắt",
+  "@sleepTimer": {
+    "description": "Now Playing more menu: sleep timer submenu"
+  },
+  "sleepMinutes": "{n} phút",
+  "@sleepMinutes": {
+    "description": "Sleep timer menu item: stop playback after n minutes (abbreviated unit, no plural)",
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "sleepCustom": "Tùy chỉnh…",
+  "@sleepCustom": {
+    "description": "Sleep timer menu item: enter a custom number of minutes"
+  },
+  "sleepAfterTrack": "Hết bài này",
+  "@sleepAfterTrack": {
+    "description": "Sleep timer menu item: stop when the current track ends"
+  },
+  "sleepOff": "Tắt hẹn giờ",
+  "@sleepOff": {
+    "description": "Sleep timer menu item: cancel the timer"
+  },
+  "sleepLeft": "Còn {time}",
+  "@sleepLeft": {
+    "description": "Appended to the cancel item: time left, e.g. 23:41",
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "sleepCustomTitle": "Dừng phát nhạc sau",
+  "@sleepCustomTitle": {
+    "description": "Custom sleep timer dialog title"
+  },
+  "sleepCustomPlaceholder": "Số phút",
+  "@sleepCustomPlaceholder": {
+    "description": "Custom sleep timer dialog input placeholder: number of minutes"
+  },
+  "sleepCustomAction": "Bắt đầu",
+  "@sleepCustomAction": {
+    "description": "Custom sleep timer dialog confirm button"
+  },
+  "toastSleepIn": "Sẽ dừng phát nhạc sau {n} phút",
+  "@toastSleepIn": {
+    "description": "Toast after starting the sleep timer",
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "toastSleepAfterTrack": "Sẽ dừng phát nhạc sau khi hết bài này",
+  "@toastSleepAfterTrack": {
+    "description": "Toast after choosing to stop after the current track"
+  },
+  "toastSleepOff": "Đã tắt hẹn giờ",
+  "@toastSleepOff": {
+    "description": "Toast after cancelling the sleep timer"
+  },
+  "shortcutEnableGlobal": "Bật phím tắt toàn cục",
+  "@shortcutEnableGlobal": {
+    "description": "Shortcuts settings toggle label for enabling system-wide hotkeys"
+  },
+  "shortcutResetDefaults": "Khôi phục mặc định",
+  "@shortcutResetDefaults": {
+    "description": "Button to restore default shortcut bindings"
+  },
+  "shortcutColumnAction": "Thao tác",
+  "@shortcutColumnAction": {
+    "description": "Shortcuts table column header for action name"
+  },
+  "shortcutScopeApp": "Trong ứng dụng",
+  "@shortcutScopeApp": {
+    "description": "Shortcuts column header and popover scope label for in-app shortcuts"
+  },
+  "shortcutScopeGlobal": "Toàn cục",
+  "@shortcutScopeGlobal": {
+    "description": "Shortcuts column header and popover scope label for global shortcuts"
+  },
+  "shortcutUnset": "Chưa đặt",
+  "@shortcutUnset": {
+    "description": "Placeholder text for an unbound shortcut slot"
+  },
+  "shortcutOpenSearch": "Mở tìm kiếm",
+  "@shortcutOpenSearch": {
+    "description": "Shortcut action label for opening search"
+  },
+  "shortcutModifiers": "Phím bổ trợ",
+  "@shortcutModifiers": {
+    "description": "Shortcut editor popover section label for modifier keys"
+  },
+  "shortcutMainKey": "Phím chính",
+  "@shortcutMainKey": {
+    "description": "Shortcut editor popover section label for main key"
+  },
+  "shortcutMoreKeys": "Thêm phím",
+  "@shortcutMoreKeys": {
+    "description": "Toggle in shortcut editor to view function and symbol keys"
+  },
+  "shortcutCommonKeys": "Phím phổ biến",
+  "@shortcutCommonKeys": {
+    "description": "Toggle in shortcut editor to return to common QWERTY keys"
+  },
+  "shortcutClear": "Xóa",
+  "@shortcutClear": {
+    "description": "Button in shortcut editor popover to unbind the shortcut"
+  },
+  "shortcutReplace": "Thay thế",
+  "@shortcutReplace": {
+    "description": "Confirm button label when replacing a conflicting shortcut"
+  },
+  "shortcutConflictUsedBy": "Đang dùng cho \"{action}\"",
+  "@shortcutConflictUsedBy": {
+    "description": "Inline conflict notice in shortcut editor showing which action already uses the key",
+    "placeholders": {
+      "action": {
+        "type": "String"
+      }
+    }
+  },
+  "storageCover": "Artwork {size}",
+  "pluginAccountAdminOnly": "Plugin accounts are managed by the NAS administrator."
+}

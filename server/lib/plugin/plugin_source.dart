@@ -327,6 +327,15 @@ class PluginSource extends Source {
   void _stop(String why) {
     if (stopped != null || _closed != null) return;
     stopped = why;
+    // A broken isolate cannot answer outstanding host requests. Release their
+    // callers and UI resources immediately instead of leaving them until the
+    // 25-second dialog/player timeout.
+    _dead = true;
+    _failPending();
+    cancelUiDialogs();
+    _pendingUiToasts.clear();
+    _from.close();
+    _isolate.kill(priority: Isolate.immediate);
     onStopped?.call(this);
   }
 

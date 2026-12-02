@@ -490,6 +490,12 @@ class PageHost extends StatelessWidget {
   }
 }
 
+// Nav icon tints let cover colors bleed through the transparent sidebar rail.
+Color navIcoInk(bool dark) =>
+    dark ? const Color(0xF2FFFFFF) : const Color(0xFA000000);
+Color navIcoMuted(bool dark) =>
+    dark ? const Color(0xA8FFFFFF) : const Color(0xB8000000);
+
 // ───────────── Left icon bar ─────────────
 
 class Rail extends StatelessWidget {
@@ -613,7 +619,11 @@ class _NavBtn extends StatelessWidget {
                       ? glass(P.surface)
                       : glass(P.surface).withValues(alpha: 0)),
           ),
-          child: Ico(icon, size: 24, color: active || h ? P.ink : P.muted),
+          child: Ico(
+            icon,
+            size: 24,
+            color: active || h ? navIcoInk(P.dark) : navIcoMuted(P.dark),
+          ),
         ),
       ),
     );

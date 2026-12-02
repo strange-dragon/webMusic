@@ -4,6 +4,17 @@
 
 ## [Unreleased]
 
+## [3.1.1-web] - 2026-12-02
+
+- 同步上游 YesPlayMusic 3.1.1 的兼容改进，并保留 webMusic 的 NAS 服务端、多用户隔离和 MCP 安全实现。
+- 新增印尼语、意大利语、荷兰语、波兰语、葡萄牙语、泰语、土耳其语和越南语界面语言。
+- 修复真实鼠标点击菜单项目时，背景层提前关闭菜单的问题。
+- 评论区统一收窄至 570px，评论数在空间不足时收缩，发布按钮与评论内容右缘对齐。
+- 侧栏导航图标改用半透明颜色，让专辑封面背景可以透出。
+- 修复插件运行时异常退出后，待处理的 UI 对话框和播放器快照请求未即时清理的问题。
+- 播放队列预载：后台预取后续最多 5 首歌曲的歌词与封面颜色；音频仍交由浏览器和 NAS 缓存处理，不重复下载。
+- 更新应用与 NAS API 版本标记为 3.1.1 / 3.1.1-web。
+
 - 支持 Intel Mac，提供独立安装包和自动更新。 / Support Intel Macs with a separate installer and automatic updates.
 - 听歌上报：插件可以导出 `nowPlaying` 和 `scrobble`，接入 ListenBrainz、Last.fm 这类听歌记录服务。不管歌来自本地还是哪个插件都会上报，规则沿用 Last.fm（听够一半或 4 分钟）。见 [插件开发指南](https://github.com/qier222/YesPlayMusic/blob/main/docs/plugins.md#听歌上报)。
 - 官方插件新增 Last.fm：用自己的 API key 登录后，把听过的歌记到 Last.fm。从 2026 年 12 月 1 日起 Last.fm 的 API key 需要订阅 Last.fm Pro。
@@ -40,5 +51,6 @@ YesPlayMusic 用 Flutter 重写的第一个版本。
 - 日志写进本地文件，设置 → 关于 里可以打开。
 - 匿名使用统计，可以在 设置 → 关于 里关闭。
 
-[Unreleased]: https://github.com/qier222/YesPlayMusic/compare/v3.0.0...HEAD
+[Unreleased]: https://github.com/strange-dragon/webMusic/compare/v3.1.1-web...HEAD
+[3.1.1-web]: https://github.com/strange-dragon/webMusic/tree/feature/upstream-plugin-parity
 [3.0.0]: https://github.com/qier222/YesPlayMusic/releases/tag/v3.0.0

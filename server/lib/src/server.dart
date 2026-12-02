@@ -153,7 +153,7 @@ class YpmServer {
     db.close();
   }
 
-  static const _serverVersion = '3.0.0-web';
+  static const _serverVersion = '3.1.1-web';
 
   /// Identifies the built web bundle (Flutter writes a fresh main.dart.js per
   /// build; mtime is enough to tell two builds apart).

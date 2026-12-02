@@ -1,0 +1,1780 @@
+{
+  "@@locale": "nl",
+  "navHome": "Home",
+  "navDiscover": "Ontdekken",
+  "navLibrary": "Bibliotheek",
+  "navSearch": "Zoeken",
+  "navSearchPage": "Zoeken",
+  "navSettings": "Instellingen",
+  "navProfile": "Profiel",
+  "actionPlay": "Afspelen",
+  "actionPause": "Pauzeren",
+  "actionPlayAll": "Alles afspelen",
+  "actionShuffle": "Shuffle",
+  "actionNext": "Volgende",
+  "actionPrev": "Vorige",
+  "actionLike": "Leuk vinden",
+  "actionUnlike": "Niet meer leuk vinden",
+  "actionSaveAlbum": "Album opslaan",
+  "actionSavePlaylist": "Afspeellijst opslaan",
+  "@actionSavePlaylist": {
+    "description": "Button and menu item to save a playlist to library"
+  },
+  "actionUnsave": "Verwijderen uit bibliotheek",
+  "actionFollow": "Volgen",
+  "actionFollowing": "Volgend",
+  "actionMore": "Meer",
+  "actionBack": "Terug",
+  "actionClose": "Sluiten",
+  "windowMinimize": "Minimaliseren",
+  "@windowMinimize": {
+    "description": "Windows title bar button"
+  },
+  "windowMaximize": "Maximaliseren",
+  "@windowMaximize": {
+    "description": "Windows title bar button"
+  },
+  "windowRestore": "Vorig formaat",
+  "@windowRestore": {
+    "description": "Windows title bar button, shown instead of Maximize when the window is maximized"
+  },
+  "actionCancel": "Annuleren",
+  "actionConfirm": "OK",
+  "actionClear": "Wissen",
+  "actionClearShort": "Wissen",
+  "actionRetry": "Opnieuw",
+  "actionOpen": "Openen",
+  "actionSave": "Opslaan",
+  "actionSaving": "Opslaan…",
+  "actionDone": "Gereed",
+  "actionApply": "Toepassen",
+  "actionCopy": "Kopiëren",
+  "actionReset": "Herstellen",
+  "actionAdd": "Toevoegen",
+  "actionSelect": "Selecteren",
+  "actionAll": "Alles",
+  "actionCollapse": "Inklappen",
+  "actionExpandAllCategories": "Alle categorieën",
+  "actionPrevPage": "Vorige pagina",
+  "actionNextPage": "Volgende pagina",
+  "actionViewFullText": "Meer lezen",
+  "actionShow": "Tonen",
+  "actionHide": "Verbergen",
+  "actionReload": "Herladen",
+  "actionInstall": "Installeren",
+  "actionUpdate": "Bijwerken",
+  "actionUninstall": "Verwijderen",
+  "actionEnable": "Inschakelen",
+  "actionSignIn": "Inloggen",
+  "actionSignOut": "Uitloggen",
+  "actionManageSources": "Bronnen beheren",
+  "actionManagePlugins": "Plug-ins beheren",
+  "actionGoSearch": "Naar Zoeken",
+  "actionLoadMore": "Meer laden",
+  "stateLoading": "Laden…",
+  "stateLoadingShort": "Laden…",
+  "stateLoadFailed": "Laden mislukt",
+  "stateCouldNotLoad": "Kan niet laden",
+  "stateSigningIn": "Inloggen…",
+  "stateSigningInShort": "Inloggen…",
+  "stateSignedIn": "Ingelogd",
+  "stateNotSignedIn": "Niet ingelogd",
+  "stateNone": "Geen",
+  "statePleaseSelect": "Selecteer",
+  "stateCopied": "Gekopieerd",
+  "stateSaved": "Opgeslagen",
+  "stateSaveFailed": "Opslaan mislukt: {error}",
+  "@stateSaveFailed": {
+    "placeholders": {
+      "error": {
+        "type": "String"
+      }
+    }
+  },
+  "miniShuffleOn": "Shuffle: aan",
+  "miniRepeatOn": "Alles herhalen",
+  "miniRepeatOne": "Nummer herhalen",
+  "@miniRepeatOne": {
+    "description": "Tooltip for repeat-one playback mode"
+  },
+  "miniRepeatOff": "Niet herhalen",
+  "miniPip": "Mini player window",
+  "@miniPip": {
+    "description": "Tooltip of the player bar button that pops the player into a small always-on-top window"
+  },
+  "miniPipClose": "Close the mini player window",
+  "@miniPipClose": {
+    "description": "Tooltip of the same button while the small window is open"
+  },
+  "miniQueue": "Wachtrij",
+  "miniOpenNowPlaying": "Nu aan het spelen openen",
+  "miniMute": "Dempen",
+  "npTitle": "Nu aan het spelen",
+  "npComments": "Reacties",
+  "npSimilar": "Vergelijkbaar",
+  "npSimilarTo": "Vergelijkbaar met {title}",
+  "@npSimilarTo": {
+    "placeholders": {
+      "title": {
+        "type": "String"
+      }
+    }
+  },
+  "npNoSimilar": "Geen vergelijkbare nummers gevonden",
+  "npUpNext": "Hierna",
+  "npQueueEmpty": "Geen nummers meer in de wachtrij",
+  "npFromPrefix": "Van ",
+  "npViewAlbum": "Naar album",
+  "npViewArtist": "Naar artiest",
+  "menuPlayNext": "Volgende afspelen",
+  "menuAddedNext": "Speelt hierna af",
+  "menuAddToQueue": "Aan wachtrij toevoegen",
+  "menuAddedToQueue": "Toegevoegd aan wachtrij",
+  "menuAddToPlaylist": "Aan afspeellijst toevoegen",
+  "menuCreatePlaylist": "Nieuwe afspeellijst",
+  "menuPlaylistNamePlaceholder": "Naam afspeellijst",
+  "menuCreateAndAdd": "Maken en toevoegen",
+  "menuPlaySimilar": "Vergelijkbare nummers afspelen",
+  "menuDislike": "Niet leuk",
+  "menuRemoveFromPlaylist": "Uit afspeellijst verwijderen",
+  "shortcutGroupPlayback": "Afspelen",
+  "shortcutGroupUi": "Interface",
+  "shortcutGroupMediaKeys": "Mediatoetsen",
+  "shortcutPlayPause": "Afspelen / Pauzeren",
+  "shortcutSpaceKey": "Spatiebalk",
+  "shortcutSeekForward": "5 sec vooruit",
+  "shortcutSeekBackward": "5 sec terug",
+  "shortcutVolumeUp": "Volume omhoog",
+  "shortcutVolumeDown": "Volume omlaag",
+  "shortcutMute": "Dempen",
+  "shortcutRepeat": "Herhaalmodus",
+  "shortcutLikeCurrent": "Huidig nummer leuk vinden",
+  "shortcutDismissOverlay": "Nu aan het spelen / dialoog sluiten",
+  "shortcutBack": "Terug",
+  "shortcutForward": "Vooruit",
+  "shortcutSwitchTab": "Zijbalktab wisselen",
+  "shortcutKeyRangeTo": "t/m",
+  "shortcutMediaKeysLabel": "Toetsenbord-mediatoetsen en koptelefoonknoppen",
+  "shortcutTypingHintMac": "Tijdens het typen zijn alleen ⌘F en Esc actief",
+  "shortcutTypingHintOther": "Tijdens het typen zijn alleen Ctrl+F en Esc actief",
+  "menuBarSettings": "Instellingen…",
+  "menuBarView": "Weergave",
+  "menuBarWindow": "Venster",
+  "swatchLilac": "Lila",
+  "swatchSky": "Hemel",
+  "swatchMint": "Munt",
+  "swatchSun": "Zon",
+  "swatchRose": "Roos",
+  "swatchFlame": "Vlam",
+  "settingsGeneral": "Algemeen",
+  "settingsShortcuts": "Sneltoetsen",
+  "settingsPlugins": "Plug-ins",
+  "settingsAbout": "Over",
+  "settingsAppearance": "Weergave",
+  "settingsLyrics": "Songteksten",
+  "settingsPlayback": "Afspelen",
+  "settingsStorage": "Opslag",
+  "settingsAccentColor": "Accentkleur",
+  "settingsLanguage": "Taal",
+  "settingsLibraryDefaultPage": "Standaardpagina Bibliotheek",
+  "@settingsLibraryDefaultPage": {
+    "description": "Settings label: default tab opened when entering the Library page"
+  },
+  "langSystem": "Systeemtaal",
+  "settingsMiniLyric": "Songtekst altijd tonen in minispeler",
+  "@settingsMiniLyric": {
+    "description": "Settings toggle: on, the mini player always shows the current lyric; off, only while hovering its progress bar"
+  },
+  "settingsKeepRunning": "Op de achtergrond blijven draaien na sluiten",
+  "@settingsKeepRunning": {
+    "description": "Settings toggle: closing the window hides it and the app keeps running (macOS: reopen from the Dock; Windows: from the tray icon; Linux: the window is minimized)"
+  },
+  "settingsTrackChangeNotification": "Melding bij wisselen van nummer",
+  "@settingsTrackChangeNotification": {
+    "description": "Settings toggle: show a system notification when playback switches to a new track"
+  },
+  "trayShowWindow": "Venster tonen",
+  "@trayShowWindow": {
+    "description": "Windows tray icon menu item that brings the hidden window back"
+  },
+  "trayQuit": "Afsluiten",
+  "@trayQuit": {
+    "description": "Windows tray icon menu item that quits the app"
+  },
+  "settingsDynamicIsland": "Dynamic Island",
+  "settingsDynamicIslandHint": "Toont wat er speelt rond de inkeping bovenaan; beweeg de muis erover voor bediening",
+  "aboutDownloadVersion": "{version} downloaden",
+  "@aboutDownloadVersion": {
+    "placeholders": {
+      "version": {
+        "type": "String"
+      }
+    }
+  },
+  "aboutChecking": "Controleren…",
+  "aboutCheckUpdate": "Controleren op updates",
+  "aboutVersionPort": "Version {version} (web/NAS port)",
+  "@aboutVersionPort": {
+    "placeholders": {
+      "version": {
+        "type": "String"
+      }
+    }
+  },
+  "aboutSourcePort": "Source code (web port) · based on upstream YesPlayMusic",
+  "aboutAutoCheck": "Automatisch controleren op updates",
+  "aboutAnalytics": "Anonieme gebruiksstatistieken verzenden",
+  "aboutSourceAndFeedback": "Broncode en feedback",
+  "aboutVersion": "Versie {version}",
+  "@aboutVersion": {
+    "placeholders": {
+      "version": {
+        "type": "String"
+      }
+    }
+  },
+  "aboutLogs": "Logbestanden",
+  "aboutLogsHint": "Bijvoegen bij het melden van een probleem",
+  "aboutOpenFolder": "Map openen",
+  "aboutOpen": "Openen",
+  "updaterNewVersion": "Nieuwe versie {version} beschikbaar",
+  "@updaterNewVersion": {
+    "placeholders": {
+      "version": {
+        "type": "String"
+      }
+    }
+  },
+  "updaterUpToDate": "Je gebruikt de nieuwste versie",
+  "updaterCheckFailed": "Controleren op updates mislukt",
+  "storageClearTitle": "{size} cache wissen?",
+  "@storageClearTitle": {
+    "placeholders": {
+      "size": {
+        "type": "String"
+      }
+    }
+  },
+  "storageClearMessage": "API-, audio- en afbeeldingscaches worden gewist\nen opnieuw opgehaald wanneer nodig.",
+  "storageCleared": "{size} cache gewist",
+  "@storageCleared": {
+    "placeholders": {
+      "size": {
+        "type": "String"
+      }
+    }
+  },
+  "storageDiskTotal": "/ {total} total",
+  "@storageDiskTotal": {
+    "placeholders": {
+      "total": {
+        "type": "String"
+      }
+    }
+  },
+  "storageFree": "Free {free}",
+  "@storageFree": {
+    "placeholders": {
+      "free": {
+        "type": "String"
+      }
+    }
+  },
+  "storageOther": "Other {size}",
+  "@storageOther": {
+    "placeholders": {
+      "size": {
+        "type": "String"
+      }
+    }
+  },
+  "storageLibrary": "Library {count} tracks · {size}",
+  "@storageLibrary": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      },
+      "size": {
+        "type": "String"
+      }
+    }
+  },
+  "storageAudio": "Audio {size}",
+  "@storageAudio": {
+    "placeholders": {
+      "size": {
+        "type": "String"
+      }
+    }
+  },
+  "storageImage": "Afbeeldingen {size}",
+  "@storageImage": {
+    "placeholders": {
+      "size": {
+        "type": "String"
+      }
+    }
+  },
+  "storageClearing": "Wissen…",
+  "storageClearCache": "Cache wissen",
+  "sourceMusicSource": "Muziekbron",
+  "sourceLocal": "Lokale muziek",
+  "sourceLocalDesc": "Speel audiobestanden op je computer af",
+  "sourceBuiltIn": "Ingebouwd",
+  "sourceInUse": "Actief",
+  "sourceScanning": "Scannen…",
+  "sourceNoFolders": "Geen mappen toegevoegd",
+  "sourceFolderAlbums": "{folders} mappen, {albums} albums",
+  "@sourceFolderAlbums": {
+    "placeholders": {
+      "folders": {
+        "type": "int"
+      },
+      "albums": {
+        "type": "int"
+      }
+    }
+  },
+  "sourceAddFolderEllipsis": "Muziekmap toevoegen…",
+  "sourceAddFolder": "Map toevoegen",
+  "sourceAddMusicFolder": "Muziekmap toevoegen",
+  "sourceRescan": "Opnieuw scannen",
+  "sourceMusicFolders": "Muziekmappen",
+  "sourceNoFoldersAdded": "Nog geen muziekmappen toegevoegd",
+  "sourceOpenInFileManager": "Openen in bestandsbeheer",
+  "sourceShowInFileManager": "Tonen in bestandsbeheer",
+  "sourceStopScanningFolder": "Stoppen met scannen van deze map",
+  "sourceSwitchedTo": "Overgeschakeld naar \"{name}\"",
+  "@sourceSwitchedTo": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "sourceFolderAlreadyScanned": "Deze map wordt al gescand",
+  "sourceNoMusicFound": "Geen muziek gevonden",
+  "sourceScanningCount": "Scannen… {count, plural, =1{1 nummer} other{{count} nummers}}",
+  "@sourceScanningCount": {
+    "description": "Scan progress: number of audio files read so far",
+    "placeholders": {
+      "count": {
+        "type": "int",
+        "format": "decimalPattern"
+      }
+    }
+  },
+  "sourceFoldersUnreadable": "{count, plural, =1{1 map kon niet worden gelezen en is overgeslagen} other{{count} mappen konden niet worden gelezen en zijn overgeslagen}}",
+  "@sourceFoldersUnreadable": {
+    "description": "Toast after a scan: music folders that failed or stopped responding were skipped",
+    "placeholders": {
+      "count": {
+        "type": "int",
+        "format": "decimalPattern"
+      }
+    }
+  },
+  "sourceFolderUnreadable": "Onleesbaar, overgeslagen",
+  "@sourceFolderUnreadable": {
+    "description": "Shown under a music folder the last scan skipped"
+  },
+  "sourceCancelScan": "Scannen annuleren",
+  "@sourceCancelScan": {
+    "description": "Button that stops a running local music scan"
+  },
+  "sourceNotFound": "Muziekbron niet gevonden",
+  "pluginsLoadedToast": "{count} plug-ins geladen",
+  "@pluginsLoadedToast": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "pluginFind": "Plug-ins zoeken",
+  "pluginInstallTitle": "Plug-in installeren",
+  "pluginTabInstalled": "Geïnstalleerd",
+  "pluginTabOfficial": "Officieel",
+  "pluginOpenDir": "Plug-inmap openen",
+  "pluginThirdPartyHint": "Plug-ins van derden worden onderhouden door hun eigen makers",
+  "pluginDevDocs": "Plug-indocumentatie ›",
+  "pluginComingSoon": "Binnenkort",
+  "pluginInstallFromLink": "Installeren via link",
+  "pluginInstallFromLinkHint": "GitHub-repository, Release of .zip",
+  "pluginUninstallTitle": "\"{name}\" verwijderen?",
+  "@pluginUninstallTitle": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "pluginUninstallMessage": "Instellingen en inloggegevens van de plug-in worden ook verwijderd",
+  "pluginUninstalled": "\"{name}\" verwijderd",
+  "@pluginUninstalled": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "pluginUpdateAvailable": "Update beschikbaar: {version}",
+  "@pluginUpdateAvailable": {
+    "placeholders": {
+      "version": {
+        "type": "String"
+      }
+    }
+  },
+  "pluginNeedSetting": "Vereist {field}",
+  "@pluginNeedSetting": {
+    "placeholders": {
+      "field": {
+        "type": "String"
+      }
+    }
+  },
+  "pluginSignedInAs": "Ingelogd als {name}",
+  "@pluginSignedInAs": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "pluginDisabledToast": "\"{name}\" uitgeschakeld",
+  "@pluginDisabledToast": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "pluginEnabledToast": "\"{name}\" ingeschakeld",
+  "@pluginEnabledToast": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "pluginHasUpdate": "Update",
+  "pluginSignInAccount": "Inloggen",
+  "pluginSettingsEllipsis": "Plug-ininstellingen…",
+  "pluginDisable": "Plug-in uitschakelen",
+  "pluginReload": "Plug-ins herladen",
+  "pluginUninstallEllipsis": "Plug-in verwijderen…",
+  "pluginDeleteEllipsis": "Plug-in wissen…",
+  "pluginDisabledBadge": "Uitgeschakeld",
+  "pluginNotLoadedBadge": "Niet geladen",
+  "pluginNotLoadedStatus": "Laden van plug-in mislukt",
+  "pluginEmptyTitle": "Geen plug-ins geïnstalleerd",
+  "pluginEmptyHint": "Installeren via GitHub-link",
+  "pluginSettingsTitle": "Plug-ininstellingen",
+  "pluginTestConnection": "Verbinding testen",
+  "@pluginTestConnection": {
+    "description": "Button in plugin settings that tries the unsaved settings"
+  },
+  "pluginTesting": "Testen…",
+  "@pluginTesting": {
+    "description": "Shown on the Test Connection button while the test runs"
+  },
+  "pluginTestOk": "Verbonden",
+  "@pluginTestOk": {
+    "description": "Result of Test Connection when it succeeds without a message"
+  },
+  "pluginSectionAccount": "Account",
+  "pluginSectionCapabilities": "Mogelijkheden",
+  "pluginSectionPermissions": "Machtigingen",
+  "pluginDisabledHint": "Plug-in is uitgeschakeld. Schakel in om te gebruiken",
+  "pluginUninstallBtn": "Plug-in verwijderen",
+  "pluginSignInSyncHint": "Log in om favorieten en afspeellijsten te synchroniseren",
+  "pluginGetIt": "Ophalen ›",
+  "pluginUpdatedToast": "\"{name}\" bijgewerkt",
+  "@pluginUpdatedToast": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "pluginInstalledToast": "\"{name}\" geïnstalleerd",
+  "@pluginInstalledToast": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "pluginInstallFailed": "Installatie mislukt: {error}",
+  "@pluginInstallFailed": {
+    "placeholders": {
+      "error": {
+        "type": "String"
+      }
+    }
+  },
+  "pluginInstallPrompt": "Plak een GitHub-repository-URL\nof een downloadlink van een plug-in",
+  "pluginInstallPlaceholder": "github.com/eigenaar/repo",
+  "pluginInstallSupportHint": "Ondersteunt GitHub-repositories, Releases, plugin.json en .zip-links",
+  "pluginReading": "Lezen…",
+  "pluginNextStep": "Volgende",
+  "pluginInstallFromLocal": "Installeren uit lokale map…",
+  "pluginPublishedAgo": ", uitgebracht {ago}",
+  "@pluginPublishedAgo": {
+    "placeholders": {
+      "ago": {
+        "type": "String"
+      }
+    }
+  },
+  "pluginLocalFolder": "Lokale map",
+  "pluginLatestCode": "Nieuwste code",
+  "pluginInstalledVersion": "Geïnstalleerd {version}",
+  "@pluginInstalledVersion": {
+    "placeholders": {
+      "version": {
+        "type": "String"
+      }
+    }
+  },
+  "pluginPermissionsNeeded": "Vereiste machtigingen",
+  "pluginPermNoNetwork": "Geen netwerktoegang",
+  "pluginPermNoNetworkDetail": "Maakt geen verbinding met websites",
+  "pluginPermAnyWebsite": "Elke website",
+  "pluginPermAnyWebsiteDetail": "Kan verbinding maken met elke website",
+  "pluginPermAnyWebsiteFull": "Heeft toegang tot elke website",
+  "pluginPermNetwork": "Netwerktoegang",
+  "pluginPermSignInDetail": "Opent een inlogpagina en leest cookies na het inloggen",
+  "pluginPermProcess": "Lokale programma's starten",
+  "pluginPermProcessBadge": "Toestemming vereist",
+  "pluginPermProcessDetail": "{programs}. Standaard uit; in te schakelen in de plug-ininstellingen",
+  "@pluginPermProcessDetail": {
+    "placeholders": {
+      "programs": {
+        "type": "String"
+      }
+    }
+  },
+  "pluginPermIpc": "Verbinden met lokale apps",
+  "@pluginPermIpc": {
+    "description": "Install dialog permission row: the plugin connects to local apps over IPC"
+  },
+  "pluginPermIpcDetail": "Communiceert met andere apps op deze computer: {names}",
+  "@pluginPermIpcDetail": {
+    "description": "Install dialog permission detail; names are the IPC channel names the plugin may use",
+    "placeholders": {
+      "names": {
+        "type": "String"
+      }
+    }
+  },
+  "pluginPermStorage": "Lokale opslag",
+  "pluginPermStorageDetail": "Slaat instellingen, inlogstatus en cache op",
+  "pluginCapabilitiesProvided": "Geboden mogelijkheden",
+  "pluginNavIconHint": "Items met een icoon worden aan de zijbalk toegevoegd",
+  "pluginTrustHint": "Installeer alleen plug-ins uit vertrouwde bronnen",
+  "pluginInstalling": "Installeren…",
+  "pluginYourServer": "je ingestelde server",
+  "pluginCanAccessHosts": "Toegang tot {hosts}",
+  "@pluginCanAccessHosts": {
+    "placeholders": {
+      "hosts": {
+        "type": "String"
+      }
+    }
+  },
+  "pluginCanAccessHostsMore": "Toegang tot {hosts} en {count} in totaal",
+  "@pluginCanAccessHostsMore": {
+    "placeholders": {
+      "hosts": {
+        "type": "String"
+      },
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "pluginOnlyYourServer": "Alleen toegang tot de server uit de instellingen",
+  "pluginAndYourServer": "{hosts} en de server uit de instellingen",
+  "@pluginAndYourServer": {
+    "placeholders": {
+      "hosts": {
+        "type": "String"
+      }
+    }
+  },
+  "pluginAnyProgram": "Elk lokaal programma",
+  "officialJellyfinDesc": "Verbind met een Jellyfin-server",
+  "officialPlexDesc": "Verbind met Plex Media Server",
+  "officialSubsonicDesc": "Verbind met Navidrome en andere Subsonic-servers",
+  "officialEmbyDesc": "Verbind met een Emby-server",
+  "officialLastfmDesc": "Scrobble wat je luistert naar Last.fm",
+  "@officialLastfmDesc": {
+    "description": "Description of the official Last.fm plugin"
+  },
+  "officialListenbrainzDesc": "Scrobble naar ListenBrainz of een eigen server",
+  "@officialListenbrainzDesc": {
+    "description": "Description of the official ListenBrainz plugin"
+  },
+  "officialDiscordDesc": "Laat op Discord zien wat je luistert",
+  "@officialDiscordDesc": {
+    "description": "Description of the official Discord plugin"
+  },
+  "officialWebdavDesc": "Speel muziek af van WebDAV-servers zoals een NAS, Nextcloud of OpenList",
+  "@officialWebdavDesc": {
+    "description": "Description of the official WebDAV plugin"
+  },
+  "capSuggest": "Suggesties",
+  "capLyrics": "Songteksten",
+  "capPlaylist": "Afspeellijsten",
+  "capEditPlaylist": "Lijsten bewerken",
+  "capFavorites": "Favorieten",
+  "capAlbum": "Albums",
+  "capArtist": "Artiesten",
+  "capRadio": "Radio",
+  "capSimilar": "Vergelijkbaar",
+  "capHistory": "Geschiedenis",
+  "capScrobble": "Scrobbling",
+  "@capScrobble": {
+    "description": "Plugin capability chip: reports listens to services like Last.fm"
+  },
+  "capPlaybackStatus": "Afspeelstatus",
+  "@capPlaybackStatus": {
+    "description": "Plugin capability chip: receives playback state (e.g. for Discord status)"
+  },
+  "capDislike": "Niet leuk",
+  "capTrackMenu": "Nummermenu",
+  "mcpPortRangeError": "Poort moet tussen 1024 en 65535 liggen",
+  "mcpPortUpdated": "Poort bijgewerkt naar {port}",
+  "@mcpPortUpdated": {
+    "placeholders": {
+      "port": {
+        "type": "int"
+      }
+    }
+  },
+  "mcpCopiedLabel": "{label} gekopieerd",
+  "@mcpCopiedLabel": {
+    "placeholders": {
+      "label": {
+        "type": "String"
+      }
+    }
+  },
+  "mcpRunning": "Actief · {url}",
+  "@mcpRunning": {
+    "placeholders": {
+      "url": {
+        "type": "String"
+      }
+    }
+  },
+  "mcpStopped": "Gestopt",
+  "mcpEnableLocal": "Lokale MCP-server inschakelen",
+  "mcpEnableHint": "Luistert alleen op 127.0.0.1 zodat externe AI-clients afspelen en zoeken kunnen bedienen",
+  "mcpSessions": "{count} sessies",
+  "@mcpSessions": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "mcpListenPort": "Poort",
+  "mcpPortHint": "Standaard 18888 (Streamable HTTP)",
+  "mcpLazyMode": "MCP-modus voor laden op aanvraag",
+  "mcpLazyHintOn": "Stelt eerst {core} kerntools beschikbaar + {lazy} extra tools op aanvraag",
+  "@mcpLazyHintOn": {
+    "placeholders": {
+      "core": {
+        "type": "int"
+      },
+      "lazy": {
+        "type": "int"
+      }
+    }
+  },
+  "mcpLazyHintOff": "Stelt alle {total} tools beschikbaar die door de huidige bron worden ondersteund",
+  "@mcpLazyHintOff": {
+    "placeholders": {
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "mcpReadOnly": "Veilige alleen-lezenmodus",
+  "mcpReadOnlyHint": "Blokkeert schrijfacties zoals afspeellijsten bewerken, reageren en liken",
+  "mcpAuthSection": "Authenticatie",
+  "mcpRequireToken": "Bearer Token vereisen",
+  "mcpRequireTokenHint": "Clients moeten de header Authorization: Bearer <token> meesturen",
+  "mcpHttpConfigTitle": "Clientconfiguratie (Streamable HTTP)",
+  "mcpHttpConfigDesc": "Voor HTTP MCP-clients zoals Antigravity, Cursor en Claude:",
+  "mcpCopyHttpConfig": "HTTP-configuratie kopiëren",
+  "mcpHttpConfigLabel": "Streamable HTTP-configuratie",
+  "mcpStdioConfigTitle": "Stdio-bridgeconfiguratie (automatisch wekken)",
+  "mcpStdioConfigDesc": "Voor clients die alleen stdio ondersteunen; start de app automatisch op de achtergrond als deze niet draait:",
+  "mcpCopyStdioConfig": "Stdio-configuratie kopiëren",
+  "mcpStdioConfigLabel": "Stdio-bridgeconfiguratie",
+  "mcpPortStartFailed": "Starten op poort {port} mislukt: {error}",
+  "@mcpPortStartFailed": {
+    "placeholders": {
+      "port": {
+        "type": "int"
+      },
+      "error": {
+        "type": "String"
+      }
+    }
+  },
+  "tabSongs": "Nummers",
+  "tabAlbums": "Albums",
+  "tabPlaylists": "Afspeellijsten",
+  "tabArtists": "Artiesten",
+  "tabArtistSearch": "Artiesten",
+  "sortTitleAZ": "Titel A-Z",
+  "sortReleaseDate": "Uitgavedatum",
+  "sortDefault": "Standaard",
+  "sortAlbumAZ": "Album A-Z",
+  "libraryEmptyTitle": "Je bibliotheek is leeg",
+  "libraryAddSource": "Muziekbron toevoegen",
+  "libraryNoAlbums": "Nog geen albums",
+  "libraryNoSongs": "Nog geen nummers",
+  "libraryLiked": "Liked Songs",
+  "libraryNoPlaylists": "Nog geen afspeellijsten",
+  "libraryNoArtists": "Nog geen artiesten",
+  "libraryEarlier": "Eerder",
+  "libraryCreatedByMe": "Door mij gemaakt",
+  "libraryCollected": "Opgeslagen",
+  "countTracks": "{count} nummers",
+  "@countTracks": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "countSongs": "{count} nummers",
+  "@countSongs": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "countAlbums": "{count} albums",
+  "@countAlbums": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "countPlays": "{count} keer afgespeeld",
+  "@countPlays": {
+    "placeholders": {
+      "count": {
+        "type": "String"
+      }
+    }
+  },
+  "countComments": "{count} reacties",
+  "@countComments": {
+    "placeholders": {
+      "count": {
+        "type": "String"
+      }
+    }
+  },
+  "durationHours": "{count} uur",
+  "@durationHours": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "durationMinutes": "{count} min",
+  "@durationMinutes": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "albumTracksDuration": "{tracks} nummers · {minutes} min",
+  "@albumTracksDuration": {
+    "placeholders": {
+      "tracks": {
+        "type": "int"
+      },
+      "minutes": {
+        "type": "int"
+      }
+    }
+  },
+  "albumNotFound": "Album niet gevonden",
+  "albumKindAlbum": "Album",
+  "albumKindSingle": "Single",
+  "albumKindCompilation": "Verzamelalbum",
+  "albumTracksTitle": "Nummers",
+  "albumReleasedIn": "Uitgebracht in {year}",
+  "@albumReleasedIn": {
+    "placeholders": {
+      "year": {
+        "type": "int"
+      }
+    }
+  },
+  "albumReleasedOn": "Uitgebracht op {date}",
+  "@albumReleasedOn": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "artistFollowed": "{name} gevolgd",
+  "@artistFollowed": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "artistUnfollowed": "Ontvolgd",
+  "artistFollowFailed": "Kon niet volgen, probeer het later opnieuw",
+  "artistUnfollowFailed": "Kon niet ontvolgen, probeer het later opnieuw",
+  "artistSimilar": "Vergelijkbare artiesten",
+  "artistHotTracksOf": "Populaire nummers van {name}",
+  "@artistHotTracksOf": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "artistLatestRelease": "Nieuwste uitgave",
+  "artistHotTracks": "Populaire nummers",
+  "artistSinglesAndEps": "Singles en EP's",
+  "playlistSearchPlaceholder": "Zoeken in afspeellijst",
+  "playlistColTitle": "Titel",
+  "playlistColAlbum": "Album",
+  "playlistColAdded": "Toegevoegd",
+  "playlistEmpty": "Nog geen nummers in deze afspeellijst",
+  "playlistNoMatch": "Geen resultaten voor \"{query}\"",
+  "@playlistNoMatch": {
+    "placeholders": {
+      "query": {
+        "type": "String"
+      }
+    }
+  },
+  "playlistTagCount": "\"{tag}\" bevat {count} nummers",
+  "@playlistTagCount": {
+    "placeholders": {
+      "tag": {
+        "type": "String"
+      },
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "searchPlaceholder": "Zoek nummers, albums, artiesten en afspeellijsten",
+  "searchUnsupported": "Deze plug-in ondersteunt geen zoeken.",
+  "searchRecent": "Recente zoekopdrachten",
+  "searchRecentResults": "Recente resultaten",
+  "searchHot": "Populair",
+  "searchRemoveHistory": "Uit geschiedenis verwijderen",
+  "searchNoSongs": "Geen nummers gevonden",
+  "searchNoAlbums": "Geen albums gevonden",
+  "searchNoArtists": "Geen artiesten gevonden",
+  "searchNoPlaylists": "Geen afspeellijsten gevonden",
+  "searchNoResults": "Geen resultaten voor \"{query}\"",
+  "@searchNoResults": {
+    "placeholders": {
+      "query": {
+        "type": "String"
+      }
+    }
+  },
+  "searchViewAllSongs": "Alle {count} nummers bekijken",
+  "@searchViewAllSongs": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "searchViewAllAlbums": "Alle {count} albums bekijken",
+  "@searchViewAllAlbums": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "searchAllCount": "Alles ({count})",
+  "@searchAllCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "searchQueueName": "Zoeken \"{query}\"",
+  "@searchQueueName": {
+    "placeholders": {
+      "query": {
+        "type": "String"
+      }
+    }
+  },
+  "searchMcpQueueName": "Zoeken: {query}",
+  "@searchMcpQueueName": {
+    "placeholders": {
+      "query": {
+        "type": "String"
+      }
+    }
+  },
+  "commentSortHot": "Populair",
+  "commentSortLatest": "Nieuwste",
+  "commentWrite": "Reactie schrijven",
+  "commentEmpty": "Nog geen reacties",
+  "commentLoadFailed": "Laden van reacties mislukt",
+  "commentLikeFailed": "Liken mislukt",
+  "commentAnonymous": "Anoniem",
+  "commentReply": "Reageren",
+  "commentPosted": "Reactie geplaatst",
+  "commentReplyPosted": "Antwoord geplaatst",
+  "commentPostFailed": "Plaatsen mislukt",
+  "commentWriteTo": "Reageren op",
+  "commentPosting": "Plaatsen…",
+  "commentPost": "Plaatsen",
+  "commentPlaceholder": "Schrijf een reactie…",
+  "commentReplyPlaceholder": "Antwoorden op {name}…",
+  "@commentReplyPlaceholder": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "profileLocalUnsupported": "Lokale muziek heeft geen profielpagina.",
+  "profileSourceUnsupported": "\"{name}\" heeft geen profielpagina.",
+  "@profileSourceUnsupported": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "profileSignInHint": "Log in bij \"{name}\" om je profiel te bekijken.",
+  "@profileSignInHint": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "profileTopArtists": "Meest beluisterde artiesten",
+  "profileMostPlayed": "Meest afgespeeld",
+  "profileMyPlaylists": "Mijn afspeellijsten",
+  "signOutConfirmTitle": "Uitloggen bij \"{name}\"?",
+  "@signOutConfirmTitle": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "signOutConfirmMessage": "Je bibliotheek, afspeellijsten en aanbevelingen van deze bron worden verborgen\ntotdat je opnieuw inlogt.",
+  "signInDialogTitle": "Inloggen bij {name}",
+  "@signInDialogTitle": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "signInQrFailed": "QR-code genereren mislukt",
+  "remoteNeedSignIn": "Inloggen vereist",
+  "remoteErrorKind": "Fout ({kind})",
+  "@remoteErrorKind": {
+    "placeholders": {
+      "kind": {
+        "type": "String"
+      }
+    }
+  },
+  "remotePluginMissing": "Plug-in {id} is niet geladen. Je kunt plug-ins herladen in Instellingen.",
+  "@remotePluginMissing": {
+    "placeholders": {
+      "id": {
+        "type": "String"
+      }
+    }
+  },
+  "remoteSwitchToLocalHint": "Je kunt terugschakelen naar Lokale muziek in Instellingen",
+  "remoteNoDiscover": "Deze plug-in heeft geen Ontdekken-pagina. Probeer Zoeken.",
+  "remoteNoHome": "Deze plug-in heeft geen Home-pagina. Probeer Zoeken.",
+  "remoteNoContent": "Hier staat nog niets.",
+  "remotePlayAlbumFailed": "Kon dit album niet afspelen, probeer het later opnieuw",
+  "greetingLateNight": "Goedenacht",
+  "greetingMorning": "Goedemorgen",
+  "greetingNoon": "Goedemiddag",
+  "greetingAfternoon": "Goedemiddag",
+  "greetingEvening": "Goedenavond",
+  "localRecentlyAdded": "Recent toegevoegd",
+  "localEmptyHint": "Nog geen nummers. Voeg een muziekmap toe in Instellingen",
+  "localArtistNotFound": "Artiest niet gevonden",
+  "localFileMovedOrDeleted": "Bestand is verplaatst of verwijderd",
+  "timeJustNow": "Zojuist",
+  "timeMinutesAgo": "{count} min geleden",
+  "@timeMinutesAgo": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "timeHoursAgo": "{count} uur geleden",
+  "@timeHoursAgo": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "timeDaysAgo": "{count} d geleden",
+  "@timeDaysAgo": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "timeMonthsAgo": "{count} mnd geleden",
+  "@timeMonthsAgo": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "timeYearsAgo": "{count} jr geleden",
+  "@timeYearsAgo": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "timeToday": "Vandaag",
+  "timeYesterday": "Gisteren",
+  "dateYear": "{year}",
+  "@dateYear": {
+    "placeholders": {
+      "year": {
+        "type": "int"
+      }
+    }
+  },
+  "dateYearMonth": "{month}-{year}",
+  "@dateYearMonth": {
+    "placeholders": {
+      "year": {
+        "type": "int"
+      },
+      "month": {
+        "type": "int"
+      }
+    }
+  },
+  "dateMonthDay": "{day}-{month}",
+  "@dateMonthDay": {
+    "placeholders": {
+      "month": {
+        "type": "int"
+      },
+      "day": {
+        "type": "int"
+      }
+    }
+  },
+  "dateYearMonthDay": "{day}-{month}-{year}",
+  "@dateYearMonthDay": {
+    "placeholders": {
+      "year": {
+        "type": "int"
+      },
+      "month": {
+        "type": "int"
+      },
+      "day": {
+        "type": "int"
+      }
+    }
+  },
+  "toastSignedInAs": "Ingelogd: {name}",
+  "@toastSignedInAs": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "toastPipBlocked": "Could not open the mini window — allow pop-ups for this site and try again",
+  "@toastPipBlocked": {
+    "description": "Toast when the browser refused to open the small window (popup blocked or no user activation)"
+  },
+  "toastNotSignedIn": "Niet ingelogd",
+  "toastSignOutFailed": "Uitloggen mislukt",
+  "toastPlayAlbumFailed": "Kan dit album niet afspelen",
+  "toastPlayPlaylistFailed": "Kan deze afspeellijst niet afspelen",
+  "toastPlaybackError": "Afspeelfout: {error}",
+  "@toastPlaybackError": {
+    "placeholders": {
+      "error": {
+        "type": "String"
+      }
+    }
+  },
+  "toastCannotPlayTrack": "Kan \"{title}\" niet afspelen",
+  "@toastCannotPlayTrack": {
+    "placeholders": {
+      "title": {
+        "type": "String"
+      }
+    }
+  },
+  "toastStationEmpty": "Geen nummers in {name}",
+  "@toastStationEmpty": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "toastStationOpenFailed": "Kan {name} niet openen",
+  "@toastStationOpenFailed": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "toastAddedToPlaylist": "Toegevoegd aan \"{name}\"",
+  "@toastAddedToPlaylist": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "toastAddToPlaylistFailed": "Kon niet toevoegen aan \"{name}\"",
+  "@toastAddToPlaylistFailed": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "toastPlaylistCreated": "Afspeellijst \"{name}\" gemaakt",
+  "@toastPlaylistCreated": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "toastCreatePlaylistFailed": "Kon afspeellijst niet maken",
+  "toastRemovedFromPlaylist": "Verwijderd uit afspeellijst",
+  "toastRemoveFromPlaylistFailed": "Kon niet uit afspeellijst verwijderen",
+  "toastNoSimilarFound": "Geen vergelijkbare nummers gevonden",
+  "toastSimilarQueueName": "Vergelijkbaar met \"{title}\"",
+  "@toastSimilarQueueName": {
+    "placeholders": {
+      "title": {
+        "type": "String"
+      }
+    }
+  },
+  "toastFindSimilarFailed": "Kon geen vergelijkbare nummers vinden",
+  "toastActionFailed": "\"{title}\" mislukt",
+  "@toastActionFailed": {
+    "placeholders": {
+      "title": {
+        "type": "String"
+      }
+    }
+  },
+  "toastDisliked": "We bevelen minder van dit soort nummers aan",
+  "toastDislikeFailed": "Kon {name} niet op de hoogte stellen",
+  "@toastDislikeFailed": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "toastLikeFailed": "Kon nummer niet leuk vinden",
+  "toastUnlikeFailed": "Kon like niet verwijderen",
+  "toastSaveAlbumFailed": "Kon dit album niet opslaan",
+  "toastUnsaveAlbumFailed": "Kon dit album niet verwijderen",
+  "toastAlbumSaved": "\"{title}\" opgeslagen",
+  "@toastAlbumSaved": {
+    "placeholders": {
+      "title": {
+        "type": "String"
+      }
+    }
+  },
+  "toastAlbumUnsaved": "Verwijderd uit bibliotheek",
+  "toastSavePlaylistFailed": "Kon deze afspeellijst niet opslaan",
+  "@toastSavePlaylistFailed": {
+    "description": "Toast when saving a playlist fails"
+  },
+  "toastUnsavePlaylistFailed": "Kon deze afspeellijst niet verwijderen",
+  "@toastUnsavePlaylistFailed": {
+    "description": "Toast when unsaving a playlist fails"
+  },
+  "toastPlaylistSaved": "\"{title}\" opgeslagen",
+  "@toastPlaylistSaved": {
+    "description": "Toast when a playlist is saved",
+    "placeholders": {
+      "title": {
+        "type": "String"
+      }
+    }
+  },
+  "toastPlaylistUnsaved": "Verwijderd uit bibliotheek",
+  "@toastPlaylistUnsaved": {
+    "description": "Toast when a playlist is unsaved"
+  },
+  "pluginErrIdTaken": "id {id} is al in gebruik",
+  "@pluginErrIdTaken": {
+    "placeholders": {
+      "id": {
+        "type": "String"
+      }
+    }
+  },
+  "pluginErrMinAppVersion": "Vereist YesPlayMusic {required} of nieuwer (huidig: {current})",
+  "@pluginErrMinAppVersion": {
+    "placeholders": {
+      "required": {
+        "type": "String"
+      },
+      "current": {
+        "type": "String"
+      }
+    }
+  },
+  "pluginErrEmptyLink": "Voer een link in",
+  "pluginErrInvalidLink": "Niet-herkende link",
+  "pluginErrDownloadNetwork": "Download mislukt, controleer je netwerk: {error}",
+  "@pluginErrDownloadNetwork": {
+    "placeholders": {
+      "error": {
+        "type": "String"
+      }
+    }
+  },
+  "pluginErrRepoNotFound": "GitHub-repository {slug} niet gevonden",
+  "@pluginErrRepoNotFound": {
+    "placeholders": {
+      "slug": {
+        "type": "String"
+      }
+    }
+  },
+  "pluginErrNoManifestInPath": "Geen plugin.json gevonden in {path}",
+  "@pluginErrNoManifestInPath": {
+    "placeholders": {
+      "path": {
+        "type": "String"
+      }
+    }
+  },
+  "pluginErrNoManifestInLink": "Geen plugin.json gevonden op deze link",
+  "pluginErrMissingEntry": "Plug-in mist startbestand {file}",
+  "@pluginErrMissingEntry": {
+    "placeholders": {
+      "file": {
+        "type": "String"
+      }
+    }
+  },
+  "pluginErrNotFoundUrl": "Niet gevonden: {url}",
+  "@pluginErrNotFoundUrl": {
+    "placeholders": {
+      "url": {
+        "type": "String"
+      }
+    }
+  },
+  "pluginErrGithubRateLimit": "GitHub heeft het verzoek tijdelijk geweigerd (limiet bereikt). Probeer het later opnieuw",
+  "pluginErrDownloadHttp": "Download mislukt: HTTP {code}",
+  "@pluginErrDownloadHttp": {
+    "placeholders": {
+      "code": {
+        "type": "int"
+      }
+    }
+  },
+  "pluginErrTooLarge": "Plug-in is te groot (meer dan 50 MB)",
+  "pluginErrInvalidZip": "Het gedownloade bestand is geen geldig .zip-archief",
+  "pluginErrManifestJson": "plugin.json is geen geldige JSON: {error}",
+  "@pluginErrManifestJson": {
+    "placeholders": {
+      "error": {
+        "type": "String"
+      }
+    }
+  },
+  "pluginErrManifestObject": "plugin.json moet een JSON-object zijn",
+  "pluginErrManifestIdChars": "id \"{id}\" mag alleen kleine letters, cijfers en . _ - bevatten",
+  "@pluginErrManifestIdChars": {
+    "placeholders": {
+      "id": {
+        "type": "String"
+      }
+    }
+  },
+  "pluginErrManifestIdLocal": "id \"local\" is gereserveerd",
+  "pluginErrManifestNoName": "Veld name ontbreekt",
+  "pluginErrManifestMain": "main \"{file}\" moet een .js-bestand in de plug-inmap zijn",
+  "@pluginErrManifestMain": {
+    "placeholders": {
+      "file": {
+        "type": "String"
+      }
+    }
+  },
+  "pluginErrManifestIcon": "icon \"{file}\" moet een png-, jpg- of webp-bestand in de plug-inmap zijn",
+  "@pluginErrManifestIcon": {
+    "placeholders": {
+      "file": {
+        "type": "String"
+      }
+    }
+  },
+  "pluginErrStopped": "{name} is gestopt",
+  "@pluginErrStopped": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "pluginErrNoManifestDir": "{dir}: plugin.json ontbreekt",
+  "@pluginErrNoManifestDir": {
+    "placeholders": {
+      "dir": {
+        "type": "String"
+      }
+    }
+  },
+  "pluginErrMinVersionSimple": "{name} vereist YesPlayMusic {version} of nieuwer",
+  "@pluginErrMinVersionSimple": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "version": {
+        "type": "String"
+      }
+    }
+  },
+  "pluginErrProcessExited": "{name}: plug-inproces onverwacht gestopt",
+  "@pluginErrProcessExited": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "pluginErrNotObject": "{name}.{op} gaf geen object terug",
+  "@pluginErrNotObject": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "op": {
+        "type": "String"
+      }
+    }
+  },
+  "pluginErrNotArray": "{name}.{op} gaf geen array terug",
+  "@pluginErrNotArray": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "op": {
+        "type": "String"
+      }
+    }
+  },
+  "pluginErrInvalidStreamUrl": "{name} gaf een ongeldige stream-URL terug",
+  "@pluginErrInvalidStreamUrl": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "pluginErrDuplicateId": "Dubbele plug-in-id: {id}",
+  "@pluginErrDuplicateId": {
+    "placeholders": {
+      "id": {
+        "type": "String"
+      }
+    }
+  },
+  "pluginErrTimeoutDisabled": "Plug-in reageerde niet binnen {seconds} sec en is uitgeschakeld",
+  "@pluginErrTimeoutDisabled": {
+    "placeholders": {
+      "seconds": {
+        "type": "int"
+      }
+    }
+  },
+  "pluginErrOomDisabled": "Plug-in had te weinig geheugen en is uitgeschakeld",
+  "pluginErrLoadTimeout": "Time-out bij laden",
+  "pluginErrOpTimeout": "Time-out voor {op} ({seconds} sec)",
+  "@pluginErrOpTimeout": {
+    "placeholders": {
+      "op": {
+        "type": "String"
+      },
+      "seconds": {
+        "type": "int"
+      }
+    }
+  },
+  "pluginErrClosed": "Plug-in is gesloten",
+  "sourceErrUnsupported": "{name} ondersteunt {op} niet",
+  "@sourceErrUnsupported": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "op": {
+        "type": "String"
+      }
+    }
+  },
+  "sourceErrNotFound": "Bron niet gevonden: {source}",
+  "@sourceErrNotFound": {
+    "placeholders": {
+      "source": {
+        "type": "String"
+      }
+    }
+  },
+  "actionReplace": "Vervangen",
+  "@actionReplace": {
+    "description": "Install button when it replaces a different plugin that has the same id"
+  },
+  "pluginIdConflict": "\"{name}\" is al geïnstalleerd vanaf {source}, een andere bron met dezelfde id. Vervangen wist de instellingen, inloggegevens en toegekende machtigingen.",
+  "@pluginIdConflict": {
+    "description": "Install dialog warning: a plugin with the same id from a different source is installed",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "source": {
+        "type": "String"
+      }
+    }
+  },
+  "pluginIdConflictUnknown": "\"{name}\" is al geïnstalleerd met dezelfde id, maar dezelfde bron kan niet worden bevestigd. Vervangen wist de instellingen, inloggegevens en toegekende machtigingen.",
+  "@pluginIdConflictUnknown": {
+    "description": "Install dialog warning: a plugin with the same id is installed and its source is unknown (local folder or placed manually)",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "pluginCheckUpdate": "Controleren op updates",
+  "@pluginCheckUpdate": {
+    "description": "Plugin card menu item: check this plugin for a new Release now"
+  },
+  "pluginUpToDate": "\"{name}\" is up-to-date",
+  "@pluginUpToDate": {
+    "description": "Toast after checking: the plugin is already the latest version",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "pluginUpdateFoundToast": "\"{name}\" kan worden bijgewerkt naar {version}",
+  "@pluginUpdateFoundToast": {
+    "description": "Toast after checking: a new version of the plugin is available",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "version": {
+        "type": "String"
+      }
+    }
+  },
+  "pluginUpdateCheckFailed": "Controleren op updates mislukt: {error}",
+  "@pluginUpdateCheckFailed": {
+    "description": "Toast when the update check could not reach GitHub",
+    "placeholders": {
+      "error": {
+        "type": "String"
+      }
+    }
+  },
+  "pluginSectionUpdates": "Updates",
+  "@pluginSectionUpdates": {
+    "description": "Section title in the plugin settings dialog"
+  },
+  "pluginAutoUpdate": "Automatisch bijwerken",
+  "@pluginAutoUpdate": {
+    "description": "Toggle in plugin settings: install new versions in the background"
+  },
+  "pluginAutoUpdateDetail": "Installeert nieuwe versies op de achtergrond. Versies die nieuwe machtigingen vragen vereisen nog steeds jouw bevestiging.",
+  "@pluginAutoUpdateDetail": {
+    "description": "Explains the auto update toggle"
+  },
+  "pluginAutoUpdateUnsupported": "Alleen beschikbaar voor plug-ins geïnstalleerd via GitHub of met een GitHub-repository in plugin.json.",
+  "@pluginAutoUpdateUnsupported": {
+    "description": "Explains why auto update is disabled for non-GitHub plugins"
+  },
+  "pluginAutoUpdatedToast": "\"{name}\" bijgewerkt naar {version}",
+  "@pluginAutoUpdatedToast": {
+    "description": "Toast after a plugin was updated in the background",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "version": {
+        "type": "String"
+      }
+    }
+  },
+  "settingsReplayGain": "Volumenormalisatie",
+  "@settingsReplayGain": {
+    "description": "Settings > Playback row title: volume normalization (ReplayGain)"
+  },
+  "settingsReplayGainHint": "Speelt alle nummers op hetzelfde volume af",
+  "@settingsReplayGainHint": {
+    "description": "First line of the volume normalization info dialog: what the feature does"
+  },
+  "gainModeOff": "Uit",
+  "@gainModeOff": {
+    "description": "Volume normalization mode: off"
+  },
+  "gainModeTrack": "Per nummer",
+  "@gainModeTrack": {
+    "description": "Volume normalization mode: per-track gain"
+  },
+  "gainModeAlbum": "Per album",
+  "@gainModeAlbum": {
+    "description": "Volume normalization mode: per-album gain"
+  },
+  "gainModeSmart": "Slim",
+  "@gainModeSmart": {
+    "description": "Volume normalization mode: album gain when an album plays in order, track gain otherwise"
+  },
+  "gainModeOffInfo": "Nummers worden op hun oorspronkelijke volume afgespeeld.",
+  "@gainModeOffInfo": {
+    "description": "Info dialog: explains the Off mode"
+  },
+  "gainModeTrackInfo": "Elk nummer wordt op vergelijkbare luidheid ingesteld. Ideaal voor shuffle of afspeellijsten met verschillende albums.",
+  "@gainModeTrackInfo": {
+    "description": "Info dialog: explains the Per Track mode"
+  },
+  "gainModeAlbumInfo": "Het hele album wordt samen aangepast, zodat volumeverschillen tussen nummers behouden blijven. Ideaal voor volledige albums.",
+  "@gainModeAlbumInfo": {
+    "description": "Info dialog: explains the Per Album mode"
+  },
+  "gainModeSmartInfo": "Gebruikt Per album wanneer je een album op volgorde afspeelt, en Per nummer in andere gevallen (shuffle, afspeellijsten, radio).",
+  "@gainModeSmartInfo": {
+    "description": "Info dialog: explains the Smart mode"
+  },
+  "gainModeNote": "Vereist ReplayGain-tags in het bestand of luidheidsgegevens van de plug-in. Nummers zonder beide worden niet aangepast.",
+  "@gainModeNote": {
+    "description": "Info dialog footnote: which tracks can be normalized"
+  },
+  "settingsEqualizer": "Equalizer",
+  "@settingsEqualizer": {
+    "description": "Settings section title for the 10-band equalizer"
+  },
+  "eqPresetFlat": "Vlak",
+  "@eqPresetFlat": {
+    "description": "Equalizer preset: flat (all bands at 0 dB)"
+  },
+  "eqPresetPop": "Pop",
+  "@eqPresetPop": {
+    "description": "Equalizer preset: pop"
+  },
+  "eqPresetRock": "Rock",
+  "@eqPresetRock": {
+    "description": "Equalizer preset: rock"
+  },
+  "eqPresetVocal": "Zang",
+  "@eqPresetVocal": {
+    "description": "Equalizer preset: vocal"
+  },
+  "eqPresetBassBoost": "Basversterking",
+  "@eqPresetBassBoost": {
+    "description": "Equalizer preset: bass boost"
+  },
+  "eqPresetTrebleBoost": "Hoge tonen",
+  "@eqPresetTrebleBoost": {
+    "description": "Equalizer preset: treble boost"
+  },
+  "eqPresetClassical": "Klassiek",
+  "@eqPresetClassical": {
+    "description": "Equalizer preset: classical"
+  },
+  "eqPresetJazz": "Jazz",
+  "@eqPresetJazz": {
+    "description": "Equalizer preset: jazz"
+  },
+  "eqPresetElectronic": "Elektronisch",
+  "@eqPresetElectronic": {
+    "description": "Equalizer preset: electronic"
+  },
+  "eqPresetCustom": "Aangepast",
+  "@eqPresetCustom": {
+    "description": "Equalizer preset: the user's own band settings"
+  },
+  "sleepTimer": "Slaaptimer",
+  "@sleepTimer": {
+    "description": "Now Playing more menu: sleep timer submenu"
+  },
+  "sleepMinutes": "{n} min",
+  "@sleepMinutes": {
+    "description": "Sleep timer menu item: stop playback after n minutes (abbreviated unit, no plural)",
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "sleepCustom": "Aangepast…",
+  "@sleepCustom": {
+    "description": "Sleep timer menu item: enter a custom number of minutes"
+  },
+  "sleepAfterTrack": "Einde van dit nummer",
+  "@sleepAfterTrack": {
+    "description": "Sleep timer menu item: stop when the current track ends"
+  },
+  "sleepOff": "Timer uitschakelen",
+  "@sleepOff": {
+    "description": "Sleep timer menu item: cancel the timer"
+  },
+  "sleepLeft": "Nog {time}",
+  "@sleepLeft": {
+    "description": "Appended to the cancel item: time left, e.g. 23:41",
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "sleepCustomTitle": "Afspelen stoppen na",
+  "@sleepCustomTitle": {
+    "description": "Custom sleep timer dialog title"
+  },
+  "sleepCustomPlaceholder": "Minuten",
+  "@sleepCustomPlaceholder": {
+    "description": "Custom sleep timer dialog input placeholder: number of minutes"
+  },
+  "sleepCustomAction": "Starten",
+  "@sleepCustomAction": {
+    "description": "Custom sleep timer dialog confirm button"
+  },
+  "toastSleepIn": "Afspelen stopt over {n} min",
+  "@toastSleepIn": {
+    "description": "Toast after starting the sleep timer",
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "toastSleepAfterTrack": "Afspelen stopt na dit nummer",
+  "@toastSleepAfterTrack": {
+    "description": "Toast after choosing to stop after the current track"
+  },
+  "toastSleepOff": "Slaaptimer uitgeschakeld",
+  "@toastSleepOff": {
+    "description": "Toast after cancelling the sleep timer"
+  },
+  "shortcutEnableGlobal": "Globale sneltoetsen inschakelen",
+  "@shortcutEnableGlobal": {
+    "description": "Shortcuts settings toggle label for enabling system-wide hotkeys"
+  },
+  "shortcutResetDefaults": "Standaardwaarden herstellen",
+  "@shortcutResetDefaults": {
+    "description": "Button to restore default shortcut bindings"
+  },
+  "shortcutColumnAction": "Actie",
+  "@shortcutColumnAction": {
+    "description": "Shortcuts table column header for action name"
+  },
+  "shortcutScopeApp": "In app",
+  "@shortcutScopeApp": {
+    "description": "Shortcuts column header and popover scope label for in-app shortcuts"
+  },
+  "shortcutScopeGlobal": "Globaal",
+  "@shortcutScopeGlobal": {
+    "description": "Shortcuts column header and popover scope label for global shortcuts"
+  },
+  "shortcutUnset": "Niet ingesteld",
+  "@shortcutUnset": {
+    "description": "Placeholder text for an unbound shortcut slot"
+  },
+  "shortcutOpenSearch": "Zoeken openen",
+  "@shortcutOpenSearch": {
+    "description": "Shortcut action label for opening search"
+  },
+  "shortcutModifiers": "Modificatietoetsen",
+  "@shortcutModifiers": {
+    "description": "Shortcut editor popover section label for modifier keys"
+  },
+  "shortcutMainKey": "Toets",
+  "@shortcutMainKey": {
+    "description": "Shortcut editor popover section label for main key"
+  },
+  "shortcutMoreKeys": "Meer toetsen",
+  "@shortcutMoreKeys": {
+    "description": "Toggle in shortcut editor to view function and symbol keys"
+  },
+  "shortcutCommonKeys": "Veelgebruikte toetsen",
+  "@shortcutCommonKeys": {
+    "description": "Toggle in shortcut editor to return to common QWERTY keys"
+  },
+  "shortcutClear": "Wissen",
+  "@shortcutClear": {
+    "description": "Button in shortcut editor popover to unbind the shortcut"
+  },
+  "shortcutReplace": "Vervangen",
+  "@shortcutReplace": {
+    "description": "Confirm button label when replacing a conflicting shortcut"
+  },
+  "shortcutConflictUsedBy": "Gebruikt door \"{action}\"",
+  "@shortcutConflictUsedBy": {
+    "description": "Inline conflict notice in shortcut editor showing which action already uses the key",
+    "placeholders": {
+      "action": {
+        "type": "String"
+      }
+    }
+  },
+  "storageCover": "Artwork {size}",
+  "pluginAccountAdminOnly": "Plugin accounts are managed by the NAS administrator."
+}

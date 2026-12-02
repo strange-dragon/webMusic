@@ -2,6 +2,8 @@
 
 import 'dart:async';
 
+import 'package:flutter/gestures.dart';
+import 'package:flutter/rendering.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
 
@@ -99,11 +101,26 @@ void showMenu(
   overlay.insert(_menuEntry!);
 }
 
+// Open menu panels (main and submenus) register here so the backdrop can distinguish
+// a click inside a panel from a click outside it.
+final _panels = <_MenuPanelState>[];
+
 class _MenuLayer extends StatelessWidget {
   const _MenuLayer({required this.at, required this.spec, this.above = false});
   final Offset at;
   final MenuSpec spec;
   final bool above;
+
+  static void _closeIfOutsidePanels(PointerDownEvent e) {
+    for (final panel in _panels) {
+      final box = panel.context.findRenderObject() as RenderBox?;
+      if (box != null && box.hasSize) {
+        final rect = box.localToGlobal(Offset.zero) & box.size;
+        if (rect.contains(e.position)) return;
+      }
+    }
+    closeMenu();
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -113,7 +130,7 @@ class _MenuLayer extends StatelessWidget {
         Positioned.fill(
           child: Listener(
             behavior: HitTestBehavior.opaque,
-            onPointerDown: (_) => closeMenu(),
+            onPointerDown: _closeIfOutsidePanels,
           ),
         ),
         CustomSingleChildLayout(
@@ -192,6 +209,7 @@ class _MenuPanelState extends State<_MenuPanel> {
   @override
   void initState() {
     super.initState();
+    _panels.add(this);
     widget.spec.more?.then((m) {
       if (!mounted) return;
       setState(() {
@@ -199,6 +217,12 @@ class _MenuPanelState extends State<_MenuPanel> {
         _hide = m.hide;
       });
     }, onError: (Object _) {});
+  }
+
+  @override
+  void dispose() {
+    _panels.remove(this);
+    super.dispose();
   }
 
   @override

@@ -2347,6 +2347,7 @@ class AppState extends ChangeNotifier {
 
   void _stopEngine() {
     _cancelPreload();
+    _cancelMetaPrefetch();
     _armedSig = null;
     _gaplessDurationPending = false;
     if (_loadedKey == null && _engineKey == null) return;
@@ -2357,6 +2358,8 @@ class AppState extends ChangeNotifier {
 
   String? _cachingAudioKey;
   Timer? _preloadTimer;
+  Timer? _metaPrefetchTimer;
+  static const _prefetchMetaCount = 5;
   String? _preloadKey;
   String? _preloadingAudioKey;
   ({String key, String source, m.AudioStream stream, DateTime at})?
@@ -2369,6 +2372,70 @@ class AppState extends ChangeNotifier {
     if (index + 1 < queue.length) return queue[index + 1];
     if (repeatMode == LoopMode.all && queue.length > 1) return queue[0];
     return null;
+  }
+
+  /// All tracks after the current one in play order, including repeat-all wraparound.
+  List<Track> _upcomingTracks() {
+    if (queue.isEmpty || repeatMode == LoopMode.one || sleepAfterTrack) {
+      return const [];
+    }
+    final result = <Track>[];
+    for (var step = 1; step < queue.length; step++) {
+      var i = index + step;
+      if (i >= queue.length) {
+        if (repeatMode != LoopMode.all) break;
+        i -= queue.length;
+      }
+      result.add(queue[i]);
+    }
+    return result;
+  }
+
+  void _cancelMetaPrefetch() {
+    _metaPrefetchTimer?.cancel();
+    _metaPrefetchTimer = null;
+  }
+
+  void _scheduleMetaPrefetch(Duration delay) {
+    _cancelMetaPrefetch();
+    if (_disposed || !playing || _upcomingTracks().isEmpty) return;
+    _metaPrefetchTimer = Timer(delay, () {
+      _metaPrefetchTimer = null;
+      _prefetchMetadata();
+    });
+  }
+
+  /// Warm lyrics and cover colors for the next five tracks. The web player
+  /// streams through the browser/server cache, so desktop-only disk audio
+  /// downloads are deliberately not duplicated here.
+  void _prefetchMetadata() {
+    if (_disposed || !playing) return;
+    final lyrics = <DataReq<m.Lyrics>>[];
+    final covers = <String>{};
+    final seenLyrics = <String>{};
+    for (final t in _upcomingTracks()) {
+      if (lyrics.length >= _prefetchMetaCount &&
+          covers.length >= _prefetchMetaCount) {
+        break;
+      }
+      final ref = t.ref;
+      if (ref == null) continue;
+      final src = sources[ref.source];
+      if (lyrics.length < _prefetchMetaCount &&
+          src != null &&
+          src.can(Op.lyrics) &&
+          seenLyrics.add(t.key)) {
+        final req = DataReq.lyrics(ref.source, ref.id);
+        lyrics.add(req);
+        if (peekData(req) == null) {
+          loadData(req).then((_) {}, onError: (_) {});
+        }
+      }
+      if (covers.length < _prefetchMetaCount && t.cover.isNotEmpty) {
+        covers.add(t.cover);
+      }
+    }
+    if (covers.isNotEmpty) CoverColors.instance.preload(covers).ignore();
   }
 
   void _cancelPreload({String? keepAudioKey}) {
@@ -2397,6 +2464,7 @@ class AppState extends ChangeNotifier {
     Duration delay = const Duration(milliseconds: 1200),
   ]) {
     if (_disposed) return;
+    _scheduleMetaPrefetch(delay);
     _preloadTimer?.cancel();
     _preloadTimer = null;
     if (!playing) return;
@@ -3988,6 +4056,7 @@ class AppState extends ChangeNotifier {
   /// shown in Settings → Storage come from the server (/api/cache/stats).
   Future<void> clearLocalCaches() async {
     _cancelPreload();
+    _cancelMetaPrefetch();
     _preloadedStream = null;
     await cache.clear();
     await CoverColors.instance.clear();
