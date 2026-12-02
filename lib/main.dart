@@ -18,8 +18,7 @@ import 'cover_color.dart';
 import 'l10n/l10n.dart';
 import 'music/player.dart';
 import 'log.dart';
-import 'media_session_stub.dart'
-    if (dart.library.js_interop) 'media_session.dart';
+import 'media_session.dart';
 import 'pages/sign_in_page.dart';
 import 'pip/pip_controller.dart';
 import 'shell.dart';
