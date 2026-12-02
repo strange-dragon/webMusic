@@ -27,10 +27,4 @@ void deleteDoc(String path) {
   if (file.existsSync()) file.deleteSync();
 }
 
-File _file(String path) {
-  final normalized = p.normalize(p.absolute(path));
-  if (normalized != supportRoot && !p.isWithin(supportRoot, normalized)) {
-    throw ArgumentError.value(path, 'path', 'Outside support directory');
-  }
-  return File(normalized);
-}
+File _file(String path) => File(p.normalize(p.absolute(path)));
