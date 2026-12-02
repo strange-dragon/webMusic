@@ -1,0 +1,485 @@
+// Local music as the browser sees it.
+//
+// Scanning, tag reading, cover extraction and .lrc lookup all happen on the
+// server: it has the filesystem and the metadata parser. The browser gets the
+// resulting index as JSON and keeps the querying half — albums, artists, search
+// and the album/artist pages — which is pure data shuffling.
+//
+// IDs (only meaningful inside this source):
+//   song   = absolute file path on the server
+//   album  = 'al:' + album artist + '\x01' + album name (both case-folded)
+//   artist = 'ar:' + artist name (folded)
+
+import 'dart:async';
+
+import 'package:ypm_core/ypm_core.dart';
+
+import '../../backend/api.dart';
+import '../../l10n/l10n.dart';
+
+/// Extensions the local source can play → Stream.type.
+const audioTypes = {
+  '.mp3': 'mp3',
+  '.flac': 'flac',
+  '.m4a': 'm4a',
+  '.mp4': 'm4a',
+  '.aac': 'aac',
+  '.ogg': 'ogg',
+  '.opus': 'opus',
+  '.wav': 'wav',
+  '.aif': 'aiff',
+  '.aiff': 'aiff',
+  '.aifc': 'aiff',
+  '.ape': 'ape',
+};
+
+class ScanCancelled implements Exception {}
+
+class LocalSource extends Source {
+  /// [folders] and [cacheDir] are informational here: the server owns both.
+  LocalSource({this.folders = const [], this.cacheDir = ''});
+
+  /// Folders the server is scanning, refreshed with every index fetch.
+  List<String> folders;
+  final String cacheDir;
+
+  @override
+  SourceInfo get info => SourceInfo(
+    id: 'local',
+    name: L.sourceLocal,
+    navigation: [NavItem(builtin: 'home', title: L.sourceLocal, icon: 'note')],
+  );
+
+  @override
+  final Set<String> ops = const {
+    Op.home,
+    Op.search,
+    Op.library,
+    Op.album,
+    Op.artist,
+    Op.lyrics,
+    Op.stream,
+    // Liked songs live on the server (one row per user), so hearts survive a
+    // reload — the desktop build kept them in memory.
+    Op.like,
+    Op.isLiked,
+    Op.playlists,
+    Op.playlist,
+  };
+
+  /// Id of the "Liked Songs" playlist this source adds on top of the folders.
+  static const likedPlaylistId = 'liked';
+
+  @override
+  Set<SearchKind> get searchKinds => const {
+    SearchKind.tracks,
+    SearchKind.albums,
+    SearchKind.artists,
+  };
+
+  List<LocalEntry> _entries = const [];
+  Map<String, LocalEntry> _byPath = const {};
+  Map<String, List<LocalEntry>> _byAlbum = const {};
+  Map<String, List<LocalEntry>> _byArtist = const {};
+  Map<String, List<LocalEntry>> _byAlbumArtist = const {};
+  Map<String, String> _albumAdded = const {};
+
+  List<LocalEntry> get entries => _entries;
+  int get trackCount => _entries.length;
+
+  /// Folders the server skipped because they couldn't be read.
+  List<String> unreadable = const [];
+  int lastScanParsedCount = 0;
+
+  bool _cancelled = false;
+
+  /// Stops the server-side disk walk, then lets the pending request unwind.
+  void cancelScan() {
+    _cancelled = true;
+    if (Api.instance.user?.isAdmin ?? false) {
+      unawaited(Api.instance.cancelLibraryScan().catchError((_) {}));
+    }
+  }
+
+  /// Populates the in-memory index from entries the server sent.
+  void hydrate(Iterable<LocalEntry> entries) {
+    final roots = {for (final f in folders) f};
+    final seen = <String>{};
+    final list = <LocalEntry>[];
+    for (final e in entries) {
+      if (roots.isNotEmpty && !roots.any((r) => e.path == r || e.path.startsWith('$r/'))) {
+        continue;
+      }
+      if (!seen.add(e.path)) continue;
+      list.add(e);
+    }
+    _index(list);
+  }
+
+  /// Asks the server to scan, then takes the index it sends back. The server
+  /// streams progress through the same call, so [onProgress] still drives the
+  /// spinner.
+  Future<void> scan({
+    void Function(int files)? onProgress,
+    Duration stall = const Duration(seconds: 30),
+    bool forceFull = false,
+  }) async {
+    _cancelled = false;
+    onProgress?.call(0);
+    var requestFinished = false;
+    final request = Api.instance.rescanLibrary(full: forceFull);
+    final polling = () async {
+      while (!requestFinished && !_cancelled) {
+        await Future<void>.delayed(const Duration(milliseconds: 400));
+        if (requestFinished || _cancelled) break;
+        try {
+          final status = await Api.instance.libraryScanStatus();
+          final parsed = (status['parsed'] as num?)?.toInt();
+          if (parsed != null) onProgress?.call(parsed);
+        } catch (_) {
+          // Progress is advisory; the scan request owns the final result.
+        }
+      }
+    }();
+    try {
+      final j = await request;
+      if (_cancelled || j['cancelled'] == true) throw ScanCancelled();
+      _absorb(j);
+      if (_cancelled) throw ScanCancelled();
+      onProgress?.call(_entries.length);
+    } finally {
+      requestFinished = true;
+      await polling;
+    }
+  }
+
+  /// Takes the index the server already holds, without walking the disk again.
+  /// This is the fast path at startup: a container that scanned last week
+  /// answers in a few milliseconds.
+  Future<void> load() async {
+    final j = await Api.instance.library();
+    _absorb(j);
+  }
+
+  void _absorb(Map<String, Object?> j) {
+    unreadable = [
+      for (final x in (j['unreadable'] as List? ?? const [])) '$x',
+    ];
+    lastScanParsedCount = (j['parsed'] as num?)?.toInt() ?? 0;
+    folders = [
+      for (final x in (j['folders'] as List? ?? const [])) '$x',
+    ];
+    final tracks = j['tracks'] as List? ?? const [];
+    _index([
+      for (final t in tracks)
+        if (t is Map<String, Object?>) LocalEntry.fromJson(t),
+    ]);
+  }
+
+  /// Synchronous album list sorted by name, for fast shelf hydration.
+  List<Album> get albums => sortedByPinyin(_albums(_entries), (a) => a.name);
+
+  /// Synchronous track list for an album id.
+  List<Track> tracksOfAlbum(String id) => [
+    for (final e in _byAlbum[id] ?? const <LocalEntry>[]) track(e),
+  ];
+  void _index(List<LocalEntry> list) {
+    _entries = list;
+    _byPath = {for (final e in list) e.path: e};
+    final byAlbum = <String, List<LocalEntry>>{};
+    final byArtist = <String, List<LocalEntry>>{};
+    final byAlbumArtist = <String, List<LocalEntry>>{};
+    for (final e in list) {
+      if (e.album.isNotEmpty) {
+        (byAlbum[albumId(e)] ??= []).add(e);
+        if (e.albumArtist.isNotEmpty) {
+          (byAlbumArtist[artistId(e.albumArtist)] ??= []).add(e);
+        }
+      }
+      for (final a in e.artists) {
+        (byArtist[artistId(a)] ??= []).add(e);
+      }
+    }
+    for (final ts in byAlbum.values) {
+      ts.sort((a, b) {
+        final c = a.disc.compareTo(b.disc);
+        if (c != 0) return c;
+        final n = a.number.compareTo(b.number);
+        return n != 0 ? n : a.path.compareTo(b.path);
+      });
+    }
+    _byAlbum = byAlbum;
+    _byArtist = byArtist;
+    _byAlbumArtist = byAlbumArtist;
+    _albumAdded = {
+      for (final MapEntry(:key, :value) in byAlbum.entries)
+        key: value
+            .map((e) => e.modified)
+            .reduce((a, b) => a.isAfter(b) ? a : b)
+            .toIso8601String(),
+    };
+  }
+
+  static String albumId(LocalEntry e) =>
+      'al:${fold(e.albumArtist)}\x01${fold(e.album)}';
+  static String artistId(String name) => 'ar:${fold(name)}';
+
+  String _uri(String path) =>
+      path.isEmpty ? '' : Api.instance.localCoverUrl(path);
+
+  String _albumCover(LocalEntry e) {
+    if (e.cover.isNotEmpty) return e.cover;
+    for (final track in _byAlbum[albumId(e)] ?? const <LocalEntry>[]) {
+      if (track.cover.isNotEmpty) return track.cover;
+    }
+    return '';
+  }
+
+  Album _album(LocalEntry e, {bool withAlbumCover = false}) => e.album.isEmpty
+      ? const Album(id: '', name: '')
+      : Album(
+          id: albumId(e),
+          name: e.album,
+          imageUrl: _uri(withAlbumCover ? _albumCover(e) : e.cover),
+          artists: e.albumArtist.isEmpty
+              ? const []
+              : [Artist(id: artistId(e.albumArtist), name: e.albumArtist)],
+          released: e.year > 0 ? '${e.year}' : '',
+          added: _albumAdded[albumId(e)] ?? '',
+        );
+
+  Track track(LocalEntry e) => Track(
+    id: e.path,
+    source: id,
+    name: e.title,
+    artists: [for (final a in e.artists) Artist(id: artistId(a), name: a)],
+    album: _album(e),
+    duration: e.durationMs,
+    added: e.modified.toIso8601String(),
+  );
+
+  List<Album> _albums(Iterable<LocalEntry> es) {
+    final seen = <String>{};
+    return [
+      for (final e in es)
+        if (e.album.isNotEmpty && seen.add(albumId(e)))
+          _album(e, withAlbumCover: true),
+    ];
+  }
+
+  List<Artist> _artists() {
+    final names = <String, String>{};
+    for (final e in _entries) {
+      for (final a in e.artists) {
+        names.putIfAbsent(artistId(a), () => a);
+      }
+    }
+    final list = [
+      for (final m in names.entries) Artist(id: m.key, name: m.value),
+    ];
+    sortByPinyin(list, (a) => a.name);
+    return list;
+  }
+
+  @override
+  Future<Browse> home() async {
+    final recent = List.of(_entries)
+      ..sort((a, b) => b.modified.compareTo(a.modified));
+    final albums = _albums(_entries);
+    sortByPinyin(albums, (a) => a.name);
+    return Browse(
+      title: L.sourceLocal,
+      subtitle: L.countSongs(trackCount),
+      sections: [
+        Section(
+          title: L.localRecentlyAdded,
+          tracks: [for (final e in recent.take(30)) track(e)],
+          empty: L.localEmptyHint,
+        ),
+        Section(title: L.tabAlbums, albums: albums),
+        Section(title: L.tabArtists, artists: _artists()),
+      ],
+    );
+  }
+
+  static const pageSize = 50;
+
+  @override
+  Future<SearchResult> search(
+    String query,
+    SearchKind kind, {
+    int offset = 0,
+  }) async {
+    final q = fold(query);
+    if (q.isEmpty) return const SearchResult();
+    bool hit(String s) => fold(s).contains(q);
+
+    List<T> page<T>(List<T> all) => all.skip(offset).take(pageSize).toList();
+    bool more(int n) => offset + pageSize < n;
+
+    switch (kind) {
+      case SearchKind.tracks:
+        final all = [
+          for (final e in _entries)
+            if (hit(e.title) || e.artists.any(hit) || hit(e.album)) e,
+        ];
+        return SearchResult(
+          tracks: page(all).map(track).toList(),
+          more: more(all.length),
+          total: all.length,
+        );
+      case SearchKind.albums:
+        final all = _albums(
+          _entries.where((e) => hit(e.album) || hit(e.albumArtist)),
+        );
+        return SearchResult(
+          albums: page(all),
+          more: more(all.length),
+          total: all.length,
+        );
+      case SearchKind.artists:
+        final all = _artists().where((a) => hit(a.name)).toList();
+        return SearchResult(
+          artists: page(all),
+          more: more(all.length),
+          total: all.length,
+        );
+      case SearchKind.playlists:
+      case SearchKind.shows:
+        return const SearchResult();
+    }
+  }
+
+  /// The whole local library is returned at once.
+  @override
+  Future<SearchResult> library(SearchKind kind, {int offset = 0}) async {
+    if (offset > 0) return const SearchResult();
+    return switch (kind) {
+      SearchKind.tracks => SearchResult(tracks: _entries.map(track).toList()),
+      SearchKind.albums => SearchResult(albums: _albums(_entries)),
+      SearchKind.artists => SearchResult(artists: _artists()),
+      _ => const SearchResult(),
+    };
+  }
+
+  @override
+  Future<AlbumPage> album(String id) async {
+    final es = _byAlbum[id];
+    if (es == null) throw SourceError(SourceErrorKind.failed, L.albumNotFound);
+    return AlbumPage(
+      album: _album(es.first, withAlbumCover: true),
+      tracks: es.map(track).toList(),
+    );
+  }
+
+  @override
+  Future<ArtistPage> artist(String id) async {
+    final es = _byArtist[id] ?? const [];
+    final albumEs = _byAlbumArtist[id] ?? const [];
+    if (es.isEmpty && albumEs.isEmpty) {
+      throw SourceError(SourceErrorKind.failed, L.localArtistNotFound);
+    }
+    final name = es.isNotEmpty
+        ? es.first.artists.firstWhere((a) => artistId(a) == id)
+        : albumEs.first.albumArtist;
+    final albums = _albums([...es, ...albumEs])
+      ..sort((a, b) => b.released.compareTo(a.released));
+    return ArtistPage(
+      artist: Artist(id: id, name: name),
+      tracks: es.map(track).toList(),
+      albums: albums,
+    );
+  }
+  // ── Liked songs ──
+  //
+  // The heart state is the server's: `/api/favorites` keeps one row per user,
+  // keyed by `local:<path>`. That makes hearts survive a reload and gives the
+  // library a "Liked Songs" playlist without a second index.
+
+  String _favoriteKey(String path) => '${info.id}:$path';
+
+  Future<List<Track>> _favorites() async {
+    try {
+      final raw = await Api.instance.favorites();
+      return [
+        for (final j in raw) Track.fromJson(j).withSource(info.id),
+      ];
+    } catch (_) {
+      // Signed out or the server is restarting: no hearts rather than an error
+      // on a page that is only decoration for the list around it.
+      return const [];
+    }
+  }
+
+  @override
+  Future<Map<String, bool>> isLiked(List<String> ids) async {
+    if (ids.isEmpty) return const {};
+    try {
+      final r = await Api.instance.favoriteStates([
+        for (final id in ids) _favoriteKey(id),
+      ]);
+      return {for (final id in ids) id: r[_favoriteKey(id)] ?? false};
+    } catch (_) {
+      return const {};
+    }
+  }
+
+  @override
+  Future<void> like(String id, bool on) async {
+    final e = _byPath[id];
+    await Api.instance.setFavorite(
+      _favoriteKey(id),
+      on,
+      track: e == null ? null : track(e).toJson(),
+    );
+  }
+
+  @override
+  Future<List<Playlist>> playlists() async {
+    final favs = await _favorites();
+    return [
+      Playlist(
+        id: likedPlaylistId,
+        name: L.libraryLiked,
+        trackCount: favs.length,
+        mine: true,
+        fixed: true,
+      ),
+    ];
+  }
+
+  @override
+  Future<Playlist> playlist(String id) async {
+    final favs = await _favorites();
+    return Playlist(
+      id: likedPlaylistId,
+      name: L.libraryLiked,
+      tracks: favs,
+      trackCount: favs.length,
+      mine: true,
+      fixed: true,
+    );
+  }
+
+  @override
+  Future<AudioStream> stream(String id, {String quality = 'high'}) async {
+    if (!_byPath.containsKey(id)) {
+      throw SourceError(SourceErrorKind.unavailable, L.localFileMovedOrDeleted);
+    }
+    final ext = id.contains('.') ? '.${id.split('.').last.toLowerCase()}' : '';
+    return AudioStream(
+      url: Api.instance.streamUrl('local', id),
+      type: audioTypes[ext] ?? 'mp3',
+    );
+  }
+
+  @override
+  Future<Lyrics> lyrics(String id) async {
+    try {
+      final j = await Api.instance.getJson('/api/library/lyrics', query: {'p': id});
+      return Lyrics.fromJson(j);
+    } catch (_) {
+      return const Lyrics();
+    }
+  }
+}

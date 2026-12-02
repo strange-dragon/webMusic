@@ -1,0 +1,206 @@
+// Shared HTTP plumbing for the /api routes: JSON in/out, the session guard and
+// the small helpers every area needs.
+
+import 'dart:convert';
+import 'dart:io';
+
+import 'package:shelf/shelf.dart';
+import 'package:shelf_router/shelf_router.dart';
+
+import 'auth.dart';
+import 'db.dart';
+
+Response json(Object? body, {int status = 200, Map<String, String>? headers}) =>
+    Response(
+      status,
+      body: jsonEncode(body),
+      headers: {
+        'content-type': 'application/json; charset=utf-8',
+        'cache-control': 'no-store',
+        ...?headers,
+      },
+    );
+
+Response jsonError(int status, String message) =>
+    json({'error': message}, status: status);
+
+Future<Map<String, Object?>> readJson(Request req) async {
+  final raw = await req.readAsString();
+  if (raw.trim().isEmpty) return const {};
+  try {
+    final j = jsonDecode(raw);
+    return j is Map<String, Object?> ? j : const {};
+  } on FormatException {
+    return const {};
+  }
+}
+
+/// Registers the routes that need no session, plus a wrapper that enforces one
+/// for everything else.
+class ApiRouter {
+  ApiRouter(this.auth, this.db);
+
+  final Auth auth;
+  final Db db;
+
+  /// Wraps a handler so it only runs for a signed-in user.
+  Handler authed(
+    Future<Response> Function(Request req, User user) handler,
+  ) {
+    return (Request req) async {
+      final user = auth.userFor(req);
+      if (user == null) return jsonError(401, '未登录或登录已过期');
+      return handler(req, user);
+    };
+  }
+
+  /// Wraps a handler so it only runs for an administrator.
+  Handler admin(Future<Response> Function(Request req, User user) handler) {
+    return authed((req, user) async {
+      if (!user.isAdmin) return jsonError(403, '需要管理员权限');
+      return handler(req, user);
+    });
+  }
+
+  /// Registers every session-scoped route on the server's router. Called once,
+  /// after the public routes, so `/api/health` &c. keep priority.
+  void install(Router router) {
+    // ── session ──
+    router.post('/api/login', (Request req) async {
+      final body = await readJson(req);
+      final name = '${body['name'] ?? ''}';
+      final password = '${body['password'] ?? ''}';
+      if (name.isEmpty || password.isEmpty) {
+        return jsonError(400, '请输入用户名和密码');
+      }
+      final user = auth.verify(name, password);
+      if (user == null) return jsonError(401, '用户名或密码不正确');
+      final token = auth.createSession(
+        user.id,
+        device: req.headers['user-agent'] ?? '',
+      );
+      return json(
+        {'user': user.toJson()},
+        headers: {'set-cookie': auth.cookieFor(token, secure: _secureRequest(req))},
+      );
+    });
+
+    router.post('/api/logout', (Request req) async {
+      final token = _sessionToken(req);
+      if (token != null) auth.destroySession(token);
+      return json(const {'ok': true}, headers: {'set-cookie': auth.clearCookieFor(secure: _secureRequest(req))});
+    });
+
+    router.get(
+      '/api/me',
+      authed((req, user) async => json({'user': user.toJson()})),
+    );
+
+    // ── users (admin) ──
+    router.get(
+      '/api/users',
+      admin((req, user) async {
+        return json({
+          'users': [for (final u in auth.all()) u.toJson()],
+        });
+      }),
+    );
+
+    router.post(
+      '/api/users',
+      admin((req, user) async {
+        final body = await readJson(req);
+        final name = '${body['name'] ?? ''}'.trim();
+        final password = '${body['password'] ?? ''}';
+        if (name.isEmpty || password.length < 12) {
+          return jsonError(400, '用户名不能为空，密码至少 12 位');
+        }
+        try {
+          final created = auth.createUser(
+            name,
+            password,
+            admin: body['isAdmin'] == true,
+          );
+          return json({'user': created.toJson()}, status: 201);
+        } catch (e) {
+          return jsonError(409, '用户名已存在');
+        }
+      }),
+    );
+
+    router.post(
+      '/api/users/<id|int>/password',
+      admin((req, user) async {
+        final id = int.parse(req.params['id']!);
+        final body = await readJson(req);
+        final password = '${body['password'] ?? ''}';
+        if (password.length < 12) return jsonError(400, '密码至少 12 位');
+        await auth.setPassword(id, password);
+        return json(const {'ok': true});
+      }),
+    );
+
+    // ── per-user key/value state ──
+    router.get(
+      '/api/state/<key>',
+      authed((req, user) async {
+        final value = db.readState(user.id, req.params['key']!);
+        if (value == null) return Response(204);
+        return json({'value': value});
+      }),
+    );
+
+    router.put(
+      '/api/state/<key>',
+      authed((req, user) async {
+        final body = await readJson(req);
+        db.writeState(user.id, req.params['key']!, body['value']);
+        return json(const {'ok': true});
+      }),
+    );
+
+    router.delete(
+      '/api/state/<key>',
+      authed((req, user) async {
+        db.deleteState(user.id, req.params['key']!);
+        return json(const {'ok': true});
+      }),
+    );
+  }
+
+  static bool _secureRequest(Request req) {
+    if (req.url.scheme == 'https') return true;
+    return req.headers['x-forwarded-proto']
+            ?.split(',')
+            .first
+            .trim()
+            .toLowerCase() ==
+        'https';
+  }
+
+  static String? _sessionToken(Request req) {
+    final raw = req.headers['cookie'];
+    if (raw == null) return null;
+    for (final part in raw.split(';')) {
+      final i = part.indexOf('=');
+      if (i <= 0) continue;
+      if (part.substring(0, i).trim() == 'ypm_session') {
+        return part.substring(i + 1).trim();
+      }
+    }
+    return null;
+  }
+
+  static Future<Response> fileResponse(
+    File file, {
+    String? contentType,
+    Map<String, String>? headers,
+  }) async => Response.ok(
+    file.openRead(),
+    headers: {
+      if (contentType != null) 'content-type': contentType,
+      'content-length': '${await file.length()}',
+      ...?headers,
+    },
+  );
+}

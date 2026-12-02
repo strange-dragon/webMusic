@@ -1,0 +1,36 @@
+# Everything the image doesn't need. build/web is deliberately kept: the
+# Dockerfile copies it as the browser client.
+
+.git
+.github
+.workbuddy
+.vscode
+.idea
+
+# Desktop-only and site-only folders (this port builds none of them).
+landing
+deferred
+docs
+integration_test
+test
+macos
+linux
+windows
+ios
+android
+
+# Build output that isn't the web bundle.
+build/app
+build/ios
+build/linux
+build/macos
+build/windows
+build/unit_test_assets
+
+# Dependencies are resolved inside the image.
+**/.dart_tool
+
+# Local runtime data.
+data
+music
+*.log

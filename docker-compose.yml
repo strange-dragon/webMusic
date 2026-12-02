@@ -1,0 +1,35 @@
+# webMusic on a NAS or any Docker host.
+#
+#   flutter build web --release --source-maps   # first: the bundle goes into the image
+#   docker compose up -d --build
+#
+# The admin account is created on first start; the generated password is printed
+# in `docker compose logs` (only once — it is never stored in clear).
+
+services:
+  webmusic:
+    build: .
+    image: webmusic:latest
+    container_name: webmusic
+    restart: unless-stopped
+    # Set PUID/PGID in .env to the owner of ./data on the NAS.
+    user: "${PUID:-10001}:${PGID:-10001}"
+    ports:
+      - "8080:8080"
+    volumes:
+      # Music to index. Read-only is enough: covers extracted from tags are
+      # written under /data.
+      - ./music:/music:ro
+      # Database, plugins, caches, logs. Back this up.
+      - ./data:/data
+    environment:
+      TZ: Asia/Taipei
+      # Absolute URL the browser uses, needed when a plugin or a media link has
+      # to be handed out with a host (e.g. https://music.example.com). Empty
+      # means "same origin as the request".
+      YPM_PUBLIC_URL: ""
+      # Cap for the audio/image caches under /data/cache (MB). The storage panel
+      # shows the volume's real free space; this is only when to trim.
+      YPM_CACHE_MAX_MB: "2048"
+      # Where "source code" and the update check point. Set to your fork.
+      YPM_REPO_URL: "${YPM_REPO_URL:-https://github.com/strange-dragon/webMusic}"

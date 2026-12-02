@@ -1,0 +1,29 @@
+name: ypm_server
+description: webMusic server — plugin host, library index, streaming and auth for the browser client.
+publish_to: 'none'
+version: 3.0.0
+
+environment:
+  sdk: ^3.14.0
+
+dependencies:
+  audio_metadata_reader: 1.8.1
+  archive: ^4.0.7
+  crypto: ^3.0.6
+  ffi: ^2.1.4
+  http: ^1.2.0
+  logging: ^1.3.0
+  meta: ^1.16.0
+  path: ^1.9.1
+  pointycastle: ^4.0.0
+  shelf: ^1.4.2
+  shelf_router: ^1.1.4
+  shelf_web_socket: ^3.0.0
+  sqlite3: ^2.9.0
+  web_socket_channel: ^3.0.0
+  ypm_core:
+    path: ../packages/ypm_core
+
+dev_dependencies:
+  lints: ^6.0.0
+  test: ^1.25.0

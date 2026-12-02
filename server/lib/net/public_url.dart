@@ -1,0 +1,114 @@
+import 'dart:io';
+
+/// Guards server-side fetches that originate from a browser-supplied URL.
+///
+/// A hostname is safe only when every DNS answer is globally routable unicast.
+/// [configurePinnedConnections] repeats that lookup at connection time and
+/// connects to a validated numeric address, preventing a DNS-rebinding window
+/// between validation and HttpClient's own hostname resolution.
+class PublicUrlGuard {
+  const PublicUrlGuard._();
+
+  static Future<List<InternetAddress>> publicAddresses(String host) async {
+    final literal = InternetAddress.tryParse(host);
+    final List<InternetAddress> addresses;
+    try {
+      addresses = literal == null
+          ? await InternetAddress.lookup(host)
+          : [literal];
+    } on SocketException {
+      return const [];
+    }
+    if (addresses.isEmpty || !addresses.every(isPublicAddress)) {
+      return const [];
+    }
+    return addresses;
+  }
+
+  static Future<bool> allows(Uri uri) async {
+    if ((uri.scheme != 'http' && uri.scheme != 'https') ||
+        uri.host.isEmpty ||
+        uri.userInfo.isNotEmpty ||
+        uri.hasFragment) {
+      return false;
+    }
+    return (await publicAddresses(uri.host)).isNotEmpty;
+  }
+
+  /// Makes all HttpClient connections direct and pins each one to a validated
+  /// DNS answer. The URI hostname is retained by HttpClient for the HTTP Host
+  /// header, TLS SNI and certificate validation.
+  static void configurePinnedConnections(HttpClient client) {
+    client.findProxy = (_) => 'DIRECT';
+    client.connectionFactory = (uri, proxyHost, proxyPort) async {
+      if (proxyHost != null || proxyPort != null) {
+        throw const SocketException('Image proxy connections must be direct');
+      }
+      final addresses = await publicAddresses(uri.host);
+      if (addresses.isEmpty) {
+        throw const SocketException('Image host resolved to a non-public address');
+      }
+      Object? lastError;
+      for (final address in addresses) {
+        try {
+          return await Socket.startConnect(address, uri.port);
+        } on SocketException catch (e) {
+          lastError = e;
+        }
+      }
+      throw SocketException('Unable to connect to public image host: $lastError');
+    };
+  }
+
+  /// Exposed for unit tests and for callers that already resolved DNS.
+  static bool isPublicAddress(InternetAddress address) {
+    final b = address.rawAddress;
+    if (address.type == InternetAddressType.IPv4) {
+      return _isPublicV4(b);
+    }
+
+    if (address.type != InternetAddressType.IPv6 || b.length != 16) {
+      return false;
+    }
+    if (address.isLoopback || address.isLinkLocal || address.isMulticast) {
+      return false;
+    }
+    if (b.every((x) => x == 0)) return false;
+
+    // IPv4-mapped IPv6 (::ffff:a.b.c.d) must receive IPv4 checks too.
+    final mapped = b.take(10).every((x) => x == 0) &&
+        b[10] == 0xff &&
+        b[11] == 0xff;
+    if (mapped) return _isPublicV4(b.sublist(12));
+
+    // Only global-unicast 2000::/3 is accepted.
+    if ((b[0] & 0xe0) != 0x20) return false;
+    // Special-purpose and documentation allocations.
+    if (b[0] == 0x20 && b[1] == 0x01) {
+      if (b[2] <= 0x01) return false; // 2001:0000::/23 special-purpose
+      if (b[2] == 0x0d && b[3] == 0xb8) return false; // 2001:db8::/32
+    }
+    if (b[0] == 0x20 && b[1] == 0x02) return false; // 6to4
+    if (b[0] == 0x00 && b[1] == 0x64 && b[2] == 0xff && b[3] == 0x9b) {
+      return false; // NAT64 well-known prefix
+    }
+    return true;
+  }
+
+  static bool _isPublicV4(List<int> b) {
+    if (b.length != 4) return false;
+    final a = b[0], second = b[1], third = b[2];
+    if (a == 0 || a == 10 || a == 127 || a >= 224) return false;
+    if (a == 169 && second == 254) return false; // link-local
+    if (a == 172 && second >= 16 && second <= 31) return false;
+    if (a == 192 && (second == 168 || second == 0 || second == 2)) {
+      return false;
+    }
+    if (a == 100 && second >= 64 && second <= 127) return false; // CGNAT
+    if (a == 198 && (second == 18 || second == 19)) return false; // benchmark
+    if (a == 198 && second == 51 && third == 100) return false;
+    if (a == 203 && second == 0 && third == 113) return false;
+    if (a == 192 && second == 88 && third == 99) return false;
+    return true;
+  }
+}
