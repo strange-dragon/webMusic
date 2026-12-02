@@ -585,6 +585,7 @@ class AppState extends ChangeNotifier {
       await sources.remove(s.id);
       if (gen != _pluginGen) return;
     }
+    PluginSource.onCacheInvalidated = _invalidatePluginCache;
     PluginSource.onAsk ??= (plugin, op, args) => switch (op) {
       'webSignIn' => webSignIn(args),
       'signInPrompt' => _signInPrompted(plugin, args),
@@ -1199,6 +1200,14 @@ class AppState extends ChangeNotifier {
 
   String _cacheKey(DataReq<Object?> r) =>
       '${cacheSpace(r.source)}/${PluginSource.language}/${r.path}';
+
+  void _invalidatePluginCache(PluginSource plugin, List<String>? paths) {
+    if (paths != null && paths.isEmpty) return;
+    cache.invalidateWhere((key) {
+      if (paths == null) return key.startsWith('${plugin.id}@');
+      return paths.any((path) => pluginCacheApiMatches(plugin.id, path, key));
+    });
+  }
 
   void _watchCache() {
     _cacheSub ??= cache.changes.listen((_) => _notifySoon());

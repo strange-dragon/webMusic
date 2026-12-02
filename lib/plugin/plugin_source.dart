@@ -81,6 +81,9 @@ class PluginSource extends Source {
     return _languageQueue;
   }
 
+  /// Receives cache invalidations returned by the server for this browser session.
+  static void Function(PluginSource plugin, List<String>? paths)? onCacheInvalidated;
+
   /// Handler for prompts the plugin raises (QR sign-in etc.).
   static PluginAsk? onAsk;
 
@@ -175,6 +178,14 @@ class PluginSource extends Source {
     if (j['stopped'] is String) {
       stopped = j['stopped'] as String;
       onStopped?.call(this);
+    }
+    final invalidations = j['cacheInvalidations'];
+    if (invalidations is Map) {
+      final rawPaths = invalidations['paths'];
+      onCacheInvalidated?.call(
+        this,
+        rawPaths is List ? rawPaths.whereType<String>().toList() : null,
+      );
     }
     if (j['error'] is String) throw SourceError(SourceErrorKind.failed, '${j['error']}');
     return _tag(j['data']);

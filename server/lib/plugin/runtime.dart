@@ -12,6 +12,7 @@ import 'dart:typed_data' show BytesBuilder, Uint8List;
 
 import 'package:crypto/crypto.dart' as crypto;
 import 'package:path/path.dart' as p;
+import 'package:ypm_core/ypm_core.dart' show normalizePluginCachePaths, PluginCachePathException;
 import 'package:pointycastle/export.dart'
     show
         AESEngine,
@@ -247,6 +248,7 @@ class PluginRuntime {
       'storage.get' => _store[args['key']],
       'storage.set' => _storeSet(args['key'] as String, args['value']),
       'storage.remove' => _storeSet(args['key'] as String, null),
+      'cache.invalidate' => _cacheInvalidate(args),
       'files.write' => _fileWrite(args),
       'files.read' => _fileRead(args),
       'files.url' => _fileUrl(args),
@@ -310,6 +312,20 @@ class PluginRuntime {
 
   Object? _log(Map<String, Object?> a) {
     onLog?.call('${a['level']}', '${a['message']}');
+    return null;
+  }
+
+  Object? _cacheInvalidate(Map<String, Object?> a) {
+    final ask = onAsk;
+    if (ask == null) throw HostError('cache.invalidate is not available here');
+    final List<String>? paths;
+    try {
+      paths = normalizePluginCachePaths(a['paths']);
+    } on PluginCachePathException catch (e) {
+      throw HostError(e.message);
+    }
+    if (paths != null && paths.isEmpty) return null;
+    ask('cache.invalidate', {'paths': paths}).ignore();
     return null;
   }
 

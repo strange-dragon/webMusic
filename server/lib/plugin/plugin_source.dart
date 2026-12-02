@@ -150,6 +150,36 @@ class PluginSource extends Source {
   final String dir, dataDir;
   final Map<String, String> _settings;
 
+  bool _hasCacheInvalidations = false;
+  bool _invalidateAllPluginCaches = false;
+  final Set<String> _pendingCacheInvalidations = {};
+
+  /// Queues a cache invalidation raised by the isolated plugin runtime.
+  void queueCacheInvalidation(List<String>? paths) {
+    _hasCacheInvalidations = true;
+    if (_invalidateAllPluginCaches) return;
+    if (paths == null || _pendingCacheInvalidations.length + paths.length > 64) {
+      _invalidateAllPluginCaches = true;
+      _pendingCacheInvalidations.clear();
+      return;
+    }
+    _pendingCacheInvalidations.addAll(paths);
+  }
+
+  /// Drains invalidations after the matching invoke request has completed.
+  Map<String, Object?>? takeCacheInvalidations() {
+    if (!_hasCacheInvalidations) return null;
+    final result = <String, Object?>{
+      'paths': _invalidateAllPluginCaches
+          ? null
+          : _pendingCacheInvalidations.toList(),
+    };
+    _hasCacheInvalidations = false;
+    _invalidateAllPluginCaches = false;
+    _pendingCacheInvalidations.clear();
+    return result;
+  }
+
   /// Plugin console output.
   void Function(String level, String message)? onLog;
 

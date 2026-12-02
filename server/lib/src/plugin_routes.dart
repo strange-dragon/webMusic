@@ -81,6 +81,22 @@ class PluginRoutes {
     String op,
     Map<String, Object?> args,
   ) async {
+    if (op == 'cache.invalidate') {
+      final raw = args['paths'];
+      if (raw == null) {
+        plugin.queueCacheInvalidation(null);
+        _invalidateStreamCache();
+      } else if (raw is List && raw.every((x) => x is String)) {
+        final paths = raw.cast<String>();
+        plugin.queueCacheInvalidation(paths);
+        if (paths.any((path) => path == 'stream' || path.startsWith('stream/'))) {
+          _invalidateStreamCache();
+        }
+      } else {
+        throw StateError('cache.invalidate: invalid paths payload');
+      }
+      return null;
+    }
     if (op != 'signInPrompt') {
       throw StateError('$op is not available in the NAS web edition');
     }
@@ -192,6 +208,7 @@ class PluginRoutes {
             ? params.cast<String, Object?>()
             : null;
         _PluginSignInSession? signInSession;
+        Map<String, Object?>? cacheInvalidations;
         if (op == Op.signIn) {
           if (_signInSessions.containsKey(s.manifest.id)) {
             return jsonError(409, '这个音乐源正在另一个登录流程中');
@@ -208,20 +225,29 @@ class PluginRoutes {
             final prepared = await _preparedStream(s, trackId, quality);
             data = _streamJson(s.manifest.id, trackId, quality, prepared.stream);
           } else {
-            data = await s.invoke(op, typedParams);
+            data = await _withPluginLock(s.manifest.id, () async {
+              try {
+                return await s.invoke(op, typedParams);
+              } finally {
+                cacheInvalidations = s.takeCacheInvalidations();
+              }
+            });
           }
           return json({
             'data': data,
+            if (cacheInvalidations != null) 'cacheInvalidations': cacheInvalidations,
             if (s.stopped != null) 'stopped': s.stopped,
           });
         } on SourceError catch (e) {
           return json({
             'error': e.reason,
+            if (cacheInvalidations != null) 'cacheInvalidations': cacheInvalidations,
             if (s.stopped != null) 'stopped': s.stopped,
           });
         } catch (e) {
           return json({
             'error': '$e',
+            if (cacheInvalidations != null) 'cacheInvalidations': cacheInvalidations,
             if (s.stopped != null) 'stopped': s.stopped,
           });
         } finally {
