@@ -3833,6 +3833,7 @@ class AppState extends ChangeNotifier {
 
   /// Saved albums (ids as used by [albumOf]).
   final Set<String> savedAlbums = {};
+  final Set<String> _savingAlbums = {};
 
   /// Saved playlists (keys from [playlistKey]).
   final Set<String> savedPlaylists = {};
@@ -3911,28 +3912,32 @@ class AppState extends ChangeNotifier {
 
   /// Saves / unsaves an album; plugin albums sync to the source and revert if the source errors.
   Future<void> toggleSaveAlbum(Album al) async {
+    final i = al.id.indexOf('/');
+    final remote = al.id.startsWith('@') && i > 1;
+    if (remote && !_savingAlbums.add(al.id)) return;
     final on = !savedAlbums.contains(al.id);
     void set(bool v) => v ? savedAlbums.add(al.id) : savedAlbums.remove(al.id);
     set(on);
     notifyListeners();
-    final i = al.id.indexOf('/');
-    if (al.id.startsWith('@') && i > 1) {
-      final s = sources[al.id.substring(1, i)];
-      if (s != null && s.can(Op.saveAlbum)) {
-        try {
+    try {
+      if (remote) {
+        final s = sources[al.id.substring(1, i)];
+        if (s != null && s.can(Op.saveAlbum)) {
           await s.saveAlbum(al.id.substring(i + 1), on);
           _libraryAlbum(s, al, on);
-        } catch (e) {
-          set(!on);
-          notifyListeners();
-          showToast(
-            e is SourceError && e.reason.isNotEmpty
-                ? e.reason
-                : (on ? L.toastSaveAlbumFailed : L.toastUnsaveAlbumFailed),
-          );
-          return;
         }
       }
+    } catch (e) {
+      set(!on);
+      notifyListeners();
+      showToast(
+        e is SourceError && e.reason.isNotEmpty
+            ? e.reason
+            : (on ? L.toastSaveAlbumFailed : L.toastUnsaveAlbumFailed),
+      );
+      return;
+    } finally {
+      if (remote) _savingAlbums.remove(al.id);
     }
     showToast(on ? L.toastAlbumSaved(al.title) : L.toastAlbumUnsaved);
   }
