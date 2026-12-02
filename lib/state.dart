@@ -59,6 +59,7 @@ class AppState extends ChangeNotifier {
   }
 
   Timer? _trimTimer;
+  bool _disposed = false;
 
   @override
   void notifyListeners() {
@@ -2299,6 +2300,7 @@ class AppState extends ChangeNotifier {
   void _schedulePreloadNext([
     Duration delay = const Duration(milliseconds: 1200),
   ]) {
+    if (_disposed) return;
     _preloadTimer?.cancel();
     _preloadTimer = null;
     if (!playing) return;
@@ -2311,7 +2313,7 @@ class AppState extends ChangeNotifier {
   }
 
   Future<void> _preloadNext(Track t) async {
-    if (!playing || _nextTrack?.key != t.key) return;
+    if (_disposed || !playing || _nextTrack?.key != t.key) return;
     final ref = t.ref;
     if (ref == null) return;
     _preloadKey = t.key;
@@ -3940,6 +3942,7 @@ class AppState extends ChangeNotifier {
 
   @override
   void dispose() {
+    _disposed = true;
     _scanGen++;
     _scanSrc?.cancelScan();
     _pluginGen++; // plugins being auto-restarted aren't put back
