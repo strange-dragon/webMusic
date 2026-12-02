@@ -56,7 +56,7 @@ class Store {
         // Quota exceeded: drop the biggest removable document and retry once.
         _evictOne(k);
         try {
-          web.window.localStorage.setItem(k, value);
+          _localStorage.setItem(k, value);
         } catch (_) {}
       }
     }
@@ -166,10 +166,10 @@ class Store {
     _memory[k] = value;
     if (_hasLocalStorage) {
       try {
-        web.window.localStorage.setItem(k, value);
+        _localStorage.setItem(k, value);
       } catch (_) {
         _evictOne(k);
-        try { web.window.localStorage.setItem(k, value); } catch (_) {}
+        try { _localStorage.setItem(k, value); } catch (_) {}
       }
     }
   }
