@@ -2315,7 +2315,7 @@ class _EmptyCard extends StatelessWidget {
 // ───────────── MCP server settings page ─────────────
 
 class _McpTab extends StatefulWidget {
-  const _McpTab({super.key});
+  const _McpTab();
 
   @override
   State<_McpTab> createState() => _McpTabState();
