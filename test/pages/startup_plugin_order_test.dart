@@ -5,6 +5,7 @@ import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:path/path.dart' as p;
 import 'package:ypm_core/ypm_core.dart' as m;
+import 'package:ypm_core/ypm_core.dart' show LocalEntry;
 import 'package:ypm_core/ypm_core.dart';
 import 'package:yesplaymusic/pages/home_skeleton.dart';
 import 'package:yesplaymusic/pages/plugin_ui.dart' show SourceIcon;
@@ -12,6 +13,7 @@ import 'package:yesplaymusic/shell.dart';
 import 'package:yesplaymusic/state.dart';
 
 import '../fixtures/wav_file.dart' show wav;
+import '../fixtures/fake_local_source.dart';
 import 'pages_smoke_test.dart' show appFor, prepareEnv;
 
 class _FakePlugin extends Source {
@@ -127,6 +129,34 @@ int _pageHostActivePages(WidgetTester t) {
   return stack.children.length;
 }
 
+void _useFakeLocalLibrary(
+  String folder, {
+  required String title,
+  required String artist,
+  required String album,
+}) {
+  final previousFactory = AppState.localSourceFactory;
+  AppState.localSourceFactory = (folders) => FakeLocalSource(
+    folders: folders ?? const [],
+    entries: [
+      LocalEntry(
+        path: p.join(folder, 'local.wav'),
+        title: title,
+        artists: [artist],
+        album: album,
+        albumArtist: artist,
+        year: 2024,
+        disc: 1,
+        number: 1,
+        durationMs: 180000,
+        cover: '',
+        modified: DateTime(2026, 1, 1),
+      ),
+    ],
+  );
+  addTearDown(() => AppState.localSourceFactory = previousFactory);
+}
+
 void main() {
   setUpAll(prepareEnv);
   tearDown(_clearStartupPrefs);
@@ -192,6 +222,12 @@ void main() {
       },
     );
 
+    _useFakeLocalLibrary(
+      folder.path,
+      title: 'Local Song',
+      artist: 'Local Artist',
+      album: 'Local Album',
+    );
     final app = await bootWithPrefs(
       t,
       source: 'libOnly',
@@ -249,6 +285,12 @@ void main() {
       },
     );
 
+    _useFakeLocalLibrary(
+      folder.path,
+      title: 'Fallback Song',
+      artist: 'Fallback Artist',
+      album: 'Fallback Local Album',
+    );
     final app = await bootWithPrefs(
       t,
       source: 'uninstalled',
