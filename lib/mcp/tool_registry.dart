@@ -113,6 +113,124 @@ class McpSession {
     onNotification?.call(method, params);
   }
 }
+/// Returns a path-specific validation error when [args] do not satisfy
+/// the tool's published JSON Schema. The same validator is used by direct
+/// tools/call and the ypm_call_tool compatibility wrapper.
+String? validateMcpToolArguments(
+  McpTool tool,
+  Map<String, Object?> args,
+) => _validateSchemaValue(args, tool.inputSchema, 'arguments');
+
+bool isBlockedByReadOnly(McpTool tool, McpConfig config) =>
+    config.readOnly && tool.mutatesData;
+
+String? _validateSchemaValue(
+  Object? value,
+  Map<String, Object?> schema,
+  String path,
+) {
+  final type = schema['type'];
+  if (type is String && !_matchesSchemaType(value, type)) {
+    return '$path must be $type.';
+  }
+
+  final enumValues = schema['enum'];
+  if (enumValues is List && !enumValues.contains(value)) {
+    return '$path must be one of: ${enumValues.join(', ')}.';
+  }
+
+  if (value is String) {
+    final min = schema['minLength'];
+    final max = schema['maxLength'];
+    final length = value.runes.length;
+    if (min is num && length < min) return '$path is too short.';
+    if (max is num && length > max) return '$path is too long.';
+    final pattern = schema['pattern'];
+    if (pattern is String && !RegExp(pattern).hasMatch(value)) {
+      return '$path has an invalid format.';
+    }
+  }
+
+  if (value is num) {
+    final minimum = schema['minimum'];
+    final maximum = schema['maximum'];
+    if (minimum is num && value < minimum) {
+      return '$path must be at least $minimum.';
+    }
+    if (maximum is num && value > maximum) {
+      return '$path must be at most $maximum.';
+    }
+  }
+
+  if (value is List) {
+    final min = schema['minItems'];
+    final max = schema['maxItems'];
+    if (min is num && value.length < min) return '$path has too few items.';
+    if (max is num && value.length > max) return '$path has too many items.';
+    final itemSchema = schema['items'];
+    if (itemSchema is Map) {
+      final childSchema = itemSchema.cast<String, Object?>();
+      for (var i = 0; i < value.length; i++) {
+        final error = _validateSchemaValue(
+          value[i],
+          childSchema,
+          '$path[$i]',
+        );
+        if (error != null) return error;
+      }
+    }
+  }
+
+  if (value is Map) {
+    final properties = schema['properties'] is Map
+        ? (schema['properties'] as Map).cast<String, Object?>()
+        : const <String, Object?>{};
+    final required = schema['required'];
+    if (required is List) {
+      for (final key in required.whereType<String>()) {
+        if (!value.containsKey(key)) return '$path.$key is required.';
+      }
+    }
+    final additional = schema['additionalProperties'];
+    for (final entry in value.entries) {
+      final key = entry.key;
+      if (key is! String) return '$path contains a non-string property name.';
+      final propertySchema = properties[key];
+      if (propertySchema is Map) {
+        final error = _validateSchemaValue(
+          entry.value,
+          propertySchema.cast<String, Object?>(),
+          '$path.$key',
+        );
+        if (error != null) return error;
+      } else if (additional == false) {
+        return '$path.$key is not allowed.';
+      } else if (additional is Map) {
+        final error = _validateSchemaValue(
+          entry.value,
+          additional.cast<String, Object?>(),
+          '$path.$key',
+        );
+        if (error != null) return error;
+      }
+    }
+  }
+  return null;
+}
+
+bool _matchesSchemaType(Object? value, String type) => switch (type) {
+  'object' => value is Map,
+  'array' => value is List,
+  'string' => value is String,
+  'boolean' => value is bool,
+  'integer' =>
+    value is int ||
+    (value is num && value.isFinite && value.toDouble() == value.toInt().toDouble()),
+  'number' => value is num && value.isFinite,
+  'null' => value == null,
+  _ => false,
+};
+
 class McpToolRegistry {
   McpToolRegistry(List<McpTool> tools) {
     for (final t in tools) {
@@ -127,7 +245,7 @@ class McpToolRegistry {
 
   /// Whether the tool is available with the currently loaded sources and config.
   bool isAvailable(McpTool tool, AppState app, McpConfig config) {
-    if (config.readOnly && tool.mutatesData) return false;
+    if (isBlockedByReadOnly(tool, config)) return false;
     if (tool.requiredOp != null) {
       final hasOp = app.sources.all.any((s) => s.can(tool.requiredOp!));
       if (!hasOp) return false;
@@ -262,10 +380,14 @@ class McpToolRegistry {
       }, isError: true);
     }
     if (!isAvailable(tool, app, config)) {
-      final reason = config.readOnly && tool.mutatesData
+      final reason = isBlockedByReadOnly(tool, config)
           ? 'Tool "$name" is disabled because MCP read-only mode is enabled.'
           : 'Tool "$name" is not supported by any currently loaded music source.';
       return toolResult({'error': reason}, isError: true);
+    }
+    final validationError = validateMcpToolArguments(tool, args);
+    if (validationError != null) {
+      throw JsonRpcException(JsonRpcCode.invalidParams, validationError);
     }
     try {
       final res = await tool.handler(
@@ -278,6 +400,8 @@ class McpToolRegistry {
         ),
       );
       return toolResult(res ?? {'ok': true});
+    } on JsonRpcException {
+      rethrow;
     } on SourceError catch (e) {
       return toolResult({
         'error': e.reason.isEmpty ? e.kind.name : e.reason,

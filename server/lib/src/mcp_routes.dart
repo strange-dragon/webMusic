@@ -6,6 +6,7 @@
 import 'dart:async';
 import 'dart:convert';
 import 'dart:math';
+import 'dart:typed_data';
 
 import 'package:shelf/shelf.dart';
 import 'package:shelf_router/shelf_router.dart';
@@ -19,6 +20,10 @@ const _supportedVersions = ['2025-03-26', '2024-11-05'];
 const _requestTimeout = Duration(seconds: 90);
 const _sessionIdle = Duration(minutes: 30);
 const _maxPendingPerUser = 32;
+const _maxSessionsPerUser = 32;
+const _maxSseStreamsPerSession = 4;
+const _maxReplayEvents = 100;
+const _maxMcpBodyBytes = 8 * 1024 * 1024;
 
 class _McpPending {
   _McpPending(this.id, this.userId, this.payload);
@@ -37,20 +42,90 @@ class _McpSession {
   String protocolVersion = _protocolVersion;
   final Set<StreamController<List<int>>> streams = {};
   final Set<Timer> heartbeats = {};
+  final List<(int, String)> _events = [];
+  int _eventId = 0;
+
+  int get latestEventId => _eventId;
+
   void close() {
-    for (final timer in heartbeats) { timer.cancel(); }
+    for (final timer in heartbeats) {
+      timer.cancel();
+    }
     heartbeats.clear();
-    for (final stream in streams) { stream.close(); }
+    for (final stream in streams) {
+      if (!stream.isClosed) unawaited(stream.close());
+    }
     streams.clear();
+    _events.clear();
   }
+
+  String _encodeEvent(String method, [Map<String, Object?>? params]) {
+    final id = ++_eventId;
+    final data = jsonEncode({
+      'jsonrpc': '2.0',
+      'method': method,
+      if (params != null) 'params': params,
+    });
+    final event = 'id: $id\nevent: message\ndata: $data\n\n';
+    _events.add((id, event));
+    if (_events.length > _maxReplayEvents) _events.removeAt(0);
+    return event;
+  }
+
   void notify(String method, [Map<String, Object?>? params]) {
-    final payload = 'event: message\ndata: ${jsonEncode({
-      'jsonrpc': '2.0', 'method': method, if (params != null) 'params': params,
-    })}\n\n';
+    final event = _encodeEvent(method, params);
+    final bytes = utf8.encode(event);
     for (final stream in streams.toList()) {
-      stream.add(utf8.encode(payload));
+      if (!stream.isClosed) {
+        try {
+          stream.add(bytes);
+        } on StateError {
+          // A disconnect can race a notification.
+        }
+      }
     }
   }
+
+  List<String> eventsAfter(int lastEventId) {
+    if (lastEventId > _eventId) {
+      throw const FormatException('Last-Event-ID is ahead of this session');
+    }
+    if (_events.isNotEmpty && lastEventId < _events.first.$1 - 1) {
+      // The replay window rolled over; force clients to refresh tools/list.
+      return [_encodeEvent('notifications/tools/list_changed')];
+    }
+    return [
+      for (final event in _events)
+        if (event.$1 > lastEventId) event.$2,
+    ];
+  }
+}
+
+class _McpBodyTooLarge implements Exception {}
+
+Future<String> _readMcpBody(Request req) async {
+  final declaredLength = int.tryParse(req.headers['content-length'] ?? '');
+  if (declaredLength != null && declaredLength > _maxMcpBodyBytes) {
+    throw _McpBodyTooLarge();
+  }
+  final bytes = BytesBuilder(copy: false);
+  await for (final chunk in req.read()) {
+    if (bytes.length + chunk.length > _maxMcpBodyBytes) {
+      throw _McpBodyTooLarge();
+    }
+    bytes.add(chunk);
+  }
+  return utf8.decode(bytes.takeBytes());
+}
+
+Future<Map<String, Object?>> _readMcpJson(Request req) async {
+  final raw = await _readMcpBody(req);
+  if (raw.trim().isEmpty) return const {};
+  final decoded = jsonDecode(raw);
+  if (decoded is! Map<String, Object?>) {
+    throw const FormatException('Expected a JSON object');
+  }
+  return decoded;
 }
 
 class _BridgeLease {
@@ -60,11 +135,17 @@ class _BridgeLease {
 }
 
 class McpRoutes {
-  McpRoutes(this.db, {this.publicUrl = ''});
+  McpRoutes(this.db, {this.publicUrl = ''}) {
+    _cleanupTimer = Timer.periodic(
+      const Duration(minutes: 1),
+      (_) => _expireAllSessions(),
+    );
+  }
 
   final String publicUrl;
 
   final Db db;
+  late final Timer _cleanupTimer;
   final _random = Random.secure();
   final Map<int, List<_McpPending>> _pending = {};
   final Map<int, Map<String, _McpSession>> _sessions = {};
@@ -72,7 +153,18 @@ class McpRoutes {
 
   void install(Router router, ApiRouter api) {
     router.post('/api/mcp/config', api.authed((req, user) async {
-      final body = await readJson(req);
+      final Map<String, Object?> body;
+      try {
+        body = await _readMcpJson(req);
+      } on _McpBodyTooLarge {
+        return jsonError(413, 'MCP request body is too large');
+      } on FormatException {
+        return jsonError(400, 'Invalid MCP configuration JSON');
+      }
+      final previousRaw = db.readState(user.id, 'mcpConfig');
+      final previous = previousRaw is Map
+          ? previousRaw.cast<String, Object?>()
+          : const <String, Object?>{};
       final enabled = body['enabled'] == true;
       final port = body['port'] is num ? (body['port'] as num).toInt() : 18888;
       if (port < 1024 || port > 65535) {
@@ -91,7 +183,16 @@ class McpRoutes {
         'token': token,
       };
       db.writeState(user.id, 'mcpConfig', config);
-      if (!enabled) _closeUser(user.id);
+      if (!enabled ||
+          (previous['token'] is String && previous['token'] != token) ||
+          (previous['readOnly'] is bool &&
+              previous['readOnly'] != config['readOnly'])) {
+        _closeUser(user.id);
+      } else if (previous['lazyLoading'] != config['lazyLoading']) {
+        for (final session in _sessions[user.id]?.values ?? const <_McpSession>[]) {
+          session.notify('notifications/tools/list_changed');
+        }
+      }
       return json({
         'status': enabled ? 'running' : 'stopped',
         'endpoint': enabled ? _endpoint(req) : '',
@@ -129,22 +230,42 @@ class McpRoutes {
     }));
 
     router.post('/api/mcp/bridge/notify', api.authed((req, user) async {
-      final body = await readJson(req);
+      final Map<String, Object?> body;
+      try {
+        body = await _readMcpJson(req);
+      } on _McpBodyTooLarge {
+        return jsonError(413, 'MCP request body is too large');
+      } on FormatException {
+        return jsonError(400, 'Invalid MCP notification JSON');
+      }
       final sid = body['sessionId'];
       final method = body['method'];
       final params = body['params'];
-      if (sid is! String || method is! String || method.isEmpty || params is! Map) {
+      if (sid is! String ||
+          method != 'notifications/tools/list_changed' ||
+          (params != null && params is! Map)) {
         return jsonError(400, '无效的 MCP 通知');
       }
       final session = _sessions[user.id]?[sid];
       if (session == null) return jsonError(404, 'MCP session not found');
+      if (!session.initialized) return jsonError(409, 'MCP session is not initialized');
       session.lastSeen = DateTime.now();
-      session.notify(method, params.cast<String, Object?>());
+      session.notify(
+        method as String,
+        params is Map ? params.cast<String, Object?>() : null,
+      );
       return json({'ok': true});
     }));
 
     router.post('/api/mcp/bridge/answer', api.authed((req, user) async {
-      final body = await readJson(req);
+      final Map<String, Object?> body;
+      try {
+        body = await _readMcpJson(req);
+      } on _McpBodyTooLarge {
+        return jsonError(413, 'MCP request body is too large');
+      } on FormatException {
+        return jsonError(400, 'Invalid MCP bridge response JSON');
+      }
       final id = body['id'];
       final response = body['response'];
       if (id is! String || response is! Map) {
@@ -163,8 +284,29 @@ class McpRoutes {
       if (item == null || item.result.isCompleted) {
         return jsonError(404, 'MCP 请求已过期');
       }
-      item.result.complete(response.cast<String, Object?>());
+      final reply = response.cast<String, Object?>();
+      final request = item.payload['message'];
+      final expectedId = request is Map ? request['id'] : null;
+      final hasResult = reply.containsKey('result');
+      final hasError = reply.containsKey('error');
+      final error = reply['error'];
+      if (reply['jsonrpc'] != '2.0' ||
+          !reply.containsKey('id') ||
+          reply['id'] != expectedId ||
+          hasResult == hasError ||
+          (hasError &&
+              (error is! Map ||
+                  error['code'] is! num ||
+                  error['message'] is! String)) ||
+          reply.containsKey('method') ||
+          reply.containsKey('params')) {
+        return jsonError(400, 'MCP 桥接响应格式无效或请求 ID 不匹配');
+      }
+      _pending[user.id]?.remove(item);
+      item.result.complete(reply);
       _inFlight[user.id]?.remove(id);
+      if (_pending[user.id]?.isEmpty ?? false) _pending.remove(user.id);
+      if (_inFlight[user.id]?.isEmpty ?? false) _inFlight.remove(user.id);
       return json({'ok': true});
     }));
 
@@ -257,7 +399,7 @@ class McpRoutes {
   Future<Response> _handlePost(Request req) async {
     final user = _userForToken(req);
     if (user == null) return jsonError(401, 'Invalid MCP Bearer token');
-    if (req.headers['content-type']?.split(';').first.trim() != 'application/json') {
+    if (req.headers['content-type']?.split(';').first.trim().toLowerCase() != 'application/json') {
       return jsonError(415, 'Content-Type must be application/json');
     }
     final accept = req.headers['accept'] ?? '';
@@ -269,25 +411,65 @@ class McpRoutes {
 
     Object? decoded;
     try {
-      decoded = jsonDecode(await req.readAsString());
+      decoded = jsonDecode(await _readMcpBody(req));
+    } on _McpBodyTooLarge {
+      return Response(413, body: 'MCP request body is too large');
     } on FormatException {
-      return json({'jsonrpc': '2.0', 'id': null, 'error': {'code': -32700, 'message': 'Parse error'}}, status: 400);
+      return json({
+        'jsonrpc': '2.0',
+        'id': null,
+        'error': {'code': -32700, 'message': 'Parse error'},
+      }, status: 400);
     }
     if (decoded is! Map<String, Object?>) {
-      return json({'jsonrpc': '2.0', 'id': null, 'error': {'code': -32600, 'message': 'Invalid request'}}, status: 400);
+      return json({
+        'jsonrpc': '2.0',
+        'id': null,
+        'error': {'code': -32600, 'message': 'Invalid request'},
+      }, status: 400);
     }
     final method = decoded['method'];
+    final hasId = decoded.containsKey('id');
     final id = decoded['id'];
-    final params = decoded['params'] is Map
-        ? (decoded['params'] as Map).cast<String, Object?>()
-        : <String, Object?>{};
-    if (method is! String || method.isEmpty || decoded['jsonrpc'] != '2.0') {
-      return json({'jsonrpc': '2.0', 'id': id, 'error': {'code': -32600, 'message': 'Invalid request'}}, status: 400);
+    final rawParams = decoded['params'];
+    if (method is! String ||
+        method.isEmpty ||
+        decoded['jsonrpc'] != '2.0' ||
+        (hasId && id is! String && id is! num) ||
+        (decoded.containsKey('params') && rawParams is! Map)) {
+      final errorId = hasId && (id is String || id is num) ? id : null;
+      return json({
+        'jsonrpc': '2.0',
+        'id': errorId,
+        'error': {'code': -32600, 'message': 'Invalid request'},
+      }, status: 400);
     }
+    final params = rawParams is Map
+        ? rawParams.cast<String, Object?>()
+        : <String, Object?>{};
     final requestedHeaderVersion = req.headers['mcp-protocol-version'];
     if (requestedHeaderVersion != null &&
         !_supportedVersions.contains(requestedHeaderVersion)) {
       return json({'jsonrpc': '2.0', 'id': id, 'error': {'code': -32600, 'message': 'Unsupported MCP-Protocol-Version'}}, status: 400);
+    }
+
+    if (method == 'initialize') {
+      final clientInfo = params['clientInfo'];
+      if (!hasId ||
+          params['protocolVersion'] is! String ||
+          params['capabilities'] is! Map ||
+          clientInfo is! Map ||
+          clientInfo['name'] is! String ||
+          clientInfo['version'] is! String) {
+        return json({
+          'jsonrpc': '2.0',
+          'id': id,
+          'error': {
+            'code': -32602,
+            'message': 'initialize requires protocolVersion, capabilities and clientInfo',
+          },
+        }, status: 400);
+      }
     }
 
     _expireSessions(user.id);
@@ -295,8 +477,11 @@ class McpRoutes {
     final sid = req.headers['mcp-session-id'];
     _McpSession session;
     if (method == 'initialize') {
-      if (id == null) {
+      if (!hasId) {
         return json({'jsonrpc': '2.0', 'id': null, 'error': {'code': -32600, 'message': 'initialize must be a request'}}, status: 400);
+      }
+      if (sessions.length >= _maxSessionsPerUser) {
+        return jsonError(429, 'Too many active MCP sessions');
       }
       session = _McpSession(_id());
       sessions[session.id] = session;
@@ -315,16 +500,31 @@ class McpRoutes {
     }
 
     if (method == 'notifications/initialized') {
-      if (id != null) {
+      if (hasId) {
         return json({'jsonrpc': '2.0', 'id': id, 'error': {'code': -32600, 'message': 'notifications/initialized must not include an id'}}, status: 400);
       }
       session.initialized = true;
       return Response(202, headers: {'mcp-session-id': session.id});
     }
-    // Other notifications are accepted without a response, but must not
-    // accidentally mark the session initialized.
-    if (id == null) return Response(202);
-    if (!session.initialized) {
+    // Other notifications are accepted without a response, but only after
+    // the initialize handshake has completed.
+    if (!hasId) {
+      if (!session.initialized) {
+        return json({
+          'jsonrpc': '2.0',
+          'id': null,
+          'error': {'code': -32002, 'message': 'Send notifications/initialized before making notifications'},
+        }, status: 400);
+      }
+      if (method == 'notifications/cancelled') {
+        final requestId = params['requestId'];
+        if (requestId is String || requestId is num) {
+          _cancelRequest(user.id, session.id, requestId);
+        }
+      }
+      return Response(202);
+    }
+    if (method != 'initialize' && !session.initialized) {
       return json({'jsonrpc': '2.0', 'id': id, 'error': {'code': -32002, 'message': 'Send notifications/initialized before making requests'}}, status: 400);
     }
 
@@ -364,10 +564,19 @@ class McpRoutes {
     inFlight[request.id] = request;
     try {
       final reply = await request.result.future.timeout(_requestTimeout);
-      return json(reply, headers: {'mcp-session-id': sessions.containsKey(session.id) ? session.id : ''});
+      return json(
+        reply,
+        headers: {
+          if (sessions.containsKey(session.id)) 'mcp-session-id': session.id,
+          if (sessions.containsKey(session.id))
+            'mcp-protocol-version': session.protocolVersion,
+        },
+      );
     } on TimeoutException {
       inFlight.remove(request.id);
       active.remove(request);
+      if (active.isEmpty) _pending.remove(user.id);
+      if (inFlight.isEmpty) _inFlight.remove(user.id);
       return json({'jsonrpc': '2.0', 'id': id, 'error': {'code': -32001, 'message': 'No active browser session; bridge request timed out'}}, status: 504);
     }
   }
@@ -388,11 +597,40 @@ class McpRoutes {
       return Response(406, body: 'Accept must include text/event-stream');
     }
     session.lastSeen = DateTime.now();
+    if (session.streams.length >= _maxSseStreamsPerSession) {
+      return Response(429, body: 'Too many SSE streams for this MCP session');
+    }
+    final lastEventHeader = req.headers['last-event-id'];
+    int? lastEventId;
+    if (lastEventHeader != null) {
+      lastEventId = int.tryParse(lastEventHeader);
+      if (lastEventId == null || lastEventId < 0) {
+        return Response(400, body: 'Invalid Last-Event-ID');
+      }
+      if (lastEventId > session.latestEventId) {
+        return Response(400, body: 'Last-Event-ID is ahead of this session');
+      }
+    }
     final controller = StreamController<List<int>>();
     session.streams.add(controller);
-    controller.add(utf8.encode(': connected\n\n'));
+    final replay = lastEventId == null
+        ? const <String>[]
+        : session.eventsAfter(lastEventId);
+    if (replay.isEmpty) {
+      controller.add(utf8.encode(': connected\n\n'));
+    } else {
+      for (final event in replay) {
+        controller.add(utf8.encode(event));
+      }
+    }
     final heartbeat = Timer.periodic(const Duration(seconds: 20), (_) {
-      if (!controller.isClosed) controller.add(utf8.encode(': ping\n\n'));
+      if (!controller.isClosed) {
+        try {
+          controller.add(utf8.encode(': ping\n\n'));
+        } on StateError {
+          // A disconnect can race a heartbeat.
+        }
+      }
     });
     session.heartbeats.add(heartbeat);
     controller.onCancel = () {
@@ -419,7 +657,7 @@ class McpRoutes {
     if (protocolVersion == null || protocolVersion != session.protocolVersion) {
       return Response(400, body: 'MCP-Protocol-Version is required and must match the negotiated version');
     }
-    _sessions[user.id]?.remove(sid)?.close();
+    _closeSession(user.id, sid);
     return Response(200);
   }
 
@@ -444,6 +682,16 @@ class McpRoutes {
     return [for (final row in db.query('SELECT * FROM users WHERE disabled = 0 ORDER BY id')) User.fromRow(row)];
   }
 
+  void _expireAllSessions() {
+    for (final userId in _sessions.keys.toList()) {
+      _expireSessions(userId);
+    }
+    final now = DateTime.now();
+    _bridgeLeases.removeWhere(
+      (_, lease) => now.difference(lease.lastSeen) > const Duration(seconds: 15),
+    );
+  }
+
   void _expireSessions(int userId) {
     final sessions = _sessions[userId];
     if (sessions == null) return;
@@ -453,20 +701,86 @@ class McpRoutes {
         if (entry.value.streams.isEmpty &&
             now.difference(entry.value.lastSeen) > _sessionIdle) entry.key,
     ];
-    for (final id in expired) { sessions.remove(id)?.close(); }
+    for (final id in expired) {
+      _closeSession(userId, id);
+    }
+  }
+
+  void _cancelRequest(int userId, String sessionId, Object requestId) {
+    final queue = _pending[userId];
+    final candidates = _inFlight[userId]?.values.toList() ?? const <_McpPending>[];
+    for (final item in candidates) {
+      final message = item.payload['message'];
+      if (item.payload['sessionId'] != sessionId ||
+          message is! Map ||
+          message['id'] != requestId) continue;
+      queue?.remove(item);
+      _inFlight[userId]?.remove(item.id);
+      if (!item.result.isCompleted) {
+        item.result.complete({
+          'jsonrpc': '2.0',
+          'id': requestId,
+          'error': {'code': -32800, 'message': 'Request cancelled'},
+        });
+      }
+    }
+    if (_pending[userId]?.isEmpty ?? false) _pending.remove(userId);
+    if (_inFlight[userId]?.isEmpty ?? false) _inFlight.remove(userId);
+  }
+
+  void _closeSession(int userId, String sessionId) {
+    _sessions[userId]?.remove(sessionId)?.close();
+    final queue = _pending[userId];
+    final candidates = _inFlight[userId]?.values.toList() ?? const <_McpPending>[];
+    for (final item in candidates) {
+      if (item.payload['sessionId'] != sessionId) continue;
+      queue?.remove(item);
+      _inFlight[userId]?.remove(item.id);
+      if (!item.result.isCompleted) {
+        final message = item.payload['message'];
+        item.result.complete({
+          'jsonrpc': '2.0',
+          'id': message is Map ? message['id'] : null,
+          'error': {'code': -32000, 'message': 'MCP session closed'},
+        });
+      }
+    }
+    if (_sessions[userId]?.isEmpty ?? false) _sessions.remove(userId);
+    if (_pending[userId]?.isEmpty ?? false) _pending.remove(userId);
+    if (_inFlight[userId]?.isEmpty ?? false) _inFlight.remove(userId);
   }
 
   void _closeUser(int userId) {
     _bridgeLeases.remove(userId);
-    final sessions = _sessions.remove(userId);
-    for (final session in sessions?.values ?? const <_McpSession>[]) { session.close(); }
+    for (final id in _sessions[userId]?.keys.toList() ?? const <String>[]) {
+      _closeSession(userId, id);
+    }
+    _sessions.remove(userId);
     final pending = _inFlight.remove(userId)?.values.toList() ?? const <_McpPending>[];
     for (final item in pending) {
       if (!item.result.isCompleted) {
-        item.result.complete({'jsonrpc': '2.0', 'id': null, 'error': {'code': -32000, 'message': 'MCP server disabled'}});
+        final message = item.payload['message'];
+        item.result.complete({
+          'jsonrpc': '2.0',
+          'id': message is Map ? message['id'] : null,
+          'error': {'code': -32000, 'message': 'MCP server disabled'},
+        });
       }
     }
     _pending.remove(userId);
+  }
+
+  void close() {
+    _cleanupTimer.cancel();
+    final userIds = <int>{
+      ..._sessions.keys,
+      ..._pending.keys,
+      ..._inFlight.keys,
+      ..._bridgeLeases.keys,
+    };
+    for (final userId in userIds) {
+      _closeUser(userId);
+    }
   }
 
   String _endpoint(Request req) {

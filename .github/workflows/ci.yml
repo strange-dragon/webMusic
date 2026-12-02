@@ -57,7 +57,7 @@ jobs:
         run: dart pub get
       - name: Analyze server
         working-directory: server
-        run: dart analyze lib test
+        run: dart analyze lib test bin
       - name: Resolve shared package dependencies
         working-directory: packages/ypm_core
         run: dart pub get

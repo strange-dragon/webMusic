@@ -41,7 +41,13 @@ class McpServer {
   Map<String, Object?> _lastConfig = const {};
 
   Future<void> applyConfig(McpConfig config) async {
+    final previousConfig = _lastConfig;
+    final resetSessions =
+        previousConfig['token'] != config.token ||
+        previousConfig['readOnly'] != config.readOnly ||
+        previousConfig['lazyLoading'] != config.lazyLoading;
     _lastConfig = config.toJson();
+    if (resetSessions) _sessions.clear();
     _disposed = false;
     try {
       final j = await Api.instance.postJson('/api/mcp/config', config.toJson());

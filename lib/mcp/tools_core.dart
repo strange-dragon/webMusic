@@ -6,6 +6,7 @@ import 'package:ypm_core/ypm_core.dart';
 import '../state.dart';
 import 'playback_artwork.dart';
 import 'resources.dart';
+import 'json_rpc.dart';
 import 'tool_registry.dart';
 
 Map<String, Object?> serializeTrack(Track t, {int? duration}) => {
@@ -705,6 +706,10 @@ List<McpTool> buildCoreTools() => [
         throw ArgumentError(
           'Tool "$name" is currently unavailable (disabled by read-only mode or unsupported by loaded sources).',
         );
+      }
+      final validationError = validateMcpToolArguments(tool, inner);
+      if (validationError != null) {
+        throw JsonRpcException(JsonRpcCode.invalidParams, validationError);
       }
       return await tool.handler(inner, ctx);
     },

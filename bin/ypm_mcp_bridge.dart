@@ -1,10 +1,11 @@
 // YesPlayMusic MCP stdio-to-Streamable-HTTP 桥接脚本。
 //
 // 用于只支持 stdio 传输的 MCP 客户端：
-//   dart run bin/ypm_mcp_bridge.dart [--port 18888] [--token <token>] [--no-auto-launch]
+//   dart run bin/ypm_mcp_bridge.dart [--url https://nas.example/mcp] [--token <token>]
+//     [--port 18888] [--auto-launch | --no-auto-launch]
 //
-// 收到第一个请求时探测 http://127.0.0.1:<port>/health；
-// 若 YesPlayMusic 尚未运行且未禁用 --no-auto-launch（macOS），会尝试后台唤醒 App 并等待就绪。
+// 收到第一个请求时探测 MCP health endpoint；
+// 本地 macOS 默认可尝试唤醒 App，连接远端 --url 时默认不启动本地 App。
 
 import 'dart:async';
 import 'dart:convert';
@@ -13,7 +14,8 @@ import 'dart:io';
 Future<void> main(List<String> args) async {
   var port = int.tryParse(Platform.environment['YPM_MCP_PORT'] ?? '') ?? 18888;
   var token = Platform.environment['YPM_MCP_TOKEN'] ?? '';
-  var autoLaunch = false;
+  var autoLaunch = true;
+  var autoLaunchSpecified = false;
   var endpointArg = Platform.environment['YPM_MCP_URL'] ?? '';
 
   for (var i = 0; i < args.length; i++) {
@@ -28,13 +30,25 @@ Future<void> main(List<String> args) async {
         if (i + 1 < args.length) token = args[++i];
       case '--no-auto-launch':
         autoLaunch = false;
+        autoLaunchSpecified = true;
+      case '--auto-launch':
+        autoLaunch = true;
+        autoLaunchSpecified = true;
     }
   }
 
+  if (endpointArg.isNotEmpty && !autoLaunchSpecified) autoLaunch = false;
   final client = HttpClient()..connectionTimeout = const Duration(seconds: 5);
   final endpoint = endpointArg.isNotEmpty
       ? Uri.parse(endpointArg)
       : Uri.parse('http://127.0.0.1:$port/mcp');
+  if (!(endpoint.isScheme('http') || endpoint.isScheme('https')) ||
+      endpoint.host.isEmpty ||
+      endpoint.userInfo.isNotEmpty ||
+      endpoint.hasQuery ||
+      endpoint.hasFragment) {
+    throw ArgumentError.value(endpointArg, '--url', 'Must be an HTTP(S) MCP endpoint URL');
+  }
   final endpointPath = endpoint.path.replaceFirst(RegExp(r'/+$'), '');
   final healthUrl = endpoint.replace(
     path: endpointPath.endsWith('/mcp')
@@ -44,6 +58,10 @@ Future<void> main(List<String> args) async {
     fragment: null,
   );
   String? sessionId;
+  String? lastEventId;
+  var sseExpired = false;
+  var disposed = false;
+  Future<void>? sseTask;
   var ensured = false;
   var protocolVersion = '2025-03-26';
 
@@ -79,6 +97,96 @@ Future<void> main(List<String> args) async {
     }
   }
 
+  Future<void> deleteCurrentSession() async {
+    final sid = sessionId;
+    if (sid == null) return;
+    try {
+      final req = await client.deleteUrl(endpoint);
+      if (token.isNotEmpty) {
+        req.headers.set(HttpHeaders.authorizationHeader, 'Bearer $token');
+      }
+      req.headers.set('Mcp-Session-Id', sid);
+      req.headers.set('MCP-Protocol-Version', protocolVersion);
+      final res = await req.close().timeout(const Duration(seconds: 10));
+      await res.drain<void>();
+    } catch (_) {}
+    sessionId = null;
+    lastEventId = null;
+    sseExpired = false;
+  }
+
+  Future<void> listenSse(String sid) async {
+    while (!disposed && sessionId == sid && !sseExpired) {
+      try {
+        final req = await client.getUrl(endpoint).timeout(
+          const Duration(seconds: 10),
+        );
+        req.headers.set(HttpHeaders.acceptHeader, 'text/event-stream');
+        if (token.isNotEmpty) {
+          req.headers.set(HttpHeaders.authorizationHeader, 'Bearer $token');
+        }
+        req.headers.set('Mcp-Session-Id', sid);
+        req.headers.set('MCP-Protocol-Version', protocolVersion);
+        req.headers.set('Last-Event-ID', lastEventId ?? '0');
+        final res = await req.close().timeout(const Duration(seconds: 30));
+        if (res.statusCode == HttpStatus.notFound) {
+          sseExpired = true;
+          await res.drain<void>();
+          return;
+        }
+        if (res.statusCode == HttpStatus.unauthorized ||
+            res.statusCode == HttpStatus.badRequest) {
+          await res.drain<void>();
+          return;
+        }
+        if (res.statusCode != HttpStatus.ok) {
+          await res.drain<void>();
+          await Future<void>.delayed(const Duration(seconds: 1));
+          continue;
+        }
+
+        String? eventId;
+        final data = <String>[];
+        await for (final line in utf8.decoder
+            .bind(res)
+            .transform(const LineSplitter())
+            .timeout(const Duration(seconds: 60))) {
+          if (disposed || sessionId != sid) break;
+          if (line.isEmpty) {
+            if (data.isNotEmpty) {
+              if (eventId != null) lastEventId = eventId;
+              stdout.writeln(data.join('\n'));
+              data.clear();
+            }
+            eventId = null;
+          } else if (line.startsWith(':')) {
+            continue;
+          } else if (line.startsWith('id:')) {
+            eventId = line.substring(3).trim();
+          } else if (line.startsWith('data:')) {
+            data.add(line.substring(5).replaceFirst(RegExp(r'^ '), ''));
+          }
+        }
+      } catch (_) {
+        // Reconnect with the last event ID after a transient transport failure.
+      }
+      if (!disposed && sessionId == sid && !sseExpired) {
+        await Future<void>.delayed(const Duration(seconds: 1));
+      }
+    }
+  }
+
+  void startSse() {
+    final sid = sessionId;
+    if (disposed || sid == null || sseExpired || sseTask != null) return;
+    final task = listenSse(sid);
+    sseTask = task;
+    unawaited(task.whenComplete(() {
+      if (identical(sseTask, task)) sseTask = null;
+      if (!disposed && sessionId != null && sessionId != sid) startSse();
+    }));
+  }
+
   // 最近一次 initialize 请求原文：App 重启后旧会话失效（404），用它重新建会话
   String? lastInitialize;
 
@@ -94,10 +202,17 @@ Future<void> main(List<String> args) async {
       req.headers.set('MCP-Protocol-Version', protocolVersion);
     }
     req.write(body);
-    final res = await req.close();
+    final res = await req.close().timeout(const Duration(seconds: 100));
     final nextSid = res.headers.value('mcp-session-id');
-    if (nextSid != null && nextSid.isNotEmpty) sessionId = nextSid;
-    final body = await utf8.decoder.bind(res).join();
+    if (nextSid != null && nextSid.isNotEmpty && nextSid != sessionId) {
+      sessionId = nextSid;
+      lastEventId = null;
+      sseExpired = false;
+    }
+    final body = await utf8.decoder
+        .bind(res)
+        .join()
+        .timeout(const Duration(seconds: 100));
     if (body.isNotEmpty) {
       try {
         final decoded = jsonDecode(body);
@@ -114,19 +229,24 @@ Future<void> main(List<String> args) async {
     if (trimmed.isEmpty) return;
 
     Object? parsedId;
+    Object? parsedMethod;
+    var initializeRequest = false;
     try {
       final obj = jsonDecode(trimmed);
       if (obj is Map && obj.containsKey('id')) parsedId = obj['id'];
-      if (obj is Map && obj['method'] == 'initialize') {
+      if (obj is Map) parsedMethod = obj['method'];
+      if (parsedMethod == 'initialize') {
         lastInitialize = trimmed;
-        // 客户端主动重新初始化：不带旧会话
-        sessionId = null;
+        initializeRequest = true;
       }
     } catch (_) {}
 
     await ensureAppRunning();
 
     try {
+      if (initializeRequest && sessionId != null) {
+        await deleteCurrentSession();
+      }
       var (status, body) = await post(trimmed);
       final init = lastInitialize;
       if (status == HttpStatus.notFound &&
@@ -135,6 +255,8 @@ Future<void> main(List<String> args) async {
           init != trimmed) {
         // 会话没了（App 重启或空闲被清理）：重新 initialize 再重试一次
         sessionId = null;
+        lastEventId = null;
+        sseExpired = false;
         await post(init);
         if (sessionId != null) {
           await post(
@@ -143,10 +265,12 @@ Future<void> main(List<String> args) async {
               'method': 'notifications/initialized',
             }),
           );
+          startSse();
         }
         (status, body) = await post(trimmed);
       }
       if (status == HttpStatus.accepted || body.trim().isEmpty) {
+        if (parsedMethod == 'notifications/initialized') startSse();
         return;
       }
       if (status >= 400 && parsedId != null) {
@@ -178,9 +302,30 @@ Future<void> main(List<String> args) async {
     }
   }
 
+  final pending = <Future<void>>{};
   await for (final line
       in stdin.transform(utf8.decoder).transform(const LineSplitter())) {
-    await forwardLine(line);
+    if (pending.length >= 32) {
+      Object? id;
+      try {
+        final request = jsonDecode(line);
+        if (request is Map) id = request['id'];
+      } catch (_) {}
+      if (id != null) {
+        stdout.writeln(jsonEncode({
+          'jsonrpc': '2.0',
+          'id': id,
+          'error': {'code': -32000, 'message': 'MCP bridge is busy'},
+        }));
+      }
+      continue;
+    }
+    final task = forwardLine(line);
+    pending.add(task);
+    unawaited(task.whenComplete(() => pending.remove(task)));
   }
+  disposed = true;
   client.close(force: true);
+  await Future.wait(pending.toList());
+  await sseTask;
 }

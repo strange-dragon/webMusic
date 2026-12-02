@@ -31,6 +31,7 @@ class YpmServer {
     this.auth,
     this.library,
     this.plugins,
+    this.mcp,
   );
 
   final HttpServer _http;
@@ -39,6 +40,7 @@ class YpmServer {
   final Auth auth;
   final LibraryRoutes library;
   final PluginRoutes plugins;
+  final McpRoutes mcp;
 
   static final _log = Logger('server');
 
@@ -105,7 +107,8 @@ class YpmServer {
       libraryStats: library.stats,
     ).install(router, api);
     plugins.install(router, api);
-    McpRoutes(db, publicUrl: config.publicUrl).install(router, api);
+    final mcp = McpRoutes(db, publicUrl: config.publicUrl);
+    mcp.install(router, api);
     FavoriteRoutes(db: db).install(router, api);
 
     // Create the admin account before the socket opens, so the first request
@@ -123,7 +126,7 @@ class YpmServer {
       poweredByHeader: null,
     );
     _log.info('listening on ${config.host}:${config.port}');
-    final self = YpmServer._(http, config, db, auth, library, plugins);
+    final self = YpmServer._(http, config, db, auth, library, plugins, mcp);
     self.firstPassword = firstPassword;
 
     // Nothing in the index yet: walk the folders in the background so a fresh
@@ -149,6 +152,7 @@ class YpmServer {
 
   Future<void> stop() async {
     await _http.close(force: true);
+    mcp.close();
     await plugins.stop();
     db.close();
   }
