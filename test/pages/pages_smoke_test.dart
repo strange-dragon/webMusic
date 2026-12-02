@@ -14,6 +14,7 @@ import 'package:path/path.dart' as p;
 import 'package:yesplaymusic/data.dart';
 import 'package:yesplaymusic/l10n/l10n.dart';
 import 'package:ypm_core/ypm_core.dart' hide Album, LyricLine, Track;
+import 'package:ypm_core/ypm_core.dart' show LocalEntry;
 import 'package:ypm_core/ypm_core.dart' as m;
 import 'package:yesplaymusic/pages/settings.dart';
 import 'package:yesplaymusic/shell.dart';
@@ -23,6 +24,7 @@ import 'package:yesplaymusic/ui/tap.dart';
 import 'package:yesplaymusic/ui/toggle.dart';
 
 import '../fixtures/wav_file.dart' show wav;
+import '../fixtures/fake_local_source.dart';
 
 Widget appFor(
   AppState state, {
@@ -219,6 +221,26 @@ void main() {
       folder.uri.resolve('loose.wav').toFilePath(),
       info: {'INAM': 'Loose Track', 'IART': 'Local Artist'},
     );
+    final previousFactory = AppState.localSourceFactory;
+    AppState.localSourceFactory = (folders) => FakeLocalSource(
+      folders: folders ?? const [],
+      entries: [
+        LocalEntry(
+          path: p.join(folder.path, 'loose.wav'),
+          title: 'Loose Track',
+          artists: const ['Local Artist'],
+          album: '',
+          albumArtist: '',
+          year: 0,
+          disc: 0,
+          number: 0,
+          durationMs: 180000,
+          cover: '',
+          modified: DateTime(2026, 1, 1),
+        ),
+      ],
+    );
+    addTearDown(() => AppState.localSourceFactory = previousFactory);
     await t.runAsync(() => app.loadLibrary(folders: [folder.path]));
     app.open('/library/albums');
     await boot(t);
