@@ -31,13 +31,14 @@ RUN apt-get update \
     && multiarch="$(gcc -print-multiarch)" \
     && mkdir -p "/runtime/usr/lib/${multiarch}" /runtime/etc \
     && cp -a /usr/lib/"${multiarch}"/libsqlite3.so.0* "/runtime/usr/lib/${multiarch}/" \
-    && printf 'ypm:x:10001:10001:webMusic:/data:/usr/sbin/nologin\\n' > /runtime/etc/passwd \
-    && printf 'ypm:x:10001:\\n' > /runtime/etc/group
+    && printf '%s\\n' 'ypm:x:10001:10001:webMusic:/data:/usr/sbin/nologin' > /runtime/etc/passwd \
+    && printf '%s\\n' 'ypm:x:10001:' > /runtime/etc/group
 
 RUN test -s /src/web/main.dart.js \
     && mkdir -p /out \
     && dart compile exe bin/ypm_server.dart -o /out/ypm_server \
-    && touch /out/.keep
+    && mkdir -p /out/data /out/music \
+    && chown -R 10001:10001 /out/data /out/music
 
 # The official Dart runtime is designed to be copied into scratch. Using a
 # Debian base here makes /runtime/lib collide with Debian's merged-/usr /lib
@@ -47,8 +48,8 @@ COPY --from=build /runtime/ /
 COPY --from=build --chown=10001:10001 /out/ypm_server /app/ypm_server
 COPY --from=build --chown=10001:10001 /src/server/native/out/libypm_qjs.so /app/libypm_qjs.so
 COPY --from=build --chown=10001:10001 /src/web /app/web
-COPY --from=build --chown=10001:10001 /out/.keep /data/.keep
-COPY --from=build --chown=10001:10001 /out/.keep /music/.keep
+COPY --from=build /out/data /data
+COPY --from=build /out/music /music
 
 WORKDIR /app
 ENV HOME=/data \
