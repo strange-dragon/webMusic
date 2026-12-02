@@ -118,15 +118,45 @@ void main() {
       'OPTIONS', Uri.parse('http://127.0.0.1:${configuredServer.port}/mcp'),
     )..headers.addAll({
       'origin': 'https://nas.example',
+      'host': 'nas.example',
       'access-control-request-method': 'POST',
       'access-control-request-headers': 'authorization,content-type',
     }));
     expect(allowed.statusCode, 204);
     expect(allowed.headers['access-control-allow-origin'], 'https://nas.example');
+    expect(allowed.headers['access-control-allow-origin'], isNot('*'));
+    expect(allowed.headers['vary'], contains('Origin'));
+
+    final allowedPost = await client.post(
+      Uri.parse('http://127.0.0.1:${configuredServer.port}/mcp'),
+      headers: {
+        'origin': 'https://nas.example',
+        'host': 'nas.example',
+        'authorization': 'Bearer invalid-but-origin-is-checked-first',
+      },
+    );
+    expect(allowedPost.statusCode, 401);
+    expect(
+      allowedPost.headers['access-control-allow-origin'],
+      'https://nas.example',
+    );
     final wrongPort = await client.send(http.Request(
       'OPTIONS', Uri.parse('http://127.0.0.1:${configuredServer.port}/mcp'),
-    )..headers['origin'] = 'https://nas.example:444');
+    )..headers.addAll({
+      'origin': 'https://nas.example:444',
+      'host': 'nas.example',
+    }));
     expect(wrongPort.statusCode, 403);
+
+    final wrongHostPort = await client.post(
+      Uri.parse('http://127.0.0.1:${configuredServer.port}/mcp'),
+      headers: {
+        'origin': 'https://nas.example',
+        'host': 'nas.example:444',
+        'authorization': 'Bearer invalid',
+      },
+    );
+    expect(wrongHostPort.statusCode, 403);
   });
 
   test('MCP rejects requests until the initialized notification arrives', () async {

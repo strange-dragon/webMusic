@@ -182,8 +182,10 @@ class McpRoutes {
     router.add('OPTIONS', '/mcp', (req) {
       final invalid = _originError(req);
       if (invalid != null) return invalid;
+      final origin = req.headers['origin'];
       return Response(204, headers: {
-        'access-control-allow-origin': '*',
+        if (origin != null) 'access-control-allow-origin': origin,
+        if (origin != null) 'vary': 'Origin',
         'access-control-allow-methods': 'GET, POST, DELETE, OPTIONS',
         'access-control-allow-headers': 'Authorization, Content-Type, Mcp-Session-Id, MCP-Protocol-Version, Last-Event-ID',
         'access-control-expose-headers': 'Mcp-Session-Id, MCP-Protocol-Version',
@@ -209,11 +211,13 @@ class McpRoutes {
   }
 
   Response _cors(Request req, Response response) {
-    if (req.headers['origin'] == null) return response;
+    final origin = req.headers['origin'];
+    if (origin == null) return response;
     return response.change(headers: {
       ...response.headers,
-      'access-control-allow-origin': '*',
+      'access-control-allow-origin': origin,
       'access-control-expose-headers': 'Mcp-Session-Id, MCP-Protocol-Version',
+      'vary': 'Origin',
     });
   }
 
@@ -224,7 +228,9 @@ class McpRoutes {
       final hostUri = requestHost == null || configured == null
           ? null
           : Uri.tryParse('${configured.scheme}://$requestHost');
-      if (hostUri == null || hostUri.host != configured.host) {
+      if (hostUri == null ||
+          hostUri.host != configured.host ||
+          hostUri.port != configured.port) {
         return Response(403, body: 'Forbidden: invalid Host header');
       }
     }
