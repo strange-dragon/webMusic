@@ -126,6 +126,7 @@ class PluginSource extends Source {
     this.dataDir,
     this._settings,
     this.allowPrograms,
+    this.userId,
   );
 
   /// Where the app handles plugin requests (on the main isolate). All requests fail when unset.
@@ -148,6 +149,8 @@ class PluginSource extends Source {
 
   final PluginManifest manifest;
   final String dir, dataDir;
+  /// Authenticated NAS account owning this isolated plugin runtime.
+  final int userId;
   final Map<String, String> _settings;
 
   bool _hasCacheInvalidations = false;
@@ -388,7 +391,7 @@ class PluginSource extends Source {
     Op.removeFromPlaylist, Op.movePlaylistTrack, Op.lyrics, Op.stream,
     Op.similar, Op.station, Op.dislike, Op.trackMenu, Op.menuAction,
     Op.comments, Op.postComment, Op.likeComment,
-    Op.nowPlaying, Op.scrobble, Op.playback,
+    Op.nowPlaying, Op.scrobble, Op.playback, Op.lyricsChanged,
   };
 
   @override
@@ -412,6 +415,7 @@ class PluginSource extends Source {
     required String dataRoot,
     void Function(String level, String message)? onLog,
     bool allowPrograms = false,
+    int userId = 1,
   }) async {
     final PluginManifest m;
     final String text;
@@ -449,6 +453,7 @@ class PluginSource extends Source {
       dataDir,
       initial,
       allowPrograms && m.process.isNotEmpty,
+      userId,
     )..onLog = onLog;
     await s._spawn(text);
     return s;
@@ -806,6 +811,10 @@ class PluginSource extends Source {
     'playing': playing,
     'position': positionMs,
   });
+
+  @override
+  Future<void> lyricsChanged(Map<String, Object?> snapshot) =>
+      invoke(Op.lyricsChanged, snapshot);
 
   @override
   Future<TrackPage> liked({int offset = 0}) async =>

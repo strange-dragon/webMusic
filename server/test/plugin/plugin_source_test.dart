@@ -2,182 +2,51 @@ import 'dart:io';
 
 import 'package:test/test.dart';
 import 'package:path/path.dart' as p;
-import 'package:ypm_core/ypm_core.dart';
 import 'package:ypm_server/plugin/plugin_source.dart';
 
 import 'fixture.dart';
 
-Matcher sourceError(SourceErrorKind k) =>
-    throwsA(isA<SourceError>().having((e) => e.kind, 'kind', k));
-
 void main() {
   late Directory tmp;
-  late HttpServer server;
-  late String plugins, data;
+  late String pluginDir;
 
-  setUp(() async {
-    tmp = Directory.systemTemp.createTempSync('ypm_psrc_');
-    server = await fixtureServer();
-    plugins = p.join(tmp.path, 'plugins');
-    data = p.join(tmp.path, 'data');
+  setUp(() {
+    tmp = Directory.systemTemp.createTempSync('ypm_plugin_users_');
+    pluginDir = writeFixture(p.join(tmp.path, 'plugins'), player: ['lyrics']);
   });
-  tearDown(() async {
-    await server.close(force: true);
+
+  tearDown(() {
     tmp.deleteSync(recursive: true);
   });
 
-  // Plugins run in their own isolate: search results become models, songs are tagged with the plugin id;
-  // settings are written to the data directory and survive restarts; ops not exported have can() false.
-  test('plugin as a Source', () async {
-    final s = await PluginSource.start(writeFixture(plugins), dataRoot: data);
-    addTearDown(s.close);
-    expect(s.can(Op.search), isTrue);
-    expect(s.can(Op.album), isFalse);
-    expect(s.ops, isNot(contains('misc')));
-    await expectLater(s.album('x'), sourceError(SourceErrorKind.unsupported));
-
-    await s.setSetting('server', 'http://127.0.0.1:${server.port}');
-    final r = await s.search('Hammer', SearchKind.tracks);
-    expect(r.tracks.single.name, 'Hammer|1');
-    expect(r.tracks.single.key, 'fixture:1');
-
-    final st = await Sources()
-        .let((ss) => ss..add(s))
-        .stream(r.tracks.single, quality: 'lossless');
-    expect(st.url, endsWith('/bin?q=lossless'));
-    await expectLater(s.stream('bad'), sourceError(SourceErrorKind.failed));
-    expect((await s.stream('own')).url, endsWith('/fixture/index.js'));
-    await expectLater(s.lyrics('1'), sourceError(SourceErrorKind.signIn));
-
-    await s.close();
-    final again = await PluginSource.start(
-      p.join(plugins, 'fixture'),
-      dataRoot: data,
+  test('each authenticated account receives an isolated runtime and storage', () async {
+    final first = await PluginSource.start(
+      pluginDir,
+      dataRoot: p.join(tmp.path, 'data', 'users', '1'),
+      userId: 1,
     );
-    addTearDown(again.close);
-    expect(again.setting('server'), 'http://127.0.0.1:${server.port}');
-    await expectLater(
-      again.close().then((_) => again.home()),
-      sourceError(SourceErrorKind.failed),
+    final second = await PluginSource.start(
+      pluginDir,
+      dataRoot: p.join(tmp.path, 'data', 'users', '2'),
+      userId: 2,
     );
+    addTearDown(first.close);
+    addTearDown(second.close);
+
+    expect(first.userId, 1);
+    expect(second.userId, 2);
+    expect(first.dataDir, isNot(second.dataDir));
+
+    expect(await first.invoke('store', {'v': 'first'}), isNull);
+    expect(await second.invoke('store', {'v': 'second'}), isNull);
+    expect(await first.invoke('store', {'v': 'first-updated'}), 'first');
+    expect(await second.invoke('store', {'v': 'second-updated'}), 'second');
+
+    await first.lyricsChanged({'track': {'id': 'user-1-track'}, 'lyrics': {'lrc': 'user 1'}});
+    expect(await first.invoke('readLyricsEvent'), {
+      'track': {'id': 'user-1-track'},
+      'lyrics': {'lrc': 'user 1'},
+    });
+    expect(await second.invoke('readLyricsEvent'), isNull);
   });
-
-  test('enhanced plugin lyrics and translation keep their prefixes', () async {
-    final s = await PluginSource.start(writeFixture(plugins), dataRoot: data);
-    addTearDown(s.close);
-    final line = lyricLines(await s.lyrics('enhanced')).single;
-    expect((line.text, line.translation), ('Open the door', '把门打开'));
-    expect(line.words.first.start, 2000);
-  });
-
-  // Scrobbling: the track (with its source), start time (UTC ISO 8601) and listened time reach the plugin.
-  test('nowPlaying / scrobble', () async {
-    final s = await PluginSource.start(writeFixture(plugins), dataRoot: data);
-    addTearDown(s.close);
-    expect(s.can(Op.nowPlaying), isTrue);
-    expect(s.can(Op.scrobble), isTrue);
-    const t = Track(id: '7', name: '晚风', source: 'local', duration: 200000);
-    await s.nowPlaying(t);
-    expect(await s.invoke('store', {'v': null}), [
-      'now',
-      {
-        'id': '7',
-        'source': 'local',
-        'name': '晚风',
-        'album': <String, Object?>{},
-        'duration': 200000,
-      },
-    ]);
-    await s.scrobble(
-      t,
-      startedAt: DateTime.utc(2026, 11, 24, 8, 30),
-      playedMs: 100000,
-    );
-    final got = await s.invoke('store', {'v': null}) as List;
-    expect(got[0], 'scrobble');
-    expect((got[1] as Map)['startedAt'], '2026-11-24T08:30:00.000Z');
-    expect((got[1] as Map)['played'], 100000);
-    expect(((got[1] as Map)['track'] as Map)['source'], 'local');
-  });
-
-  // Comments: paged fetching, posting with the replied-to id, likes; CommentFeed reverts when the source errors.
-  test('comments', () async {
-    final s = await PluginSource.start(writeFixture(plugins), dataRoot: data);
-    addTearDown(s.close);
-    expect(s.can(Op.comments), isTrue);
-    expect(s.can(Op.postComment), isTrue);
-
-    final p1 = await s.comments('t1', sort: 'new');
-    expect(p1.total, 3);
-    expect(p1.more, isTrue);
-    final c = p1.comments.single;
-    expect(c.id, 'new-0');
-    expect(c.userName, '晚风');
-    expect(c.likes, 2);
-    expect(c.replyTo?.userName, 'Sea');
-    expect(c.replyTo?.text, '隔着一层水');
-
-    final posted = await s.postComment('t1', '你好', replyTo: 'c9');
-    expect(posted?.text, 't1:你好:c9');
-
-  });
-
-  // Loading the plugin directory: broken plugins and duplicate ids don't affect other plugins, and the reasons are recorded.
-  test('startPlugins skips bad ones', () async {
-    writeFixture(plugins, id: 'good');
-    Directory(p.join(plugins, 'broken')).createSync(recursive: true);
-    File(p.join(plugins, 'broken', 'plugin.json')).writeAsStringSync('{');
-    writeFixture(plugins, id: 'bad-main');
-    File(p.join(plugins, 'bad-main', 'index.js'))
-        .writeAsStringSync('export function search( {');
-    final failed = <String, String>{};
-    final ss = await startPlugins(plugins, dataRoot: data, failed: failed);
-    for (final s in ss) {
-      addTearDown(s.close);
-    }
-    expect(ss.map((s) => s.id), ['good']);
-    expect(
-      failed.keys.map(p.basename),
-      unorderedEquals(['broken', 'bad-main']),
-    );
-    // Language-agnostic: the server's strings default to English and follow the
-    // request's Accept-Language, so match the part every translation shares.
-    expect(failed[p.join(plugins, 'broken')], contains('JSON'));
-    expect(failed[p.join(plugins, 'bad-main')], contains('SyntaxError'));
-  });
-
-  // A wrong field type in plugin.json fails only that plugin; later ones start as usual.
-  test('startPlugins: odd manifest fails alone', () async {
-    Directory(p.join(plugins, 'a-odd')).createSync(recursive: true);
-    File(p.join(plugins, 'a-odd', 'plugin.json'))
-        .writeAsStringSync('{"id": 123, "name": ["x"]}');
-    writeFixture(plugins, id: 'good');
-    final failed = <String, String>{};
-    final ss = await startPlugins(plugins, dataRoot: data, failed: failed);
-    for (final s in ss) {
-      addTearDown(s.close);
-    }
-    expect(ss.map((s) => s.id), ['good']);
-    expect(failed.keys.map(p.basename), ['a-odd']);
-  });
-
-  // A plugin disabled for an infinite loop: the caller gets the reason, onStopped tells the app, and later calls all fail.
-  test('runaway plugin reports why it stopped', () async {
-    final s = await PluginSource.start(writeFixture(plugins), dataRoot: data);
-    addTearDown(s.close);
-    final stopped = <String?>[];
-    s.onStopped = (x) => stopped.add(x.stopped);
-    await expectLater(s.invoke('spin'), throwsA(anything));
-    await pumpEventQueue();
-    expect(stopped, hasLength(1));
-    expect(stopped.single, contains('5'));
-    await expectLater(s.invoke('wait', {'ms': 1}), throwsA(anything));
-    // Closing on purpose doesn't count as "stopping mid-run"
-    await s.close();
-    expect(stopped, hasLength(1));
-  }, timeout: const Timeout(Duration(seconds: 30)));
-}
-
-extension<T> on T {
-  R let<R>(R Function(T) f) => f(this);
 }

@@ -59,9 +59,9 @@ class YpmServer {
     final plugins = PluginRoutes(config: config, db: db);
     final media = MediaRoutes(
       config: config,
-      resolve: (source, id, quality) async =>
+      resolve: (userId, source, id, quality) async =>
           await library.resolve(source, id, quality) ??
-          await plugins.resolve(source, id, quality),
+          await plugins.resolve(userId, source, id, quality),
     );
 
     final router = Router(notFoundHandler: (req) => _notFound(req, config));

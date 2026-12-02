@@ -128,6 +128,8 @@ export function stream({ id, quality }) {
 export function escape() { return import("../../outside.js"); }
 export function nowPlaying({ track }) { host.storage.set("k", ["now", track]); }
 export function scrobble(args) { host.storage.set("k", ["scrobble", args]); }
+export function lyricsChanged(snapshot) { host.storage.set("lyrics-event", snapshot); }
+export function readLyricsEvent() { return host.storage.get("lyrics-event") ?? null; }
 ''';
 
 /// Writes a plugin under [root] and returns the plugin directory.

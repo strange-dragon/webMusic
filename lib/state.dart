@@ -3816,6 +3816,18 @@ class AppState extends ChangeNotifier {
   }
 
   /// Lyrics for the current song are still being fetched from the source (the source supports lyrics and isn't done yet).
+  void _broadcastLyricsChanged() {
+    final snapshot = playerLyricsSnapshot();
+    for (final source in sources.all.toList()) {
+      if (source is! PluginSource ||
+          !source.manifest.player.contains('lyrics') ||
+          !source.can(Op.lyricsChanged)) continue;
+      source.lyricsChanged(snapshot).catchError(
+        (Object e) => debugPrint('lyricsChanged ${source.id}: $e'),
+      );
+    }
+  }
+
   bool get lyricsLoading {
     if (_lyricsKey == track.key) return false;
     final ref = track.ref;
@@ -3872,6 +3884,7 @@ class AppState extends ChangeNotifier {
     final ref = t.ref;
     if (ref == null || _lyricsKey == t.key) return;
     if (_applyCachedLyrics(t)) {
+      _broadcastLyricsChanged();
       notifyListeners();
       return;
     }
@@ -3885,12 +3898,14 @@ class AppState extends ChangeNotifier {
       if (!current()) return;
       _lyrics = _parseLyrics(l);
       _lyricsKey = t.key;
+      _broadcastLyricsChanged();
       notifyListeners();
     } catch (_) {
       // Lyrics are optional; treat a load failure as none
       if (current()) {
         _lyrics = const [];
         _lyricsKey = t.key;
+        _broadcastLyricsChanged();
         notifyListeners();
       }
     }

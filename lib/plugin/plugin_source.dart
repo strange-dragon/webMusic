@@ -513,6 +513,10 @@ class PluginSource extends Source {
   });
 
   @override
+  Future<void> lyricsChanged(Map<String, Object?> snapshot) =>
+      invoke(Op.lyricsChanged, snapshot);
+
+  @override
   Future<TrackPage> liked({int offset = 0}) async =>
       TrackPage.fromJson(await _obj(Op.liked, {'offset': offset}));
   @override
