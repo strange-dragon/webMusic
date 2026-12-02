@@ -101,16 +101,28 @@ class _DemoSource extends Source {
 
 void main() {
   late AppState app;
+  var appDisposed = false;
 
   setUpAll(prepareEnv);
 
   setUp(() {
+    appDisposed = false;
     app = AppState();
     app.clearQueue();
     app.sources.add(_DemoSource());
     app.setSource('demo');
   });
-  tearDown(() => app.dispose());
+  tearDown(() {
+    if (!appDisposed) app.dispose();
+  });
+
+  Future<void> finish(WidgetTester t) async {
+    await t.pumpWidget(const SizedBox.shrink());
+    if (!appDisposed) {
+      appDisposed = true;
+      app.dispose();
+    }
+  }
 
   Future<void> pumpFrames(WidgetTester t) async {
     for (var i = 0; i < 10; i++) {
@@ -201,6 +213,7 @@ void main() {
       app.queue.map((e) => e.title).toSet(),
       equals({for (var i = 0; i < 6; i++) '艺人歌曲 $i'}),
     );
+    await finish(t);
   });
 
   testWidgets('歌曲 Coverflow 切到下一首时自动跳转到当前歌曲', (t) async {
@@ -224,5 +237,6 @@ void main() {
     app.next();
     await pumpFrames(t);
     expect(find.byKey(const ValueKey('0/2')), findsOneWidget);
+    await finish(t);
   });
 }
