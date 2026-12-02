@@ -553,8 +553,10 @@ class PluginRoutes {
               _invalidateStreamCache();
             return json({'id': pkg.manifest.id, 'dir': dir});
           } on InstallError catch (e) {
+            await pkg.discard();
             return jsonError(400, e.message);
           } catch (e) {
+            await pkg.discard();
             return jsonError(500, '$e');
           }
         });
