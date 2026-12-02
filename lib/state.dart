@@ -423,12 +423,16 @@ class AppState extends ChangeNotifier {
     return out;
   }
 
+  /// Test seam for the browser-owned local library source.
+  static LocalSource Function(List<String>? folders) localSourceFactory =
+      (folders) => LocalSource(folders: folders ?? const []);
+
   Future<bool> _scanLocal(
     List<String>? folders,
     int gen, {
     bool forceFull = false,
   }) async {
-    final src = LocalSource();
+    final src = localSourceFactory(folders);
     _scanSrc = src;
     final sinceNotify = Stopwatch()..start();
     void progress(int n) {
