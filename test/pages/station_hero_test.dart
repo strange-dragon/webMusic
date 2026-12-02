@@ -31,6 +31,10 @@ class _Radio extends Source {
   );
 
   @override
+  Future<AudioStream> stream(String id, {String quality = 'high'}) async =>
+      AudioStream(url: 'https://example.com/$id.mp3', type: 'mp3');
+
+  @override
   Future<m.TrackPage> station(String id, {String seed = ''}) async {
     _n++;
     return m.TrackPage(
