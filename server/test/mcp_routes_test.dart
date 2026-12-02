@@ -127,6 +127,13 @@ void main() {
     expect(allowed.headers['access-control-allow-origin'], isNot('*'));
     expect(allowed.headers['vary'], contains('Origin'));
 
+    final nativePreflight = await client.send(http.Request(
+      'OPTIONS',
+      Uri.parse('http://127.0.0.1:${configuredServer.port}/mcp'),
+    )..headers['host'] = 'nas.example');
+    expect(nativePreflight.statusCode, 204);
+    expect(nativePreflight.headers['access-control-allow-origin'], isNull);
+
     final allowedPost = await client.post(
       Uri.parse('http://127.0.0.1:${configuredServer.port}/mcp'),
       headers: {

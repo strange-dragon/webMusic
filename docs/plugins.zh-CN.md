@@ -8,7 +8,7 @@ YesPlayMusic 本身不带任何在线音乐服务。除了本地音乐，所有�
 
 > 安全提示：插件在 NAS 容器内运行，可以访问清单声明的网站、容器内 IPC 和自己的数据目录；经 NAS 管理员授权后还能启动容器内程序。只安装你信任的插件。详见 [SECURITY.zh-CN.md](../SECURITY.zh-CN.md)。
 
-这份指南跟随 `main` 分支。尚未发布的接口包括 `host.pid`、`host.ipc`、`host.files`、`testConnection`、听歌上报和播放状态回调，以及 `AudioStream` 的 ReplayGain 字段。为 3.0.0 开发时，请参照 [3.0.0 的插件指南](https://github.com/qier222/YesPlayMusic/blob/v3.0.0/docs/plugins.md)。
+这份指南描述 webMusic 3.1.1-web 的 NAS 插件行为。插件 API 尽量沿用 YesPlayMusic 上游协议；NAS 版的运行时、多用户隔离和权限管理以本文为准。
 
 ## 目录
 
@@ -72,8 +72,8 @@ export async function stream({ id }) {
 
 | 位置 | 插件目录 | 插件数据 |
 | --- | --- | --- |
-| NAS 容器内（默认） | `/data/plugins/<id>/` | `/data/plugin-data/<id>/` |
-| 宿主机 bind mount（默认 Compose） | `./data/plugins/<id>/` | `./data/plugin-data/<id>/` |
+| NAS 容器内（默认） | `/data/plugins/<id>/` | `/data/plugin-data/users/<userId>/<id>/` |
+| 宿主机 bind mount（默认 Compose） | `./data/plugins/<id>/` | `./data/plugin-data/users/<userId>/<id>/` |
 
 开发时可以把插件目录放在持久化数据目录中，或将一个插件目录 bind mount 到容器内。插件目录里以 `.` 开头的文件夹会被忽略。不要把插件目录放在音乐只读挂载卷里。
 
@@ -106,7 +106,7 @@ export async function stream({ id }) {
 
 插件卡片的 ⋯ 菜单里可以在当前浏览器隐藏 / 停用插件：这只影响当前浏览器的音乐来源和插件卡片，不会停止 NAS 上该用户的插件实例，也不会影响其他用户；设置和数据仍保留。提供音乐库或搜索的插件才会出现在「音乐来源」里。卸载会删除插件目录和它的插件数据。
 
-插件数据按 NAS 用户隔离，目录里有：
+插件代码和安装目录由 NAS 全局管理；运行数据按 NAS 用户隔离，实际目录为 `plugin-data/users/<userId>/<pluginId>/`。每个用户的数据目录里有：
 
 - `storage.json`：该用户的 `host.storage` 数据。
 - `settings.json`：该用户在插件设置弹窗里填的设置。
