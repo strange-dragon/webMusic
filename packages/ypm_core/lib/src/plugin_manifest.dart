@@ -22,6 +22,7 @@ String _en(String key, List<String> a) => switch (key) {
   'noName' => 'plugin.json is missing "name"',
   'main' => 'Plugin entry "${a.first}" must be a .js/.mjs file inside the plugin folder',
   'icon' => 'Plugin icon "${a.first}" must be a .png/.jpg/.webp inside the plugin folder',
+  'player' => 'permissions.player contains unsupported value "${a.first}"; only "state" and "lyrics" are supported',
   _ => key,
 };
 
@@ -33,6 +34,7 @@ class PluginManifest {
     this.network = const [],
     this.process = const [],
     this.ipc = const [],
+    this.player = const [],
     this.description = '',
     this.author = '',
     this.icon = '',
@@ -43,7 +45,7 @@ class PluginManifest {
   final SourceInfo info;
   String get id => info.id;
   final String main, minAppVersion;
-  final List<String> network, process, ipc;
+  final List<String> network, process, ipc, player;
 
   /// One or two sentences shown on the plugin card; optional.
   final String description, author;
@@ -107,6 +109,19 @@ class PluginManifest {
               if (x is String) x,
           ]
         : const [];
+    List<String> player(Object? v) {
+      if (v == null) return const [];
+      const valid = {'state', 'lyrics'};
+      if (v is! List) throw FormatException(t('player', ['$v']));
+      final out = <String>[];
+      for (final x in v) {
+        if (x is! String || !valid.contains(x)) {
+          throw FormatException(t('player', ['$x']));
+        }
+        if (!out.contains(x)) out.add(x);
+      }
+      return out;
+    }
     return PluginManifest(
       info: info,
       main: p.normalize(main),
@@ -118,6 +133,7 @@ class PluginManifest {
           ? const ['*']
           : strings(perms['process']),
       ipc: strings(perms['ipc']),
+      player: player(perms['player']),
       description: j['description'] is String
           ? (j['description'] as String).trim()
           : '',

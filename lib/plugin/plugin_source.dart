@@ -86,6 +86,8 @@ class PluginSource extends Source {
   static void Function(PluginSource plugin, List<String>? paths)? onCacheInvalidated;
   static Future<bool> Function(PluginSource plugin, Map<String, Object?> options)? onUiDialog;
   static void Function(String text)? onUiToast;
+  static Map<String, Object?>? Function(PluginSource plugin, String permission)?
+  onPlayerRequest;
 
   Future<void> _pollUiDialogs(String session, bool Function() active) async {
     await Future<void>.delayed(const Duration(milliseconds: 250));
@@ -100,6 +102,23 @@ class PluginSource extends Source {
             final confirmed = await onUiDialog?.call(this, options) ?? false;
             await Api.instance.answerPluginUiDialog(
               manifest.id, session, id, confirmed,
+            );
+          }
+        }
+        final rawPlayer = response['playerRequest'];
+        if (rawPlayer is Map) {
+          final request = rawPlayer.cast<String, Object?>();
+          final id = request['id'];
+          final permission = request['permission'];
+          if (id is String && permission is String) {
+            final snapshot = onPlayerRequest?.call(this, permission);
+            await Api.instance.answerPluginUiDialog(
+              manifest.id,
+              session,
+              id,
+              false,
+              kind: 'player',
+              snapshot: snapshot,
             );
           }
         }

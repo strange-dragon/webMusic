@@ -286,11 +286,19 @@ class Api {
     String id,
     String session,
     String requestId,
-    bool confirmed,
-  ) async {
+    bool confirmed, {
+    String kind = 'dialog',
+    Map<String, Object?>? snapshot,
+  }) async {
     await postJson(
       '/api/plugins/${Uri.encodeComponent(id)}/ui-dialog/answer',
-      {'session': session, 'id': requestId, 'confirmed': confirmed},
+      {
+        'session': session,
+        'id': requestId,
+        'kind': kind,
+        if (kind == 'dialog') 'confirmed': confirmed,
+        if (snapshot != null) 'snapshot': snapshot,
+      },
     );
   }
 

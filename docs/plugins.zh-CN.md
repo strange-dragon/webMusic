@@ -162,6 +162,7 @@ export async function stream({ id }) {
 | `permissions.network` | | `fetch` 能访问的主机，见下表。不写就不能联网。 |
 | `permissions.process` | | `host.spawn` 能启动的程序，见 [host.spawn](#hostspawncommand-args)。`true` 等于 `["*"]`。 |
 | `permissions.ipc` | | `host.ipc` 能连的本机通道名字，见 [host.ipc](#hostipcconnectname)。 |
+| `permissions.player` | | 只读播放器权限：`["state"]` 允许 `host.player.current()`，`["lyrics"]` 允许 `host.player.lyrics()`；两项可以同时申请。数据只来自发起调用的浏览器会话。 |
 | `settings` | | 插件卡片上点「设置」打开的弹窗里显示的设置项。值始终是字符串（`boolean` 是 `"true"` / `""`）。`type` 可以是 `text`（默认）、`password`、`boolean`、`select`。`help` 是说明，`link` 是一个「去获取」链接。 |
 | `navigation` | | 侧边栏条目：`{ "builtin": "home" \| "liked" \| "savedAlbums" \| "stations" \| "shows" }`，或 `{ "title", "page", "icon" }` 打开插件的 `browse(page)`。 |
 | `searchKinds` | | 搜索支持的分类列表，可选值 `tracks`、`albums`、`artists`、`playlists`。不写时按插件导出的函数推断（始终包含 `tracks`，导出 `album` / `artist` / `playlist` 则包含对应分类）；不支持的分类在搜索页会直接隐藏对应标签页。 |
@@ -224,6 +225,8 @@ export async function stream({ id }) {
 | `host.openURL(url)` | 浏览器 / NAS 版不支持。该 API 在原版是同步调用，服务端无法可靠触发用户浏览器弹窗；插件应在自己的页面中渲染可点击的 HTTP(S) 链接。 |
 | `host.ui.toast(text)` | 在发起本次插件调用的浏览器会话显示短提示；`text` 必须是字符串，最长 120 个字符。 |
 | `host.ui.dialog(options)` | 显示确认弹窗，返回 `Promise<boolean>`；确认返回 `true`，取消、关闭或按 Esc 返回 `false`。支持 `title`（必填，最长 80）、`message`（最长 1000）、`confirmText` / `cancelText`（各最长 24）和 `danger`（布尔值）。弹窗只会显示给发起调用的浏览器会话；建议在插件函数中使用 `await`。为避免插件调用一直挂起，用户需在约 25 秒内作答，否则按取消处理。 |
+| `host.player.current()` | 需要 `permissions.player: ["state"]`。返回当前曲目、播放状态、毫秒级进度 / 时长和快照时间；没有曲目时 `track` 为 `null`。 |
+| `host.player.lyrics()` | 需要 `permissions.player: ["lyrics"]`。返回当前曲目、歌词加载状态，以及原文、翻译和逐行 / 逐词时间信息；尚未载入时 `lyrics` 为 `null`。 |
 | `host.crypto.md5(text)` | 返回十六进制字符串。 |
 | `host.crypto.aesEcbEncrypt(key, text)` | AES-128-ECB + PKCS7，返回十六进制字符串。 |
 | `host.signInPrompt({ qr, text })` | 在浏览器版的登录弹窗里显示二维码（`qr` 是要编码的内容）和一句说明。在 `signIn` 里反复调用来更新状态（比如「已扫码，请在手机上确认」）。插件账号是 NAS 全局共享的，只有管理员可以发起登录。 |

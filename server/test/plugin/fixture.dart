@@ -94,6 +94,12 @@ export async function ui() {
 export function uiBad() {
   return host.ui.dialog({ title: 42 });
 }
+export async function player() {
+  return {
+    current: await host.player.current(),
+    lyrics: await host.player.lyrics(),
+  };
+}
 export function misc() {
   return {
     md5: host.crypto.md5("abc"),
@@ -129,6 +135,7 @@ String writeFixture(
   String root, {
   String id = 'fixture',
   List<String>? network,
+  List<String>? player,
 }) {
   final dir = p.join(root, id);
   void w(String rel, String text) => (File(
@@ -143,6 +150,7 @@ String writeFixture(
       'main': 'index.js',
       'permissions': {
         'network': network ?? ['{setting:server}'],
+        if (player != null) 'player': player,
       },
       'settings': [
         {'key': 'server', 'label': 'Server'},

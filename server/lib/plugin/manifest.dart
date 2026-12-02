@@ -18,6 +18,7 @@ PluginManifest parseManifest(String text) => PluginManifest.parse(
     'noName' => L.pluginErrManifestNoName,
     'main' => L.pluginErrManifestMain(args.first),
     'icon' => L.pluginErrManifestIcon(args.first),
+    'player' => 'permissions.player contains unsupported value "${args.first}"; only "state" and "lyrics" are supported',
     _ => key,
   },
 );

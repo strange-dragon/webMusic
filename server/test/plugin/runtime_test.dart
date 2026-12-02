@@ -17,8 +17,9 @@ void main() {
     int sliceMs = 5000,
     Duration? timeout,
     Future<Object?> Function(String, Map<String, Object?>)? onAsk,
+    List<String>? player,
   }) {
-    final dir = writeFixture(p.join(tmp.path, 'plugins'));
+    final dir = writeFixture(p.join(tmp.path, 'plugins'), player: player);
     return PluginRuntime(
       manifest: PluginManifest.parse(
         File(p.join(dir, 'plugin.json')).readAsStringSync(),
@@ -152,6 +153,50 @@ void main() {
         contains('title must be a string'),
       )),
     );
+  });
+
+  test(
+    'host.player enforces permissions and reads the requesting browser snapshot',
+    () async {
+    await expectLater(
+      rt.call('player'),
+      throwsA(isA<PluginError>().having(
+        (e) => e.message,
+        'message',
+        contains('missing player permission "state"'),
+      )),
+    );
+
+    rt.dispose();
+    rt = make(
+      player: ['state', 'lyrics'],
+      onAsk: (op, args) async => switch (op) {
+        'player.current' => {
+          'track': {'id': 'track-1', 'source': 'fixture'},
+          'playing': true,
+          'position': 12000,
+        },
+        'player.lyrics' => {
+          'track': {'id': 'track-1', 'source': 'fixture'},
+          'loading': false,
+          'lyrics': {'lrc': '[00:01.00]hello'},
+        },
+        _ => null,
+      },
+    );
+    await rt.load();
+    expect(await rt.call('player'), {
+      'current': {
+        'track': {'id': 'track-1', 'source': 'fixture'},
+        'playing': true,
+        'position': 12000,
+      },
+      'lyrics': {
+        'track': {'id': 'track-1', 'source': 'fixture'},
+        'loading': false,
+        'lyrics': {'lrc': '[00:01.00]hello'},
+      },
+    });
   });
 
   // Storage is written to dataDir and survives a new runtime.

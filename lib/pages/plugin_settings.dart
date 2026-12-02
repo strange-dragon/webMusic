@@ -296,7 +296,8 @@ class _PluginSettingsState extends State<_PluginSettings> {
     final l = context.l10n;
     final r = widget.running;
     final isCurrent = app.sourceId == _mf.id;
-    final hasForm = _items.isNotEmpty || _mf.process.isNotEmpty || _updatable;
+    final hasForm =
+        _items.isNotEmpty || _mf.process.isNotEmpty || _mf.player.isNotEmpty || _updatable;
     final caps = capabilityLabels(_ops, l);
     return Column(
       mainAxisSize: MainAxisSize.min,
@@ -371,6 +372,22 @@ class _PluginSettingsState extends State<_PluginSettings> {
                             ? (v) => setState(() => _programs = v)
                             : null,
                       ),
+                    ),
+                  ],
+                  if (_mf.player.contains('state')) ...[
+                    const SizedBox(height: 16),
+                    PermRow(
+                      icon: 'music',
+                      title: '读取播放状态',
+                      detail: '可读取当前曲目、播放/暂停状态和播放进度。',
+                    ),
+                  ],
+                  if (_mf.player.contains('lyrics')) ...[
+                    const SizedBox(height: 16),
+                    PermRow(
+                      icon: 'align-left',
+                      title: '读取当前歌词',
+                      detail: '可读取当前曲目的歌词与翻译。',
                     ),
                   ],
                   const SizedBox(height: 28),

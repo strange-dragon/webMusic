@@ -425,6 +425,10 @@ g.host = Object.freeze({
   t: (text) => sync("t", { text: String(text) }),
   setting: (key) => sync("setting", { key: String(key) }),
   openURL: (url) => { sync("openURL", { url: String(url) }); },
+  player: Object.freeze({
+    current: () => later("player.current", {}).promise,
+    lyrics: () => later("player.lyrics", {}).promise,
+  }),
   ui: Object.freeze({
     toast: (text) => {
       if (text === undefined || text === null) throw new TypeError("ui.toast: text is required");

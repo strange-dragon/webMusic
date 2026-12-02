@@ -249,6 +249,8 @@ class PluginRuntime {
       'storage.set' => _storeSet(args['key'] as String, args['value']),
       'storage.remove' => _storeSet(args['key'] as String, null),
       'cache.invalidate' => _cacheInvalidate(args),
+      'player.current' => _playerAsk(args, 'state'),
+      'player.lyrics' => _playerAsk(args, 'lyrics'),
       'ui.toast' => _uiToast(args),
       'ui.dialog' => _uiDialog(args),
       'files.write' => _fileWrite(args),
@@ -329,6 +331,23 @@ class PluginRuntime {
     if (paths != null && paths.isEmpty) return null;
     ask('cache.invalidate', {'paths': paths}).ignore();
     return null;
+  }
+
+  /// Read-only player snapshots are assembled by the authenticated browser session.
+  Object? _playerAsk(Map<String, Object?> args, String permission) {
+    if (!manifest.player.contains(permission)) {
+      final op = permission == 'state' ? 'current' : 'lyrics';
+      throw HostError('player.$op: missing player permission "$permission"');
+    }
+    final ask = onAsk;
+    if (ask == null) throw HostError('host.player is not available here');
+    return _later(
+      args,
+      () => ask(
+        permission == 'state' ? 'player.current' : 'player.lyrics',
+        const {},
+      ),
+    );
   }
 
   static String _uiString(

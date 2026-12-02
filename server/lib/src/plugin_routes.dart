@@ -81,6 +81,18 @@ class PluginRoutes {
     String op,
     Map<String, Object?> args,
   ) async {
+    if (op == 'player.current' || op == 'player.lyrics') {
+      final permission = op == 'player.current' ? 'state' : 'lyrics';
+      if (!plugin.manifest.player.contains(permission)) {
+        throw StateError('missing player permission "$permission"');
+      }
+      final userId = plugin.invokingUserId;
+      final sessionId = plugin.invokingUiSession;
+      if (userId == null || sessionId == null || sessionId.isEmpty) {
+        throw StateError('host.player: no active browser invocation');
+      }
+      return plugin.requestPlayerSnapshot(userId, sessionId, permission);
+    }
     if (op == 'ui.toast') {
       final text = args['text'];
       if (text is! String || plugin.invokingUserId == null) {
@@ -257,7 +269,7 @@ class PluginRoutes {
               }
               return await s.invoke(op, typedParams);
             } finally {
-              await s.waitForUiDialogs(user.id, uiSession);
+              await s.waitForUiRequests(user.id, uiSession);
               cacheInvalidations = s.takeCacheInvalidations();
               uiToasts = s.takeUiToasts();
               s
@@ -303,7 +315,10 @@ class PluginRoutes {
         if (session.length < 16 || session.length > 128) {
           return jsonError(400, '无效的 UI 会话标识');
         }
-        return json({'dialog': source.pollUiDialog(user.id, session)});
+        return json({
+          'dialog': source.pollUiDialog(user.id, session),
+          'playerRequest': source.pollPlayerRequest(user.id, session),
+        });
       }),
     );
 
@@ -319,9 +334,15 @@ class PluginRoutes {
             id is! String || id.isEmpty || id.length > 32) {
           return jsonError(400, '无效的 UI 对话请求');
         }
-        final accepted = source.completeUiDialog(
-          user.id, session, id, body['confirmed'] == true,
-        );
+        final kind = body['kind'] ?? 'dialog';
+        if (kind != 'dialog' && kind != 'player') {
+          return jsonError(400, '未知的插件 UI 请求类型');
+        }
+        final accepted = kind == 'player'
+            ? source.completePlayerRequest(user.id, session, id, body['snapshot'])
+            : source.completeUiDialog(
+                user.id, session, id, body['confirmed'] == true,
+              );
         return json({'ok': accepted});
       }),
     );

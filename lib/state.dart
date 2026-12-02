@@ -589,6 +589,7 @@ class AppState extends ChangeNotifier {
     PluginSource.onCacheInvalidated = _invalidatePluginCache;
     PluginSource.onUiDialog = _showPluginDialog;
     PluginSource.onUiToast = showToast;
+    PluginSource.onPlayerRequest = _playerRequestSnapshot;
     PluginSource.onAsk ??= (plugin, op, args) => switch (op) {
       'webSignIn' => webSignIn(args),
       'signInPrompt' => _signInPrompted(plugin, args),
@@ -3740,6 +3741,79 @@ class AppState extends ChangeNotifier {
       _lyricsKey == track.key ? _lyrics : const [];
 
   bool get hasLyrics => lyricLines.isNotEmpty;
+
+  /// Snapshot exposed to a plugin only through the browser session that initiated the call.
+  Map<String, Object?> playerStateSnapshot() {
+    final ref = track.ref;
+    final durationMs = ref == null
+        ? 0
+        : ref.duration > 0
+        ? ref.duration
+        : _msFromSeconds(playbackDuration);
+    return {
+      'track': ref?.toJson(),
+      'playing': ref != null && playing,
+      'position': ref == null ? 0 : _msFromSeconds(position),
+      if (durationMs > 0) 'duration': durationMs,
+      'updatedAt': DateTime.now().millisecondsSinceEpoch,
+    };
+  }
+
+  static int _msFromSeconds(double seconds) =>
+      seconds.isFinite && seconds > 0 ? (seconds * 1000).round() : 0;
+
+  /// Current lyrics come from this browser's cache, never another user's cache.
+  Map<String, Object?> playerLyricsSnapshot() {
+    final ref = track.ref;
+    final raw = ref == null
+        ? null
+        : peekData(DataReq.lyrics(ref.source, ref.id));
+    return {
+      'track': ref?.toJson(),
+      'loading': ref != null && lyricsLoading,
+      'lyrics': _lyricsSnapshot(raw),
+    };
+  }
+
+  static Map<String, Object?>? _lyricsSnapshot(m.Lyrics? lyrics) {
+    if (lyrics == null) return null;
+    final out = <String, Object?>{
+      if (lyrics.lrc.isNotEmpty) 'lrc': lyrics.lrc,
+      if (lyrics.translation.isNotEmpty) 'translation': lyrics.translation,
+      if (lyrics.lines.isNotEmpty)
+        'lines': [
+          for (final line in lyrics.lines)
+            {
+              'start': line.start,
+              if (line.end > 0) 'end': line.end,
+              if (line.text.isNotEmpty) 'text': line.text,
+              if (line.translation.isNotEmpty) 'translation': line.translation,
+              if (line.words.isNotEmpty)
+                'words': [
+                  for (final word in line.words)
+                    {
+                      'start': word.start,
+                      if (word.end > 0) 'end': word.end,
+                      'text': word.text,
+                    },
+                ],
+            },
+        ],
+    };
+    return out.isEmpty ? null : out;
+  }
+
+  Map<String, Object?>? _playerRequestSnapshot(
+    PluginSource plugin,
+    String permission,
+  ) {
+    if (!plugin.manifest.player.contains(permission)) return null;
+    return switch (permission) {
+      'state' => playerStateSnapshot(),
+      'lyrics' => playerLyricsSnapshot(),
+      _ => null,
+    };
+  }
 
   /// Lyrics for the current song are still being fetched from the source (the source supports lyrics and isn't done yet).
   bool get lyricsLoading {

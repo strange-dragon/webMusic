@@ -157,8 +157,9 @@ class PluginSource extends Source {
   /// Request identity is scoped to the authenticated browser invocation.
   String? invokingUserId;
   String? invokingUiSession;
-  int _nextUiDialog = 0;
+  int _nextUiRequest = 0;
   final List<_PluginUiDialog> _uiDialogs = [];
+  final List<_PluginPlayerRequest> _playerRequests = [];
   final List<String> _pendingUiToasts = [];
 
   void queueUiToast(String text) {
@@ -203,12 +204,59 @@ class PluginSource extends Source {
     return {'id': request.id, ...request.options};
   }
 
-  Future<void> waitForUiDialogs(String userId, String sessionId) async {
-    final pending = _uiDialogs
+  Future<void> waitForUiRequests(String userId, String sessionId) async {
+    final dialogs = _uiDialogs
         .where((d) => d.userId == userId && d.sessionId == sessionId)
-        .map((d) => d.future)
-        .toList();
+        .map((d) => d.future);
+    final players = _playerRequests
+        .where((r) => r.userId == userId && r.sessionId == sessionId)
+        .map((r) => r.future);
+    final pending = [...dialogs, ...players];
     if (pending.isNotEmpty) await Future.wait(pending);
+  }
+
+  Future<Object?> requestPlayerSnapshot(
+    String userId,
+    String sessionId,
+    String permission,
+  ) {
+    if (_playerRequests.where((r) => r.sessionId == sessionId).length >= 2 ||
+        _playerRequests.length >= 5) {
+      throw StateError('host.player: too many pending player requests');
+    }
+    final request = _PluginPlayerRequest(
+      id: '${++_nextUiDialog}',
+      userId: userId,
+      sessionId: sessionId,
+      permission: permission,
+    );
+    _playerRequests.add(request);
+    return request.future.whenComplete(() {
+      _playerRequests.remove(request);
+    });
+  }
+
+  Map<String, Object?>? pollPlayerRequest(String userId, String sessionId) {
+    final request = _playerRequests.where(
+      (r) => r.userId == userId && r.sessionId == sessionId,
+    ).firstOrNull;
+    if (request == null) return null;
+    return {'id': request.id, 'permission': request.permission};
+  }
+
+  bool completePlayerRequest(
+    String userId,
+    String sessionId,
+    String id,
+    Object? snapshot,
+  ) {
+    final request = _playerRequests.where((r) =>
+      r.id == id && r.userId == userId && r.sessionId == sessionId
+    ).firstOrNull;
+    if (request == null || request.completer.isCompleted) return false;
+    if (snapshot != null && snapshot is! Map) return false;
+    request.completer.complete(snapshot);
+    return true;
   }
 
   bool completeUiDialog(
@@ -230,6 +278,10 @@ class PluginSource extends Source {
       if (!request.completer.isCompleted) request.completer.complete(false);
     }
     _uiDialogs.clear();
+    for (final request in _playerRequests.toList()) {
+      if (!request.completer.isCompleted) request.completer.complete(null);
+    }
+    _playerRequests.clear();
     invokingUserId = null;
     invokingUiSession = null;
   }
@@ -908,6 +960,21 @@ class _PluginUiDialog {
   Future<bool> get future => completer.future.timeout(
     const Duration(seconds: 25),
     onTimeout: () => false,
+  );
+}
+
+class _PluginPlayerRequest {
+  _PluginPlayerRequest({
+    required this.id,
+    required this.userId,
+    required this.sessionId,
+    required this.permission,
+  });
+  final String id, userId, sessionId, permission;
+  final Completer<Object?> completer = Completer<Object?>();
+  Future<Object?> get future => completer.future.timeout(
+    const Duration(seconds: 25),
+    onTimeout: () => null,
   );
 }
 
