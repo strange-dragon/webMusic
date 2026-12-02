@@ -92,7 +92,9 @@ void main() {
     t.view.devicePixelRatio = 1;
     addTearDown(t.view.reset);
 
-    app.playList([
+    // This test exercises repeat controls, not audio I/O. Seed the queue
+    // directly so a deliberately unavailable source cannot trigger a toast.
+    app.queue = [
       Track.of(
         const m.Track(
           id: 't1',
@@ -101,7 +103,9 @@ void main() {
           duration: 200000,
         ),
       ),
-    ]);
+    ];
+    app.index = 0;
+    app.playing = false;
     app.setLoopMode(LoopMode.off);
 
     await t.pumpWidget(appFor(app));
@@ -171,7 +175,10 @@ void main() {
           duration: 200000,
         ),
       );
-      app.playList([track]);
+      // The queue header is under test; avoid starting a nonexistent stream.
+      app.queue = [track];
+      app.index = 0;
+      app.playing = false;
 
       await t.pumpWidget(appFor(app));
       // Queue tab shows the compact _TrackInfo header at the top of the 780px left column
