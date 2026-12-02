@@ -1,3 +1,4 @@
+import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -36,6 +37,13 @@ void main() {
     bool isMac = true,
     bool supportsMediaKeys = true,
   }) async {
+    debugDefaultTargetPlatformOverride = isMac
+        ? TargetPlatform.macOS
+        : TargetPlatform.linux;
+    addTearDown(() => debugDefaultTargetPlatformOverride = null);
+    // AppState builds its default bindings at construction; reset them after
+    // selecting the platform so labels and actual key combinations agree.
+    app.resetShortcuts();
     t.view.physicalSize = const Size(1440, 900);
     t.view.devicePixelRatio = 1;
     addTearDown(t.view.reset);
