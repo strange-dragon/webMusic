@@ -49,7 +49,7 @@ Resources：
 
 ## stdio 客户端
 
-只支持 stdio 的客户端可以使用设置页生成的桥接配置。桥接脚本位于仓库 `bin/ypm_mcp_bridge.dart`，需要在可运行 Dart SDK 的客户端机器上执行；配置会把请求转发到 NAS endpoint，并附上 Bearer Token。
+只支持 stdio 的客户端可以使用设置页生成的桥接配置。桥接脚本位于仓库 `bin/ypm_mcp_bridge.dart`，需要在可运行 Dart SDK 的客户端机器上执行；配置会把请求转发到 NAS endpoint，并附上 Bearer Token。必须显式提供 `--url` 或 `YPM_MCP_URL`；桥接程序不再回退到 localhost，也不会启动桌面客户端。
 
 ## 安全说明
 

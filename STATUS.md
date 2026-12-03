@@ -277,7 +277,7 @@
 - 移除 MCP 配置模型中的本地监听端口及可关闭鉴权字段；旧用户状态中的 `port` / `requireAuth` 会被忽略，保存后自然迁移为无端口、强制 Token 的配置。
 - `/api/mcp/config` 不再持久化本地监听端口；MCP endpoint 始终由当前 Web/NAS 请求主机、反向代理前缀或 `YPM_PUBLIC_URL` 推导。
 - stdio bridge 改为必须显式提供 NAS MCP URL（`--url` / `YPM_MCP_URL`），移除 localhost 默认连接及 macOS 桌面应用自动唤醒逻辑。
-- 移除未被当前 Web 客户端引用的旧桌面本地 MCP Server 副本 `deferred/mcp/`；保留 `lib/mcp/` 上游工具注册表与浏览器执行桥接。
+- 移除未被当前 Web 客户端引用的旧桌面本地 MCP Server 与图片缓存副本（`deferred/mcp/`、`deferred/image_cache.dart`）；保留 `lib/mcp/` 上游工具注册表、`lib/cache/image_cache.dart` 与浏览器执行桥接。
 - 将健康检查、版本信息、客户端日志路由从服务启动组合根抽离到 `SystemRoutes`；`server.dart` 只负责服务组装、生命周期与静态资源回退。
 - MCP 配置页改为只展示服务端返回的真实 endpoint；客户端生成的 HTTP / stdio 配置始终附带 Bearer Token。
 - 本批改动保留现有 MCP Streamable HTTP、浏览器执行桥接、上游工具注册表和桌面 Web UI，不引入移动端适配。
