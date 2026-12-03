@@ -62,6 +62,7 @@ class CacheRoutes {
   Future<Map<String, Object?>> _stats() async {
     final image = await _size(config.imageCacheDir);
     final cover = await _size(config.coverCacheDir);
+    // Retain visibility and clearing for audio-cache files left by older builds.
     final audio = await _size(config.audioCacheDir);
     final disk = await diskSpace(config.dataDir);
     final library = libraryStats?.call() ?? const {'tracks': 0, 'bytes': 0};
@@ -80,9 +81,6 @@ class CacheRoutes {
               'used': disk.total - disk.free,
             },
       'library': library,
-      // Kept for the server-side trimmer; the panel no longer presents it as a
-      // capacity.
-      'limit': config.cacheMaxBytes,
     };
   }
 
