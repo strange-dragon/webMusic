@@ -25,6 +25,7 @@ import '../plugin/installer.dart';
 import '../plugin/locale.dart';
 import '../plugin/manifest.dart';
 import '../plugin/plugin_source.dart';
+import '../services/plugin_catalog_service.dart';
 import '../services/plugin_interaction_service.dart';
 import '../services/plugin_invocation_service.dart';
 import '../services/plugin_runtime_registry.dart';
@@ -53,6 +54,8 @@ class PluginRoutes {
   // Runtime state is keyed by plugin ID + account ID. Installation and
   // permission changes still coordinate all instances of a plugin.
   final PluginRuntimeRegistry runtimes = PluginRuntimeRegistry();
+  late final PluginCatalogService catalogService =
+      PluginCatalogService(pluginDirectory: config.pluginDir);
   late final PluginStreamService streams = PluginStreamService(
     runtimes: runtimes,
     findPlugin: _find,
@@ -692,27 +695,15 @@ class PluginRoutes {
       (level, message) => stdout.writeln('[plugin $id] $level: $message');
 
   Future<Map<String, Object?>> _list(int userId, bool isAdmin) async {
-    final root = config.pluginDir;
-    await Directory(root).create(recursive: true);
-    final dirs = [
-      for (final e in Directory(root).listSync())
-        if (e is Directory && !p.basename(e.path).startsWith('.')) e.path,
-    ]..sort();
-
-    final failed = <String, String>{};
+    final catalog = await catalogService.discover();
+    final failed = Map<String, String>.of(catalog.failed);
     final skipped = <String, Object?>{};
     final plugins = <Map<String, Object?>>[];
-    final present = <String>{};
+    final present = catalog.presentIds;
 
-    for (final dir in dirs) {
-      if (!File(p.join(dir, 'plugin.json')).existsSync()) continue;
-      final id = pluginIdIn(dir);
-
-      if (!present.add(id)) {
-        failed[dir] = '与另一个插件的 id 重复：$id';
-        continue;
-      }
-
+    for (final entry in catalog.entries) {
+      final dir = entry.directory;
+      final id = entry.id;
       final pluginJson = await _withPluginLock(id, () async {
         if (!Directory(dir).existsSync() ||
             !File(p.join(dir, 'plugin.json')).existsSync()) {

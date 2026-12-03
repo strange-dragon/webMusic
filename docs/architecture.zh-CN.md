@@ -56,7 +56,7 @@ packages/ypm_core 只放平台无关的模型、枚举、序列化、协议和�
 | 音频流、图片代理、Range HTTP 传输 | 服务端 MediaRoutes | 仍是 Shelf HTTP 适配层；Range 解析规则已抽为 MediaByteRange，后续可替换传输适配器 |
 | 收藏 | 服务端 FavoriteService / Db | 已由独立服务持久化并按用户隔离 |
 | 用户状态 | 服务端 UserStateService / Db | 已从 HTTP 路由抽离，可供其他传输层复用 |
-| 插件运行时 | 服务端 PluginRuntimeRegistry / PluginSource / QuickJS | 运行实例、用户隔离和生命周期锁已从 Shelf 路由抽离；UI 对话由 PluginInteractionService 协调，插件音源解析与短期缓存由 PluginStreamService 管理，实际呈现仍由客户端负责 |
+| 插件目录与运行时 | 服务端 PluginCatalogService / PluginRuntimeRegistry / PluginSource / QuickJS | 插件目录发现、manifest ID 去重与运行实例生命周期分别由 Catalog / Registry 管理；UI 对话由 PluginInteractionService 协调，插件音源解析与短期缓存由 PluginStreamService 管理，实际呈现仍由客户端负责 |
 | 播放器状态与控制 | Web 客户端 AppState / AudioEngine | 尚无完整的设备无关播放会话 API |
 | PiP、Media Session | Web 客户端浏览器适配 | 必须保留为 Web 平台适配，不应移入服务端 |
 | MCP | 服务端网关 + 当前浏览器执行桥 | 播放器及部分音乐源工具仍要求浏览器在线，不能视为移动端 REST API 的替代品 |
@@ -83,7 +83,7 @@ packages/ypm_core 只放平台无关的模型、枚举、序列化、协议和�
 - [x] 增加独立 API Token 生命周期：创建、只显示一次、列出元数据、撤销、90 天默认过期（允许 1–365 天）；数据库只保存 Token 哈希。
 - [x] 让受保护的 API 接受 Cookie 或 Bearer；Token 管理端点强制 Cookie，登录 / 登出继续保留浏览器 Cookie 语义。
 - [x] 增加 `/api/v1/*` 版本入口，旧 `/api/*` 路径保持兼容；[进行中] 将 REST API 错误统一为机器可读错误码（MCP 协议响应保留协议规定格式）。
-- [x] 把曲库、收藏、缓存和用户状态的核心操作迁移到独立服务层；媒体音源解析、格式识别、图片缓存策略和 Range 解析已拆分；音乐源目录、歌单 / 搜索及插件运行时仍待迁移。
+- [x] 把曲库、收藏、缓存和用户状态的核心操作迁移到独立服务层；媒体音源解析、格式识别、图片缓存策略和 Range 解析已拆分；音乐源目录发现已拆为 PluginCatalogService；搜索、推荐、榜单与歌单仍通过原有 Source / Op 协议调用，版本化 API 文档已明确原生客户端复用方式。
 - [x] 抽离插件运行时注册表与 UI 交互协调服务：实例按插件 / 用户隔离，生命周期操作按插件串行化；登录提示、确认对话框、播放器快照请求按插件 / 用户 / UI 会话隔离。HTTP 路由只负责认证、参数校验和调用服务。实际 UI 呈现仍由客户端执行，移动端适配器待实现。
 - [ ] 定义播放会话 / 设备模型：设备注册、当前设备、队列、播放状态、进度上报、远程控制及冲突策略。播放音频本身仍由目标设备执行。
 - [ ] 增加完整的 API 契约测试和文档；之后再建立 Android / iOS 客户端，不先复制 Web 状态层。

@@ -213,4 +213,19 @@ void main() {
     expect(Directory(p.join(config.pluginDataDir, 'users', '$adminId', 'fixture')).existsSync(), isFalse);
     expect(Directory(p.join(config.pluginDataDir, 'users', '$userId', 'fixture')).existsSync(), isFalse);
   });
+
+  test('versioned source invocation keeps the original plugin Op contract', () async {
+    await listPlugins(adminCookie);
+    final response = await client.post(
+      base.resolve('/api/v1/plugins/fixture/invoke'),
+      headers: {
+        'cookie': adminCookie,
+        'content-type': 'application/json',
+      },
+      body: jsonEncode({'op': 'store', 'params': {'v': 'v1-value'}}),
+    );
+    expect(response.statusCode, 200);
+    expect(jsonDecode(response.body)['data'], 'v1-value');
+  });
+
 }
