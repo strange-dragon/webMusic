@@ -510,13 +510,28 @@ Object.defineProperty(g, "__ypm", { value: Object.freeze({
     }),
   ),
   call: (id, name, params) => {
-    Promise.resolve().then(() => {
-      const f = mod && mod[name];
-      if (typeof f !== "function") { const e = new Error(`${name} is not exported`); e.code = "unsupported"; throw e; }
-      const value = f(params === null || params === undefined ? {} : params);
-      sync("callYield", { id });
-      return value;
-    }).then((v) => settle(id, true, v), (e) => settle(id, false, e));
+    const f = mod && mod[name];
+    if (typeof f !== "function") {
+      const e = new Error(`${name} is not exported`);
+      e.code = "unsupported";
+      settle(id, false, e);
+      return;
+    }
+    let value;
+    try {
+      // Run the synchronous part inside the budgeted JS entry, not in a
+      // Promise job; otherwise a synchronous infinite loop can evade the
+      // per-entry QuickJS execution budget.
+      value = f(params === null || params === undefined ? {} : params);
+    } catch (e) {
+      settle(id, false, e);
+      return;
+    }
+    sync("callYield", { id });
+    Promise.resolve(value).then(
+      (v) => settle(id, true, v),
+      (e) => settle(id, false, e),
+    );
   },
   resolve: (id, ok, value) => {
     const w = waiting.get(id);
