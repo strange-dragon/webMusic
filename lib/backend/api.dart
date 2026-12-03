@@ -297,7 +297,7 @@ class Api {
         'id': requestId,
         'kind': kind,
         if (kind == 'dialog') 'confirmed': confirmed,
-        if (snapshot != null) 'snapshot': snapshot,
+        'snapshot': ?snapshot,
       },
     );
   }

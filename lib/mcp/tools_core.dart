@@ -2,7 +2,8 @@
 
 import '../data.dart';
 import '../l10n/l10n.dart';
-import 'package:ypm_core/ypm_core.dart';
+import 'package:ypm_core/ypm_core.dart' hide Track;
+import 'package:ypm_core/ypm_core.dart' as m;
 import '../state.dart';
 import 'playback_artwork.dart';
 import 'resources.dart';

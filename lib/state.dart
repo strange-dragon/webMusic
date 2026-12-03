@@ -1086,7 +1086,7 @@ class AppState extends ChangeNotifier {
     final active = pluginDialog;
     if (active != null && identical(active.owner, plugin)) {
       pluginDialog = null;
-      active!.complete(false);
+      active.complete(false);
       changed = true;
     }
     final removed = _pluginDialogQueue
@@ -3889,7 +3889,9 @@ class AppState extends ChangeNotifier {
     for (final source in sources.all.toList()) {
       if (source is! PluginSource ||
           !source.manifest.player.contains('lyrics') ||
-          !source.can(Op.lyricsChanged)) continue;
+          !source.can(Op.lyricsChanged)) {
+        continue;
+      }
       source.lyricsChanged(snapshot).catchError(
         (Object e) => debugPrint('lyricsChanged ${source.id}: $e'),
       );

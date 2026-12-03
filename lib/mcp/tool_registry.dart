@@ -8,11 +8,9 @@
 //    can then call the real tool names directly.
 
 import 'dart:async';
-import 'dart:convert';
 
 import 'package:ypm_core/ypm_core.dart';
 import '../state.dart';
-import 'config.dart';
 import 'json_rpc.dart';
 
 typedef McpToolHandler = Future<Object?> Function(

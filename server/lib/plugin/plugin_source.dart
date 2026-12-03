@@ -188,7 +188,7 @@ class PluginSource extends Source {
       throw StateError('ui.dialog: too many queued dialogs');
     }
     final request = _PluginUiDialog(
-      id: '${++_nextUiDialog}',
+      id: '${++_nextUiRequest}',
       userId: userId,
       sessionId: sessionId,
       options: Map.unmodifiable(options),
@@ -228,7 +228,7 @@ class PluginSource extends Source {
       throw StateError('host.player: too many pending player requests');
     }
     final request = _PluginPlayerRequest(
-      id: '${++_nextUiDialog}',
+      id: '${++_nextUiRequest}',
       userId: userId,
       sessionId: sessionId,
       permission: permission,

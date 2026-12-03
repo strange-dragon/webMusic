@@ -1,6 +1,7 @@
 // Lazy extended tool set: grouped by domain and trimmed by the Ops the loaded sources support.
 
 import 'package:ypm_core/ypm_core.dart';
+import 'package:ypm_core/ypm_core.dart' as m;
 import '../state.dart';
 import 'tool_registry.dart';
 import 'tools_core.dart';
@@ -86,7 +87,7 @@ List<McpTool> buildLazyTools() => [
           if (res.translation.isNotEmpty) 'translation': res.translation,
         };
       }
-      final lines = lrc.lyricLines(res);
+      final lines = m.lyricLines(res);
       if (fmt == 'lines') {
         return {
           'source': s.id,

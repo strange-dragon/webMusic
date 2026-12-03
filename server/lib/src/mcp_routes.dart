@@ -371,6 +371,7 @@ class McpRoutes {
           ? null
           : Uri.tryParse('${configured.scheme}://$requestHost');
       if (hostUri == null ||
+          configured == null ||
           hostUri.host != configured.host ||
           hostUri.port != configured.port) {
         return Response(403, body: 'Forbidden: invalid Host header');
@@ -519,7 +520,7 @@ class McpRoutes {
       if (method == 'notifications/cancelled') {
         final requestId = params['requestId'];
         if (requestId is String || requestId is num) {
-          _cancelRequest(user.id, session.id, requestId);
+          _cancelRequest(user.id, session.id, requestId as Object);
         }
       }
       return Response(202);
