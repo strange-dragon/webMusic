@@ -55,6 +55,7 @@ void main() {
     pluginDir = writeFixture(config.pluginDir);
     final router = Router();
     final api = ApiRouter(auth, db);
+    api.install(router);
     pluginRoutes = PluginRoutes(config: config, db: db);
     pluginRoutes.install(router, api);
     server = await shelf_io.serve(router, InternetAddress.loopbackIPv4, 0);
