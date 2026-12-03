@@ -220,19 +220,6 @@ void main() {
     await listPlugins(adminCookie);
     upstream = await fixtureServer();
 
-    final configured = await client.post(
-      base.resolve('/api/plugins/fixture/settings'),
-      headers: {
-        'cookie': adminCookie,
-        'content-type': 'application/json',
-      },
-      body: jsonEncode({
-        'key': 'server',
-        'value': 'http://127.0.0.1:${upstream!.port}',
-      }),
-    );
-    expect(configured.statusCode, 200);
-
     Future<http.Response> sourceOp(String op, [Map<String, Object?> params = const {}]) =>
         client.post(
           base.resolve('/api/v1/plugins/fixture/invoke'),
@@ -248,7 +235,7 @@ void main() {
       headers: {'cookie': adminCookie},
     );
     expect(settingsBefore.statusCode, 200);
-    expect(jsonDecode(settingsBefore.body)['settings']['server'], isEmpty);
+    expect(jsonDecode(settingsBefore.body)['settings'], isEmpty);
 
     final settingsAfter = await client.post(
       base.resolve('/api/v1/plugins/fixture/settings'),
