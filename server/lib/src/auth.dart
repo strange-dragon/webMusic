@@ -189,8 +189,22 @@ class Auth {
     db.run('DELETE FROM sessions WHERE token = ?', [_digest(token)]);
   }
 
-  /// The account behind [req]'s cookie, or null.
+  /// Authenticates a request with a native Bearer token or browser cookie.
+  /// An explicitly supplied but invalid Authorization header never falls back
+  /// to a cookie, avoiding ambiguous credential precedence.
   User? userFor(Request req) {
+    final authorization = req.headers['authorization'];
+    if (authorization != null) {
+      final match = RegExp(r'^Bearer\\s+(.+)$', caseSensitive: false)
+          .firstMatch(authorization.trim());
+      if (match == null) return null;
+      return _userForApiToken(match.group(1)!.trim());
+    }
+    return cookieUserFor(req);
+  }
+
+  /// Cookie-only authentication for browser-session management operations.
+  User? cookieUserFor(Request req) {
     final token = _cookie(req, _cookieName);
     if (token == null || token.isEmpty) return null;
     final rows = db.query(
