@@ -95,9 +95,6 @@ class AudioEngine implements PlaybackEngine, NativePlaybackControls {
           androidNotificationChannelId: 'app.webmusic.audio',
           androidNotificationChannelName: 'webMusic 播放控制',
           androidNotificationOngoing: true,
-          androidStopForegroundOnPause: false,
-          artDownscaleWidth: 512,
-          artDownscaleHeight: 512,
         ),
       );
     } catch (error) {
