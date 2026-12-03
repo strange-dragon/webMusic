@@ -177,22 +177,36 @@ for (const target of targets) {
       audio.crossOrigin = 'anonymous';
       audio.src = url;
 
-      const context = new AudioContext();
-      const source = context.createMediaElementSource(audio);
-      const gain = context.createGain();
-      gain.gain.value = 0;
-      source.connect(gain);
-      gain.connect(context.destination);
-
       const button = document.createElement('button');
       button.id = 'webmusic-audio-test';
       button.textContent = 'Play audio fixture';
       button.style.cssText =
         'position:fixed;top:8px;left:8px;z-index:2147483647';
+      const test = { audio, context: null, gain: null, url, button };
+      window.__webMusicAudioTest = test;
+
+      // Match AudioEngine.init(): create/resume the shared context in the
+      // capture phase, before Flutter's click handler or async work runs.
+      const prime = () => {
+        if (!test.context) {
+          test.context = new AudioContext();
+          const source = test.context.createMediaElementSource(audio);
+          test.gain = test.context.createGain();
+          test.gain.gain.value = 0;
+          source.connect(test.gain);
+          test.gain.connect(test.context.destination);
+        }
+        if (test.context.state !== 'running') {
+          void test.context.resume();
+        }
+      };
+      window.addEventListener('pointerdown', prime, true);
+      window.addEventListener('keydown', prime, true);
       button.addEventListener('click', async () => {
         try {
           button.dataset.state = 'resuming';
-          await context.resume();
+          prime();
+          await test.context.resume();
           button.dataset.state = 'resumed';
           await audio.play();
           button.dataset.state = 'playing';
@@ -211,7 +225,6 @@ for (const target of targets) {
         button.dataset.state = 'ended';
       }, { once: true });
       document.body.append(button, audio);
-      window.__webMusicAudioTest = { audio, context, gain, url, button };
     });
     await page.click('#webmusic-audio-test');
     try {
