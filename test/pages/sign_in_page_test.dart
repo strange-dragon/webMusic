@@ -1,6 +1,6 @@
 import 'dart:async';
 
-import 'package:flutter/material.dart';
+import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:yesplaymusic/backend/api.dart';
 import 'package:yesplaymusic/pages/sign_in_page.dart';
@@ -19,7 +19,8 @@ void main() {
     Future<void> Function(ApiUser)? onSignedIn,
   }) async {
     await tester.pumpWidget(
-      MaterialApp(
+      WidgetsApp(
+        color: const Color(0xFF000000),
         home: SignInPage(
           login: login,
           onSignedIn: onSignedIn ?? (_) async {},
