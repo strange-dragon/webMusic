@@ -87,8 +87,13 @@ class PlaybackSyncService {
       final lease = (session['leaseExpiresAt'] as num?)?.toInt() ?? 0;
       final now = DateTime.now().millisecondsSinceEpoch;
       if (activeId == id && lease > now) {
+        final wasActive = _active;
         _active = true;
         _revision = (session['revision'] as num?)?.toInt() ?? _revision;
+        if (!wasActive) {
+          _lastSnapshot = null;
+          scheduleSnapshot();
+        }
         return;
       }
 
@@ -118,8 +123,7 @@ class PlaybackSyncService {
 
   void scheduleSnapshot() {
     _snapshotDirty = true;
-    if (_disposed || !_active) return;
-    _snapshotTimer?.cancel();
+    if (_disposed || !_active || (_snapshotTimer?.isActive ?? false)) return;
     _snapshotTimer = Timer(_snapshotDebounce, _writeSnapshot);
   }
 
