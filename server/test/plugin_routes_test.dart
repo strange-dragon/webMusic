@@ -80,6 +80,57 @@ void main() {
     body: jsonEncode({'op': 'store', 'params': {'v': value}}),
   );
 
+  test('browser UI bridge completes a plugin confirmation request', () async {
+    await listPlugins(adminCookie);
+    const uiSession = 'browser-session-123456';
+
+    final invocation = client.post(
+      base.resolve('/api/plugins/fixture/invoke'),
+      headers: {'cookie': adminCookie, 'content-type': 'application/json'},
+      body: jsonEncode({'op': 'ui', 'uiSession': uiSession}),
+    );
+
+    Map<String, dynamic>? pending;
+    for (var attempt = 0; attempt < 100; attempt++) {
+      final response = await client.get(
+        base.resolve(
+          '/api/plugins/fixture/ui-dialog?session=$uiSession',
+        ),
+        headers: {'cookie': adminCookie},
+      );
+      expect(response.statusCode, 200);
+      final body = jsonDecode(response.body) as Map<String, dynamic>;
+      if (body['dialog'] != null) {
+        pending = body;
+        break;
+      }
+      await Future<void>.delayed(const Duration(milliseconds: 10));
+    }
+
+    expect(pending, isNotNull);
+    final dialog = pending!['dialog'] as Map<String, dynamic>;
+    expect(dialog['title'], 'Confirm');
+
+    final answer = await client.post(
+      base.resolve('/api/plugins/fixture/ui-dialog/answer'),
+      headers: {'cookie': adminCookie, 'content-type': 'application/json'},
+      body: jsonEncode({
+        'session': uiSession,
+        'id': dialog['id'],
+        'kind': 'dialog',
+        'confirmed': true,
+      }),
+    );
+    expect(answer.statusCode, 200);
+    expect(jsonDecode(answer.body)['ok'], isTrue);
+
+    final result = await invocation;
+    expect(result.statusCode, 200);
+    final body = jsonDecode(result.body) as Map<String, dynamic>;
+    expect(body['data'], isTrue);
+    expect(body['uiToasts'], ['plugin toast']);
+  });
+
   test('plugin runtime and storage are isolated per NAS account', () async {
     await listPlugins(adminCookie);
 
