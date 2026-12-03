@@ -79,14 +79,35 @@ for (const target of targets) {
     // The preview exercises the same mini-player DOM and rendering path in
     // both engines without requiring a real OS-level PiP window.
     await page.goto(baseUrl + '/?pipPreview=1', { waitUntil: 'domcontentloaded' });
-    await page.waitForFunction(
-      () => {
+    try {
+      await page.waitForFunction(
+        () => {
+          const frame = document.querySelector('iframe[title="mini player preview"]');
+          return !!frame?.contentDocument?.querySelector('.title');
+        },
+        null,
+        { timeout: 15000 },
+      );
+    } catch (error) {
+      const diagnostic = await page.evaluate(() => {
         const frame = document.querySelector('iframe[title="mini player preview"]');
-        return !!frame?.contentDocument?.querySelector('.title');
-      },
-      null,
-      { timeout: 60000 },
-    );
+        const doc = frame?.contentDocument;
+        return {
+          frameExists: !!frame,
+          documentExists: !!doc,
+          readyState: doc?.readyState,
+          hasHead: !!doc?.head,
+          hasBody: !!doc?.body,
+          body: doc?.body?.innerHTML.slice(0, 1200) ?? null,
+          html: doc?.documentElement?.outerHTML.slice(0, 1600) ?? null,
+        };
+      });
+      console.error('PiP preview diagnostic:', JSON.stringify({
+        diagnostic,
+        pageErrors,
+      }));
+      throw error;
+    }
     const preview = page.frameLocator('iframe[title="mini player preview"]');
     for (const selector of [
       '.title',
