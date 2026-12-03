@@ -27,18 +27,12 @@ import '../plugin/manifest.dart';
 import '../plugin/plugin_source.dart';
 import '../services/plugin_interaction_service.dart';
 import '../services/plugin_runtime_registry.dart';
-import 'package:ypm_core/ypm_core.dart' show AudioStream, Op, SourceError;
+import 'package:ypm_core/ypm_core.dart' show Op, SourceError;
 import 'api.dart';
 import 'config.dart';
 import 'db.dart';
-import 'media.dart';
-
-class _PreparedPluginStream {
-  const _PreparedPluginStream(this.stream, this.origin, this.expiresAt);
-  final AudioStream stream;
-  final Origin origin;
-  final DateTime expiresAt;
-}
+import '../services/media_service.dart' show Origin;
+import '../services/plugin_stream_service.dart';
 
 class PluginRoutes {
   PluginRoutes({required this.config, required this.db}) {
@@ -54,15 +48,14 @@ class PluginRoutes {
   final Db db;
   static const _processPermissionKey = 'pluginProcessPermissions';
   static const _pluginLanguageKey = 'pluginLanguage';
-  static const _streamCacheTtl = Duration(minutes: 1);
-  static const _maxCachedStreams = 512;
-  final _streamCache = <String, _PreparedPluginStream>{};
-  final _streamPending = <String, Future<_PreparedPluginStream>>{};
   final PluginInteractionService interactions = PluginInteractionService();
   // Runtime state is keyed by plugin ID + account ID. Installation and
   // permission changes still coordinate all instances of a plugin.
   final PluginRuntimeRegistry runtimes = PluginRuntimeRegistry();
-  int _streamGeneration = 0;
+  late final PluginStreamService streams = PluginStreamService(
+    runtimes: runtimes,
+    findPlugin: _find,
+  );
 
   Future<T> _withPluginLock<T>(String id, Future<T> Function() action) =>
       runtimes.protect(id, action);
@@ -127,11 +120,7 @@ class PluginRoutes {
     return null;
   }
 
-  void _invalidateStreamCache() {
-    _streamGeneration++;
-    _streamCache.clear();
-    _streamPending.clear();
-  }
+  void _invalidateStreamCache() => streams.invalidate();
 
   Set<String> _programPermissions() {
     try {
@@ -242,8 +231,8 @@ class PluginRoutes {
               if (op == Op.stream) {
                 final trackId = '${typedParams?['id'] ?? ''}';
                 final quality = '${typedParams?['quality'] ?? 'high'}';
-                final prepared = await _preparedStream(s, trackId, quality);
-                return _streamJson(s.manifest.id, trackId, quality, prepared.stream);
+                final prepared = await streams.prepare(s, trackId, quality);
+                return streams.toJson(s.manifest.id, trackId, quality, prepared.stream);
               }
               return await s.invoke(op, typedParams);
             } finally {
@@ -645,90 +634,9 @@ class PluginRoutes {
   }
 
   /// Resolves an online track through the server-side plugin host.
-  Future<Origin?> resolve(int userId, String source, String id, String quality) async {
-    final plugin = _find(source, userId);
-    if (plugin == null || plugin.stopped != null || !plugin.can(Op.stream)) {
-      return null;
-    }
-    return (await _preparedStream(plugin, id, quality)).origin;
-  }
-
-  Future<_PreparedPluginStream> _preparedStream(
-    PluginSource plugin, String id, String quality,
-  ) async {
-    final key = jsonEncode([plugin.manifest.id, plugin.userId, id, quality]);
-    final now = DateTime.now();
-    final cached = _streamCache[key];
-    if (cached != null && cached.expiresAt.isAfter(now)) return cached;
-    if (cached != null) _streamCache.remove(key);
-    final generation = _streamGeneration;
-    final pending = _streamPending.putIfAbsent(
-      key, () => _createPreparedStream(plugin, id, quality, generation),
-    );
-    try {
-      final result = await pending;
-      if (generation != _streamGeneration ||
-          !runtimes.isCurrent(plugin) ||
-          plugin.stopped != null) {
-        _streamCache.remove(key);
-        throw StateError('插件已重启，请重新获取音源');
-      }
-      return result;
-    } finally {
-      if (identical(_streamPending[key], pending)) _streamPending.remove(key);
-    }
-  }
-
-  Future<_PreparedPluginStream> _createPreparedStream(
-    PluginSource plugin, String id, String quality, int generation,
-  ) async {
-    final stream = await plugin.stream(id, quality: quality);
-    final uri = Uri.tryParse(stream.url);
-    if (uri == null) throw StateError('插件返回了无效音源地址');
-    final Origin origin;
-    if (uri.scheme == 'file') {
-      final file = File(uri.toFilePath());
-      if (!await file.exists()) throw StateError('插件音源文件不存在');
-      origin = FileOrigin(file, stream.type);
-    } else {
-      if (!plugin.allowsStreamTarget(uri)) {
-        throw StateError('插件音源地址不在声明的网络权限内');
-      }
-      origin = UrlOrigin(
-        uri, stream.type, headers: stream.headers,
-        allowRedirect: plugin.allowsStreamTarget,
-      );
-    }
-    if (generation != _streamGeneration ||
-        !runtimes.isCurrent(plugin) ||
-        plugin.stopped != null) {
-      throw StateError('插件已重启，请重新获取音源');
-    }
-    final prepared = _PreparedPluginStream(
-      stream, origin, DateTime.now().add(_streamCacheTtl),
-    );
-    _streamCache.removeWhere((_, item) => !item.expiresAt.isAfter(DateTime.now()));
-    if (_streamCache.length >= _maxCachedStreams) {
-      _streamCache.remove(_streamCache.keys.first);
-    }
-    _streamCache[jsonEncode([plugin.manifest.id, plugin.userId, id, quality])] = prepared;
-    return prepared;
-  }
-
-  Map<String, Object?> _streamJson(
-    String source, String id, String quality, AudioStream stream,
-  ) => {
-    // Never expose the upstream signed URL or its authorization headers.
-    'url': '/api/stream/${Uri.encodeComponent(source)}/${Uri.encodeComponent(id)}?${Uri(queryParameters: {'q': quality}).query}',
-    'type': stream.type,
-    'quality': stream.quality,
-    'bitRate': stream.bitRate,
-    'size': stream.size,
-    'peak': stream.peak,
-    'gain': stream.gain,
-    'albumPeak': stream.albumPeak,
-    'albumGain': stream.albumGain,
-  };
+  Future<Origin?> resolve(
+    int userId, String source, String id, String quality,
+  ) => streams.resolve(userId, source, id, quality);
 
   // ── helpers ──
 
