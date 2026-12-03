@@ -79,7 +79,32 @@ curl -H "Authorization: Bearer $YPM_API_TOKEN" \
 | 插件 | `/api/plugins/*` | 插件执行在服务端；需要 UI 确认或播放器状态的功能仍可能依赖客户端桥接 |
 | MCP | `/mcp` | 使用独立的 MCP Token，不是 REST API Token |
 
-当前 API 仍使用兼容路径 `/api/*)，尚未正式提供 `/api/v1/*`。新增版本入口前会保持现有 Web 客户端兼容。
+当前已提供 `/api/v1/*` 版本化入口，并将其转发到兼容路由；现有 `/api/*` 路径继续保留，Web 客户端无需立即迁移。新增 API 契约优先记录在版本化路径下。
+
+## 插件客户端交互协议（当前版本）
+
+插件代码在服务端 QuickJS isolate 中执行，但二维码展示、确认弹窗和播放器快照属于客户端能力。服务端通过用户隔离的交互队列把请求交给当前已认证的 UI 会话：
+
+| 方法 | 路径 | 用途 |
+| --- | --- | --- |
+| GET | `/api/plugins/{id}/ui-dialog?session={uiSession}` | 轮询当前 UI 会话的待处理对话框或播放器快照请求 |
+| POST | `/api/plugins/{id}/ui-dialog/answer` | 提交对话框确认结果或播放器快照 |
+| GET | `/api/plugins/{id}/sign-in-prompt` | 获取该用户当前插件登录流程的二维码 / 文本提示 |
+
+UI 会话标识长度必须为 16–128 个字符；请求 ID 由服务端生成。回答请求的 JSON 结构：
+
+```json
+{
+  "session": "client-ui-session-id",
+  "id": "server-request-id",
+  "kind": "dialog",
+  "confirmed": true
+}
+```
+
+播放器快照回答使用 `"kind": "player"` 并提供 `snapshot` 对象。轮询响应包含 `dialog` 和 `playerRequest`，二者最多各自排队有限数量的请求；请求只对所属账号和 UI 会话可见。登录提示使用递增的 `revision`，客户端可据此避免重复渲染同一提示。
+
+这套交互协调逻辑由服务端 `PluginInteractionService` 提供，与 Shelf 路由解耦。当前 Web 客户端仍负责实际呈现与回答；移动端可复用同一服务端协议，但需要实现自己的二维码、确认界面和播放器快照适配器。
 
 ## 移动端能力边界
 
