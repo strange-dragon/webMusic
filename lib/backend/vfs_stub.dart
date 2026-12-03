@@ -1,7 +1,6 @@
 // File-backed VFS for native targets and Flutter VM tests.
 import 'dart:io';
 
-import 'package:flutter/foundation.dart' show defaultTargetPlatform, TargetPlatform;
 import 'package:path/path.dart' as p;
 import 'package:path_provider/path_provider.dart';
 
@@ -11,13 +10,10 @@ import 'store.dart';
 /// support directory before the app constructs AppState.
 String supportRoot = Directory.systemTemp.createTempSync('ypm_test_').path;
 
-bool get _serverBackedDocuments =>
-    defaultTargetPlatform == TargetPlatform.android ||
-    defaultTargetPlatform == TargetPlatform.iOS;
+bool get _serverBackedDocuments => Platform.isAndroid || Platform.isIOS;
 
 Future<void> initializeVfs() async {
-  if (defaultTargetPlatform == TargetPlatform.android ||
-      defaultTargetPlatform == TargetPlatform.iOS) {
+  if (Platform.isAndroid || Platform.isIOS) {
     supportRoot = (await getApplicationSupportDirectory()).path;
   }
 }
