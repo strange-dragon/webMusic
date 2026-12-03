@@ -30,6 +30,5 @@ services:
       YPM_PUBLIC_URL: ""
       # Cap for the audio/image caches under /data/cache (MB). The storage panel
       # shows the volume's real free space; this is only when to trim.
-      YPM_CACHE_MAX_MB: "2048"
       # Where "source code" and the update check point. Set to your fork.
       YPM_REPO_URL: "${YPM_REPO_URL:-https://github.com/strange-dragon/webMusic}"
