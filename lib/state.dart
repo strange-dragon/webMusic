@@ -2111,14 +2111,17 @@ class AppState extends ChangeNotifier {
   PlaybackQueueSnapshot _playbackSnapshot() {
     final real = [for (final t in queue) if (t.ref != null) t];
     final original = _unshuffled;
+    final currentIsRemote = track.ref != null;
     final unshuffled = shuffle && original != null
         ? _unshuffledIndices(real, original)
         : null;
     return PlaybackQueueSnapshot(
       tracks: [for (final t in real) t.ref!],
       index: real.isEmpty ? 0 : math.max(0, real.indexOf(track)).toInt(),
-      positionMs: (position * 1000).round().clamp(0, 1 << 62).toInt(),
-      playing: playing,
+      positionMs: currentIsRemote
+          ? (position * 1000).round().clamp(0, 1 << 62).toInt()
+          : 0,
+      playing: playing && real.isNotEmpty && currentIsRemote,
       from: queueFrom,
       name: _queueName,
       shuffle: shuffle,

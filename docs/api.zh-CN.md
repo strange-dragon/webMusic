@@ -172,6 +172,8 @@ UI 会话标识长度必须为 16–128 个字符；请求 ID 由服务端生成
 
 活动设备租约默认 30 秒，必须定期 heartbeat；其他设备不能静默抢占，必须明确 takeover。队列快照使用 `PlaybackQueueSnapshot`，包含 track refs、index、毫秒 position、playing、来源、随机播放、循环模式及原始队列顺序。写入需要携带 `expectedRevision`，服务端以递增 revision 拒绝过期覆盖。命令只投递给活动设备，并要求设备确认；服务端只协调状态和命令，不在 NAS 上解码或输出音频。
 
+当前 Web 客户端在插件加载完成后自动注册本浏览器设备，以浏览器本地存储保存设备 ID；只同步原 `player.json` 中可序列化的音乐源 track refs，不把本地临时音频对象或浏览器音频引擎状态发送到服务端。收到命令后调用原 AppState 的播放方法，页面和控件保持原样。
+
 远程命令当前定义为 `play`、`pause`、`togglePlay`、`next`、`prev`、`seekTo`、`playTrack`、`playQueueAt`、`addNext`、`addToQueue`、`removeQueueAt`、`clearQueue`、`setShuffle` 和 `setRepeat`。客户端适配器应把这些命令映射到原有 AppState 方法，不应复制一套播放器状态机。
 
 ## 移动端能力边界
