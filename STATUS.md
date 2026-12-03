@@ -270,3 +270,15 @@
 - [x] 英文、简体中文、繁体中文、德语、西班牙语、法语、日语、韩语、俄语文案同步；中英文插件指南说明 NAS 级多浏览器共享行为。
 
 **验证限制：** 当前工作环境未安装 Dart / Flutter SDK，尚未运行 `dart format`、`dart analyze`、`flutter gen-l10n`、`flutter test` 或 `flutter build web`，也未做多浏览器真实交互测试。新增测试和生成本地化代码已按现有格式静态修改，但必须在有对应 SDK 的环境中运行验证后才可视为验收通过。
+
+
+## 2026-12-03：桌面 Web 边界与服务端遗留入口收敛
+
+- 移除 MCP 配置模型中的本地监听端口及可关闭鉴权字段；旧用户状态中的 `port` / `requireAuth` 会被忽略，保存后自然迁移为无端口、强制 Token 的配置。
+- `/api/mcp/config` 不再持久化本地监听端口；MCP endpoint 始终由当前 Web/NAS 请求主机、反向代理前缀或 `YPM_PUBLIC_URL` 推导。
+- stdio bridge 改为必须显式提供 NAS MCP URL（`--url` / `YPM_MCP_URL`），移除 localhost 默认连接及 macOS 桌面应用自动唤醒逻辑。
+- 移除未被当前 Web 客户端引用的旧桌面本地 MCP Server 副本 `deferred/mcp/`；保留 `lib/mcp/` 上游工具注册表与浏览器执行桥接。
+- 将健康检查、版本信息、客户端日志路由从服务启动组合根抽离到 `SystemRoutes`；`server.dart` 只负责服务组装、生命周期与静态资源回退。
+- MCP 配置页改为只展示服务端返回的真实 endpoint；客户端生成的 HTTP / stdio 配置始终附带 Bearer Token。
+- 本批改动保留现有 MCP Streamable HTTP、浏览器执行桥接、上游工具注册表和桌面 Web UI，不引入移动端适配。
+- 验证：新增 MCP 配置迁移及服务系统路由测试；Dart/Flutter SDK 和 Docker 环境未在此执行上下文提供，需由统一 CI 完成静态检查、测试和 Web/Docker 构建。
