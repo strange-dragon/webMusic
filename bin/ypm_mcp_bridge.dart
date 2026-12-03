@@ -190,7 +190,7 @@ Future<void> main(List<String> args) async {
   // 最近一次 initialize 请求原文：App 重启后旧会话失效（404），用它重新建会话
   String? lastInitialize;
 
-  Future<(int, String)> post(String body) async {
+  Future<(int, String)> post(String requestBody) async {
     final req = await client.postUrl(endpoint);
     req.headers.contentType = ContentType.json;
     req.headers.set(HttpHeaders.acceptHeader, 'application/json, text/event-stream');
@@ -201,7 +201,7 @@ Future<void> main(List<String> args) async {
       req.headers.set('Mcp-Session-Id', sessionId!);
       req.headers.set('MCP-Protocol-Version', protocolVersion);
     }
-    req.write(body);
+    req.write(requestBody);
     final res = await req.close().timeout(const Duration(seconds: 100));
     final nextSid = res.headers.value('mcp-session-id');
     if (nextSid != null && nextSid.isNotEmpty && nextSid != sessionId) {
