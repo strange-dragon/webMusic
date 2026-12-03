@@ -70,27 +70,27 @@ void main() {
   test(
     'repeated automatic scans return the current index during cooldown',
     () async {
-    final headers = {'cookie': adminCookie};
-    final first = await client.post(
-      base.resolve('/api/library/scan'),
-      headers: headers,
-    );
-    expect(first.statusCode, 200);
-    expect((jsonDecode(first.body) as Map)['count'], 0);
+      final headers = {'cookie': adminCookie};
+      final first = await client.post(
+        base.resolve('/api/library/scan'),
+        headers: headers,
+      );
+      expect(first.statusCode, 200);
+      expect((jsonDecode(first.body) as Map)['count'], 0);
 
-    final repeated = await client.post(
-      base.resolve('/api/library/scan'),
-      headers: headers,
-    );
-    expect(repeated.statusCode, 200);
-    final payload = jsonDecode(repeated.body) as Map;
-    expect(payload['skipped'], 'cooldown');
-    expect(payload['count'], 0);
+      final repeated = await client.post(
+        base.resolve('/api/library/scan'),
+        headers: headers,
+      );
+      expect(repeated.statusCode, 200);
+      final payload = jsonDecode(repeated.body) as Map;
+      expect(payload['skipped'], 'cooldown');
+      expect(payload['count'], 0);
 
-    final manual = await client.post(
-      base.resolve('/api/library/scan?full=1'),
-      headers: headers,
-    );
+      final manual = await client.post(
+        base.resolve('/api/library/scan?full=1'),
+        headers: headers,
+      );
       expect(manual.statusCode, 429);
     },
   );
