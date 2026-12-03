@@ -83,7 +83,7 @@ void main() {
 
   test('unsatisfiable byte ranges return 416', () async {
     final response = await client.get(
-      streamUri,
+      streamUri(),
       headers: {'cookie': cookie, 'range': 'bytes=20-30'},
     );
 
