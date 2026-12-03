@@ -191,13 +191,21 @@ for (const target of targets) {
         'position:fixed;top:8px;left:8px;z-index:2147483647';
       button.addEventListener('click', async () => {
         try {
+          button.dataset.state = 'resuming';
           await context.resume();
+          button.dataset.state = 'resumed';
           await audio.play();
           button.dataset.state = 'playing';
         } catch (error) {
           button.dataset.state = 'error';
           button.dataset.error = String(error);
         }
+      });
+      audio.addEventListener('playing', () => {
+        button.dataset.playEvent = 'playing';
+      });
+      audio.addEventListener('timeupdate', () => {
+        button.dataset.time = String(audio.currentTime);
       });
       audio.addEventListener('ended', () => {
         button.dataset.state = 'ended';
@@ -206,15 +214,19 @@ for (const target of targets) {
       window.__webMusicAudioTest = { audio, context, gain, url, button };
     });
     await page.click('#webmusic-audio-test');
-    await page.waitForFunction(
-      () => {
-        const test = window.__webMusicAudioTest;
-        return ['ended', 'error'].includes(test.button.dataset.state) ||
-          !!test.audio.error;
-      },
-      null,
-      { timeout: 10000 },
-    );
+    try {
+      await page.waitForFunction(
+        () => {
+          const test = window.__webMusicAudioTest;
+          return ['ended', 'error'].includes(test.button.dataset.state) ||
+            !!test.audio.error;
+        },
+        null,
+        { timeout: 10000 },
+      );
+    } catch (_) {
+      // Collect media element and AudioContext state below for browser-specific diagnostics.
+    }
     const audioResult = await page.evaluate(async () => {
       const { audio, context, gain, url, button } = window.__webMusicAudioTest;
       const result = {
@@ -227,6 +239,8 @@ for (const target of targets) {
         currentTime: audio.currentTime,
         duration: audio.duration,
         contextState: context.state,
+        playEvent: button.dataset.playEvent || null,
+        lastTimeUpdate: button.dataset.time || null,
         gain: gain.gain.value,
       };
       await context.close();
