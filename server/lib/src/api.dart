@@ -100,7 +100,18 @@ class ApiRouter {
     // Keep the original /api/* endpoints stable while exposing the same
     // transport contract under /api/v1/* for native clients.
     router.all('/api/v1/<path|.*>', (req, path) {
-      return router.call(req.change(path: '/api/$path'));
+      // A fresh Request clears Shelf Router's handlerPath metadata; change()
+      // cannot rewrite a request outside the matched /api/v1/* prefix.
+      return router.call(
+        Request(
+          req.method,
+          req.url.replace(path: '/api/$path'),
+          headers: req.headers,
+          body: req.read(),
+          protocolVersion: req.protocolVersion,
+          context: req.context,
+        ),
+      );
     });
     // ── session ──
     router.post('/api/login', (Request req) async {
