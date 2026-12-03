@@ -16,6 +16,7 @@
 
 import 'dart:async';
 import 'dart:io';
+import 'dart:typed_data';
 
 import 'package:shelf/shelf.dart';
 import 'package:shelf_router/shelf_router.dart';
@@ -36,9 +37,6 @@ class MediaRoutes {
   final ServerConfig config;
   final MediaService service;
   final ImageCacheService imageCache;
-
-  /// Largest image the proxy will hold on to, so one odd URL can't fill the disk.
-  static const _maxImageBytes = 12 << 20;
 
   void install(Router router, ApiRouter api) {
     // `<id|.*>` because a local track id is an absolute path: the client
@@ -177,7 +175,7 @@ class MediaRoutes {
       }
       final bytes = await _collect(res, ImageCacheService.maxImageBytes);
       final type = res.headers.contentType?.mimeType ??
-          _typeFromPath(current.path) ?? 'image/jpeg';
+          ImageCacheService.contentTypeFromPath(current.path) ?? 'image/jpeg';
       await imageCache.store(cached, bytes, type);
       return Response.ok(bytes, headers: {
         'content-type': type,
