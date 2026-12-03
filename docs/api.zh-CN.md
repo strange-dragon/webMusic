@@ -75,9 +75,11 @@ curl -H "Authorization: Bearer $YPM_API_TOKEN" \
 | 用户状态 | `/api/state/{key}` | 每用户隔离，适合偏好和小型 JSON 文档 |
 | 收藏 | `/api/favorites`, `/api/favorites/batch` | 服务端持久化 |
 | 本地曲库 | `/api/library`, `/api/library/search`, `/api/library/lyrics` | 文件扫描与索引由 NAS 执行 |
-| 媒体 | `/api/stream/{source}/{id}`, `/api/img` | 音频流支持 Range，客户端负责实际解码和输出 |
+| 媒体 | `/api/stream/{source}/{id}`, `/api/img` | 音频流支持单段 Range 与 HEAD；图片代理会校验公网目标并缓存；客户端负责实际解码和输出 |
 | 插件 | `/api/plugins/*` | 插件执行在服务端；需要 UI 确认或播放器状态的功能仍可能依赖客户端桥接 |
 | MCP | `/mcp` | 使用独立的 MCP Token，不是 REST API Token |
+
+媒体音频源解析与图片缓存策略由独立服务提供，Shelf 路由负责 HTTP Range / 代理传输和 SSRF 网络检查。`GET /api/stream/{source}/{id}` 支持 `Range: bytes=...`、`HEAD`、`206 Partial Content`、`416 Range Not Satisfiable`；`GET /api/img?u={url}&w={width}` 对支持缩放参数的网易云 / QQ 图片地址附加尺寸提示，并缓存远端图片。媒体请求仍需有效用户认证，客户端不得绕过服务端访问 NAS 文件路径。
 
 当前已提供 `/api/v1/*` 版本化入口，并将其转发到兼容路由；现有 `/api/*` 路径继续保留，Web 客户端无需立即迁移。新增 API 契约优先记录在版本化路径下。
 
