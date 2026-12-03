@@ -95,10 +95,10 @@ jobs:
         run: docker build --tag webmusic:ci .
       - name: Start container
         run: |
-          docker run --detach --name webmusic-smoke \\
-            --publish 127.0.0.1:18080:8080 \\
-            --env YPM_DATA_DIR=/data \\
-            --env YPM_MUSIC_DIR=/music \\
+          docker run --detach --name webmusic-smoke \
+            --publish 127.0.0.1:18080:8080 \
+            --env YPM_DATA_DIR=/data \
+            --env YPM_MUSIC_DIR=/music \
             webmusic:ci
       - name: Wait for health endpoint
         run: |
