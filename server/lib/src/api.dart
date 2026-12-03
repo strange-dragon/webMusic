@@ -9,6 +9,7 @@ import 'package:shelf_router/shelf_router.dart';
 
 import 'auth.dart';
 import 'db.dart';
+import '../services/user_state_service.dart';
 
 Response json(Object? body, {int status = 200, Map<String, String>? headers}) =>
     Response(
@@ -38,10 +39,11 @@ Future<Map<String, Object?>> readJson(Request req) async {
 /// Registers the routes that need no session, plus a wrapper that enforces one
 /// for everything else.
 class ApiRouter {
-  ApiRouter(this.auth, this.db);
+  ApiRouter(this.auth, this.db) : state = UserStateService(db);
 
   final Auth auth;
   final Db db;
+  final UserStateService state;
 
   /// Wraps a handler so it only runs for a signed-in user.
   Handler authed(
@@ -197,7 +199,7 @@ class ApiRouter {
     router.get(
       '/api/state/<key>',
       authed((req, user) async {
-        final value = db.readState(user.id, req.params['key']!);
+        final value = state.read(user.id, req.params['key']!);
         if (value == null) return Response(204);
         return json({'value': value});
       }),
@@ -207,7 +209,7 @@ class ApiRouter {
       '/api/state/<key>',
       authed((req, user) async {
         final body = await readJson(req);
-        db.writeState(user.id, req.params['key']!, body['value']);
+        state.write(user.id, req.params['key']!, body['value']);
         return json(const {'ok': true});
       }),
     );
@@ -215,7 +217,7 @@ class ApiRouter {
     router.delete(
       '/api/state/<key>',
       authed((req, user) async {
-        db.deleteState(user.id, req.params['key']!);
+        state.delete(user.id, req.params['key']!);
         return json(const {'ok': true});
       }),
     );
