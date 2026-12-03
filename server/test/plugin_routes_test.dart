@@ -11,6 +11,7 @@ import 'package:ypm_server/src/auth.dart';
 import 'package:ypm_server/src/config.dart';
 import 'package:ypm_server/src/db.dart';
 import 'package:ypm_server/src/plugin_routes.dart';
+import 'package:ypm_server/services/media_service.dart' show UrlOrigin;
 
 import 'plugin/fixture.dart';
 
@@ -27,6 +28,8 @@ void main() {
   late int adminId;
   late int userId;
   late String pluginDir;
+  late PluginRoutes pluginRoutes;
+  HttpServer? upstream;
 
   setUp(() async {
     tmp = Directory.systemTemp.createTempSync('webmusic_plugin_routes_');
@@ -52,7 +55,8 @@ void main() {
     pluginDir = writeFixture(config.pluginDir);
     final router = Router();
     final api = ApiRouter(auth, db);
-    PluginRoutes(config: config, db: db).install(router, api);
+    pluginRoutes = PluginRoutes(config: config, db: db);
+    pluginRoutes.install(router, api);
     server = await shelf_io.serve(router, InternetAddress.loopbackIPv4, 0);
     base = Uri.parse('http://127.0.0.1:${server.port}');
     client = http.Client();
@@ -60,7 +64,9 @@ void main() {
 
   tearDown(() async {
     client.close();
+    await upstream?.close(force: true);
     await server.close(force: true);
+    await pluginRoutes.stop();
     db.close();
     await tmp.delete(recursive: true);
   });
@@ -79,6 +85,48 @@ void main() {
     headers: {'cookie': cookie, 'content-type': 'application/json'},
     body: jsonEncode({'op': 'store', 'params': {'v': value}}),
   );
+
+
+  test('plugin stream resolution stays behind the media service boundary', () async {
+    await listPlugins(adminCookie);
+    upstream = await fixtureServer();
+    final configured = await client.post(
+      base.resolve('/api/plugins/fixture/settings'),
+      headers: {
+        'cookie': adminCookie,
+        'content-type': 'application/json',
+      },
+      body: jsonEncode({
+        'key': 'server',
+        'value': 'http://127.0.0.1:${upstream!.port}',
+      }),
+    );
+    expect(configured.statusCode, 200);
+
+    final origin = await pluginRoutes.resolve(
+      adminId, 'fixture', 'track-1', 'high',
+    );
+    expect(origin, isA<UrlOrigin>());
+    final remote = origin! as UrlOrigin;
+    expect(remote.url.path, '/bin');
+    expect(remote.url.queryParameters['q'], 'high');
+
+    final response = await client.post(
+      base.resolve('/api/plugins/fixture/invoke'),
+      headers: {
+        'cookie': adminCookie,
+        'content-type': 'application/json',
+      },
+      body: jsonEncode({
+        'op': 'stream',
+        'params': {'id': 'track-1', 'quality': 'high'},
+      }),
+    );
+    expect(response.statusCode, 200);
+    final data = (jsonDecode(response.body) as Map)['data'] as Map;
+    expect(data['url'], '/api/stream/fixture/track-1?q=high');
+    expect(data['url'], isNot(contains('127.0.0.1')));
+  });
 
   test('browser UI bridge completes a plugin confirmation request', () async {
     await listPlugins(adminCookie);
