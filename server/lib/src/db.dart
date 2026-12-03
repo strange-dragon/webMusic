@@ -110,6 +110,48 @@ class Db {
       CREATE INDEX IF NOT EXISTS favorites_user_time
       ON favorites(user_id, added_at DESC)
     ''');
+    _db.execute('''
+      CREATE TABLE IF NOT EXISTS playback_devices (
+        id TEXT PRIMARY KEY,
+        user_id INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+        name TEXT NOT NULL,
+        platform TEXT NOT NULL,
+        created_at INTEGER NOT NULL,
+        last_seen_at INTEGER NOT NULL
+      );
+    ''');
+    _db.execute(
+      'CREATE INDEX IF NOT EXISTS playback_devices_user ON playback_devices(user_id, last_seen_at DESC)',
+    );
+    _db.execute('''
+      CREATE TABLE IF NOT EXISTS playback_sessions (
+        user_id INTEGER PRIMARY KEY REFERENCES users(id) ON DELETE CASCADE,
+        active_device_id TEXT REFERENCES playback_devices(id) ON DELETE SET NULL,
+        lease_expires_at INTEGER NOT NULL DEFAULT 0,
+        revision INTEGER NOT NULL DEFAULT 0,
+        snapshot_json TEXT NOT NULL DEFAULT '{}',
+        updated_at INTEGER NOT NULL
+      );
+    ''');
+    _db.execute('''
+      CREATE TABLE IF NOT EXISTS playback_commands (
+        id TEXT PRIMARY KEY,
+        user_id INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+        target_device_id TEXT NOT NULL REFERENCES playback_devices(id) ON DELETE CASCADE,
+        command TEXT NOT NULL,
+        payload_json TEXT NOT NULL,
+        status TEXT NOT NULL DEFAULT 'pending',
+        created_at INTEGER NOT NULL,
+        expires_at INTEGER NOT NULL,
+        claimed_at INTEGER,
+        completed_at INTEGER,
+        result_json TEXT
+      );
+    ''');
+    _db.execute(
+      'CREATE INDEX IF NOT EXISTS playback_commands_target '
+      'ON playback_commands(target_device_id, status, created_at)',
+    );
   }
 
   // ── users ──
