@@ -847,7 +847,6 @@ class PluginRoutes {
         continue;
       }
 
-      final instanceKey = _instanceKey(id, userId);
       final pluginJson = await _withPluginLock(id, () async {
         if (!Directory(dir).existsSync() ||
             !File(p.join(dir, 'plugin.json')).existsSync()) {
