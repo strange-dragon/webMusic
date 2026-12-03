@@ -5,7 +5,7 @@
 import assert from 'node:assert/strict';
 import { chromium, firefox } from 'playwright';
 
-const baseUrl = (process.argv[2] || 'http://127.0.0.1:18080').replace(/\\/$/, '');
+const baseUrl = new URL(process.argv[2] || 'http://127.0.0.1:18080').origin;
 const password = process.env.YPM_TEST_ADMIN_PASSWORD;
 if (!password) {
   throw new Error('YPM_TEST_ADMIN_PASSWORD is required');
@@ -17,7 +17,7 @@ const targets = [
 ];
 
 for (const target of targets) {
-  console.log('\\n' + target.name);
+  console.log('\n' + target.name);
   const browser = await target.type.launch({ headless: true });
   try {
     const context = await browser.newContext({
@@ -81,6 +81,7 @@ for (const target of targets) {
     await page.goto(baseUrl + '/?pipPreview=1', { waitUntil: 'domcontentloaded' });
     await page.waitForFunction(
       () => !!document.querySelector('iframe[title="mini player preview"]'),
+      null,
       { timeout: 60000 },
     );
     const preview = page.frameLocator('iframe[title="mini player preview"]');
@@ -124,4 +125,4 @@ for (const target of targets) {
   }
 }
 
-console.log('\\nAll Chromium and Firefox browser smoke tests passed.');
+console.log('\nAll Chromium and Firefox browser smoke tests passed.');
