@@ -12,7 +12,7 @@ if (!password) {
 }
 
 const targets = [
-  { name: 'Chromium', type: chromium },
+  { name: 'Chrome for Testing', type: chromium },
   { name: 'Firefox', type: firefox },
 ];
 
@@ -141,6 +141,7 @@ for (const target of targets) {
     assert.deepEqual(badAssets, [], 'browser must not receive failed app assets');
     assert.deepEqual(pageErrors, [], 'browser must not raise uncaught page errors');
 
+    console.log('  browser version: ' + browser.version());
     console.log('  PASS app boot, local CanvasKit, authenticated session, PiP preview');
     console.log('  capabilities: ' + JSON.stringify(capabilities));
     await context.close();
