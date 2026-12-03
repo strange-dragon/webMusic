@@ -33,7 +33,7 @@ Token 管理接口只接受有效的浏览器 Cookie 会话，Bearer Token 本�
 | --- | --- | --- |
 | GET | `/api/tokens` | 列出当前用户的 Token 元数据，不返回密钥 |
 | POST | `/api/tokens` | 创建 Token，密钥只在创建响应中返回一次 |
-| DELETE | `/api/tokens/{id}` | 撤销当前用户的指定 Token |
+| DELETE | `/api/tokens?id={id}` | 撤销当前用户的指定 Token |
 
 创建请求：
 
