@@ -38,7 +38,6 @@ void main() {
       musicDirs: [tmp.path],
       webDir: tmp.path,
       publicUrl: '',
-      cacheMaxBytes: 1024 * 1024,
       repoUrl: 'https://github.com/strange-dragon/webMusic',
     );
     await config.prepare();
