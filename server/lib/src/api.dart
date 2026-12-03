@@ -105,7 +105,7 @@ class ApiRouter {
       return router.call(
         Request(
           req.method,
-          req.url.replace(path: '/api/$path'),
+          req.requestedUri.replace(path: '/api/$path'),
           headers: req.headers,
           body: req.read(),
           protocolVersion: req.protocolVersion,
