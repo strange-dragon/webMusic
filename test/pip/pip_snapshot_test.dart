@@ -76,6 +76,38 @@ void main() {
     expect(line.toJson()['start'], -1);
   });
 
+  test('visible lyric fingerprint changes when text, translation or timing changes', () {
+    const base = PipLine('first line', 'translation', 12);
+    final signature = pipLinesSignature(null, base, null);
+
+    expect(
+      pipLinesSignature(null, const PipLine('second line', 'translation', 12), null),
+      isNot(signature),
+    );
+    expect(
+      pipLinesSignature(null, const PipLine('first line', 'updated translation', 12), null),
+      isNot(signature),
+    );
+    expect(
+      pipLinesSignature(null, const PipLine('first line', 'translation', 13), null),
+      isNot(signature),
+    );
+  });
+
+  test('visible previous and next lyric lines are fingerprinted too', () {
+    final withNeighbours = pipLinesSignature(
+      const PipLine('previous', '', 1),
+      const PipLine('current', '', 2),
+      const PipLine('next', '', 3),
+    );
+    final withoutPrevious = pipLinesSignature(
+      null,
+      const PipLine('current', '', 2),
+      const PipLine('next', '', 3),
+    );
+    expect(withNeighbours, isNot(withoutPrevious));
+  });
+
   test('an empty queue still serialises', () {
     final m = _snapshot(empty: true).toJson();
     expect(m['empty'], isTrue);
