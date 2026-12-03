@@ -95,10 +95,10 @@ jobs:
         run: docker build --tag webmusic:ci .
       - name: Start container
         run: |
-          docker run --detach --name webmusic-smoke \
-            --publish 127.0.0.1:18080:8080 \
-            --env YPM_DATA_DIR=/data \
-            --env YPM_MUSIC_DIR=/music \
+          docker run --detach --name webmusic-smoke \\
+            --publish 127.0.0.1:18080:8080 \\
+            --env YPM_DATA_DIR=/data \\
+            --env YPM_MUSIC_DIR=/music \\
             webmusic:ci
       - name: Wait for health endpoint
         run: |
@@ -112,6 +112,10 @@ jobs:
           exit 1
       - name: Check browser entry point
         run: curl --fail --silent http://127.0.0.1:18080/ | grep -qi '<html'
+      - name: Verify compressed browser assets and cache behavior
+        env:
+          YPM_WEB: build/web
+        run: node server/tool/verify_web.js http://127.0.0.1:18080
       - name: Export verified Docker image
         run: docker save webmusic:ci --output webmusic-image.tar
       - name: Upload verified Docker image
