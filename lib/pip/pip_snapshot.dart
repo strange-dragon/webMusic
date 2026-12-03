@@ -22,8 +22,8 @@ class PipLine {
   Map<String, Object?> toJson() => {'t': text, 's': sub, 'start': start};
 }
 
-/// Stable fingerprint of the three lyric lines currently visible in the mini window.
-/// Lyrics can arrive asynchronously without changing the current lyric index.
+/// Stable fingerprint of the three lyric lines currently visible in the mini
+/// window. Lyrics can arrive asynchronously without changing the lyric index.
 String pipLinesSignature(PipLine? prev, PipLine? cur, PipLine? next) =>
     jsonEncode([prev?.toJson(), cur?.toJson(), next?.toJson()]);
 
