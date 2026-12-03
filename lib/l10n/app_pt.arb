@@ -1,0 +1,1780 @@
+{
+  "@@locale": "pt",
+  "navHome": "Início",
+  "navDiscover": "Explorar",
+  "navLibrary": "Biblioteca",
+  "navSearch": "Buscar",
+  "navSearchPage": "Buscar",
+  "navSettings": "Configurações",
+  "navProfile": "Perfil",
+  "actionPlay": "Tocar",
+  "actionPause": "Pausar",
+  "actionPlayAll": "Tocar tudo",
+  "actionShuffle": "Aleatório",
+  "actionNext": "Próxima",
+  "actionPrev": "Anterior",
+  "actionLike": "Curtir",
+  "actionUnlike": "Descurtir",
+  "actionSaveAlbum": "Salvar álbum",
+  "actionSavePlaylist": "Salvar playlist",
+  "@actionSavePlaylist": {
+    "description": "Button and menu item to save a playlist to library"
+  },
+  "actionUnsave": "Remover da biblioteca",
+  "actionFollow": "Seguir",
+  "actionFollowing": "Seguindo",
+  "actionMore": "Mais",
+  "actionBack": "Voltar",
+  "actionClose": "Fechar",
+  "windowMinimize": "Minimizar",
+  "@windowMinimize": {
+    "description": "Windows title bar button"
+  },
+  "windowMaximize": "Maximizar",
+  "@windowMaximize": {
+    "description": "Windows title bar button"
+  },
+  "windowRestore": "Restaurar tamanho",
+  "@windowRestore": {
+    "description": "Windows title bar button, shown instead of Maximize when the window is maximized"
+  },
+  "actionCancel": "Cancelar",
+  "actionConfirm": "OK",
+  "actionClear": "Limpar",
+  "actionClearShort": "Limpar",
+  "actionRetry": "Tentar novamente",
+  "actionOpen": "Abrir",
+  "actionSave": "Salvar",
+  "actionSaving": "Salvando…",
+  "actionDone": "Concluir",
+  "actionApply": "Aplicar",
+  "actionCopy": "Copiar",
+  "actionReset": "Redefinir",
+  "actionAdd": "Adicionar",
+  "actionSelect": "Selecionar",
+  "actionAll": "Tudo",
+  "actionCollapse": "Recolher",
+  "actionExpandAllCategories": "Todas as categorias",
+  "actionPrevPage": "Página anterior",
+  "actionNextPage": "Próxima página",
+  "actionViewFullText": "Ler mais",
+  "actionShow": "Mostrar",
+  "actionHide": "Ocultar",
+  "actionReload": "Recarregar",
+  "actionInstall": "Instalar",
+  "actionUpdate": "Atualizar",
+  "actionUninstall": "Desinstalar",
+  "actionEnable": "Ativar",
+  "actionSignIn": "Entrar",
+  "actionSignOut": "Sair",
+  "actionManageSources": "Gerenciar fontes",
+  "actionManagePlugins": "Gerenciar plugins",
+  "actionGoSearch": "Ir para Busca",
+  "actionLoadMore": "Carregar mais",
+  "stateLoading": "Carregando…",
+  "stateLoadingShort": "Carregando…",
+  "stateLoadFailed": "Falha ao carregar",
+  "stateCouldNotLoad": "Não foi possível carregar",
+  "stateSigningIn": "Entrando…",
+  "stateSigningInShort": "Entrando…",
+  "stateSignedIn": "Conectado",
+  "stateNotSignedIn": "Desconectado",
+  "stateNone": "Nenhum",
+  "statePleaseSelect": "Selecionar",
+  "stateCopied": "Copiado",
+  "stateSaved": "Salvo",
+  "stateSaveFailed": "Falha ao salvar: {error}",
+  "@stateSaveFailed": {
+    "placeholders": {
+      "error": {
+        "type": "String"
+      }
+    }
+  },
+  "miniShuffleOn": "Aleatório: ativado",
+  "miniRepeatOn": "Repetir lista",
+  "miniRepeatOne": "Repetir faixa",
+  "@miniRepeatOne": {
+    "description": "Tooltip for repeat-one playback mode"
+  },
+  "miniRepeatOff": "Não repetir",
+  "miniPip": "Mini player window",
+  "@miniPip": {
+    "description": "Tooltip of the player bar button that pops the player into a small always-on-top window"
+  },
+  "miniPipClose": "Close the mini player window",
+  "@miniPipClose": {
+    "description": "Tooltip of the same button while the small window is open"
+  },
+  "miniQueue": "Fila",
+  "miniOpenNowPlaying": "Abrir Tocando agora",
+  "miniMute": "Silenciar",
+  "npTitle": "Tocando agora",
+  "npComments": "Comentários",
+  "npSimilar": "Semelhantes",
+  "npSimilarTo": "Semelhantes a {title}",
+  "@npSimilarTo": {
+    "placeholders": {
+      "title": {
+        "type": "String"
+      }
+    }
+  },
+  "npNoSimilar": "Nenhuma música semelhante encontrada",
+  "npUpNext": "A seguir",
+  "npQueueEmpty": "Não há mais músicas na fila",
+  "npFromPrefix": "De ",
+  "npViewAlbum": "Ver álbum",
+  "npViewArtist": "Ver artista",
+  "menuPlayNext": "Tocar a seguir",
+  "menuAddedNext": "Tocará a seguir",
+  "menuAddToQueue": "Adicionar à fila",
+  "menuAddedToQueue": "Adicionada à fila",
+  "menuAddToPlaylist": "Adicionar à playlist",
+  "menuCreatePlaylist": "Nova playlist",
+  "menuPlaylistNamePlaceholder": "Nome da playlist",
+  "menuCreateAndAdd": "Criar e adicionar",
+  "menuPlaySimilar": "Tocar semelhantes",
+  "menuDislike": "Não gostei",
+  "menuRemoveFromPlaylist": "Remover da playlist",
+  "shortcutGroupPlayback": "Reprodução",
+  "shortcutGroupUi": "Interface",
+  "shortcutGroupMediaKeys": "Teclas de mídia",
+  "shortcutPlayPause": "Tocar / Pausar",
+  "shortcutSpaceKey": "Espaço",
+  "shortcutSeekForward": "Avançar 5s",
+  "shortcutSeekBackward": "Retroceder 5s",
+  "shortcutVolumeUp": "Aumentar volume",
+  "shortcutVolumeDown": "Diminuir volume",
+  "shortcutMute": "Silenciar",
+  "shortcutRepeat": "Modo de repetição",
+  "shortcutLikeCurrent": "Curtir faixa atual",
+  "shortcutDismissOverlay": "Fechar Tocando agora / janela",
+  "shortcutBack": "Voltar",
+  "shortcutForward": "Avançar",
+  "shortcutSwitchTab": "Alternar aba lateral",
+  "shortcutKeyRangeTo": "a",
+  "shortcutMediaKeysLabel": "Teclas de mídia do teclado e botões do fone",
+  "shortcutTypingHintMac": "Ao digitar, apenas ⌘F e Esc ficam ativos",
+  "shortcutTypingHintOther": "Ao digitar, apenas Ctrl+F e Esc ficam ativos",
+  "menuBarSettings": "Configurações…",
+  "menuBarView": "Visualizar",
+  "menuBarWindow": "Janela",
+  "swatchLilac": "Lilás",
+  "swatchSky": "Céu",
+  "swatchMint": "Menta",
+  "swatchSun": "Sol",
+  "swatchRose": "Rosa",
+  "swatchFlame": "Chama",
+  "settingsGeneral": "Geral",
+  "settingsShortcuts": "Atalhos",
+  "settingsPlugins": "Plugins",
+  "settingsAbout": "Sobre",
+  "settingsAppearance": "Aparência",
+  "settingsLyrics": "Letras",
+  "settingsPlayback": "Reprodução",
+  "settingsStorage": "Armazenamento",
+  "settingsAccentColor": "Cor de destaque",
+  "settingsLanguage": "Idioma",
+  "settingsLibraryDefaultPage": "Página inicial da Biblioteca",
+  "@settingsLibraryDefaultPage": {
+    "description": "Settings label: default tab opened when entering the Library page"
+  },
+  "langSystem": "Seguir sistema",
+  "settingsMiniLyric": "Sempre mostrar letras no miniplayer",
+  "@settingsMiniLyric": {
+    "description": "Settings toggle: on, the mini player always shows the current lyric; off, only while hovering its progress bar"
+  },
+  "settingsKeepRunning": "Continuar em segundo plano ao fechar a janela",
+  "@settingsKeepRunning": {
+    "description": "Settings toggle: closing the window hides it and the app keeps running (macOS: reopen from the Dock; Windows: from the tray icon; Linux: the window is minimized)"
+  },
+  "settingsTrackChangeNotification": "Notificar ao trocar de faixa",
+  "@settingsTrackChangeNotification": {
+    "description": "Settings toggle: show a system notification when playback switches to a new track"
+  },
+  "trayShowWindow": "Mostrar janela",
+  "@trayShowWindow": {
+    "description": "Windows tray icon menu item that brings the hidden window back"
+  },
+  "trayQuit": "Sair",
+  "@trayQuit": {
+    "description": "Windows tray icon menu item that quits the app"
+  },
+  "settingsDynamicIsland": "Ilha Dinâmica",
+  "settingsDynamicIslandHint": "Mostra o que está tocando ao redor do entalhe superior; passe o mouse para expandir os controles",
+  "aboutDownloadVersion": "Baixar {version}",
+  "@aboutDownloadVersion": {
+    "placeholders": {
+      "version": {
+        "type": "String"
+      }
+    }
+  },
+  "aboutChecking": "Verificando…",
+  "aboutCheckUpdate": "Verificar atualizações",
+  "aboutVersionPort": "Version {version} (web/NAS port)",
+  "@aboutVersionPort": {
+    "placeholders": {
+      "version": {
+        "type": "String"
+      }
+    }
+  },
+  "aboutSourcePort": "Source code (web port) · based on upstream YesPlayMusic",
+  "aboutAutoCheck": "Verificar atualizações automaticamente",
+  "aboutAnalytics": "Enviar estatísticas anônimas de uso",
+  "aboutSourceAndFeedback": "Código-fonte e feedback",
+  "aboutVersion": "Versão {version}",
+  "@aboutVersion": {
+    "placeholders": {
+      "version": {
+        "type": "String"
+      }
+    }
+  },
+  "aboutLogs": "Arquivos de log",
+  "aboutLogsHint": "Anexe ao relatar um problema",
+  "aboutOpenFolder": "Abrir pasta",
+  "aboutOpen": "Abrir",
+  "updaterNewVersion": "Nova versão {version} disponível",
+  "@updaterNewVersion": {
+    "placeholders": {
+      "version": {
+        "type": "String"
+      }
+    }
+  },
+  "updaterUpToDate": "Você já está na versão mais recente",
+  "updaterCheckFailed": "Falha ao verificar atualizações",
+  "storageClearTitle": "Limpar {size} de cache?",
+  "@storageClearTitle": {
+    "placeholders": {
+      "size": {
+        "type": "String"
+      }
+    }
+  },
+  "storageClearMessage": "Os caches de API, áudio e imagens serão limpos\ne baixados novamente quando necessário.",
+  "storageCleared": "{size} de cache limpos",
+  "@storageCleared": {
+    "placeholders": {
+      "size": {
+        "type": "String"
+      }
+    }
+  },
+  "storageDiskTotal": "/ {total} total",
+  "@storageDiskTotal": {
+    "placeholders": {
+      "total": {
+        "type": "String"
+      }
+    }
+  },
+  "storageFree": "Free {free}",
+  "@storageFree": {
+    "placeholders": {
+      "free": {
+        "type": "String"
+      }
+    }
+  },
+  "storageOther": "Other {size}",
+  "@storageOther": {
+    "placeholders": {
+      "size": {
+        "type": "String"
+      }
+    }
+  },
+  "storageLibrary": "Library {count} tracks · {size}",
+  "@storageLibrary": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      },
+      "size": {
+        "type": "String"
+      }
+    }
+  },
+  "storageAudio": "Áudio {size}",
+  "@storageAudio": {
+    "placeholders": {
+      "size": {
+        "type": "String"
+      }
+    }
+  },
+  "storageImage": "Imagens {size}",
+  "@storageImage": {
+    "placeholders": {
+      "size": {
+        "type": "String"
+      }
+    }
+  },
+  "storageClearing": "Limpando…",
+  "storageClearCache": "Limpar cache",
+  "sourceMusicSource": "Fonte de música",
+  "sourceLocal": "Músicas locais",
+  "sourceLocalDesc": "Reproduza arquivos de áudio do seu computador",
+  "sourceBuiltIn": "Integrada",
+  "sourceInUse": "Em uso",
+  "sourceScanning": "Escaneando…",
+  "sourceNoFolders": "Nenhuma pasta adicionada",
+  "sourceFolderAlbums": "{folders} pastas, {albums} álbuns",
+  "@sourceFolderAlbums": {
+    "placeholders": {
+      "folders": {
+        "type": "int"
+      },
+      "albums": {
+        "type": "int"
+      }
+    }
+  },
+  "sourceAddFolderEllipsis": "Adicionar pasta de músicas…",
+  "sourceAddFolder": "Adicionar pasta",
+  "sourceAddMusicFolder": "Adicionar pasta de músicas",
+  "sourceRescan": "Reescanear",
+  "sourceMusicFolders": "Pastas de músicas",
+  "sourceNoFoldersAdded": "Nenhuma pasta de músicas adicionada",
+  "sourceOpenInFileManager": "Abrir no gerenciador de arquivos",
+  "sourceShowInFileManager": "Mostrar no gerenciador de arquivos",
+  "sourceStopScanningFolder": "Parar de escanear esta pasta",
+  "sourceSwitchedTo": "Alternado para \"{name}\"",
+  "@sourceSwitchedTo": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "sourceFolderAlreadyScanned": "Esta pasta já está sendo escaneada",
+  "sourceNoMusicFound": "Nenhuma música encontrada",
+  "sourceScanningCount": "Escaneando… {count, plural, =1{1 música} other{{count} músicas}}",
+  "@sourceScanningCount": {
+    "description": "Scan progress: number of audio files read so far",
+    "placeholders": {
+      "count": {
+        "type": "int",
+        "format": "decimalPattern"
+      }
+    }
+  },
+  "sourceFoldersUnreadable": "{count, plural, =1{1 pasta não pôde ser lida e foi ignorada} other{{count} pastas não puderam ser lidas e foram ignoradas}}",
+  "@sourceFoldersUnreadable": {
+    "description": "Toast after a scan: music folders that failed or stopped responding were skipped",
+    "placeholders": {
+      "count": {
+        "type": "int",
+        "format": "decimalPattern"
+      }
+    }
+  },
+  "sourceFolderUnreadable": "Não pôde ser lida, ignorada",
+  "@sourceFolderUnreadable": {
+    "description": "Shown under a music folder the last scan skipped"
+  },
+  "sourceCancelScan": "Cancelar escaneamento",
+  "@sourceCancelScan": {
+    "description": "Button that stops a running local music scan"
+  },
+  "sourceNotFound": "Fonte de música não encontrada",
+  "pluginsLoadedToast": "{count} plugins carregados",
+  "@pluginsLoadedToast": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "pluginFind": "Encontrar plugins",
+  "pluginInstallTitle": "Instalar plugin",
+  "pluginTabInstalled": "Instalados",
+  "pluginTabOfficial": "Oficiais",
+  "pluginOpenDir": "Abrir pasta de plugins",
+  "pluginThirdPartyHint": "Plugins de terceiros são mantidos por seus respectivos autores",
+  "pluginDevDocs": "Documentação de plugins ›",
+  "pluginComingSoon": "Em breve",
+  "pluginInstallFromLink": "Instalar por link",
+  "pluginInstallFromLinkHint": "Repositório GitHub, Release ou .zip",
+  "pluginUninstallTitle": "Desinstalar \"{name}\"?",
+  "@pluginUninstallTitle": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "pluginUninstallMessage": "As configurações e os dados de login do plugin serão apagados",
+  "pluginUninstalled": "\"{name}\" desinstalado",
+  "@pluginUninstalled": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "pluginUpdateAvailable": "Atualização disponível: {version}",
+  "@pluginUpdateAvailable": {
+    "placeholders": {
+      "version": {
+        "type": "String"
+      }
+    }
+  },
+  "pluginNeedSetting": "Requer {field}",
+  "@pluginNeedSetting": {
+    "placeholders": {
+      "field": {
+        "type": "String"
+      }
+    }
+  },
+  "pluginSignedInAs": "Conectado como {name}",
+  "@pluginSignedInAs": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "pluginDisabledToast": "\"{name}\" desativado",
+  "@pluginDisabledToast": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "pluginEnabledToast": "\"{name}\" ativado",
+  "@pluginEnabledToast": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "pluginHasUpdate": "Atualizar",
+  "pluginSignInAccount": "Entrar",
+  "pluginSettingsEllipsis": "Configurações do plugin…",
+  "pluginDisable": "Desativar plugin",
+  "pluginReload": "Recarregar plugins",
+  "pluginUninstallEllipsis": "Desinstalar plugin…",
+  "pluginDeleteEllipsis": "Excluir plugin…",
+  "pluginDisabledBadge": "Desativado",
+  "pluginNotLoadedBadge": "Não carregado",
+  "pluginNotLoadedStatus": "Falha ao carregar o plugin",
+  "pluginEmptyTitle": "Nenhum plugin instalado",
+  "pluginEmptyHint": "Instale via link do GitHub",
+  "pluginSettingsTitle": "Configurações do plugin",
+  "pluginTestConnection": "Testar conexão",
+  "@pluginTestConnection": {
+    "description": "Button in plugin settings that tries the unsaved settings"
+  },
+  "pluginTesting": "Testando…",
+  "@pluginTesting": {
+    "description": "Shown on the Test Connection button while the test runs"
+  },
+  "pluginTestOk": "Conectado",
+  "@pluginTestOk": {
+    "description": "Result of Test Connection when it succeeds without a message"
+  },
+  "pluginSectionAccount": "Conta",
+  "pluginSectionCapabilities": "Recursos",
+  "pluginSectionPermissions": "Permissões",
+  "pluginDisabledHint": "Plugin desativado. Ative para usar",
+  "pluginUninstallBtn": "Desinstalar plugin",
+  "pluginSignInSyncHint": "Entre para sincronizar favoritos e playlists",
+  "pluginGetIt": "Obter ›",
+  "pluginUpdatedToast": "\"{name}\" atualizado",
+  "@pluginUpdatedToast": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "pluginInstalledToast": "\"{name}\" instalado",
+  "@pluginInstalledToast": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "pluginInstallFailed": "Falha na instalação: {error}",
+  "@pluginInstallFailed": {
+    "placeholders": {
+      "error": {
+        "type": "String"
+      }
+    }
+  },
+  "pluginInstallPrompt": "Cole o link de um repositório GitHub\nou o link de download do plugin",
+  "pluginInstallPlaceholder": "github.com/autor/repositorio",
+  "pluginInstallSupportHint": "Compatível com repositórios GitHub, Releases, plugin.json e links .zip",
+  "pluginReading": "Lendo…",
+  "pluginNextStep": "Avançar",
+  "pluginInstallFromLocal": "Instalar de pasta local…",
+  "pluginPublishedAgo": ", publicado {ago}",
+  "@pluginPublishedAgo": {
+    "placeholders": {
+      "ago": {
+        "type": "String"
+      }
+    }
+  },
+  "pluginLocalFolder": "Pasta local",
+  "pluginLatestCode": "Código mais recente",
+  "pluginInstalledVersion": "Instalado {version}",
+  "@pluginInstalledVersion": {
+    "placeholders": {
+      "version": {
+        "type": "String"
+      }
+    }
+  },
+  "pluginPermissionsNeeded": "Permissões necessárias",
+  "pluginPermNoNetwork": "Sem acesso à rede",
+  "pluginPermNoNetworkDetail": "Não se conecta a nenhum site",
+  "pluginPermAnyWebsite": "Qualquer site",
+  "pluginPermAnyWebsiteDetail": "Pode se conectar a qualquer site",
+  "pluginPermAnyWebsiteFull": "Pode acessar qualquer site",
+  "pluginPermNetwork": "Acesso à rede",
+  "pluginPermSignInDetail": "Abre uma página de login e lê os cookies após entrar",
+  "pluginPermProcess": "Executar programas locais",
+  "pluginPermProcessBadge": "Requer autorização",
+  "pluginPermProcessDetail": "{programs}. Desativado por padrão; pode ser ativado nas configurações do plugin",
+  "@pluginPermProcessDetail": {
+    "placeholders": {
+      "programs": {
+        "type": "String"
+      }
+    }
+  },
+  "pluginPermIpc": "Conectar a apps locais",
+  "@pluginPermIpc": {
+    "description": "Install dialog permission row: the plugin connects to local apps over IPC"
+  },
+  "pluginPermIpcDetail": "Comunica-se com outros apps neste computador: {names}",
+  "@pluginPermIpcDetail": {
+    "description": "Install dialog permission detail; names are the IPC channel names the plugin may use",
+    "placeholders": {
+      "names": {
+        "type": "String"
+      }
+    }
+  },
+  "pluginPermStorage": "Armazenamento local",
+  "pluginPermStorageDetail": "Armazena configurações, estado de login e cache",
+  "pluginCapabilitiesProvided": "Recursos oferecidos",
+  "pluginNavIconHint": "Itens com ícone são adicionados à barra lateral",
+  "pluginTrustHint": "Instale apenas plugins de fontes confiáveis",
+  "pluginInstalling": "Instalando…",
+  "pluginYourServer": "seu servidor configurado",
+  "pluginCanAccessHosts": "Acessa {hosts}",
+  "@pluginCanAccessHosts": {
+    "placeholders": {
+      "hosts": {
+        "type": "String"
+      }
+    }
+  },
+  "pluginCanAccessHostsMore": "Acessa {hosts} e {count} no total",
+  "@pluginCanAccessHostsMore": {
+    "placeholders": {
+      "hosts": {
+        "type": "String"
+      },
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "pluginOnlyYourServer": "Acessa apenas o servidor configurado",
+  "pluginAndYourServer": "{hosts} e o servidor configurado",
+  "@pluginAndYourServer": {
+    "placeholders": {
+      "hosts": {
+        "type": "String"
+      }
+    }
+  },
+  "pluginAnyProgram": "Qualquer programa local",
+  "officialJellyfinDesc": "Conecte-se a um servidor Jellyfin",
+  "officialPlexDesc": "Conecte-se ao Plex Media Server",
+  "officialSubsonicDesc": "Conecte-se ao Navidrome e outros servidores Subsonic",
+  "officialEmbyDesc": "Conecte-se a um servidor Emby",
+  "officialLastfmDesc": "Registre o que você ouve no Last.fm",
+  "@officialLastfmDesc": {
+    "description": "Description of the official Last.fm plugin"
+  },
+  "officialListenbrainzDesc": "Faça scrobble para o ListenBrainz ou servidor próprio",
+  "@officialListenbrainzDesc": {
+    "description": "Description of the official ListenBrainz plugin"
+  },
+  "officialDiscordDesc": "Mostre o que você está ouvindo no Discord",
+  "@officialDiscordDesc": {
+    "description": "Description of the official Discord plugin"
+  },
+  "officialWebdavDesc": "Reproduza músicas de servidores WebDAV como NAS, Nextcloud ou OpenList",
+  "@officialWebdavDesc": {
+    "description": "Description of the official WebDAV plugin"
+  },
+  "capSuggest": "Sugestões",
+  "capLyrics": "Letras",
+  "capPlaylist": "Playlists",
+  "capEditPlaylist": "Editar playlists",
+  "capFavorites": "Favoritos",
+  "capAlbum": "Álbuns",
+  "capArtist": "Artistas",
+  "capRadio": "Rádio",
+  "capSimilar": "Semelhantes",
+  "capHistory": "Histórico",
+  "capScrobble": "Scrobbling",
+  "@capScrobble": {
+    "description": "Plugin capability chip: reports listens to services like Last.fm"
+  },
+  "capPlaybackStatus": "Status de reprodução",
+  "@capPlaybackStatus": {
+    "description": "Plugin capability chip: receives playback state (e.g. for Discord status)"
+  },
+  "capDislike": "Não gostei",
+  "capTrackMenu": "Menu da faixa",
+  "mcpPortRangeError": "A porta deve estar entre 1024 e 65535",
+  "mcpPortUpdated": "Porta atualizada para {port}",
+  "@mcpPortUpdated": {
+    "placeholders": {
+      "port": {
+        "type": "int"
+      }
+    }
+  },
+  "mcpCopiedLabel": "{label} copiada",
+  "@mcpCopiedLabel": {
+    "placeholders": {
+      "label": {
+        "type": "String"
+      }
+    }
+  },
+  "mcpRunning": "Em execução · {url}",
+  "@mcpRunning": {
+    "placeholders": {
+      "url": {
+        "type": "String"
+      }
+    }
+  },
+  "mcpStopped": "Parado",
+  "mcpEnableLocal": "Ativar servidor MCP local",
+  "mcpEnableHint": "Escuta apenas em 127.0.0.1 para clientes de IA externos controlarem reprodução e busca",
+  "mcpSessions": "{count} sessões",
+  "@mcpSessions": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "mcpListenPort": "Porta",
+  "mcpPortHint": "Padrão 18888 (Streamable HTTP)",
+  "mcpLazyMode": "Modo de carregamento sob demanda MCP",
+  "mcpLazyHintOn": "Expõe inicialmente {core} ferramentas principais + {lazy} ferramentas estendidas sob demanda",
+  "@mcpLazyHintOn": {
+    "placeholders": {
+      "core": {
+        "type": "int"
+      },
+      "lazy": {
+        "type": "int"
+      }
+    }
+  },
+  "mcpLazyHintOff": "Expõe todas as {total} ferramentas compatíveis com a fonte atual",
+  "@mcpLazyHintOff": {
+    "placeholders": {
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "mcpReadOnly": "Modo seguro somente leitura",
+  "mcpReadOnlyHint": "Bloqueia ações de escrita como editar playlists, comentar e curtir",
+  "mcpAuthSection": "Autenticação",
+  "mcpRequireToken": "Exigir Bearer Token",
+  "mcpRequireTokenHint": "Os clientes devem enviar o cabeçalho Authorization: Bearer <token>",
+  "mcpHttpConfigTitle": "Configuração do cliente (Streamable HTTP)",
+  "mcpHttpConfigDesc": "Para clientes HTTP MCP como Antigravity, Cursor e Claude:",
+  "mcpCopyHttpConfig": "Copiar config. HTTP",
+  "mcpHttpConfigLabel": "Configuração Streamable HTTP",
+  "mcpStdioConfigTitle": "Configuração de ponte Stdio (despertar automático)",
+  "mcpStdioConfigDesc": "Para clientes apenas stdio; inicia o app em segundo plano automaticamente se não estiver aberto:",
+  "mcpCopyStdioConfig": "Copiar config. Stdio",
+  "mcpStdioConfigLabel": "Configuração de ponte Stdio",
+  "mcpPortStartFailed": "Falha ao iniciar na porta {port}: {error}",
+  "@mcpPortStartFailed": {
+    "placeholders": {
+      "port": {
+        "type": "int"
+      },
+      "error": {
+        "type": "String"
+      }
+    }
+  },
+  "tabSongs": "Músicas",
+  "tabAlbums": "Álbuns",
+  "tabPlaylists": "Playlists",
+  "tabArtists": "Artistas",
+  "tabArtistSearch": "Artistas",
+  "sortTitleAZ": "Título A-Z",
+  "sortReleaseDate": "Data de lançamento",
+  "sortDefault": "Padrão",
+  "sortAlbumAZ": "Álbum A-Z",
+  "libraryEmptyTitle": "Sua biblioteca está vazia",
+  "libraryAddSource": "Adicionar fonte de música",
+  "libraryNoAlbums": "Nenhum álbum ainda",
+  "libraryNoSongs": "Nenhuma música ainda",
+  "libraryLiked": "Liked Songs",
+  "libraryNoPlaylists": "Nenhuma playlist ainda",
+  "libraryNoArtists": "Nenhum artista ainda",
+  "libraryEarlier": "Anteriores",
+  "libraryCreatedByMe": "Criadas por mim",
+  "libraryCollected": "Salvas",
+  "countTracks": "{count} faixas",
+  "@countTracks": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "countSongs": "{count} músicas",
+  "@countSongs": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "countAlbums": "{count} álbuns",
+  "@countAlbums": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "countPlays": "{count} reproduções",
+  "@countPlays": {
+    "placeholders": {
+      "count": {
+        "type": "String"
+      }
+    }
+  },
+  "countComments": "{count} comentários",
+  "@countComments": {
+    "placeholders": {
+      "count": {
+        "type": "String"
+      }
+    }
+  },
+  "durationHours": "{count} h",
+  "@durationHours": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "durationMinutes": "{count} min",
+  "@durationMinutes": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "albumTracksDuration": "{tracks} faixas · {minutes} min",
+  "@albumTracksDuration": {
+    "placeholders": {
+      "tracks": {
+        "type": "int"
+      },
+      "minutes": {
+        "type": "int"
+      }
+    }
+  },
+  "albumNotFound": "Álbum não encontrado",
+  "albumKindAlbum": "Álbum",
+  "albumKindSingle": "Single",
+  "albumKindCompilation": "Coletânea",
+  "albumTracksTitle": "Faixas",
+  "albumReleasedIn": "Lançado em {year}",
+  "@albumReleasedIn": {
+    "placeholders": {
+      "year": {
+        "type": "int"
+      }
+    }
+  },
+  "albumReleasedOn": "Lançado em {date}",
+  "@albumReleasedOn": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "artistFollowed": "Seguindo {name}",
+  "@artistFollowed": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "artistUnfollowed": "Deixou de seguir",
+  "artistFollowFailed": "Não foi possível seguir, tente novamente mais tarde",
+  "artistUnfollowFailed": "Não foi possível deixar de seguir, tente novamente mais tarde",
+  "artistSimilar": "Artistas semelhantes",
+  "artistHotTracksOf": "Populares de {name}",
+  "@artistHotTracksOf": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "artistLatestRelease": "Último lançamento",
+  "artistHotTracks": "Populares",
+  "artistSinglesAndEps": "Singles e EPs",
+  "playlistSearchPlaceholder": "Buscar na playlist",
+  "playlistColTitle": "Título",
+  "playlistColAlbum": "Álbum",
+  "playlistColAdded": "Adicionada em",
+  "playlistEmpty": "Nenhuma faixa nesta playlist",
+  "playlistNoMatch": "Nenhum resultado para \"{query}\"",
+  "@playlistNoMatch": {
+    "placeholders": {
+      "query": {
+        "type": "String"
+      }
+    }
+  },
+  "playlistTagCount": "\"{tag}\" tem {count} faixas",
+  "@playlistTagCount": {
+    "placeholders": {
+      "tag": {
+        "type": "String"
+      },
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "searchPlaceholder": "Buscar músicas, álbuns, artistas e playlists",
+  "searchUnsupported": "Este plugin não oferece suporte à busca.",
+  "searchRecent": "Buscas recentes",
+  "searchRecentResults": "Resultados recentes",
+  "searchHot": "Em alta",
+  "searchRemoveHistory": "Remover do histórico",
+  "searchNoSongs": "Nenhuma música encontrada",
+  "searchNoAlbums": "Nenhum álbum encontrado",
+  "searchNoArtists": "Nenhum artista encontrado",
+  "searchNoPlaylists": "Nenhuma playlist encontrada",
+  "searchNoResults": "Nenhum resultado para \"{query}\"",
+  "@searchNoResults": {
+    "placeholders": {
+      "query": {
+        "type": "String"
+      }
+    }
+  },
+  "searchViewAllSongs": "Ver todas as {count} músicas",
+  "@searchViewAllSongs": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "searchViewAllAlbums": "Ver todos os {count} álbuns",
+  "@searchViewAllAlbums": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "searchAllCount": "Todos ({count})",
+  "@searchAllCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "searchQueueName": "Busca \"{query}\"",
+  "@searchQueueName": {
+    "placeholders": {
+      "query": {
+        "type": "String"
+      }
+    }
+  },
+  "searchMcpQueueName": "Busca: {query}",
+  "@searchMcpQueueName": {
+    "placeholders": {
+      "query": {
+        "type": "String"
+      }
+    }
+  },
+  "commentSortHot": "Populares",
+  "commentSortLatest": "Recentes",
+  "commentWrite": "Escrever comentário",
+  "commentEmpty": "Nenhum comentário ainda",
+  "commentLoadFailed": "Falha ao carregar comentários",
+  "commentLikeFailed": "Falha ao curtir",
+  "commentAnonymous": "Anônimo",
+  "commentReply": "Responder",
+  "commentPosted": "Comentário publicado",
+  "commentReplyPosted": "Resposta publicada",
+  "commentPostFailed": "Falha ao publicar",
+  "commentWriteTo": "Comentar em",
+  "commentPosting": "Publicando…",
+  "commentPost": "Publicar",
+  "commentPlaceholder": "Escreva um comentário…",
+  "commentReplyPlaceholder": "Responder a {name}…",
+  "@commentReplyPlaceholder": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "profileLocalUnsupported": "Músicas locais não possuem página de perfil.",
+  "profileSourceUnsupported": "\"{name}\" não possui página de perfil.",
+  "@profileSourceUnsupported": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "profileSignInHint": "Entre em \"{name}\" para ver seu perfil.",
+  "@profileSignInHint": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "profileTopArtists": "Artistas mais ouvidos",
+  "profileMostPlayed": "Mais ouvidas",
+  "profileMyPlaylists": "Minhas playlists",
+  "signOutConfirmTitle": "Sair de \"{name}\"?",
+  "@signOutConfirmTitle": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "signOutConfirmMessage": "Sua biblioteca, playlists e recomendações desta fonte ficarão ocultas\naté você entrar novamente.",
+  "signInDialogTitle": "Entrar em {name}",
+  "@signInDialogTitle": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "signInQrFailed": "Falha ao gerar código QR",
+  "remoteNeedSignIn": "É necessário entrar",
+  "remoteErrorKind": "Erro ({kind})",
+  "@remoteErrorKind": {
+    "placeholders": {
+      "kind": {
+        "type": "String"
+      }
+    }
+  },
+  "remotePluginMissing": "O plugin {id} não está carregado. Recarregue os plugins nas Configurações.",
+  "@remotePluginMissing": {
+    "placeholders": {
+      "id": {
+        "type": "String"
+      }
+    }
+  },
+  "remoteSwitchToLocalHint": "Você pode voltar para Músicas locais nas Configurações",
+  "remoteNoDiscover": "Este plugin não tem página Explorar. Tente usar a Busca.",
+  "remoteNoHome": "Este plugin não tem página inicial. Tente usar a Busca.",
+  "remoteNoContent": "Nada por aqui ainda.",
+  "remotePlayAlbumFailed": "Não foi possível tocar este álbum, tente novamente mais tarde",
+  "greetingLateNight": "Boa madrugada",
+  "greetingMorning": "Bom dia",
+  "greetingNoon": "Boa tarde",
+  "greetingAfternoon": "Boa tarde",
+  "greetingEvening": "Boa noite",
+  "localRecentlyAdded": "Adicionadas recentemente",
+  "localEmptyHint": "Nenhuma música ainda. Adicione uma pasta de músicas nas Configurações",
+  "localArtistNotFound": "Artista não encontrado",
+  "localFileMovedOrDeleted": "Arquivo movido ou excluído",
+  "timeJustNow": "Agora mesmo",
+  "timeMinutesAgo": "há {count} min",
+  "@timeMinutesAgo": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "timeHoursAgo": "há {count} h",
+  "@timeHoursAgo": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "timeDaysAgo": "há {count} d",
+  "@timeDaysAgo": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "timeMonthsAgo": "há {count} meses",
+  "@timeMonthsAgo": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "timeYearsAgo": "há {count} anos",
+  "@timeYearsAgo": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "timeToday": "Hoje",
+  "timeYesterday": "Ontem",
+  "dateYear": "{year}",
+  "@dateYear": {
+    "placeholders": {
+      "year": {
+        "type": "int"
+      }
+    }
+  },
+  "dateYearMonth": "{month}/{year}",
+  "@dateYearMonth": {
+    "placeholders": {
+      "year": {
+        "type": "int"
+      },
+      "month": {
+        "type": "int"
+      }
+    }
+  },
+  "dateMonthDay": "{day}/{month}",
+  "@dateMonthDay": {
+    "placeholders": {
+      "month": {
+        "type": "int"
+      },
+      "day": {
+        "type": "int"
+      }
+    }
+  },
+  "dateYearMonthDay": "{day}/{month}/{year}",
+  "@dateYearMonthDay": {
+    "placeholders": {
+      "year": {
+        "type": "int"
+      },
+      "month": {
+        "type": "int"
+      },
+      "day": {
+        "type": "int"
+      }
+    }
+  },
+  "toastSignedInAs": "Conectado: {name}",
+  "@toastSignedInAs": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "toastPipBlocked": "Could not open the mini window — allow pop-ups for this site and try again",
+  "@toastPipBlocked": {
+    "description": "Toast when the browser refused to open the small window (popup blocked or no user activation)"
+  },
+  "toastNotSignedIn": "Não conectado",
+  "toastSignOutFailed": "Falha ao sair",
+  "toastPlayAlbumFailed": "Não foi possível tocar este álbum",
+  "toastPlayPlaylistFailed": "Não foi possível tocar esta playlist",
+  "toastPlaybackError": "Erro de reprodução: {error}",
+  "@toastPlaybackError": {
+    "placeholders": {
+      "error": {
+        "type": "String"
+      }
+    }
+  },
+  "toastCannotPlayTrack": "Não é possível tocar \"{title}\"",
+  "@toastCannotPlayTrack": {
+    "placeholders": {
+      "title": {
+        "type": "String"
+      }
+    }
+  },
+  "toastStationEmpty": "Nenhuma faixa em {name}",
+  "@toastStationEmpty": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "toastStationOpenFailed": "Não foi possível abrir {name}",
+  "@toastStationOpenFailed": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "toastAddedToPlaylist": "Adicionada a \"{name}\"",
+  "@toastAddedToPlaylist": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "toastAddToPlaylistFailed": "Não foi possível adicionar a \"{name}\"",
+  "@toastAddToPlaylistFailed": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "toastPlaylistCreated": "Playlist \"{name}\" criada",
+  "@toastPlaylistCreated": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "toastCreatePlaylistFailed": "Não foi possível criar a playlist",
+  "toastRemovedFromPlaylist": "Removida da playlist",
+  "toastRemoveFromPlaylistFailed": "Não foi possível remover da playlist",
+  "toastNoSimilarFound": "Nenhuma música semelhante encontrada",
+  "toastSimilarQueueName": "Semelhantes a \"{title}\"",
+  "@toastSimilarQueueName": {
+    "placeholders": {
+      "title": {
+        "type": "String"
+      }
+    }
+  },
+  "toastFindSimilarFailed": "Não foi possível encontrar músicas semelhantes",
+  "toastActionFailed": "\"{title}\" falhou",
+  "@toastActionFailed": {
+    "placeholders": {
+      "title": {
+        "type": "String"
+      }
+    }
+  },
+  "toastDisliked": "Recomendaremos menos músicas assim",
+  "toastDislikeFailed": "Não foi possível notificar {name}",
+  "@toastDislikeFailed": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "toastLikeFailed": "Não foi possível curtir esta faixa",
+  "toastUnlikeFailed": "Não foi possível descurtir esta faixa",
+  "toastSaveAlbumFailed": "Não foi possível salvar este álbum",
+  "toastUnsaveAlbumFailed": "Não foi possível remover este álbum",
+  "toastAlbumSaved": "\"{title}\" salvo",
+  "@toastAlbumSaved": {
+    "placeholders": {
+      "title": {
+        "type": "String"
+      }
+    }
+  },
+  "toastAlbumUnsaved": "Removido da biblioteca",
+  "toastSavePlaylistFailed": "Não foi possível salvar esta playlist",
+  "@toastSavePlaylistFailed": {
+    "description": "Toast when saving a playlist fails"
+  },
+  "toastUnsavePlaylistFailed": "Não foi possível remover esta playlist",
+  "@toastUnsavePlaylistFailed": {
+    "description": "Toast when unsaving a playlist fails"
+  },
+  "toastPlaylistSaved": "\"{title}\" salva",
+  "@toastPlaylistSaved": {
+    "description": "Toast when a playlist is saved",
+    "placeholders": {
+      "title": {
+        "type": "String"
+      }
+    }
+  },
+  "toastPlaylistUnsaved": "Removida da biblioteca",
+  "@toastPlaylistUnsaved": {
+    "description": "Toast when a playlist is unsaved"
+  },
+  "pluginErrIdTaken": "id {id} já está em uso",
+  "@pluginErrIdTaken": {
+    "placeholders": {
+      "id": {
+        "type": "String"
+      }
+    }
+  },
+  "pluginErrMinAppVersion": "Requer YesPlayMusic {required} ou superior (atual: {current})",
+  "@pluginErrMinAppVersion": {
+    "placeholders": {
+      "required": {
+        "type": "String"
+      },
+      "current": {
+        "type": "String"
+      }
+    }
+  },
+  "pluginErrEmptyLink": "Insira um link",
+  "pluginErrInvalidLink": "Link não reconhecido",
+  "pluginErrDownloadNetwork": "Falha no download, verifique sua rede: {error}",
+  "@pluginErrDownloadNetwork": {
+    "placeholders": {
+      "error": {
+        "type": "String"
+      }
+    }
+  },
+  "pluginErrRepoNotFound": "Repositório GitHub {slug} não encontrado",
+  "@pluginErrRepoNotFound": {
+    "placeholders": {
+      "slug": {
+        "type": "String"
+      }
+    }
+  },
+  "pluginErrNoManifestInPath": "plugin.json não encontrado em {path}",
+  "@pluginErrNoManifestInPath": {
+    "placeholders": {
+      "path": {
+        "type": "String"
+      }
+    }
+  },
+  "pluginErrNoManifestInLink": "plugin.json não encontrado neste link",
+  "pluginErrMissingEntry": "O plugin não tem o arquivo de entrada {file}",
+  "@pluginErrMissingEntry": {
+    "placeholders": {
+      "file": {
+        "type": "String"
+      }
+    }
+  },
+  "pluginErrNotFoundUrl": "Não encontrado: {url}",
+  "@pluginErrNotFoundUrl": {
+    "placeholders": {
+      "url": {
+        "type": "String"
+      }
+    }
+  },
+  "pluginErrGithubRateLimit": "O GitHub recusou a solicitação temporariamente (limite de taxa). Tente novamente mais tarde",
+  "pluginErrDownloadHttp": "Falha no download: HTTP {code}",
+  "@pluginErrDownloadHttp": {
+    "placeholders": {
+      "code": {
+        "type": "int"
+      }
+    }
+  },
+  "pluginErrTooLarge": "O plugin é muito grande (excede 50 MB)",
+  "pluginErrInvalidZip": "O arquivo baixado não é um .zip válido",
+  "pluginErrManifestJson": "plugin.json não é um JSON válido: {error}",
+  "@pluginErrManifestJson": {
+    "placeholders": {
+      "error": {
+        "type": "String"
+      }
+    }
+  },
+  "pluginErrManifestObject": "plugin.json deve ser um objeto JSON",
+  "pluginErrManifestIdChars": "id \"{id}\" só pode conter letras minúsculas, dígitos e . _ -",
+  "@pluginErrManifestIdChars": {
+    "placeholders": {
+      "id": {
+        "type": "String"
+      }
+    }
+  },
+  "pluginErrManifestIdLocal": "id \"local\" é reservado",
+  "pluginErrManifestNoName": "Campo name ausente",
+  "pluginErrManifestMain": "main \"{file}\" deve ser um arquivo .js dentro da pasta do plugin",
+  "@pluginErrManifestMain": {
+    "placeholders": {
+      "file": {
+        "type": "String"
+      }
+    }
+  },
+  "pluginErrManifestIcon": "icon \"{file}\" deve ser um arquivo png, jpg ou webp dentro da pasta do plugin",
+  "@pluginErrManifestIcon": {
+    "placeholders": {
+      "file": {
+        "type": "String"
+      }
+    }
+  },
+  "pluginErrStopped": "{name} parou",
+  "@pluginErrStopped": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "pluginErrNoManifestDir": "{dir}: plugin.json ausente",
+  "@pluginErrNoManifestDir": {
+    "placeholders": {
+      "dir": {
+        "type": "String"
+      }
+    }
+  },
+  "pluginErrMinVersionSimple": "{name} requer YesPlayMusic {version} ou superior",
+  "@pluginErrMinVersionSimple": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "version": {
+        "type": "String"
+      }
+    }
+  },
+  "pluginErrProcessExited": "{name}: o processo do plugin foi encerrado inesperadamente",
+  "@pluginErrProcessExited": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "pluginErrNotObject": "{name}.{op} não retornou um objeto",
+  "@pluginErrNotObject": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "op": {
+        "type": "String"
+      }
+    }
+  },
+  "pluginErrNotArray": "{name}.{op} não retornou uma lista",
+  "@pluginErrNotArray": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "op": {
+        "type": "String"
+      }
+    }
+  },
+  "pluginErrInvalidStreamUrl": "{name} retornou um endereço de reprodução inválido",
+  "@pluginErrInvalidStreamUrl": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "pluginErrDuplicateId": "id de plugin duplicado: {id}",
+  "@pluginErrDuplicateId": {
+    "placeholders": {
+      "id": {
+        "type": "String"
+      }
+    }
+  },
+  "pluginErrTimeoutDisabled": "O plugin não respondeu em {seconds}s e foi desativado",
+  "@pluginErrTimeoutDisabled": {
+    "placeholders": {
+      "seconds": {
+        "type": "int"
+      }
+    }
+  },
+  "pluginErrOomDisabled": "O plugin ficou sem memória e foi desativado",
+  "pluginErrLoadTimeout": "Tempo limite de carregamento excedido",
+  "pluginErrOpTimeout": "{op} expirou ({seconds}s)",
+  "@pluginErrOpTimeout": {
+    "placeholders": {
+      "op": {
+        "type": "String"
+      },
+      "seconds": {
+        "type": "int"
+      }
+    }
+  },
+  "pluginErrClosed": "Plugin fechado",
+  "sourceErrUnsupported": "{name} não oferece suporte a {op}",
+  "@sourceErrUnsupported": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "op": {
+        "type": "String"
+      }
+    }
+  },
+  "sourceErrNotFound": "Fonte não encontrada: {source}",
+  "@sourceErrNotFound": {
+    "placeholders": {
+      "source": {
+        "type": "String"
+      }
+    }
+  },
+  "actionReplace": "Substituir",
+  "@actionReplace": {
+    "description": "Install button when it replaces a different plugin that has the same id"
+  },
+  "pluginIdConflict": "\"{name}\" já está instalado de {source}, uma fonte diferente com o mesmo id. Substituí-lo limpará suas configurações, login e permissões concedidas.",
+  "@pluginIdConflict": {
+    "description": "Install dialog warning: a plugin with the same id from a different source is installed",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "source": {
+        "type": "String"
+      }
+    }
+  },
+  "pluginIdConflictUnknown": "\"{name}\" já está instalado com o mesmo id, mas não é possível confirmar se vem da mesma fonte. Substituí-lo limpará suas configurações, login e permissões concedidas.",
+  "@pluginIdConflictUnknown": {
+    "description": "Install dialog warning: a plugin with the same id is installed and its source is unknown (local folder or placed manually)",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "pluginCheckUpdate": "Verificar atualizações",
+  "@pluginCheckUpdate": {
+    "description": "Plugin card menu item: check this plugin for a new Release now"
+  },
+  "pluginUpToDate": "\"{name}\" já está atualizado",
+  "@pluginUpToDate": {
+    "description": "Toast after checking: the plugin is already the latest version",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "pluginUpdateFoundToast": "\"{name}\" pode ser atualizado para {version}",
+  "@pluginUpdateFoundToast": {
+    "description": "Toast after checking: a new version of the plugin is available",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "version": {
+        "type": "String"
+      }
+    }
+  },
+  "pluginUpdateCheckFailed": "Não foi possível verificar atualizações: {error}",
+  "@pluginUpdateCheckFailed": {
+    "description": "Toast when the update check could not reach GitHub",
+    "placeholders": {
+      "error": {
+        "type": "String"
+      }
+    }
+  },
+  "pluginSectionUpdates": "Atualizações",
+  "@pluginSectionUpdates": {
+    "description": "Section title in the plugin settings dialog"
+  },
+  "pluginAutoUpdate": "Atualizar automaticamente",
+  "@pluginAutoUpdate": {
+    "description": "Toggle in plugin settings: install new versions in the background"
+  },
+  "pluginAutoUpdateDetail": "Instala novas versões em segundo plano. Versões que pedirem novas permissões ainda exigirão sua confirmação.",
+  "@pluginAutoUpdateDetail": {
+    "description": "Explains the auto update toggle"
+  },
+  "pluginAutoUpdateUnsupported": "Disponível apenas para plugins instalados do GitHub ou com repositório GitHub declarado em plugin.json.",
+  "@pluginAutoUpdateUnsupported": {
+    "description": "Explains why auto update is disabled for non-GitHub plugins"
+  },
+  "pluginAutoUpdatedToast": "\"{name}\" atualizado para {version}",
+  "@pluginAutoUpdatedToast": {
+    "description": "Toast after a plugin was updated in the background",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "version": {
+        "type": "String"
+      }
+    }
+  },
+  "settingsReplayGain": "Normalização de volume",
+  "@settingsReplayGain": {
+    "description": "Settings > Playback row title: volume normalization (ReplayGain)"
+  },
+  "settingsReplayGainHint": "Mantém todas as faixas no mesmo volume",
+  "@settingsReplayGainHint": {
+    "description": "First line of the volume normalization info dialog: what the feature does"
+  },
+  "gainModeOff": "Desativada",
+  "@gainModeOff": {
+    "description": "Volume normalization mode: off"
+  },
+  "gainModeTrack": "Por faixa",
+  "@gainModeTrack": {
+    "description": "Volume normalization mode: per-track gain"
+  },
+  "gainModeAlbum": "Por álbum",
+  "@gainModeAlbum": {
+    "description": "Volume normalization mode: per-album gain"
+  },
+  "gainModeSmart": "Inteligente",
+  "@gainModeSmart": {
+    "description": "Volume normalization mode: album gain when an album plays in order, track gain otherwise"
+  },
+  "gainModeOffInfo": "As faixas tocam no volume original.",
+  "@gainModeOffInfo": {
+    "description": "Info dialog: explains the Off mode"
+  },
+  "gainModeTrackInfo": "Cada faixa é ajustada para um volume semelhante. Ideal para modo aleatório ou playlists com faixas de álbuns diferentes.",
+  "@gainModeTrackInfo": {
+    "description": "Info dialog: explains the Per Track mode"
+  },
+  "gainModeAlbumInfo": "O álbum inteiro é ajustado em conjunto, preservando a dinâmica entre as faixas. Ideal para ouvir álbuns completos.",
+  "@gainModeAlbumInfo": {
+    "description": "Info dialog: explains the Per Album mode"
+  },
+  "gainModeSmartInfo": "Usa Por álbum ao ouvir um álbum em ordem e Por faixa nos demais casos (aleatório, playlists, rádio).",
+  "@gainModeSmartInfo": {
+    "description": "Info dialog: explains the Smart mode"
+  },
+  "gainModeNote": "Requer tags ReplayGain no arquivo ou informações de volume do plugin. Faixas sem esses dados não são ajustadas.",
+  "@gainModeNote": {
+    "description": "Info dialog footnote: which tracks can be normalized"
+  },
+  "settingsEqualizer": "Equalizador",
+  "@settingsEqualizer": {
+    "description": "Settings section title for the 10-band equalizer"
+  },
+  "eqPresetFlat": "Plano",
+  "@eqPresetFlat": {
+    "description": "Equalizer preset: flat (all bands at 0 dB)"
+  },
+  "eqPresetPop": "Pop",
+  "@eqPresetPop": {
+    "description": "Equalizer preset: pop"
+  },
+  "eqPresetRock": "Rock",
+  "@eqPresetRock": {
+    "description": "Equalizer preset: rock"
+  },
+  "eqPresetVocal": "Vocal",
+  "@eqPresetVocal": {
+    "description": "Equalizer preset: vocal"
+  },
+  "eqPresetBassBoost": "Reforço de graves",
+  "@eqPresetBassBoost": {
+    "description": "Equalizer preset: bass boost"
+  },
+  "eqPresetTrebleBoost": "Reforço de agudos",
+  "@eqPresetTrebleBoost": {
+    "description": "Equalizer preset: treble boost"
+  },
+  "eqPresetClassical": "Clássica",
+  "@eqPresetClassical": {
+    "description": "Equalizer preset: classical"
+  },
+  "eqPresetJazz": "Jazz",
+  "@eqPresetJazz": {
+    "description": "Equalizer preset: jazz"
+  },
+  "eqPresetElectronic": "Eletrônica",
+  "@eqPresetElectronic": {
+    "description": "Equalizer preset: electronic"
+  },
+  "eqPresetCustom": "Personalizado",
+  "@eqPresetCustom": {
+    "description": "Equalizer preset: the user's own band settings"
+  },
+  "sleepTimer": "Timer de sono",
+  "@sleepTimer": {
+    "description": "Now Playing more menu: sleep timer submenu"
+  },
+  "sleepMinutes": "{n} min",
+  "@sleepMinutes": {
+    "description": "Sleep timer menu item: stop playback after n minutes (abbreviated unit, no plural)",
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "sleepCustom": "Personalizado…",
+  "@sleepCustom": {
+    "description": "Sleep timer menu item: enter a custom number of minutes"
+  },
+  "sleepAfterTrack": "Fim desta faixa",
+  "@sleepAfterTrack": {
+    "description": "Sleep timer menu item: stop when the current track ends"
+  },
+  "sleepOff": "Desativar timer",
+  "@sleepOff": {
+    "description": "Sleep timer menu item: cancel the timer"
+  },
+  "sleepLeft": "Restam {time}",
+  "@sleepLeft": {
+    "description": "Appended to the cancel item: time left, e.g. 23:41",
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "sleepCustomTitle": "Parar reprodução após",
+  "@sleepCustomTitle": {
+    "description": "Custom sleep timer dialog title"
+  },
+  "sleepCustomPlaceholder": "Minutos",
+  "@sleepCustomPlaceholder": {
+    "description": "Custom sleep timer dialog input placeholder: number of minutes"
+  },
+  "sleepCustomAction": "Iniciar",
+  "@sleepCustomAction": {
+    "description": "Custom sleep timer dialog confirm button"
+  },
+  "toastSleepIn": "A reprodução será interrompida em {n} min",
+  "@toastSleepIn": {
+    "description": "Toast after starting the sleep timer",
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "toastSleepAfterTrack": "A reprodução será interrompida após esta faixa",
+  "@toastSleepAfterTrack": {
+    "description": "Toast after choosing to stop after the current track"
+  },
+  "toastSleepOff": "Timer de sono desativado",
+  "@toastSleepOff": {
+    "description": "Toast after cancelling the sleep timer"
+  },
+  "shortcutEnableGlobal": "Ativar atalhos globais",
+  "@shortcutEnableGlobal": {
+    "description": "Shortcuts settings toggle label for enabling system-wide hotkeys"
+  },
+  "shortcutResetDefaults": "Restaurar padrões",
+  "@shortcutResetDefaults": {
+    "description": "Button to restore default shortcut bindings"
+  },
+  "shortcutColumnAction": "Ação",
+  "@shortcutColumnAction": {
+    "description": "Shortcuts table column header for action name"
+  },
+  "shortcutScopeApp": "No app",
+  "@shortcutScopeApp": {
+    "description": "Shortcuts column header and popover scope label for in-app shortcuts"
+  },
+  "shortcutScopeGlobal": "Global",
+  "@shortcutScopeGlobal": {
+    "description": "Shortcuts column header and popover scope label for global shortcuts"
+  },
+  "shortcutUnset": "Não definido",
+  "@shortcutUnset": {
+    "description": "Placeholder text for an unbound shortcut slot"
+  },
+  "shortcutOpenSearch": "Abrir busca",
+  "@shortcutOpenSearch": {
+    "description": "Shortcut action label for opening search"
+  },
+  "shortcutModifiers": "Modificadores",
+  "@shortcutModifiers": {
+    "description": "Shortcut editor popover section label for modifier keys"
+  },
+  "shortcutMainKey": "Tecla",
+  "@shortcutMainKey": {
+    "description": "Shortcut editor popover section label for main key"
+  },
+  "shortcutMoreKeys": "Mais teclas",
+  "@shortcutMoreKeys": {
+    "description": "Toggle in shortcut editor to view function and symbol keys"
+  },
+  "shortcutCommonKeys": "Teclas comuns",
+  "@shortcutCommonKeys": {
+    "description": "Toggle in shortcut editor to return to common QWERTY keys"
+  },
+  "shortcutClear": "Limpar",
+  "@shortcutClear": {
+    "description": "Button in shortcut editor popover to unbind the shortcut"
+  },
+  "shortcutReplace": "Substituir",
+  "@shortcutReplace": {
+    "description": "Confirm button label when replacing a conflicting shortcut"
+  },
+  "shortcutConflictUsedBy": "Usado por \"{action}\"",
+  "@shortcutConflictUsedBy": {
+    "description": "Inline conflict notice in shortcut editor showing which action already uses the key",
+    "placeholders": {
+      "action": {
+        "type": "String"
+      }
+    }
+  },
+  "storageCover": "Artwork {size}",
+  "pluginAccountAdminOnly": "Plugin accounts are managed by the NAS administrator."
+}

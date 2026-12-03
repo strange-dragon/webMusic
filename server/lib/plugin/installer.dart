@@ -98,16 +98,34 @@ GitHubRef? parseGitHub(String input) {
   if (RegExp(r'^[\w-]+/[\w.-]+$').hasMatch(s)) s = 'github.com/$s';
   if (!s.contains('://')) s = 'https://$s';
   final u = Uri.tryParse(s);
-  if (u == null) return null;
+  if (u == null ||
+      !(u.isScheme('https') || u.isScheme('http')) ||
+      u.userInfo.isNotEmpty ||
+      u.hasQuery ||
+      u.hasFragment) return null;
   final host = u.host.toLowerCase();
-  if (host != 'github.com' && host != 'www.github.com') return null;
+  if ((host != 'github.com' && host != 'www.github.com') ||
+      (u.hasPort && u.port != (u.isScheme('https') ? 443 : 80))) return null;
   final seg = u.pathSegments.where((x) => x.isNotEmpty).toList();
   if (seg.length < 2) return null;
   final owner = seg[0], repo = seg[1].replaceFirst(RegExp(r'\.git$'), '');
+  if (!RegExp(r'^[A-Za-z0-9](?:[A-Za-z0-9-]{0,37}[A-Za-z0-9])?$')
+          .hasMatch(owner) ||
+      repo.length > 100 ||
+      repo == '.' ||
+      repo == '..' ||
+      !RegExp(r'^[A-Za-z0-9._-]+$').hasMatch(repo)) return null;
+  bool safePath(List<String> parts) => parts.every((part) =>
+      part.isNotEmpty &&
+      part != '.' &&
+      part != '..' &&
+      !part.contains(':') &&
+      !part.contains(String.fromCharCode(92)) &&
+      !part.contains(String.fromCharCode(0)));
   if (seg.length == 2) return GitHubRef(owner, repo);
   switch (seg[2]) {
     case 'releases':
-      if (seg.length >= 5 && seg[3] == 'tag') {
+      if (seg.length == 5 && seg[3] == 'tag') {
         return GitHubRef(owner, repo, tag: seg[4]);
       }
       if (seg.length == 3 || (seg.length == 4 && seg[3] == 'latest')) {
@@ -115,9 +133,12 @@ GitHubRef? parseGitHub(String input) {
       }
       return null; // releases/download/... is a direct asset link
     case 'tree' when seg.length >= 4:
-      return GitHubRef(owner, repo, ref: seg[3], path: seg.skip(4).join('/'));
+      final path = seg.skip(4).toList();
+      if (!safePath(path)) return null;
+      return GitHubRef(owner, repo, ref: seg[3], path: path.join('/'));
     case 'blob' when seg.length >= 5:
       final rest = seg.skip(4).toList();
+      if (!safePath(rest)) return null;
       if (rest.last == 'plugin.json') rest.removeLast();
       return GitHubRef(owner, repo, ref: seg[3], path: rest.join('/'));
   }
@@ -224,12 +245,19 @@ Future<PluginPackage> fetchPluginFromFolder(
   String folder, {
   required String pluginsRoot,
 }) async {
+  final source = p.normalize(p.absolute(folder));
+  final root = p.normalize(p.absolute(pluginsRoot));
+  if (p.equals(source, root) ||
+      p.isWithin(source, root) ||
+      p.isWithin(root, source)) {
+    throw InstallError('插件源目录不能与插件安装目录重叠');
+  }
   final stage = p.join(
     pluginsRoot,
     '.staging-${DateTime.now().microsecondsSinceEpoch}',
   );
   try {
-    await _copyDir(folder, p.join(stage, 'plugin'));
+    await _copyDir(source, p.join(stage, 'plugin'));
     return await _package(stage, stage, origin: '', source: folder);
   } catch (e) {
     try {
@@ -240,22 +268,91 @@ Future<PluginPackage> fetchPluginFromFolder(
   }
 }
 
-/// Installs [pkg] into `plugins/<id>/`. [replace] is the current directory of the same plugin (when updating),
-/// which is deleted first. Returns the installed directory.
+/// Installs [pkg] into `plugins/<id>/`. Existing directories are moved aside
+/// first and restored if the new package cannot be moved into place.
 Future<String> installPlugin(
   PluginPackage pkg, {
   required String pluginsRoot,
   String? replace,
 }) async {
-  final target = p.join(pluginsRoot, pkg.manifest.id);
-  for (final d in {?replace, target}) {
-    final dir = Directory(d);
-    if (await dir.exists()) await dir.delete(recursive: true);
+  final root = p.normalize(p.absolute(pluginsRoot));
+  final target = p.join(root, pkg.manifest.id);
+  final stage = p.normalize(p.absolute(pkg.stage));
+  final source = p.normalize(p.absolute(pkg.dir));
+  if (!p.isWithin(root, stage) ||
+      !(p.equals(stage, source) || p.isWithin(stage, source)) ||
+      !await Directory(source).exists()) {
+    throw InstallError('安装暂存目录无效');
   }
+  final realRoot = await Directory(root).resolveSymbolicLinks();
+  final realStage = await Directory(stage).resolveSymbolicLinks();
+  final realSource = await Directory(source).resolveSymbolicLinks();
+  if (!p.isWithin(realRoot, realStage) ||
+      !(p.equals(realStage, realSource) || p.isWithin(realStage, realSource))) {
+    throw InstallError('安装暂存目录无效');
+  }
+  if (replace != null) {
+    final old = p.normalize(p.absolute(replace));
+    if (!p.isWithin(root, old) ||
+        p.equals(old, root) ||
+        p.basename(old).startsWith('.') ||
+        !await Directory(old).exists() ||
+        pluginIdIn(old) != pkg.manifest.id) {
+      throw InstallError('要替换的插件目录与插件 ID 不匹配');
+    }
+  }
+
+  final candidates = <String>{
+    if (replace != null) p.normalize(p.absolute(replace)),
+    target,
+  };
+  for (final path in candidates) {
+    final type = FileSystemEntity.typeSync(path, followLinks: false);
+    if (type != FileSystemEntityType.notFound &&
+        type != FileSystemEntityType.directory) {
+      throw InstallError('现有插件路径不是安全的目录');
+    }
+  }
+  final existing = candidates
+      .where((path) => Directory(path).existsSync())
+      .toList();
+  final backups = <String, String>{};
+  var installStarted = false;
   try {
-    await Directory(pkg.dir).rename(target);
-  } on FileSystemException {
-    await _copyDir(pkg.dir, target);
+    for (var i = 0; i < existing.length; i++) {
+      final path = existing[i];
+      if (!p.isWithin(root, path) ||
+          p.equals(path, root) ||
+          FileSystemEntity.isLinkSync(path)) {
+        throw InstallError('现有插件目录无效');
+      }
+      final backup = p.join(
+        root,
+        '.backup-${pkg.manifest.id}-${DateTime.now().microsecondsSinceEpoch}-$i',
+      );
+      await Directory(path).rename(backup);
+      backups[path] = backup;
+    }
+    installStarted = true;
+    try {
+      await Directory(source).rename(target);
+    } on FileSystemException {
+      await _copyDir(source, target);
+    }
+  } catch (_) {
+    if (installStarted && await Directory(target).exists()) {
+      try { await Directory(target).delete(recursive: true); } catch (_) {}
+    }
+    for (final entry in backups.entries.toList().reversed) {
+      if (await Directory(entry.value).exists()) {
+        await Directory(entry.value).rename(entry.key);
+      }
+    }
+    rethrow;
+  }
+
+  for (final backup in backups.values) {
+    try { await Directory(backup).delete(recursive: true); } catch (_) {}
   }
   await pkg.discard();
   return target;
@@ -266,9 +363,20 @@ Future<String> installPlugin(
 Future<String?> latestGitHubVersion(GitHubRef gh, {bool strict = false}) async {
   final http = _client();
   try {
+    if (!RegExp(r'^[A-Za-z0-9](?:[A-Za-z0-9-]{0,37}[A-Za-z0-9])?$')
+            .hasMatch(gh.owner) ||
+        gh.repo.length > 100 ||
+        gh.repo == '.' ||
+        gh.repo == '..' ||
+        !RegExp(r'^[A-Za-z0-9._-]+$').hasMatch(gh.repo)) {
+      throw InstallError(L.pluginErrInvalidLink);
+    }
     final j = await _json(
       http,
-      Uri.parse('https://api.github.com/repos/${gh.slug}/releases/latest'),
+      Uri.https(
+        'api.github.com',
+        '/repos/${gh.owner}/${gh.repo}/releases/latest',
+      ),
       allow404: true,
     );
     final tag = '${j?['tag_name'] ?? ''}';
@@ -364,6 +472,7 @@ Future<void> _fetchLoose(HttpClient http, Uri manifestUrl, String dir) async {
   await Directory(dir).create(recursive: true);
   await File(p.join(dir, 'plugin.json')).writeAsString(text);
   // The entry and files it imports relatively; only inside the plugin directory
+  var total = utf8.encode(text).length;
   final todo = [m.main], done = <String>{};
   while (todo.isNotEmpty && done.length < 200) {
     final rel = p.posix.normalize(todo.removeLast().replaceAll(r'\', '/'));
@@ -371,6 +480,10 @@ Future<void> _fetchLoose(HttpClient http, Uri manifestUrl, String dir) async {
     final path = _inside(dir, rel);
     if (path == null) continue;
     final bytes = await _get(http, manifestUrl.resolve(rel));
+    if (bytes.length > _maxUnzippedBytes - total) {
+      throw InstallError(L.pluginErrTooLarge);
+    }
+    total += bytes.length;
     final out = File(path);
     await out.parent.create(recursive: true);
     await out.writeAsBytes(bytes);
@@ -380,6 +493,7 @@ Future<void> _fetchLoose(HttpClient http, Uri manifestUrl, String dir) async {
       todo.add(p.posix.join(p.posix.dirname(rel), mm[1]!));
     }
   }
+  if (todo.isNotEmpty) throw InstallError(L.pluginErrTooLarge);
   // The icon is optional; never mind if it fails to download
   if (m.icon.isNotEmpty) {
     final rel = p.posix.normalize(m.icon.replaceAll(r'\', '/'));
@@ -388,6 +502,10 @@ Future<void> _fetchLoose(HttpClient http, Uri manifestUrl, String dir) async {
         ? null
         : await _tryGet(http, manifestUrl.resolve(rel));
     if (path != null && bytes != null) {
+      if (bytes.length > _maxUnzippedBytes - total) {
+        throw InstallError(L.pluginErrTooLarge);
+      }
+      total += bytes.length;
       final out = File(path);
       await out.parent.create(recursive: true);
       await out.writeAsBytes(bytes);
@@ -398,8 +516,12 @@ Future<void> _fetchLoose(HttpClient http, Uri manifestUrl, String dir) async {
 /// Places the `/`-separated relative path [rel] inside [dir]; returns null when it would land outside [dir] (`..`, absolute paths,
 /// Windows drive letters or backslashes).
 String? _inside(String dir, String rel) {
-  final segs = rel.replaceAll(r'\', '/').split('/');
-  if (rel.startsWith('/') || segs.any((x) => x == '..' || x.contains(':'))) {
+  final unified = rel.replaceAll(String.fromCharCode(92), '/');
+  final segs = unified.split('/');
+  if (unified.startsWith('/') ||
+      unified.contains(String.fromCharCode(0)) ||
+      RegExp(r'^[A-Za-z]:').hasMatch(unified) ||
+      segs.any((x) => x == '..' || x.contains(':'))) {
     return null;
   }
   final path = p.normalize(
@@ -543,12 +665,19 @@ Future<Uint8List?> _tryGet(HttpClient http, Uri url) async {
     await res.drain<void>();
     throw InstallError(L.pluginErrDownloadHttp(res.statusCode));
   }
-  final out = BytesBuilder(copy: false);
-  await for (final chunk in res.timeout(const Duration(seconds: 60))) {
-    out.add(chunk);
-    if (out.length > _maxBytes) throw InstallError(L.pluginErrTooLarge);
+  if (res.contentLength > _maxBytes) {
+    await res.drain<void>();
+    throw InstallError(L.pluginErrTooLarge);
   }
-  return out.takeBytes();
+  final out = BytesBuilder(copy: false);
+  Future<Uint8List> readBody() async {
+    await for (final chunk in res.timeout(const Duration(seconds: 60))) {
+      out.add(chunk);
+      if (out.length > _maxBytes) throw InstallError(L.pluginErrTooLarge);
+    }
+    return out.takeBytes();
+  }
+  return readBody().timeout(const Duration(minutes: 5));
 }
 
 Future<Map<String, Object?>?> _json(
@@ -565,27 +694,136 @@ Future<Map<String, Object?>?> _json(
   return j is Map<String, Object?> ? j : null;
 }
 
+void _preflightZip(Uint8List bytes) {
+  // Inspect the central directory before archive's decoder materialises ZIP
+  // symlink targets. The decoder eagerly expands those targets, so checking
+  // ArchiveFile.isSymbolicLink afterwards is too late for a decompression bomb.
+  if (bytes.length < 22) throw InstallError(L.pluginErrInvalidZip);
+  final data = ByteData.sublistView(bytes);
+  final minEocd = bytes.length - 22 - 0xffff;
+  var eocd = -1;
+  for (var i = bytes.length - 22; i >= (minEocd < 0 ? 0 : minEocd); i--) {
+    if (data.getUint32(i, Endian.little) == 0x06054b50 &&
+        i + 22 + data.getUint16(i + 20, Endian.little) == bytes.length) {
+      eocd = i;
+      break;
+    }
+  }
+  if (eocd < 0) throw InstallError(L.pluginErrInvalidZip);
+
+  final disk = data.getUint16(eocd + 4, Endian.little);
+  final centralDisk = data.getUint16(eocd + 6, Endian.little);
+  final diskEntries = data.getUint16(eocd + 8, Endian.little);
+  final entryCount = data.getUint16(eocd + 10, Endian.little);
+  final centralSize = data.getUint32(eocd + 12, Endian.little);
+  final centralOffset = data.getUint32(eocd + 16, Endian.little);
+  if (disk != 0 ||
+      centralDisk != 0 ||
+      diskEntries != entryCount ||
+      entryCount == 0xffff ||
+      centralSize == 0xffffffff ||
+      centralOffset == 0xffffffff ||
+      entryCount > _maxUnzippedFiles ||
+      centralOffset + centralSize > eocd) {
+    throw InstallError(L.pluginErrInvalidZip);
+  }
+
+  var cursor = centralOffset;
+  var total = 0;
+  for (var i = 0; i < entryCount; i++) {
+    if (cursor + 46 > centralOffset + centralSize ||
+        data.getUint32(cursor, Endian.little) != 0x02014b50) {
+      throw InstallError(L.pluginErrInvalidZip);
+    }
+    final madeBy = data.getUint16(cursor + 4, Endian.little);
+    final compressed = data.getUint32(cursor + 20, Endian.little);
+    final uncompressed = data.getUint32(cursor + 24, Endian.little);
+    final nameLength = data.getUint16(cursor + 28, Endian.little);
+    final extraLength = data.getUint16(cursor + 30, Endian.little);
+    final commentLength = data.getUint16(cursor + 32, Endian.little);
+    final diskStart = data.getUint16(cursor + 34, Endian.little);
+    final externalAttributes = data.getUint32(cursor + 38, Endian.little);
+    final next = cursor + 46 + nameLength + extraLength + commentLength;
+    if (next > centralOffset + centralSize ||
+        diskStart != 0 ||
+        compressed == 0xffffffff ||
+        uncompressed == 0xffffffff ||
+        uncompressed > _maxUnzippedBytes - total) {
+      throw InstallError(L.pluginErrTooLarge);
+    }
+    // Unix file type 0120000 denotes a symbolic link.
+    if ((madeBy >> 8) == 3 &&
+        (((externalAttributes >> 16) & 0xf000) == 0xa000)) {
+      throw InstallError(L.pluginErrInvalidZip);
+    }
+    total += uncompressed;
+    cursor = next;
+  }
+  if (cursor != centralOffset + centralSize) {
+    throw InstallError(L.pluginErrInvalidZip);
+  }
+}
+
 Future<void> _unzip(Uint8List bytes, String dest) async {
-  final Archive a;
+  _preflightZip(bytes);
+  final Archive archive;
   try {
-    a = ZipDecoder().decodeBytes(bytes);
+    archive = ZipDecoder().decodeBytes(bytes);
   } catch (_) {
     throw InstallError(L.pluginErrInvalidZip);
   }
-  var total = 0;
-  if (a.files.length > _maxUnzippedFiles) {
+  if (archive.files.length > _maxUnzippedFiles) {
     throw InstallError(L.pluginErrTooLarge);
   }
-  for (final f in a.files) {
-    final name = p.posix.normalize(f.name.replaceAll('\\', '/'));
-    if (name.startsWith('/') || name.split('/').contains('..')) continue;
+
+  var total = 0;
+  var files = 0;
+  final entries = <String, bool>{};
+  for (final file in archive.files) {
+    final raw = file.name.replaceAll(String.fromCharCode(92), '/');
+    final segments = raw.split('/');
+    if (raw.isEmpty ||
+        raw.startsWith('/') ||
+        RegExp(r'^[A-Za-z]:').hasMatch(raw) ||
+        raw.contains(String.fromCharCode(0)) ||
+        segments.any((part) => part == '..' || part.contains(':'))) {
+      throw InstallError(L.pluginErrInvalidZip);
+    }
+    if (file.isSymbolicLink) {
+      // Never materialise archive links: a later entry could write through one.
+      throw InstallError(L.pluginErrInvalidZip);
+    }
+    final name = p.posix.normalize(raw);
+    if (name == '.' || name.startsWith('../')) {
+      throw InstallError(L.pluginErrInvalidZip);
+    }
     final path = _inside(dest, name);
-    if (path == null) continue;
-    if (f.isFile) {
-      total += f.size;
-      if (total > _maxUnzippedBytes) throw InstallError(L.pluginErrTooLarge);
+    if (path == null) throw InstallError(L.pluginErrInvalidZip);
+    final isFile = file.isFile;
+    final key = name.toLowerCase();
+    if (entries.containsKey(key) ||
+        entries.entries.any((entry) =>
+            key.startsWith('${entry.key}/') && entry.value) ||
+        (isFile && entries.keys.any((existing) => existing.startsWith('$key/')))) {
+      throw InstallError(L.pluginErrInvalidZip);
+    }
+    entries[key] = isFile;
+
+    if (isFile) {
+      files++;
+      if (files > _maxUnzippedFiles ||
+          file.size < 0 ||
+          file.size > _maxUnzippedBytes - total) {
+        throw InstallError(L.pluginErrTooLarge);
+      }
+      final content = file.content;
+      if (content.length != file.size ||
+          content.length > _maxUnzippedBytes - total) {
+        throw InstallError(L.pluginErrTooLarge);
+      }
+      total += content.length;
       await File(path).parent.create(recursive: true);
-      await File(path).writeAsBytes(f.content);
+      await File(path).writeAsBytes(content, flush: true);
     } else {
       await Directory(path).create(recursive: true);
     }
@@ -597,15 +835,26 @@ Future<void> _unzip(Uint8List bytes, String dest) async {
 /// into the plugin directory, where the plugin can read them.
 Future<void> _copyDir(String from, String to) async {
   await Directory(to).create(recursive: true);
-  await for (final e in Directory(
+  var total = 0;
+  var files = 0;
+  await for (final entry in Directory(
     from,
   ).list(recursive: true, followLinks: false)) {
-    final rel = p.relative(e.path, from: from);
-    if (e is Directory) {
+    final rel = p.relative(entry.path, from: from);
+    if (entry is Directory) {
       await Directory(p.join(to, rel)).create(recursive: true);
-    } else if (e is File) {
-      await File(p.join(to, rel)).parent.create(recursive: true);
-      await e.copy(p.join(to, rel));
+    } else if (entry is File) {
+      files++;
+      final size = await entry.length();
+      if (files > _maxUnzippedFiles ||
+          size > _maxUnzippedBytes - total) {
+        throw InstallError(L.pluginErrTooLarge);
+      }
+      total += size;
+      final destination = p.join(to, rel);
+      await File(destination).parent.create(recursive: true);
+      await entry.copy(destination);
     }
   }
 }
+

@@ -449,6 +449,22 @@ class _InstallFlowState extends State<_InstallFlow> {
                       ),
                     ),
                   ],
+                  if (mf.player.contains('state')) ...[
+                    const SizedBox(height: 18),
+                    PermRow(
+                      icon: 'music',
+                      title: '读取播放状态',
+                      detail: '可读取当前曲目、播放/暂停状态和播放进度。',
+                    ),
+                  ],
+                  if (mf.player.contains('lyrics')) ...[
+                    const SizedBox(height: 18),
+                    PermRow(
+                      icon: 'align-left',
+                      title: '读取当前歌词',
+                      detail: '可读取当前曲目的歌词与翻译。',
+                    ),
+                  ],
                   const SizedBox(height: 18),
                   PermRow(
                     icon: 'database',

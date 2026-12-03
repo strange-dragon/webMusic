@@ -88,7 +88,9 @@ bool permissionsGrow(PluginManifest current, PluginManifest next) {
       !hosts.contains('*') && next.network.any((h) => !hosts.contains(h));
   final proc =
       !programs.contains('*') && next.process.any((x) => !programs.contains(x));
-  return net || proc || next.ipc.any((x) => !ipc.contains(x));
+  final player = current.player.toSet();
+  final playerAccess = next.player.any((x) => !player.contains(x));
+  return net || proc || next.ipc.any((x) => !ipc.contains(x)) || playerAccess;
 }
 
 /// A downloaded-but-not-yet-installed plugin, staged on the server.

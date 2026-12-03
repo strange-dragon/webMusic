@@ -9,7 +9,6 @@ Web · NAS · Docker
 [![CI](https://img.shields.io/github/actions/workflow/status/strange-dragon/webMusic/ci.yml?branch=main&style=flat-square&label=CI)](https://github.com/strange-dragon/webMusic/actions/workflows/ci.yml)
 
 [![Release](https://img.shields.io/github/v/release/strange-dragon/webMusic?style=flat-square&color=D6B0FA)](https://github.com/strange-dragon/webMusic/releases/latest)
-[![CI](https://img.shields.io/github/actions/workflow/status/strange-dragon/webMusic/ci.yml?branch=main&style=flat-square&label=CI)](https://github.com/strange-dragon/webMusic/actions/workflows/ci.yml)
 [![License](https://img.shields.io/badge/license-GPL--3.0-8FE3C0?style=flat-square)](./LICENSE)
 
 [English](README.md) | 简体中文
@@ -20,7 +19,7 @@ Web · NAS · Docker
 
 ## 这是什么
 
-webMusic 是基于上游 YesPlayMusic 3.0 Flutter 桌面版修改的浏览器 / NAS 项目。尽量沿用原版 Flutter 页面、播放器状态、歌曲模型和 `plugin.json` 插件协议；桌面独有能力则替换为浏览器 API 或 NAS 服务端实现。
+webMusic 是基于上游 YesPlayMusic 3.1.1 Flutter 桌面版修改的浏览器 / NAS 项目。尽量沿用原版 Flutter 页面、播放器状态、歌曲模型和 `plugin.json` 插件协议；桌面独有能力则替换为浏览器 API 或 NAS 服务端实现。
 
 原版桌面项目及上游代码见 [YesPlayMusic 仓库](https://github.com/qier222/YesPlayMusic)。
 
@@ -109,7 +108,7 @@ webMusic 是基于上游 YesPlayMusic 3.0 Flutter 桌面版修改的浏览器 / 
 
 ## 功能限制
 
-当前浏览器 / NAS 分支尚未移植原桌面版 MCP Server；设置中不会提供失效的 MCP 开关。需要 MCP 的话，请使用原版桌面客户端，或等待 NAS 服务端实现完成。
+NAS 版本已提供带鉴权的 MCP Streamable HTTP 服务端入口。连接方式和限制见 [MCP 使用说明](docs/mcp.zh-CN.md)；播放控制及音乐源工具需要保持一个已登录的 webMusic 浏览器页面在线。
 
 
 ## 从源码构建

@@ -14,6 +14,25 @@ void main() {
     expect(PluginManifest.parse(json('null')).icon, '');
   });
 
+  test('permissions.player only accepts state and lyrics', () {
+    final manifest = PluginManifest.parse(
+      '{"id":"x","name":"X","permissions":{"player":["state","lyrics","state"]}}',
+    );
+    expect(manifest.player, ['state', 'lyrics']);
+    expect(
+      () => PluginManifest.parse(
+        '{"id":"x","name":"X","permissions":{"player":["write"]}}',
+      ),
+      throwsFormatException,
+    );
+    expect(
+      () => PluginManifest.parse(
+        '{"id":"x","name":"X","permissions":{"player":"state"}}',
+      ),
+      throwsFormatException,
+    );
+  });
+
   test('icon 不能出插件目录，也不能是别的文件', () {
     for (final bad in [
       '"../icon.png"',

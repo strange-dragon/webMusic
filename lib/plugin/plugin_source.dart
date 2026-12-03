@@ -7,6 +7,7 @@
 // means the pages, AppState and the cached-data layer need no changes at all.
 
 import 'dart:async';
+import 'dart:math' as math;
 
 import 'package:ypm_core/ypm_core.dart';
 
@@ -79,6 +80,55 @@ class PluginSource extends Source {
       }
     });
     return _languageQueue;
+  }
+
+  /// Receives cache invalidations returned by the server for this browser session.
+  static void Function(PluginSource plugin, List<String>? paths)? onCacheInvalidated;
+  static Future<bool> Function(PluginSource plugin, Map<String, Object?> options)? onUiDialog;
+  static void Function(String text)? onUiToast;
+  static Map<String, Object?>? Function(PluginSource plugin, String permission)?
+  onPlayerRequest;
+
+  Future<void> _pollUiDialogs(String session, bool Function() active) async {
+    await Future<void>.delayed(const Duration(milliseconds: 250));
+    while (active()) {
+      try {
+        final response = await Api.instance.pluginUiDialog(manifest.id, session);
+        final raw = response['dialog'];
+        if (raw is Map) {
+          final options = raw.cast<String, Object?>();
+          final id = options['id'];
+          if (id is String) {
+            final confirmed = await onUiDialog?.call(this, options) ?? false;
+            await Api.instance.answerPluginUiDialog(
+              manifest.id, session, id, confirmed,
+            );
+          }
+        }
+        final rawPlayer = response['playerRequest'];
+        if (rawPlayer is Map) {
+          final request = rawPlayer.cast<String, Object?>();
+          final id = request['id'];
+          final permission = request['permission'];
+          if (id is String && permission is String) {
+            final snapshot = onPlayerRequest?.call(this, permission);
+            await Api.instance.answerPluginUiDialog(
+              manifest.id,
+              session,
+              id,
+              false,
+              kind: 'player',
+              snapshot: snapshot,
+            );
+          }
+        }
+      } catch (_) {
+        if (!active()) break;
+      }
+      if (active()) {
+        await Future<void>.delayed(const Duration(milliseconds: 500));
+      }
+    }
   }
 
   /// Handler for prompts the plugin raises (QR sign-in etc.).
@@ -158,11 +208,17 @@ class PluginSource extends Source {
     if (_dead) {
       throw SourceError(SourceErrorKind.failed, L.pluginErrStopped(info.name));
     }
+    final session = List.generate(
+      4,
+      (_) => math.Random.secure().nextInt(1 << 32).toRadixString(16).padLeft(8, '0'),
+    ).join();
+    var polling = true;
+    final poll = _pollUiDialogs(session, () => polling);
     final Map<String, Object?> j;
     try {
       j = await Api.instance.postJson(
         '/api/plugins/${Uri.encodeComponent(manifest.id)}/invoke',
-        {'op': op, 'params': ?params},
+        {'op': op, 'params': ?params, 'uiSession': session},
       );
     } on ApiException catch (e) {
       throw SourceError(
@@ -171,10 +227,27 @@ class PluginSource extends Source {
             : SourceErrorKind.failed,
         e.status == 404 ? L.pluginErrStopped(info.name) : e.message,
       );
+    } finally {
+      polling = false;
+      await poll;
     }
     if (j['stopped'] is String) {
       stopped = j['stopped'] as String;
       onStopped?.call(this);
+    }
+    final invalidations = j['cacheInvalidations'];
+    if (invalidations is Map) {
+      final rawPaths = invalidations['paths'];
+      onCacheInvalidated?.call(
+        this,
+        rawPaths is List ? rawPaths.whereType<String>().toList() : null,
+      );
+    }
+    final rawToasts = j['uiToasts'];
+    if (rawToasts is List) {
+      for (final text in rawToasts.whereType<String>()) {
+        onUiToast?.call(text);
+      }
     }
     if (j['error'] is String) throw SourceError(SourceErrorKind.failed, '${j['error']}');
     return _tag(j['data']);
@@ -438,6 +511,10 @@ class PluginSource extends Source {
     'playing': playing,
     'position': positionMs,
   });
+
+  @override
+  Future<void> lyricsChanged(Map<String, Object?> snapshot) =>
+      invoke(Op.lyricsChanged, snapshot);
 
   @override
   Future<TrackPage> liked({int offset = 0}) async =>

@@ -1,0 +1,1780 @@
+{
+  "@@locale": "id",
+  "navHome": "Beranda",
+  "navDiscover": "Jelajahi",
+  "navLibrary": "Pustaka",
+  "navSearch": "Cari",
+  "navSearchPage": "Cari",
+  "navSettings": "Pengaturan",
+  "navProfile": "Profil",
+  "actionPlay": "Putar",
+  "actionPause": "Jeda",
+  "actionPlayAll": "Putar semua",
+  "actionShuffle": "Acak",
+  "actionNext": "Berikutnya",
+  "actionPrev": "Sebelumnya",
+  "actionLike": "Suka",
+  "actionUnlike": "Batal suka",
+  "actionSaveAlbum": "Simpan album",
+  "actionSavePlaylist": "Simpan playlist",
+  "@actionSavePlaylist": {
+    "description": "Button and menu item to save a playlist to library"
+  },
+  "actionUnsave": "Hapus dari pustaka",
+  "actionFollow": "Ikuti",
+  "actionFollowing": "Mengikuti",
+  "actionMore": "Lainnya",
+  "actionBack": "Kembali",
+  "actionClose": "Tutup",
+  "windowMinimize": "Perkecil",
+  "@windowMinimize": {
+    "description": "Windows title bar button"
+  },
+  "windowMaximize": "Perbesar",
+  "@windowMaximize": {
+    "description": "Windows title bar button"
+  },
+  "windowRestore": "Pulihkan ukuran",
+  "@windowRestore": {
+    "description": "Windows title bar button, shown instead of Maximize when the window is maximized"
+  },
+  "actionCancel": "Batal",
+  "actionConfirm": "OK",
+  "actionClear": "Bersihkan",
+  "actionClearShort": "Bersihkan",
+  "actionRetry": "Coba lagi",
+  "actionOpen": "Buka",
+  "actionSave": "Simpan",
+  "actionSaving": "Menyimpan…",
+  "actionDone": "Selesai",
+  "actionApply": "Terapkan",
+  "actionCopy": "Salin",
+  "actionReset": "Reset",
+  "actionAdd": "Tambah",
+  "actionSelect": "Pilih",
+  "actionAll": "Semua",
+  "actionCollapse": "Ciutkan",
+  "actionExpandAllCategories": "Semua kategori",
+  "actionPrevPage": "Halaman sebelumnya",
+  "actionNextPage": "Halaman berikutnya",
+  "actionViewFullText": "Baca selengkapnya",
+  "actionShow": "Tampilkan",
+  "actionHide": "Sembunyikan",
+  "actionReload": "Muat ulang",
+  "actionInstall": "Pasang",
+  "actionUpdate": "Perbarui",
+  "actionUninstall": "Copot",
+  "actionEnable": "Aktifkan",
+  "actionSignIn": "Masuk",
+  "actionSignOut": "Keluar",
+  "actionManageSources": "Kelola sumber",
+  "actionManagePlugins": "Kelola plugin",
+  "actionGoSearch": "Ke Pencarian",
+  "actionLoadMore": "Muat lainnya",
+  "stateLoading": "Memuat…",
+  "stateLoadingShort": "Memuat…",
+  "stateLoadFailed": "Gagal memuat",
+  "stateCouldNotLoad": "Tidak dapat memuat",
+  "stateSigningIn": "Sedang masuk…",
+  "stateSigningInShort": "Masuk…",
+  "stateSignedIn": "Sudah masuk",
+  "stateNotSignedIn": "Belum masuk",
+  "stateNone": "Tidak ada",
+  "statePleaseSelect": "Pilih",
+  "stateCopied": "Disalin",
+  "stateSaved": "Tersimpan",
+  "stateSaveFailed": "Gagal menyimpan: {error}",
+  "@stateSaveFailed": {
+    "placeholders": {
+      "error": {
+        "type": "String"
+      }
+    }
+  },
+  "miniShuffleOn": "Acak: Aktif",
+  "miniRepeatOn": "Ulangi semua",
+  "miniRepeatOne": "Ulangi satu lagu",
+  "@miniRepeatOne": {
+    "description": "Tooltip for repeat-one playback mode"
+  },
+  "miniRepeatOff": "Tidak diulang",
+  "miniPip": "Mini player window",
+  "@miniPip": {
+    "description": "Tooltip of the player bar button that pops the player into a small always-on-top window"
+  },
+  "miniPipClose": "Close the mini player window",
+  "@miniPipClose": {
+    "description": "Tooltip of the same button while the small window is open"
+  },
+  "miniQueue": "Antrean",
+  "miniOpenNowPlaying": "Buka Sedang Diputar",
+  "miniMute": "Bisukan",
+  "npTitle": "Sedang Diputar",
+  "npComments": "Komentar",
+  "npSimilar": "Serupa",
+  "npSimilarTo": "Serupa dengan {title}",
+  "@npSimilarTo": {
+    "placeholders": {
+      "title": {
+        "type": "String"
+      }
+    }
+  },
+  "npNoSimilar": "Tidak ada lagu serupa ditemukan",
+  "npUpNext": "Selanjutnya",
+  "npQueueEmpty": "Tidak ada lagu lagi di antrean",
+  "npFromPrefix": "Dari ",
+  "npViewAlbum": "Lihat album",
+  "npViewArtist": "Lihat artis",
+  "menuPlayNext": "Putar berikutnya",
+  "menuAddedNext": "Akan diputar berikutnya",
+  "menuAddToQueue": "Tambahkan ke antrean",
+  "menuAddedToQueue": "Ditambahkan ke antrean",
+  "menuAddToPlaylist": "Tambahkan ke playlist",
+  "menuCreatePlaylist": "Playlist baru",
+  "menuPlaylistNamePlaceholder": "Nama playlist",
+  "menuCreateAndAdd": "Buat & tambahkan",
+  "menuPlaySimilar": "Putar lagu serupa",
+  "menuDislike": "Tidak suka",
+  "menuRemoveFromPlaylist": "Hapus dari playlist",
+  "shortcutGroupPlayback": "Pemutaran",
+  "shortcutGroupUi": "Antarmuka",
+  "shortcutGroupMediaKeys": "Tombol media",
+  "shortcutPlayPause": "Putar / Jeda",
+  "shortcutSpaceKey": "Spasi",
+  "shortcutSeekForward": "Maju 5 detik",
+  "shortcutSeekBackward": "Mundur 5 detik",
+  "shortcutVolumeUp": "Besarkan volume",
+  "shortcutVolumeDown": "Kecilkan volume",
+  "shortcutMute": "Bisukan",
+  "shortcutRepeat": "Mode ulangi",
+  "shortcutLikeCurrent": "Suka / batal suka lagu ini",
+  "shortcutDismissOverlay": "Tutup Sedang Diputar / dialog",
+  "shortcutBack": "Kembali",
+  "shortcutForward": "Maju",
+  "shortcutSwitchTab": "Pindah tab bilah samping",
+  "shortcutKeyRangeTo": "hingga",
+  "shortcutMediaKeysLabel": "Tombol media keyboard & tombol headphone",
+  "shortcutTypingHintMac": "Saat mengetik, hanya ⌘F dan Esc yang aktif",
+  "shortcutTypingHintOther": "Saat mengetik, hanya Ctrl+F dan Esc yang aktif",
+  "menuBarSettings": "Pengaturan…",
+  "menuBarView": "Tampilan",
+  "menuBarWindow": "Jendela",
+  "swatchLilac": "Lilac",
+  "swatchSky": "Langit",
+  "swatchMint": "Mint",
+  "swatchSun": "Mentari",
+  "swatchRose": "Mawar",
+  "swatchFlame": "Api",
+  "settingsGeneral": "Umum",
+  "settingsShortcuts": "Pintasan",
+  "settingsPlugins": "Plugin",
+  "settingsAbout": "Tentang",
+  "settingsAppearance": "Tampilan",
+  "settingsLyrics": "Lirik",
+  "settingsPlayback": "Pemutaran",
+  "settingsStorage": "Penyimpanan",
+  "settingsAccentColor": "Warna aksen",
+  "settingsLanguage": "Bahasa",
+  "settingsLibraryDefaultPage": "Halaman default Pustaka",
+  "@settingsLibraryDefaultPage": {
+    "description": "Settings label: default tab opened when entering the Library page"
+  },
+  "langSystem": "Ikuti sistem",
+  "settingsMiniLyric": "Selalu tampilkan lirik di pemutar mini",
+  "@settingsMiniLyric": {
+    "description": "Settings toggle: on, the mini player always shows the current lyric; off, only while hovering its progress bar"
+  },
+  "settingsKeepRunning": "Tetap berjalan di latar belakang saat jendela ditutup",
+  "@settingsKeepRunning": {
+    "description": "Settings toggle: closing the window hides it and the app keeps running (macOS: reopen from the Dock; Windows: from the tray icon; Linux: the window is minimized)"
+  },
+  "settingsTrackChangeNotification": "Notifikasi saat lagu berganti",
+  "@settingsTrackChangeNotification": {
+    "description": "Settings toggle: show a system notification when playback switches to a new track"
+  },
+  "trayShowWindow": "Tampilkan jendela",
+  "@trayShowWindow": {
+    "description": "Windows tray icon menu item that brings the hidden window back"
+  },
+  "trayQuit": "Keluar",
+  "@trayQuit": {
+    "description": "Windows tray icon menu item that quits the app"
+  },
+  "settingsDynamicIsland": "Dynamic Island",
+  "settingsDynamicIslandHint": "Tampilkan lagu yang diputar di sekitar takik atas layar; arahkan kursor untuk membuka kontrol",
+  "aboutDownloadVersion": "Unduh {version}",
+  "@aboutDownloadVersion": {
+    "placeholders": {
+      "version": {
+        "type": "String"
+      }
+    }
+  },
+  "aboutChecking": "Memeriksa…",
+  "aboutCheckUpdate": "Periksa pembaruan",
+  "aboutVersionPort": "Version {version} (web/NAS port)",
+  "@aboutVersionPort": {
+    "placeholders": {
+      "version": {
+        "type": "String"
+      }
+    }
+  },
+  "aboutSourcePort": "Source code (web port) · based on upstream YesPlayMusic",
+  "aboutAutoCheck": "Periksa pembaruan otomatis",
+  "aboutAnalytics": "Kirim statistik penggunaan anonim",
+  "aboutSourceAndFeedback": "Kode sumber & masukan",
+  "aboutVersion": "Versi {version}",
+  "@aboutVersion": {
+    "placeholders": {
+      "version": {
+        "type": "String"
+      }
+    }
+  },
+  "aboutLogs": "File log",
+  "aboutLogsHint": "Lampirkan saat melaporkan masalah",
+  "aboutOpenFolder": "Buka folder",
+  "aboutOpen": "Buka",
+  "updaterNewVersion": "Versi baru {version} tersedia",
+  "@updaterNewVersion": {
+    "placeholders": {
+      "version": {
+        "type": "String"
+      }
+    }
+  },
+  "updaterUpToDate": "Sudah menggunakan versi terbaru",
+  "updaterCheckFailed": "Gagal memeriksa pembaruan",
+  "storageClearTitle": "Bersihkan cache {size}?",
+  "@storageClearTitle": {
+    "placeholders": {
+      "size": {
+        "type": "String"
+      }
+    }
+  },
+  "storageClearMessage": "Cache API, audio, dan gambar akan dihapus\ndan diambil ulang saat diperlukan.",
+  "storageCleared": "Cache {size} dibersihkan",
+  "@storageCleared": {
+    "placeholders": {
+      "size": {
+        "type": "String"
+      }
+    }
+  },
+  "storageDiskTotal": "/ {total} total",
+  "@storageDiskTotal": {
+    "placeholders": {
+      "total": {
+        "type": "String"
+      }
+    }
+  },
+  "storageFree": "Free {free}",
+  "@storageFree": {
+    "placeholders": {
+      "free": {
+        "type": "String"
+      }
+    }
+  },
+  "storageOther": "Other {size}",
+  "@storageOther": {
+    "placeholders": {
+      "size": {
+        "type": "String"
+      }
+    }
+  },
+  "storageLibrary": "Library {count} tracks · {size}",
+  "@storageLibrary": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      },
+      "size": {
+        "type": "String"
+      }
+    }
+  },
+  "storageAudio": "Audio {size}",
+  "@storageAudio": {
+    "placeholders": {
+      "size": {
+        "type": "String"
+      }
+    }
+  },
+  "storageImage": "Gambar {size}",
+  "@storageImage": {
+    "placeholders": {
+      "size": {
+        "type": "String"
+      }
+    }
+  },
+  "storageClearing": "Membersihkan…",
+  "storageClearCache": "Bersihkan cache",
+  "sourceMusicSource": "Sumber musik",
+  "sourceLocal": "Musik lokal",
+  "sourceLocalDesc": "Putar file audio di komputer Anda",
+  "sourceBuiltIn": "Bawaan",
+  "sourceInUse": "Aktif",
+  "sourceScanning": "Memindai…",
+  "sourceNoFolders": "Belum ada folder",
+  "sourceFolderAlbums": "{folders} folder, {albums} album",
+  "@sourceFolderAlbums": {
+    "placeholders": {
+      "folders": {
+        "type": "int"
+      },
+      "albums": {
+        "type": "int"
+      }
+    }
+  },
+  "sourceAddFolderEllipsis": "Tambah folder musik…",
+  "sourceAddFolder": "Tambah folder",
+  "sourceAddMusicFolder": "Tambah folder musik",
+  "sourceRescan": "Pindai ulang",
+  "sourceMusicFolders": "Folder musik",
+  "sourceNoFoldersAdded": "Belum ada folder musik ditambahkan",
+  "sourceOpenInFileManager": "Buka di pengelola file",
+  "sourceShowInFileManager": "Tampilkan di pengelola file",
+  "sourceStopScanningFolder": "Berhenti memindai folder ini",
+  "sourceSwitchedTo": "Beralih ke \"{name}\"",
+  "@sourceSwitchedTo": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "sourceFolderAlreadyScanned": "Folder ini sudah dipindai",
+  "sourceNoMusicFound": "Musik tidak ditemukan",
+  "sourceScanningCount": "Memindai… {count} lagu dibaca",
+  "@sourceScanningCount": {
+    "description": "Scan progress: number of audio files read so far",
+    "placeholders": {
+      "count": {
+        "type": "int",
+        "format": "decimalPattern"
+      }
+    }
+  },
+  "sourceFoldersUnreadable": "{count} folder tidak dapat dibaca dan dilewati",
+  "@sourceFoldersUnreadable": {
+    "description": "Toast after a scan: music folders that failed or stopped responding were skipped",
+    "placeholders": {
+      "count": {
+        "type": "int",
+        "format": "decimalPattern"
+      }
+    }
+  },
+  "sourceFolderUnreadable": "Tidak dapat dibaca, dilewati",
+  "@sourceFolderUnreadable": {
+    "description": "Shown under a music folder the last scan skipped"
+  },
+  "sourceCancelScan": "Batalkan pemindaian",
+  "@sourceCancelScan": {
+    "description": "Button that stops a running local music scan"
+  },
+  "sourceNotFound": "Sumber musik tidak ditemukan",
+  "pluginsLoadedToast": "{count} plugin dimuat",
+  "@pluginsLoadedToast": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "pluginFind": "Cari plugin",
+  "pluginInstallTitle": "Pasang plugin",
+  "pluginTabInstalled": "Terpasang",
+  "pluginTabOfficial": "Resmi",
+  "pluginOpenDir": "Buka folder plugin",
+  "pluginThirdPartyHint": "Plugin pihak ketiga dikelola oleh pembuatnya masing-masing",
+  "pluginDevDocs": "Dokumentasi plugin ›",
+  "pluginComingSoon": "Segera hadir",
+  "pluginInstallFromLink": "Pasang dari tautan",
+  "pluginInstallFromLinkHint": "Repositori GitHub, Release, atau .zip",
+  "pluginUninstallTitle": "Copot \"{name}\"?",
+  "@pluginUninstallTitle": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "pluginUninstallMessage": "Pengaturan dan data masuk plugin akan ikut dihapus",
+  "pluginUninstalled": "\"{name}\" dicopot",
+  "@pluginUninstalled": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "pluginUpdateAvailable": "Pembaruan tersedia: {version}",
+  "@pluginUpdateAvailable": {
+    "placeholders": {
+      "version": {
+        "type": "String"
+      }
+    }
+  },
+  "pluginNeedSetting": "Perlu mengisi {field}",
+  "@pluginNeedSetting": {
+    "placeholders": {
+      "field": {
+        "type": "String"
+      }
+    }
+  },
+  "pluginSignedInAs": "Masuk sebagai {name}",
+  "@pluginSignedInAs": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "pluginDisabledToast": "\"{name}\" dinonaktifkan",
+  "@pluginDisabledToast": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "pluginEnabledToast": "\"{name}\" diaktifkan",
+  "@pluginEnabledToast": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "pluginHasUpdate": "Ada pembaruan",
+  "pluginSignInAccount": "Masuk akun",
+  "pluginSettingsEllipsis": "Pengaturan plugin…",
+  "pluginDisable": "Nonaktifkan plugin",
+  "pluginReload": "Muat ulang plugin",
+  "pluginUninstallEllipsis": "Copot plugin…",
+  "pluginDeleteEllipsis": "Hapus plugin…",
+  "pluginDisabledBadge": "Nonaktif",
+  "pluginNotLoadedBadge": "Tidak dimuat",
+  "pluginNotLoadedStatus": "Plugin gagal dimuat",
+  "pluginEmptyTitle": "Belum ada plugin terpasang",
+  "pluginEmptyHint": "Mendukung tautan GitHub",
+  "pluginSettingsTitle": "Pengaturan plugin",
+  "pluginTestConnection": "Uji koneksi",
+  "@pluginTestConnection": {
+    "description": "Button in plugin settings that tries the unsaved settings"
+  },
+  "pluginTesting": "Menguji…",
+  "@pluginTesting": {
+    "description": "Shown on the Test Connection button while the test runs"
+  },
+  "pluginTestOk": "Terhubung",
+  "@pluginTestOk": {
+    "description": "Result of Test Connection when it succeeds without a message"
+  },
+  "pluginSectionAccount": "Akun",
+  "pluginSectionCapabilities": "Kemampuan",
+  "pluginSectionPermissions": "Izin",
+  "pluginDisabledHint": "Plugin nonaktif. Aktifkan untuk menggunakan",
+  "pluginUninstallBtn": "Copot plugin",
+  "pluginSignInSyncHint": "Masuk untuk menyinkronkan favorit dan playlist",
+  "pluginGetIt": "Dapatkan ›",
+  "pluginUpdatedToast": "\"{name}\" diperbarui",
+  "@pluginUpdatedToast": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "pluginInstalledToast": "\"{name}\" terpasang",
+  "@pluginInstalledToast": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "pluginInstallFailed": "Gagal memasang: {error}",
+  "@pluginInstallFailed": {
+    "placeholders": {
+      "error": {
+        "type": "String"
+      }
+    }
+  },
+  "pluginInstallPrompt": "Tempel URL repositori GitHub\natau tautan unduhan plugin",
+  "pluginInstallPlaceholder": "github.com/pemilik/repo",
+  "pluginInstallSupportHint": "Mendukung repositori GitHub, Release, plugin.json, dan tautan .zip",
+  "pluginReading": "Membaca…",
+  "pluginNextStep": "Berikutnya",
+  "pluginInstallFromLocal": "Pasang dari folder lokal…",
+  "pluginPublishedAgo": ", dirilis {ago}",
+  "@pluginPublishedAgo": {
+    "placeholders": {
+      "ago": {
+        "type": "String"
+      }
+    }
+  },
+  "pluginLocalFolder": "Folder lokal",
+  "pluginLatestCode": "Kode terbaru",
+  "pluginInstalledVersion": "Terpasang {version}",
+  "@pluginInstalledVersion": {
+    "placeholders": {
+      "version": {
+        "type": "String"
+      }
+    }
+  },
+  "pluginPermissionsNeeded": "Izin yang diperlukan",
+  "pluginPermNoNetwork": "Tanpa akses jaringan",
+  "pluginPermNoNetworkDetail": "Tidak terhubung ke situs mana pun",
+  "pluginPermAnyWebsite": "Situs web mana pun",
+  "pluginPermAnyWebsiteDetail": "Dapat terhubung ke situs web mana pun",
+  "pluginPermAnyWebsiteFull": "Dapat mengakses situs web mana pun",
+  "pluginPermNetwork": "Akses jaringan",
+  "pluginPermSignInDetail": "Membuka halaman masuk dan membaca cookie setelah masuk",
+  "pluginPermProcess": "Jalankan program lokal",
+  "pluginPermProcessBadge": "Perlu izin terpisah",
+  "pluginPermProcessDetail": "{programs}. Nonaktif secara default; dapat diaktifkan di pengaturan plugin",
+  "@pluginPermProcessDetail": {
+    "placeholders": {
+      "programs": {
+        "type": "String"
+      }
+    }
+  },
+  "pluginPermIpc": "Hubungkan ke aplikasi lokal",
+  "@pluginPermIpc": {
+    "description": "Install dialog permission row: the plugin connects to local apps over IPC"
+  },
+  "pluginPermIpcDetail": "Berkomunikasi dengan aplikasi lain di komputer ini: {names}",
+  "@pluginPermIpcDetail": {
+    "description": "Install dialog permission detail; names are the IPC channel names the plugin may use",
+    "placeholders": {
+      "names": {
+        "type": "String"
+      }
+    }
+  },
+  "pluginPermStorage": "Penyimpanan lokal",
+  "pluginPermStorageDetail": "Menyimpan pengaturan, status masuk, dan cache",
+  "pluginCapabilitiesProvided": "Kemampuan yang disediakan",
+  "pluginNavIconHint": "Item dengan ikon ditambahkan ke bilah samping",
+  "pluginTrustHint": "Hanya pasang plugin dari sumber tepercaya",
+  "pluginInstalling": "Memasang…",
+  "pluginYourServer": "server yang Anda atur",
+  "pluginCanAccessHosts": "Mengakses {hosts}",
+  "@pluginCanAccessHosts": {
+    "placeholders": {
+      "hosts": {
+        "type": "String"
+      }
+    }
+  },
+  "pluginCanAccessHostsMore": "Mengakses {hosts} dan total {count}",
+  "@pluginCanAccessHostsMore": {
+    "placeholders": {
+      "hosts": {
+        "type": "String"
+      },
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "pluginOnlyYourServer": "Hanya mengakses server yang diatur di pengaturan",
+  "pluginAndYourServer": "{hosts}, serta server yang diatur di pengaturan",
+  "@pluginAndYourServer": {
+    "placeholders": {
+      "hosts": {
+        "type": "String"
+      }
+    }
+  },
+  "pluginAnyProgram": "Program lokal mana pun",
+  "officialJellyfinDesc": "Hubungkan ke server Jellyfin",
+  "officialPlexDesc": "Hubungkan ke Plex Media Server",
+  "officialSubsonicDesc": "Hubungkan ke Navidrome dan server Subsonic lainnya",
+  "officialEmbyDesc": "Hubungkan ke server Emby",
+  "officialLastfmDesc": "Catat lagu yang Anda dengarkan ke Last.fm",
+  "@officialLastfmDesc": {
+    "description": "Description of the official Last.fm plugin"
+  },
+  "officialListenbrainzDesc": "Scrobble ke ListenBrainz atau server mandiri",
+  "@officialListenbrainzDesc": {
+    "description": "Description of the official ListenBrainz plugin"
+  },
+  "officialDiscordDesc": "Tampilkan lagu yang sedang diputar di Discord",
+  "@officialDiscordDesc": {
+    "description": "Description of the official Discord plugin"
+  },
+  "officialWebdavDesc": "Putar musik dari server WebDAV seperti NAS, Nextcloud, atau OpenList",
+  "@officialWebdavDesc": {
+    "description": "Description of the official WebDAV plugin"
+  },
+  "capSuggest": "Saran pencarian",
+  "capLyrics": "Lirik",
+  "capPlaylist": "Playlist",
+  "capEditPlaylist": "Edit playlist",
+  "capFavorites": "Favorit",
+  "capAlbum": "Album",
+  "capArtist": "Artis",
+  "capRadio": "Radio",
+  "capSimilar": "Serupa",
+  "capHistory": "Riwayat",
+  "capScrobble": "Scrobbling",
+  "@capScrobble": {
+    "description": "Plugin capability chip: reports listens to services like Last.fm"
+  },
+  "capPlaybackStatus": "Status pemutaran",
+  "@capPlaybackStatus": {
+    "description": "Plugin capability chip: receives playback state (e.g. for Discord status)"
+  },
+  "capDislike": "Tidak suka",
+  "capTrackMenu": "Menu lagu",
+  "mcpPortRangeError": "Port harus di antara 1024 dan 65535",
+  "mcpPortUpdated": "Port diperbarui ke {port}",
+  "@mcpPortUpdated": {
+    "placeholders": {
+      "port": {
+        "type": "int"
+      }
+    }
+  },
+  "mcpCopiedLabel": "{label} disalin",
+  "@mcpCopiedLabel": {
+    "placeholders": {
+      "label": {
+        "type": "String"
+      }
+    }
+  },
+  "mcpRunning": "Berjalan · {url}",
+  "@mcpRunning": {
+    "placeholders": {
+      "url": {
+        "type": "String"
+      }
+    }
+  },
+  "mcpStopped": "Berhenti",
+  "mcpEnableLocal": "Aktifkan server MCP lokal",
+  "mcpEnableHint": "Hanya mendengarkan di 127.0.0.1 agar klien AI eksternal dapat mengontrol pemutaran dan pencarian",
+  "mcpSessions": "{count} sesi",
+  "@mcpSessions": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "mcpListenPort": "Port",
+  "mcpPortHint": "Default 18888 (Streamable HTTP)",
+  "mcpLazyMode": "Mode muat lambat MCP",
+  "mcpLazyHintOn": "Awalnya mengekspos {core} alat inti + {lazy} alat tambahan sesuai permintaan",
+  "@mcpLazyHintOn": {
+    "placeholders": {
+      "core": {
+        "type": "int"
+      },
+      "lazy": {
+        "type": "int"
+      }
+    }
+  },
+  "mcpLazyHintOff": "Mengekspos semua {total} alat yang didukung oleh sumber saat ini",
+  "@mcpLazyHintOff": {
+    "placeholders": {
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "mcpReadOnly": "Mode aman baca-saja",
+  "mcpReadOnlyHint": "Memblokir tindakan tulis seperti mengedit playlist, berkomentar, dan menyukai",
+  "mcpAuthSection": "Autentikasi",
+  "mcpRequireToken": "Wajibkan Bearer Token",
+  "mcpRequireTokenHint": "Klien harus menyertakan header Authorization: Bearer <token>",
+  "mcpHttpConfigTitle": "Konfigurasi klien (Streamable HTTP)",
+  "mcpHttpConfigDesc": "Untuk klien HTTP MCP seperti Antigravity, Cursor, dan Claude:",
+  "mcpCopyHttpConfig": "Salin konfigurasi HTTP",
+  "mcpHttpConfigLabel": "Konfigurasi Streamable HTTP",
+  "mcpStdioConfigTitle": "Konfigurasi jembatan Stdio (bangun otomatis)",
+  "mcpStdioConfigDesc": "Untuk klien khusus stdio; otomatis membangunkan aplikasi di latar belakang jika belum berjalan:",
+  "mcpCopyStdioConfig": "Salin konfigurasi Stdio",
+  "mcpStdioConfigLabel": "Konfigurasi jembatan Stdio",
+  "mcpPortStartFailed": "Gagal memulai di port {port}: {error}",
+  "@mcpPortStartFailed": {
+    "placeholders": {
+      "port": {
+        "type": "int"
+      },
+      "error": {
+        "type": "String"
+      }
+    }
+  },
+  "tabSongs": "Lagu",
+  "tabAlbums": "Album",
+  "tabPlaylists": "Playlist",
+  "tabArtists": "Artis",
+  "tabArtistSearch": "Artis",
+  "sortTitleAZ": "Judul A-Z",
+  "sortReleaseDate": "Tanggal rilis",
+  "sortDefault": "Default",
+  "sortAlbumAZ": "Album A-Z",
+  "libraryEmptyTitle": "Pustaka Anda masih kosong",
+  "libraryAddSource": "Tambah sumber musik",
+  "libraryNoAlbums": "Belum ada album",
+  "libraryNoSongs": "Belum ada lagu",
+  "libraryLiked": "Liked Songs",
+  "libraryNoPlaylists": "Belum ada playlist",
+  "libraryNoArtists": "Belum ada artis",
+  "libraryEarlier": "Sebelumnya",
+  "libraryCreatedByMe": "Dibuat oleh saya",
+  "libraryCollected": "Tersimpan",
+  "countTracks": "{count} trek",
+  "@countTracks": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "countSongs": "{count} lagu",
+  "@countSongs": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "countAlbums": "{count} album",
+  "@countAlbums": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "countPlays": "{count} putaran",
+  "@countPlays": {
+    "placeholders": {
+      "count": {
+        "type": "String"
+      }
+    }
+  },
+  "countComments": "{count} komentar",
+  "@countComments": {
+    "placeholders": {
+      "count": {
+        "type": "String"
+      }
+    }
+  },
+  "durationHours": "{count} jam",
+  "@durationHours": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "durationMinutes": "{count} mnt",
+  "@durationMinutes": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "albumTracksDuration": "{tracks} trek · {minutes} mnt",
+  "@albumTracksDuration": {
+    "placeholders": {
+      "tracks": {
+        "type": "int"
+      },
+      "minutes": {
+        "type": "int"
+      }
+    }
+  },
+  "albumNotFound": "Album tidak ditemukan",
+  "albumKindAlbum": "Album",
+  "albumKindSingle": "Singel",
+  "albumKindCompilation": "Kompilasi",
+  "albumTracksTitle": "Daftar lagu",
+  "albumReleasedIn": "Dirilis pada {year}",
+  "@albumReleasedIn": {
+    "placeholders": {
+      "year": {
+        "type": "int"
+      }
+    }
+  },
+  "albumReleasedOn": "Dirilis pada {date}",
+  "@albumReleasedOn": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "artistFollowed": "Mengikuti {name}",
+  "@artistFollowed": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "artistUnfollowed": "Berhenti mengikuti",
+  "artistFollowFailed": "Gagal mengikuti, coba lagi nanti",
+  "artistUnfollowFailed": "Gagal berhenti mengikuti, coba lagi nanti",
+  "artistSimilar": "Artis serupa",
+  "artistHotTracksOf": "Lagu terpopuler dari {name}",
+  "@artistHotTracksOf": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "artistLatestRelease": "Rilis terbaru",
+  "artistHotTracks": "Lagu terpopuler",
+  "artistSinglesAndEps": "Singel & EP",
+  "playlistSearchPlaceholder": "Cari di playlist",
+  "playlistColTitle": "Judul",
+  "playlistColAlbum": "Album",
+  "playlistColAdded": "Ditambahkan",
+  "playlistEmpty": "Belum ada lagu di playlist ini",
+  "playlistNoMatch": "Tidak ada hasil untuk \"{query}\"",
+  "@playlistNoMatch": {
+    "placeholders": {
+      "query": {
+        "type": "String"
+      }
+    }
+  },
+  "playlistTagCount": "\"{tag}\" memiliki {count} lagu",
+  "@playlistTagCount": {
+    "placeholders": {
+      "tag": {
+        "type": "String"
+      },
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "searchPlaceholder": "Cari lagu, album, artis, dan playlist",
+  "searchUnsupported": "Plugin ini tidak mendukung pencarian.",
+  "searchRecent": "Pencarian terakhir",
+  "searchRecentResults": "Hasil terakhir",
+  "searchHot": "Populer",
+  "searchRemoveHistory": "Hapus dari riwayat",
+  "searchNoSongs": "Lagu tidak ditemukan",
+  "searchNoAlbums": "Album tidak ditemukan",
+  "searchNoArtists": "Artis tidak ditemukan",
+  "searchNoPlaylists": "Playlist tidak ditemukan",
+  "searchNoResults": "Tidak ada hasil untuk \"{query}\"",
+  "@searchNoResults": {
+    "placeholders": {
+      "query": {
+        "type": "String"
+      }
+    }
+  },
+  "searchViewAllSongs": "Lihat semua {count} lagu",
+  "@searchViewAllSongs": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "searchViewAllAlbums": "Lihat semua {count} album",
+  "@searchViewAllAlbums": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "searchAllCount": "Semua ({count})",
+  "@searchAllCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "searchQueueName": "Cari \"{query}\"",
+  "@searchQueueName": {
+    "placeholders": {
+      "query": {
+        "type": "String"
+      }
+    }
+  },
+  "searchMcpQueueName": "Cari: {query}",
+  "@searchMcpQueueName": {
+    "placeholders": {
+      "query": {
+        "type": "String"
+      }
+    }
+  },
+  "commentSortHot": "Populer",
+  "commentSortLatest": "Terbaru",
+  "commentWrite": "Tulis komentar",
+  "commentEmpty": "Belum ada komentar",
+  "commentLoadFailed": "Gagal memuat komentar",
+  "commentLikeFailed": "Gagal menyukai",
+  "commentAnonymous": "Anonim",
+  "commentReply": "Balas",
+  "commentPosted": "Komentar dipublikasikan",
+  "commentReplyPosted": "Balasan dipublikasikan",
+  "commentPostFailed": "Gagal mempublikasikan",
+  "commentWriteTo": "Komentari",
+  "commentPosting": "Mempublikasikan…",
+  "commentPost": "Kirim",
+  "commentPlaceholder": "Tulis komentar…",
+  "commentReplyPlaceholder": "Balas {name}…",
+  "@commentReplyPlaceholder": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "profileLocalUnsupported": "Musik lokal tidak memiliki halaman profil.",
+  "profileSourceUnsupported": "\"{name}\" tidak memiliki halaman profil.",
+  "@profileSourceUnsupported": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "profileSignInHint": "Masuk ke \"{name}\" untuk melihat profil Anda.",
+  "@profileSignInHint": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "profileTopArtists": "Artis paling sering didengar",
+  "profileMostPlayed": "Paling sering diputar",
+  "profileMyPlaylists": "Playlist saya",
+  "signOutConfirmTitle": "Keluar dari \"{name}\"?",
+  "@signOutConfirmTitle": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "signOutConfirmMessage": "Pustaka, playlist, dan rekomendasi dari sumber ini akan disembunyikan\nhingga Anda masuk kembali.",
+  "signInDialogTitle": "Masuk ke {name}",
+  "@signInDialogTitle": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "signInQrFailed": "Gagal membuat kode QR",
+  "remoteNeedSignIn": "Perlu masuk terlebih dahulu",
+  "remoteErrorKind": "Terjadi kesalahan ({kind})",
+  "@remoteErrorKind": {
+    "placeholders": {
+      "kind": {
+        "type": "String"
+      }
+    }
+  },
+  "remotePluginMissing": "Plugin {id} tidak dimuat. Anda dapat memuat ulang plugin di Pengaturan.",
+  "@remotePluginMissing": {
+    "placeholders": {
+      "id": {
+        "type": "String"
+      }
+    }
+  },
+  "remoteSwitchToLocalHint": "Anda dapat beralih kembali ke Musik lokal di Pengaturan",
+  "remoteNoDiscover": "Plugin ini tidak memiliki halaman Jelajahi. Coba gunakan Pencarian.",
+  "remoteNoHome": "Plugin ini tidak memiliki Beranda. Coba gunakan Pencarian.",
+  "remoteNoContent": "Belum ada konten di sini.",
+  "remotePlayAlbumFailed": "Tidak dapat memutar album ini, coba lagi nanti",
+  "greetingLateNight": "Selamat malam",
+  "greetingMorning": "Selamat pagi",
+  "greetingNoon": "Selamat siang",
+  "greetingAfternoon": "Selamat sore",
+  "greetingEvening": "Selamat malam",
+  "localRecentlyAdded": "Baru ditambahkan",
+  "localEmptyHint": "Belum ada lagu. Tambahkan folder musik di Pengaturan",
+  "localArtistNotFound": "Artis tidak ditemukan",
+  "localFileMovedOrDeleted": "File dipindahkan atau dihapus",
+  "timeJustNow": "Baru saja",
+  "timeMinutesAgo": "{count} mnt lalu",
+  "@timeMinutesAgo": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "timeHoursAgo": "{count} jam lalu",
+  "@timeHoursAgo": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "timeDaysAgo": "{count} hari lalu",
+  "@timeDaysAgo": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "timeMonthsAgo": "{count} bln lalu",
+  "@timeMonthsAgo": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "timeYearsAgo": "{count} thn lalu",
+  "@timeYearsAgo": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "timeToday": "Hari ini",
+  "timeYesterday": "Kemarin",
+  "dateYear": "{year}",
+  "@dateYear": {
+    "placeholders": {
+      "year": {
+        "type": "int"
+      }
+    }
+  },
+  "dateYearMonth": "{month}/{year}",
+  "@dateYearMonth": {
+    "placeholders": {
+      "year": {
+        "type": "int"
+      },
+      "month": {
+        "type": "int"
+      }
+    }
+  },
+  "dateMonthDay": "{day}/{month}",
+  "@dateMonthDay": {
+    "placeholders": {
+      "month": {
+        "type": "int"
+      },
+      "day": {
+        "type": "int"
+      }
+    }
+  },
+  "dateYearMonthDay": "{day}/{month}/{year}",
+  "@dateYearMonthDay": {
+    "placeholders": {
+      "year": {
+        "type": "int"
+      },
+      "month": {
+        "type": "int"
+      },
+      "day": {
+        "type": "int"
+      }
+    }
+  },
+  "toastSignedInAs": "Masuk sebagai: {name}",
+  "@toastSignedInAs": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "toastPipBlocked": "Could not open the mini window — allow pop-ups for this site and try again",
+  "@toastPipBlocked": {
+    "description": "Toast when the browser refused to open the small window (popup blocked or no user activation)"
+  },
+  "toastNotSignedIn": "Belum masuk",
+  "toastSignOutFailed": "Gagal keluar",
+  "toastPlayAlbumFailed": "Tidak dapat memutar album ini",
+  "toastPlayPlaylistFailed": "Tidak dapat memutar playlist ini",
+  "toastPlaybackError": "Kesalahan pemutaran: {error}",
+  "@toastPlaybackError": {
+    "placeholders": {
+      "error": {
+        "type": "String"
+      }
+    }
+  },
+  "toastCannotPlayTrack": "Tidak dapat memutar \"{title}\"",
+  "@toastCannotPlayTrack": {
+    "placeholders": {
+      "title": {
+        "type": "String"
+      }
+    }
+  },
+  "toastStationEmpty": "Belum ada lagu di {name}",
+  "@toastStationEmpty": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "toastStationOpenFailed": "Tidak dapat membuka {name}",
+  "@toastStationOpenFailed": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "toastAddedToPlaylist": "Ditambahkan ke \"{name}\"",
+  "@toastAddedToPlaylist": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "toastAddToPlaylistFailed": "Gagal menambahkan ke \"{name}\"",
+  "@toastAddToPlaylistFailed": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "toastPlaylistCreated": "Playlist \"{name}\" dibuat",
+  "@toastPlaylistCreated": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "toastCreatePlaylistFailed": "Gagal membuat playlist",
+  "toastRemovedFromPlaylist": "Dihapus dari playlist",
+  "toastRemoveFromPlaylistFailed": "Gagal menghapus dari playlist",
+  "toastNoSimilarFound": "Tidak ada lagu serupa ditemukan",
+  "toastSimilarQueueName": "Serupa dengan \"{title}\"",
+  "@toastSimilarQueueName": {
+    "placeholders": {
+      "title": {
+        "type": "String"
+      }
+    }
+  },
+  "toastFindSimilarFailed": "Gagal menemukan lagu serupa",
+  "toastActionFailed": "\"{title}\" gagal",
+  "@toastActionFailed": {
+    "placeholders": {
+      "title": {
+        "type": "String"
+      }
+    }
+  },
+  "toastDisliked": "Kami akan mengurangi rekomendasi lagu seperti ini",
+  "toastDislikeFailed": "Gagal memberi tahu {name}",
+  "@toastDislikeFailed": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "toastLikeFailed": "Gagal menyukai lagu ini",
+  "toastUnlikeFailed": "Gagal membatalkan suka",
+  "toastSaveAlbumFailed": "Gagal menyimpan album ini",
+  "toastUnsaveAlbumFailed": "Gagal menghapus album ini",
+  "toastAlbumSaved": "\"{title}\" disimpan",
+  "@toastAlbumSaved": {
+    "placeholders": {
+      "title": {
+        "type": "String"
+      }
+    }
+  },
+  "toastAlbumUnsaved": "Dihapus dari pustaka",
+  "toastSavePlaylistFailed": "Gagal menyimpan playlist ini",
+  "@toastSavePlaylistFailed": {
+    "description": "Toast when saving a playlist fails"
+  },
+  "toastUnsavePlaylistFailed": "Gagal menghapus playlist ini",
+  "@toastUnsavePlaylistFailed": {
+    "description": "Toast when unsaving a playlist fails"
+  },
+  "toastPlaylistSaved": "\"{title}\" disimpan",
+  "@toastPlaylistSaved": {
+    "description": "Toast when a playlist is saved",
+    "placeholders": {
+      "title": {
+        "type": "String"
+      }
+    }
+  },
+  "toastPlaylistUnsaved": "Dihapus dari pustaka",
+  "@toastPlaylistUnsaved": {
+    "description": "Toast when a playlist is unsaved"
+  },
+  "pluginErrIdTaken": "id {id} sudah digunakan",
+  "@pluginErrIdTaken": {
+    "placeholders": {
+      "id": {
+        "type": "String"
+      }
+    }
+  },
+  "pluginErrMinAppVersion": "Memerlukan YesPlayMusic {required} atau lebih baru (saat ini: {current})",
+  "@pluginErrMinAppVersion": {
+    "placeholders": {
+      "required": {
+        "type": "String"
+      },
+      "current": {
+        "type": "String"
+      }
+    }
+  },
+  "pluginErrEmptyLink": "Masukkan tautan",
+  "pluginErrInvalidLink": "Tautan tidak dikenali",
+  "pluginErrDownloadNetwork": "Unduhan gagal, periksa jaringan Anda: {error}",
+  "@pluginErrDownloadNetwork": {
+    "placeholders": {
+      "error": {
+        "type": "String"
+      }
+    }
+  },
+  "pluginErrRepoNotFound": "Repositori GitHub {slug} tidak ditemukan",
+  "@pluginErrRepoNotFound": {
+    "placeholders": {
+      "slug": {
+        "type": "String"
+      }
+    }
+  },
+  "pluginErrNoManifestInPath": "plugin.json tidak ditemukan di {path}",
+  "@pluginErrNoManifestInPath": {
+    "placeholders": {
+      "path": {
+        "type": "String"
+      }
+    }
+  },
+  "pluginErrNoManifestInLink": "plugin.json tidak ditemukan di tautan ini",
+  "pluginErrMissingEntry": "Plugin kehilangan file entri {file}",
+  "@pluginErrMissingEntry": {
+    "placeholders": {
+      "file": {
+        "type": "String"
+      }
+    }
+  },
+  "pluginErrNotFoundUrl": "Tidak ditemukan: {url}",
+  "@pluginErrNotFoundUrl": {
+    "placeholders": {
+      "url": {
+        "type": "String"
+      }
+    }
+  },
+  "pluginErrGithubRateLimit": "GitHub menolak permintaan sementara (batas laju). Coba lagi nanti",
+  "pluginErrDownloadHttp": "Unduhan gagal: HTTP {code}",
+  "@pluginErrDownloadHttp": {
+    "placeholders": {
+      "code": {
+        "type": "int"
+      }
+    }
+  },
+  "pluginErrTooLarge": "Ukuran plugin terlalu besar (melebihi 50 MB)",
+  "pluginErrInvalidZip": "File yang diunduh bukan arsip .zip yang valid",
+  "pluginErrManifestJson": "plugin.json bukan JSON yang valid: {error}",
+  "@pluginErrManifestJson": {
+    "placeholders": {
+      "error": {
+        "type": "String"
+      }
+    }
+  },
+  "pluginErrManifestObject": "plugin.json harus berupa objek JSON",
+  "pluginErrManifestIdChars": "id \"{id}\" hanya boleh berisi huruf kecil, angka, dan . _ -",
+  "@pluginErrManifestIdChars": {
+    "placeholders": {
+      "id": {
+        "type": "String"
+      }
+    }
+  },
+  "pluginErrManifestIdLocal": "id \"local\" sudah dicadangkan",
+  "pluginErrManifestNoName": "Field name tidak ada",
+  "pluginErrManifestMain": "main \"{file}\" harus berupa file .js di dalam folder plugin",
+  "@pluginErrManifestMain": {
+    "placeholders": {
+      "file": {
+        "type": "String"
+      }
+    }
+  },
+  "pluginErrManifestIcon": "icon \"{file}\" harus berupa file png, jpg, atau webp di dalam folder plugin",
+  "@pluginErrManifestIcon": {
+    "placeholders": {
+      "file": {
+        "type": "String"
+      }
+    }
+  },
+  "pluginErrStopped": "{name} berhenti",
+  "@pluginErrStopped": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "pluginErrNoManifestDir": "{dir}: plugin.json tidak ditemukan",
+  "@pluginErrNoManifestDir": {
+    "placeholders": {
+      "dir": {
+        "type": "String"
+      }
+    }
+  },
+  "pluginErrMinVersionSimple": "{name} memerlukan YesPlayMusic {version} atau lebih baru",
+  "@pluginErrMinVersionSimple": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "version": {
+        "type": "String"
+      }
+    }
+  },
+  "pluginErrProcessExited": "{name}: proses plugin berhenti secara tak terduga",
+  "@pluginErrProcessExited": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "pluginErrNotObject": "{name}.{op} tidak mengembalikan objek",
+  "@pluginErrNotObject": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "op": {
+        "type": "String"
+      }
+    }
+  },
+  "pluginErrNotArray": "{name}.{op} tidak mengembalikan array",
+  "@pluginErrNotArray": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "op": {
+        "type": "String"
+      }
+    }
+  },
+  "pluginErrInvalidStreamUrl": "{name} mengembalikan URL streaming yang tidak valid",
+  "@pluginErrInvalidStreamUrl": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "pluginErrDuplicateId": "id plugin duplikat: {id}",
+  "@pluginErrDuplicateId": {
+    "placeholders": {
+      "id": {
+        "type": "String"
+      }
+    }
+  },
+  "pluginErrTimeoutDisabled": "Plugin tidak merespons selama {seconds} detik dan dinonaktifkan",
+  "@pluginErrTimeoutDisabled": {
+    "placeholders": {
+      "seconds": {
+        "type": "int"
+      }
+    }
+  },
+  "pluginErrOomDisabled": "Plugin kehabisan memori dan dinonaktifkan",
+  "pluginErrLoadTimeout": "Waktu muat habis",
+  "pluginErrOpTimeout": "{op} kehabisan waktu ({seconds} detik)",
+  "@pluginErrOpTimeout": {
+    "placeholders": {
+      "op": {
+        "type": "String"
+      },
+      "seconds": {
+        "type": "int"
+      }
+    }
+  },
+  "pluginErrClosed": "Plugin ditutup",
+  "sourceErrUnsupported": "{name} tidak mendukung {op}",
+  "@sourceErrUnsupported": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "op": {
+        "type": "String"
+      }
+    }
+  },
+  "sourceErrNotFound": "Sumber tidak ditemukan: {source}",
+  "@sourceErrNotFound": {
+    "placeholders": {
+      "source": {
+        "type": "String"
+      }
+    }
+  },
+  "actionReplace": "Ganti",
+  "@actionReplace": {
+    "description": "Install button when it replaces a different plugin that has the same id"
+  },
+  "pluginIdConflict": "\"{name}\" sudah terpasang dari {source}, sumber berbeda dengan id yang sama. Menggantinya akan menghapus pengaturan, status masuk, dan izin yang telah diberikan.",
+  "@pluginIdConflict": {
+    "description": "Install dialog warning: a plugin with the same id from a different source is installed",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "source": {
+        "type": "String"
+      }
+    }
+  },
+  "pluginIdConflictUnknown": "\"{name}\" sudah terpasang dengan id yang sama, tetapi sumbernya tidak dapat dipastikan. Menggantinya akan menghapus pengaturan, status masuk, dan izin yang telah diberikan.",
+  "@pluginIdConflictUnknown": {
+    "description": "Install dialog warning: a plugin with the same id is installed and its source is unknown (local folder or placed manually)",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "pluginCheckUpdate": "Periksa pembaruan",
+  "@pluginCheckUpdate": {
+    "description": "Plugin card menu item: check this plugin for a new Release now"
+  },
+  "pluginUpToDate": "\"{name}\" sudah versi terbaru",
+  "@pluginUpToDate": {
+    "description": "Toast after checking: the plugin is already the latest version",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "pluginUpdateFoundToast": "\"{name}\" dapat diperbarui ke {version}",
+  "@pluginUpdateFoundToast": {
+    "description": "Toast after checking: a new version of the plugin is available",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "version": {
+        "type": "String"
+      }
+    }
+  },
+  "pluginUpdateCheckFailed": "Gagal memeriksa pembaruan: {error}",
+  "@pluginUpdateCheckFailed": {
+    "description": "Toast when the update check could not reach GitHub",
+    "placeholders": {
+      "error": {
+        "type": "String"
+      }
+    }
+  },
+  "pluginSectionUpdates": "Pembaruan",
+  "@pluginSectionUpdates": {
+    "description": "Section title in the plugin settings dialog"
+  },
+  "pluginAutoUpdate": "Perbarui otomatis",
+  "@pluginAutoUpdate": {
+    "description": "Toggle in plugin settings: install new versions in the background"
+  },
+  "pluginAutoUpdateDetail": "Memasang versi baru di latar belakang. Versi yang meminta izin baru tetap memerlukan konfirmasi Anda.",
+  "@pluginAutoUpdateDetail": {
+    "description": "Explains the auto update toggle"
+  },
+  "pluginAutoUpdateUnsupported": "Hanya tersedia untuk plugin yang dipasang dari GitHub atau mencantumkan repositori GitHub di plugin.json.",
+  "@pluginAutoUpdateUnsupported": {
+    "description": "Explains why auto update is disabled for non-GitHub plugins"
+  },
+  "pluginAutoUpdatedToast": "\"{name}\" diperbarui ke {version}",
+  "@pluginAutoUpdatedToast": {
+    "description": "Toast after a plugin was updated in the background",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "version": {
+        "type": "String"
+      }
+    }
+  },
+  "settingsReplayGain": "Normalisasi volume",
+  "@settingsReplayGain": {
+    "description": "Settings > Playback row title: volume normalization (ReplayGain)"
+  },
+  "settingsReplayGainHint": "Menyamakan tingkat kenyaringan semua lagu",
+  "@settingsReplayGainHint": {
+    "description": "First line of the volume normalization info dialog: what the feature does"
+  },
+  "gainModeOff": "Nonaktif",
+  "@gainModeOff": {
+    "description": "Volume normalization mode: off"
+  },
+  "gainModeTrack": "Per lagu",
+  "@gainModeTrack": {
+    "description": "Volume normalization mode: per-track gain"
+  },
+  "gainModeAlbum": "Per album",
+  "@gainModeAlbum": {
+    "description": "Volume normalization mode: per-album gain"
+  },
+  "gainModeSmart": "Pintar",
+  "@gainModeSmart": {
+    "description": "Volume normalization mode: album gain when an album plays in order, track gain otherwise"
+  },
+  "gainModeOffInfo": "Lagu diputar dengan volume aslinya.",
+  "@gainModeOffInfo": {
+    "description": "Info dialog: explains the Off mode"
+  },
+  "gainModeTrackInfo": "Setiap lagu disesuaikan ke kenyaringan yang seragam. Cocok untuk putar acak atau playlist dari berbagai album.",
+  "@gainModeTrackInfo": {
+    "description": "Info dialog: explains the Per Track mode"
+  },
+  "gainModeAlbumInfo": "Seluruh album disesuaikan bersama agar dinamika antarlagu tetap terjaga. Cocok untuk mendengarkan album penuh.",
+  "@gainModeAlbumInfo": {
+    "description": "Info dialog: explains the Per Album mode"
+  },
+  "gainModeSmartInfo": "Menggunakan Per album saat memutar album secara berurutan, dan Per lagu untuk lainnya (acak, playlist, radio).",
+  "@gainModeSmartInfo": {
+    "description": "Info dialog: explains the Smart mode"
+  },
+  "gainModeNote": "Memerlukan tag ReplayGain pada file atau info kenyaringan dari plugin. Lagu tanpa keduanya tidak disesuaikan.",
+  "@gainModeNote": {
+    "description": "Info dialog footnote: which tracks can be normalized"
+  },
+  "settingsEqualizer": "Ekualiser",
+  "@settingsEqualizer": {
+    "description": "Settings section title for the 10-band equalizer"
+  },
+  "eqPresetFlat": "Datar",
+  "@eqPresetFlat": {
+    "description": "Equalizer preset: flat (all bands at 0 dB)"
+  },
+  "eqPresetPop": "Pop",
+  "@eqPresetPop": {
+    "description": "Equalizer preset: pop"
+  },
+  "eqPresetRock": "Rock",
+  "@eqPresetRock": {
+    "description": "Equalizer preset: rock"
+  },
+  "eqPresetVocal": "Vokal",
+  "@eqPresetVocal": {
+    "description": "Equalizer preset: vocal"
+  },
+  "eqPresetBassBoost": "Penguat bas",
+  "@eqPresetBassBoost": {
+    "description": "Equalizer preset: bass boost"
+  },
+  "eqPresetTrebleBoost": "Penguat trebel",
+  "@eqPresetTrebleBoost": {
+    "description": "Equalizer preset: treble boost"
+  },
+  "eqPresetClassical": "Klasik",
+  "@eqPresetClassical": {
+    "description": "Equalizer preset: classical"
+  },
+  "eqPresetJazz": "Jazz",
+  "@eqPresetJazz": {
+    "description": "Equalizer preset: jazz"
+  },
+  "eqPresetElectronic": "Elektronik",
+  "@eqPresetElectronic": {
+    "description": "Equalizer preset: electronic"
+  },
+  "eqPresetCustom": "Kustom",
+  "@eqPresetCustom": {
+    "description": "Equalizer preset: the user's own band settings"
+  },
+  "sleepTimer": "Pengatur waktu tidur",
+  "@sleepTimer": {
+    "description": "Now Playing more menu: sleep timer submenu"
+  },
+  "sleepMinutes": "{n} mnt",
+  "@sleepMinutes": {
+    "description": "Sleep timer menu item: stop playback after n minutes (abbreviated unit, no plural)",
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "sleepCustom": "Kustom…",
+  "@sleepCustom": {
+    "description": "Sleep timer menu item: enter a custom number of minutes"
+  },
+  "sleepAfterTrack": "Akhir lagu ini",
+  "@sleepAfterTrack": {
+    "description": "Sleep timer menu item: stop when the current track ends"
+  },
+  "sleepOff": "Matikan timer",
+  "@sleepOff": {
+    "description": "Sleep timer menu item: cancel the timer"
+  },
+  "sleepLeft": "Sisa {time}",
+  "@sleepLeft": {
+    "description": "Appended to the cancel item: time left, e.g. 23:41",
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "sleepCustomTitle": "Hentikan pemutaran setelah",
+  "@sleepCustomTitle": {
+    "description": "Custom sleep timer dialog title"
+  },
+  "sleepCustomPlaceholder": "Menit",
+  "@sleepCustomPlaceholder": {
+    "description": "Custom sleep timer dialog input placeholder: number of minutes"
+  },
+  "sleepCustomAction": "Mulai",
+  "@sleepCustomAction": {
+    "description": "Custom sleep timer dialog confirm button"
+  },
+  "toastSleepIn": "Pemutaran berhenti dalam {n} menit",
+  "@toastSleepIn": {
+    "description": "Toast after starting the sleep timer",
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "toastSleepAfterTrack": "Pemutaran berhenti setelah lagu ini",
+  "@toastSleepAfterTrack": {
+    "description": "Toast after choosing to stop after the current track"
+  },
+  "toastSleepOff": "Pengatur waktu tidur dimatikan",
+  "@toastSleepOff": {
+    "description": "Toast after cancelling the sleep timer"
+  },
+  "shortcutEnableGlobal": "Aktifkan pintasan global",
+  "@shortcutEnableGlobal": {
+    "description": "Shortcuts settings toggle label for enabling system-wide hotkeys"
+  },
+  "shortcutResetDefaults": "Kembalikan default",
+  "@shortcutResetDefaults": {
+    "description": "Button to restore default shortcut bindings"
+  },
+  "shortcutColumnAction": "Tindakan",
+  "@shortcutColumnAction": {
+    "description": "Shortcuts table column header for action name"
+  },
+  "shortcutScopeApp": "Di aplikasi",
+  "@shortcutScopeApp": {
+    "description": "Shortcuts column header and popover scope label for in-app shortcuts"
+  },
+  "shortcutScopeGlobal": "Global",
+  "@shortcutScopeGlobal": {
+    "description": "Shortcuts column header and popover scope label for global shortcuts"
+  },
+  "shortcutUnset": "Belum diatur",
+  "@shortcutUnset": {
+    "description": "Placeholder text for an unbound shortcut slot"
+  },
+  "shortcutOpenSearch": "Buka pencarian",
+  "@shortcutOpenSearch": {
+    "description": "Shortcut action label for opening search"
+  },
+  "shortcutModifiers": "Pengubah",
+  "@shortcutModifiers": {
+    "description": "Shortcut editor popover section label for modifier keys"
+  },
+  "shortcutMainKey": "Tombol",
+  "@shortcutMainKey": {
+    "description": "Shortcut editor popover section label for main key"
+  },
+  "shortcutMoreKeys": "Tombol lainnya",
+  "@shortcutMoreKeys": {
+    "description": "Toggle in shortcut editor to view function and symbol keys"
+  },
+  "shortcutCommonKeys": "Tombol umum",
+  "@shortcutCommonKeys": {
+    "description": "Toggle in shortcut editor to return to common QWERTY keys"
+  },
+  "shortcutClear": "Bersihkan",
+  "@shortcutClear": {
+    "description": "Button in shortcut editor popover to unbind the shortcut"
+  },
+  "shortcutReplace": "Ganti",
+  "@shortcutReplace": {
+    "description": "Confirm button label when replacing a conflicting shortcut"
+  },
+  "shortcutConflictUsedBy": "Digunakan oleh \"{action}\"",
+  "@shortcutConflictUsedBy": {
+    "description": "Inline conflict notice in shortcut editor showing which action already uses the key",
+    "placeholders": {
+      "action": {
+        "type": "String"
+      }
+    }
+  },
+  "storageCover": "Artwork {size}",
+  "pluginAccountAdminOnly": "Plugin accounts are managed by the NAS administrator."
+}

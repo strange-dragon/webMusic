@@ -2,7 +2,7 @@ name: CI
 
 on:
   push:
-    branches: [main]
+    branches: [main, feature/upstream-plugin-parity]
   pull_request:
     branches: [main]
   workflow_dispatch:
@@ -30,6 +30,8 @@ jobs:
         run: flutter pub get
       - name: Analyze Flutter client
         run: flutter analyze --fatal-infos lib test
+      - name: Analyze stdio MCP bridge
+        run: dart analyze bin/ypm_mcp_bridge.dart
       - name: Test Flutter client
         run: flutter test --reporter expanded
       - name: Build browser client
@@ -57,7 +59,7 @@ jobs:
         run: dart pub get
       - name: Analyze server
         working-directory: server
-        run: dart analyze lib test
+        run: dart analyze lib test bin
       - name: Resolve shared package dependencies
         working-directory: packages/ypm_core
         run: dart pub get
@@ -69,7 +71,7 @@ jobs:
         run: ./native/build.sh
       - name: Test server
         working-directory: server
-        run: dart test --reporter expanded
+        run: dart test --concurrency=1 --reporter expanded
 
   docker:
     name: Docker build and runtime smoke test

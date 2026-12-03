@@ -1,5 +1,6 @@
 import 'dart:convert';
 import 'dart:io';
+import 'dart:typed_data';
 
 import 'package:archive/archive.dart';
 import 'package:test/test.dart';
@@ -78,6 +79,9 @@ void main() {
       expect(parseGitHub('https://example.com/o/r'), isNull);
       expect(parseGitHub('github.com/o'), isNull);
       expect(parseGitHub('github.com/o/r/releases/download/v1/x.zip'), isNull);
+      expect(parseGitHub('https://user@github.com/o/r'), isNull);
+      expect(parseGitHub('ftp://github.com/o/r'), isNull);
+      expect(parseGitHub('github.com/o/r/tree/main/plugins%5C..%5Coutside'), isNull);
     });
   });
 
@@ -171,14 +175,11 @@ void main() {
   });
 
   group('.zip 链接安装', () {
-    test('解压后找到最浅的 plugin.json，跳过路径穿越条目', () async {
+    test('解压后找到最浅的 plugin.json', () async {
       final h = await _serve({
         '/x.zip': _zip({
           'top/plugin.json': utf8.encode('{"id":"z","name":"Z"}'),
           'top/index.js': utf8.encode('export function search(){}'),
-          '../../../../escape.txt': utf8.encode('pwned'),
-          'top/..\\..\\..\\..\\escape2.txt': utf8.encode('pwned'),
-          '/abs.txt': utf8.encode('pwned'),
         }),
       });
       final pkg = await fetchPlugin(
@@ -189,6 +190,84 @@ void main() {
       expect(pkg.ops, {'search'});
       expect(escaped(), isEmpty);
       await pkg.discard();
+      await h.server.close(force: true);
+    });
+
+    test('拒绝路径穿越、绝对路径和 ZIP 符号链接', () async {
+      final archive = Archive()
+        ..addFile(ArchiveFile.string('top/plugin.json', '{"id":"z","name":"Z"}'))
+        ..addFile(ArchiveFile.string('../escape.txt', 'outside'));
+      final h = await _serve({'/x.zip': ZipEncoder().encode(archive)});
+      await expectLater(
+        fetchPlugin(
+          'http://127.0.0.1:${h.server.port}/x.zip',
+          pluginsRoot: root,
+        ),
+        throwsA(isA<InstallError>()),
+      );
+      expect(escaped(), isEmpty);
+      expect(
+        Directory(root).listSync().where(
+          (e) => p.basename(e.path).startsWith('.staging-'),
+        ),
+        isEmpty,
+      );
+      await h.server.close(force: true);
+
+      final linked = Archive()
+        ..addFile(ArchiveFile.string('top/link', '../../outside'))
+        ..addFile(ArchiveFile.string('top/plugin.json', '{"id":"z","name":"Z"}'));
+      final linkedZip = Uint8List.fromList(ZipEncoder().encode(linked));
+      final view = ByteData.sublistView(linkedZip);
+      for (var i = 0; i + 46 <= linkedZip.length; i++) {
+        if (view.getUint32(i, Endian.little) == 0x02014b50) {
+          // Mark this central-directory entry as a Unix symbolic link.
+          view.setUint16(i + 4, 0x0314, Endian.little);
+          view.setUint32(i + 38, 0xa1ff0000, Endian.little);
+          break;
+        }
+      }
+      final h2 = await _serve({'/link.zip': linkedZip});
+      await expectLater(
+        fetchPlugin(
+          'http://127.0.0.1:${h2.server.port}/link.zip',
+          pluginsRoot: root,
+        ),
+        throwsA(isA<InstallError>()),
+      );
+      expect(escaped(), isEmpty);
+      await h2.server.close(force: true);
+
+      for (final name in ['/absolute.txt', 'C:/drive.txt']) {
+        final invalid = Archive()
+          ..addFile(ArchiveFile.string(name, 'outside'));
+        final server = await _serve({'/invalid.zip': ZipEncoder().encode(invalid)});
+        await expectLater(
+          fetchPlugin(
+            'http://127.0.0.1:${server.server.port}/invalid.zip',
+            pluginsRoot: root,
+          ),
+          throwsA(isA<InstallError>()),
+        );
+        expect(escaped(), isEmpty);
+        await server.server.close(force: true);
+      }
+    });
+
+    test('plugin.json 位于 ZIP 根目录时可安装', () async {
+      final h = await _serve({
+        '/root.zip': _zip({
+          'plugin.json': utf8.encode('{"id":"rootzip","name":"Root"}'),
+          'index.js': utf8.encode('export function search(){}'),
+        }),
+      });
+      final pkg = await fetchPlugin(
+        'http://127.0.0.1:${h.server.port}/root.zip',
+        pluginsRoot: root,
+      );
+      expect(pkg.dir, pkg.stage);
+      final installed = await installPlugin(pkg, pluginsRoot: root);
+      expect(File(p.join(installed, 'plugin.json')).existsSync(), isTrue);
       await h.server.close(force: true);
     });
 
@@ -227,6 +306,9 @@ void main() {
       File(p.join(src.path, 'index.js'))
           .writeAsStringSync('export async function playlists(){}');
       final old = Directory(p.join(root, 'old-loc'))..createSync();
+      File(p.join(old.path, 'plugin.json')).writeAsStringSync(
+        '{"id":"loc","name":"Loc"}',
+      );
       File(p.join(old.path, 'stale.js')).writeAsStringSync('');
 
       final pkg = await fetchPluginFromFolder(src.path, pluginsRoot: root);
@@ -274,6 +356,23 @@ void main() {
         throwsA(isA<InstallError>()),
       );
     });
+  });
+
+  test('拒绝替换不同 ID 的插件且保留原目录', () async {
+    final src = Directory(p.join(tmp.path, 'safe-src'))..createSync();
+    File(p.join(src.path, 'plugin.json'))
+        .writeAsStringSync('{"id":"safe","name":"Safe"}');
+    File(p.join(src.path, 'index.js')).writeAsStringSync('export function search(){}');
+    final other = Directory(p.join(root, 'other'))..createSync();
+    File(p.join(other.path, 'plugin.json'))
+        .writeAsStringSync('{"id":"other","name":"Other"}');
+    final pkg = await fetchPluginFromFolder(src.path, pluginsRoot: root);
+    await expectLater(
+      installPlugin(pkg, pluginsRoot: root, replace: other.path),
+      throwsA(isA<InstallError>()),
+    );
+    expect(File(p.join(other.path, 'plugin.json')).existsSync(), isTrue);
+    await pkg.discard();
   });
 
   group('exportsOf', () {

@@ -181,6 +181,19 @@ class SwrStore {
     }
   }
 
+  /// Invalidates every key accepted by [matches], including pending requests and retry backoff.
+  void invalidateWhere(bool Function(String key) matches) {
+    _inflight.removeWhere((key, _) => matches(key));
+    _backoff.removeWhere((key, _) => matches(key));
+    final gone = _mem.keys.where(matches).toList();
+    for (final key in gone) {
+      _mem.remove(key);
+    }
+    for (final key in gone) {
+      _changes.add(key);
+    }
+  }
+
   Future<void> clear() async {
     _inflight.clear();
     _backoff.clear();

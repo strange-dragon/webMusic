@@ -102,12 +102,14 @@ class McpConfig {
   /// stdio bridge client config snippet (for clients that only support stdio; can wake the app automatically).
   String stdioBridgeConfigJson({
     String bridgeScript = 'bin/ypm_mcp_bridge.dart',
+    String? endpointUrl,
   }) {
     final args = <String>[
       'run',
       bridgeScript,
       '--port',
       '$port',
+      if (endpointUrl != null && endpointUrl.isNotEmpty) ...['--url', endpointUrl],
       if (requireAuth && token.isNotEmpty) ...['--token', token],
     ];
     return const JsonEncoder.withIndent('  ').convert({

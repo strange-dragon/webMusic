@@ -368,6 +368,24 @@ g.fetch = (input, init = {}) => {
 
 // ── host ──
 const info = sync("info");
+const normalizeUiDialogOptions = (options) => {
+  if (options === null || typeof options !== "object" || Array.isArray(options)) {
+    throw new TypeError("ui.dialog: options must be an object");
+  }
+  const out = {};
+  for (const key of ["title", "message", "confirmText", "cancelText"]) {
+    const value = options[key];
+    if (value !== undefined) {
+      if (typeof value !== "string") throw new TypeError("ui.dialog: " + key + " must be a string");
+      out[key] = value;
+    }
+  }
+  if (options.danger !== undefined) {
+    if (typeof options.danger !== "boolean") throw new TypeError("ui.dialog: danger must be a boolean");
+    out.danger = options.danger;
+  }
+  return out;
+};
 const unsupported = (name) => () => {
   const e = new Error(`host.${name} is not supported by this app yet`);
   e.code = "unsupported";
@@ -384,6 +402,16 @@ g.host = Object.freeze({
     set: (key, value) => { sync("storage.set", { key: String(key), value: value === undefined ? null : value }); },
     remove: (key) => { sync("storage.remove", { key: String(key) }); },
   }),
+  cache: Object.freeze({
+    invalidate: (paths) => {
+      let out;
+      if (paths === undefined) out = null;
+      else if (typeof paths === "string") out = [paths];
+      else if (Array.isArray(paths) && paths.every((x) => typeof x === "string")) out = [...paths];
+      else throw new TypeError("host.cache.invalidate expects no argument, a string, or an array of strings");
+      sync("cache.invalidate", { paths: out });
+    },
+  }),
   files: Object.freeze({
     write: (name, data) => sync("files.write", typeof data === "string"
       ? { name: String(name), text: data }
@@ -397,6 +425,18 @@ g.host = Object.freeze({
   t: (text) => sync("t", { text: String(text) }),
   setting: (key) => sync("setting", { key: String(key) }),
   openURL: (url) => { sync("openURL", { url: String(url) }); },
+  player: Object.freeze({
+    current: () => later("player.current", {}).promise,
+    lyrics: () => later("player.lyrics", {}).promise,
+  }),
+  ui: Object.freeze({
+    toast: (text) => {
+      if (text === undefined || text === null) throw new TypeError("ui.toast: text is required");
+      if (typeof text !== "string") throw new TypeError("ui.toast: text must be a string");
+      sync("ui.toast", { text });
+    },
+    dialog: (options) => later("ui.dialog", { options: normalizeUiDialogOptions(options) }).promise,
+  }),
   crypto: Object.freeze({
     md5: (text) => sync("md5", { text: String(text) }),
     aesEcbEncrypt: (key, text) => sync("aesEcbEncrypt", { key: String(key), text: String(text) }),
@@ -470,11 +510,28 @@ Object.defineProperty(g, "__ypm", { value: Object.freeze({
     }),
   ),
   call: (id, name, params) => {
-    Promise.resolve().then(() => {
-      const f = mod && mod[name];
-      if (typeof f !== "function") { const e = new Error(`${name} is not exported`); e.code = "unsupported"; throw e; }
-      return f(params === null || params === undefined ? {} : params);
-    }).then((v) => settle(id, true, v), (e) => settle(id, false, e));
+    const f = mod && mod[name];
+    if (typeof f !== "function") {
+      const e = new Error(`${name} is not exported`);
+      e.code = "unsupported";
+      settle(id, false, e);
+      return;
+    }
+    let value;
+    try {
+      // Run the synchronous part inside the budgeted JS entry, not in a
+      // Promise job; otherwise a synchronous infinite loop can evade the
+      // per-entry QuickJS execution budget.
+      value = f(params === null || params === undefined ? {} : params);
+    } catch (e) {
+      settle(id, false, e);
+      return;
+    }
+    sync("callYield", { id });
+    Promise.resolve(value).then(
+      (v) => settle(id, true, v),
+      (e) => settle(id, false, e),
+    );
   },
   resolve: (id, ok, value) => {
     const w = waiting.get(id);

@@ -85,6 +85,9 @@ abstract final class Op {
   /// show a Discord status. Sent to every plugin that exports it, like
   /// scrobbling.
   static const playback = 'playback';
+
+  /// Lyrics changed for the currently playing track; sent only to plugins with lyrics permission.
+  static const lyricsChanged = 'lyricsChanged';
 }
 
 /// A music source. Subclasses override only the methods they support and list them in [ops].
@@ -244,6 +247,9 @@ abstract class Source {
     required bool playing,
     required int positionMs,
   }) async => _no(Op.playback);
+
+  /// Lyrics snapshot changed for the current track. Sources that do not consume this event can ignore it.
+  Future<void> lyricsChanged(Map<String, Object?> snapshot) async {}
 
   /// [quality] is one of `standard`, `high`, or `lossless`; the source returns
   /// the closest one it has.

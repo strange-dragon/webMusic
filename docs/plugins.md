@@ -8,7 +8,7 @@ The plugin protocol uses MyGo Music's field names, so existing MyGo plugins need
 
 > Security: plugins run in the NAS container and can access declared websites, container-local IPC and their own data directory; a NAS administrator may also grant them permission to start programs inside the container. Only install plugins you trust. See [SECURITY.md](../SECURITY.md).
 
-This guide follows `main`. Unreleased interfaces include `host.pid`, `host.ipc`, `host.files`, `testConnection`, scrobbling and playback-state callbacks, and the ReplayGain fields on `AudioStream`. When targeting 3.0.0, see the [3.0.0 plugin guide](https://github.com/qier222/YesPlayMusic/blob/v3.0.0/docs/plugins.md) (in Chinese).
+This guide describes the NAS plugin behavior in webMusic 3.1.1-web. The plugin API follows the upstream YesPlayMusic protocol where possible; NAS runtime behavior, per-user isolation and permission handling are documented here.
 
 ## Contents
 
@@ -70,10 +70,12 @@ Put the folder in the plugin directory (see the next section; the plugin directo
 
 ## Plugin locations
 
+
+Plugin code and installation directories are shared across the NAS, but runtime data is stored under `plugin-data/users/<userId>/<pluginId>/`. Each account has separate storage, files, settings, sign-in state and plugin events.
 | Location | Plugin directory | Plugin data |
 | --- | --- | --- |
-| Inside NAS container (default) | `/data/plugins/<id>/` | `/data/plugin-data/<id>/` |
-| Host bind mount (default Compose) | `./data/plugins/<id>/` | `./data/plugin-data/<id>/` |
+| Inside NAS container (default) | `/data/plugins/<id>/` | `/data/plugin-data/users/<userId>/<id>/` |
+| Host bind mount (default Compose) | `./data/plugins/<id>/` | `./data/plugin-data/users/<userId>/<id>/` |
 
 For development, place plugins in the persistent data directory or bind-mount a plugin folder into the container. Folders whose names start with `.` are ignored. Do not put plugins in the read-only music volume.
 

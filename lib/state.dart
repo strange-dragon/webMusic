@@ -579,12 +579,17 @@ class AppState extends ChangeNotifier {
   Future<void> loadPlugins() async {
     final gen = ++_pluginGen;
     for (final s in plugins) {
+      _cancelPluginDialogsFor(s);
       // A reload creates new source instances. Drop cached and in-flight data
       // first so a response from the previous instance cannot seed the new one.
       _dropCache(s.id);
       await sources.remove(s.id);
       if (gen != _pluginGen) return;
     }
+    PluginSource.onCacheInvalidated = _invalidatePluginCache;
+    PluginSource.onUiDialog = _showPluginDialog;
+    PluginSource.onUiToast = showToast;
+    PluginSource.onPlayerRequest = _playerRequestSnapshot;
     PluginSource.onAsk ??= (plugin, op, args) => switch (op) {
       'webSignIn' => webSignIn(args),
       'signInPrompt' => _signInPrompted(plugin, args),
@@ -679,6 +684,7 @@ class AppState extends ChangeNotifier {
   /// if it stops again within 60 seconds, move it to a failure card on the settings page showing the reason, and the user clicks "Reload" to start it again.
   /// The music source selection stays as is.
   void _pluginStopped(PluginSource s) {
+    _cancelPluginDialogsFor(s);
     if (!plugins.contains(s)) return;
     debugPrint('[plugin ${s.id}] stopped: ${s.stopped}');
     final now = DateTime.now();
@@ -1033,6 +1039,73 @@ class AppState extends ChangeNotifier {
     }
   }
 
+  /// Active confirmation requested by host.ui.dialog in this browser session.
+  PluginDialogPrompt? pluginDialog;
+  final List<PluginDialogPrompt> _pluginDialogQueue = [];
+
+  Future<bool> _showPluginDialog(
+    PluginSource plugin,
+    Map<String, Object?> options,
+  ) async {
+    if (_disposed) return false;
+    if (_pluginDialogQueue.where((p) => identical(p.owner, plugin)).length >= 2 ||
+        _pluginDialogQueue.length >= 5) {
+      return false;
+    }
+    final prompt = PluginDialogPrompt(
+      owner: plugin,
+      source: plugin.id,
+      name: plugin.info.name,
+      title: options['title'] as String? ?? '',
+      message: options['message'] as String? ?? '',
+      confirmText: options['confirmText'] as String? ?? '',
+      cancelText: options['cancelText'] as String? ?? '',
+      danger: options['danger'] == true,
+    );
+    if (pluginDialog == null) {
+      pluginDialog = prompt;
+    } else {
+      _pluginDialogQueue.add(prompt);
+    }
+    notifyListeners();
+    return prompt.future;
+  }
+
+  void completePluginDialog(PluginDialogPrompt prompt, bool confirmed) {
+    if (!identical(pluginDialog, prompt)) return;
+    pluginDialog = null;
+    prompt.complete(confirmed);
+    if (_pluginDialogQueue.isNotEmpty) {
+      pluginDialog = _pluginDialogQueue.removeAt(0);
+    }
+    notifyListeners();
+  }
+
+  void _cancelPluginDialogsFor(PluginSource plugin) {
+    var changed = false;
+    final active = pluginDialog;
+    if (active != null && identical(active.owner, plugin)) {
+      pluginDialog = null;
+      active.complete(false);
+      changed = true;
+    }
+    final removed = _pluginDialogQueue
+        .where((p) => identical(p.owner, plugin))
+        .toList();
+    if (removed.isNotEmpty) {
+      _pluginDialogQueue.removeWhere((p) => identical(p.owner, plugin));
+      for (final prompt in removed) {
+        prompt.complete(false);
+      }
+      changed = true;
+    }
+    if (pluginDialog == null && _pluginDialogQueue.isNotEmpty) {
+      pluginDialog = _pluginDialogQueue.removeAt(0);
+      changed = true;
+    }
+    if (changed) notifyListeners();
+  }
+
   /// What to show while a plugin signs in (host.signInPrompt): a QR code and instructions.
   SignInPrompt? signInPrompt;
 
@@ -1199,6 +1272,14 @@ class AppState extends ChangeNotifier {
 
   String _cacheKey(DataReq<Object?> r) =>
       '${cacheSpace(r.source)}/${PluginSource.language}/${r.path}';
+
+  void _invalidatePluginCache(PluginSource plugin, List<String>? paths) {
+    if (paths != null && paths.isEmpty) return;
+    cache.invalidateWhere((key) {
+      if (paths == null) return key.startsWith('${plugin.id}@');
+      return paths.any((path) => pluginCacheApiMatches(plugin.id, path, key));
+    });
+  }
 
   void _watchCache() {
     _cacheSub ??= cache.changes.listen((_) => _notifySoon());
@@ -2266,6 +2347,7 @@ class AppState extends ChangeNotifier {
 
   void _stopEngine() {
     _cancelPreload();
+    _cancelMetaPrefetch();
     _armedSig = null;
     _gaplessDurationPending = false;
     if (_loadedKey == null && _engineKey == null) return;
@@ -2276,6 +2358,8 @@ class AppState extends ChangeNotifier {
 
   String? _cachingAudioKey;
   Timer? _preloadTimer;
+  Timer? _metaPrefetchTimer;
+  static const _prefetchMetaCount = 5;
   String? _preloadKey;
   String? _preloadingAudioKey;
   ({String key, String source, m.AudioStream stream, DateTime at})?
@@ -2288,6 +2372,70 @@ class AppState extends ChangeNotifier {
     if (index + 1 < queue.length) return queue[index + 1];
     if (repeatMode == LoopMode.all && queue.length > 1) return queue[0];
     return null;
+  }
+
+  /// All tracks after the current one in play order, including repeat-all wraparound.
+  List<Track> _upcomingTracks() {
+    if (queue.isEmpty || repeatMode == LoopMode.one || sleepAfterTrack) {
+      return const [];
+    }
+    final result = <Track>[];
+    for (var step = 1; step < queue.length; step++) {
+      var i = index + step;
+      if (i >= queue.length) {
+        if (repeatMode != LoopMode.all) break;
+        i -= queue.length;
+      }
+      result.add(queue[i]);
+    }
+    return result;
+  }
+
+  void _cancelMetaPrefetch() {
+    _metaPrefetchTimer?.cancel();
+    _metaPrefetchTimer = null;
+  }
+
+  void _scheduleMetaPrefetch(Duration delay) {
+    _cancelMetaPrefetch();
+    if (_disposed || !playing || _upcomingTracks().isEmpty) return;
+    _metaPrefetchTimer = Timer(delay, () {
+      _metaPrefetchTimer = null;
+      _prefetchMetadata();
+    });
+  }
+
+  /// Warm lyrics and cover colors for the next five tracks. The web player
+  /// streams through the browser/server cache, so desktop-only disk audio
+  /// downloads are deliberately not duplicated here.
+  void _prefetchMetadata() {
+    if (_disposed || !playing) return;
+    final lyrics = <DataReq<m.Lyrics>>[];
+    final covers = <String>{};
+    final seenLyrics = <String>{};
+    for (final t in _upcomingTracks()) {
+      if (lyrics.length >= _prefetchMetaCount &&
+          covers.length >= _prefetchMetaCount) {
+        break;
+      }
+      final ref = t.ref;
+      if (ref == null) continue;
+      final src = sources[ref.source];
+      if (lyrics.length < _prefetchMetaCount &&
+          src != null &&
+          src.can(Op.lyrics) &&
+          seenLyrics.add(t.key)) {
+        final req = DataReq.lyrics(ref.source, ref.id);
+        lyrics.add(req);
+        if (peekData(req) == null) {
+          loadData(req).then((_) {}, onError: (_) {});
+        }
+      }
+      if (covers.length < _prefetchMetaCount && t.cover.isNotEmpty) {
+        covers.add(t.cover);
+      }
+    }
+    if (covers.isNotEmpty) CoverColors.instance.preload(covers).ignore();
   }
 
   void _cancelPreload({String? keepAudioKey}) {
@@ -2316,6 +2464,7 @@ class AppState extends ChangeNotifier {
     Duration delay = const Duration(milliseconds: 1200),
   ]) {
     if (_disposed) return;
+    _scheduleMetaPrefetch(delay);
     _preloadTimer?.cancel();
     _preloadTimer = null;
     if (!playing) return;
@@ -3661,7 +3810,94 @@ class AppState extends ChangeNotifier {
 
   bool get hasLyrics => lyricLines.isNotEmpty;
 
+  /// Snapshot exposed to a plugin only through the browser session that initiated the call.
+  Map<String, Object?> playerStateSnapshot() {
+    final ref = track.ref;
+    final durationMs = ref == null
+        ? 0
+        : ref.duration > 0
+        ? ref.duration
+        : _msFromSeconds(playbackDuration);
+    return {
+      'track': ref?.toJson(),
+      'playing': ref != null && playing,
+      'position': ref == null ? 0 : _msFromSeconds(position),
+      if (durationMs > 0) 'duration': durationMs,
+      'updatedAt': DateTime.now().millisecondsSinceEpoch,
+    };
+  }
+
+  static int _msFromSeconds(double seconds) =>
+      seconds.isFinite && seconds > 0 ? (seconds * 1000).round() : 0;
+
+  /// Current lyrics come from this browser's cache, never another user's cache.
+  Map<String, Object?> playerLyricsSnapshot() {
+    final ref = track.ref;
+    final raw = ref == null
+        ? null
+        : peekData(DataReq.lyrics(ref.source, ref.id));
+    return {
+      'track': ref?.toJson(),
+      'loading': ref != null && lyricsLoading,
+      'lyrics': _lyricsSnapshot(raw),
+    };
+  }
+
+  static Map<String, Object?>? _lyricsSnapshot(m.Lyrics? lyrics) {
+    if (lyrics == null) return null;
+    final out = <String, Object?>{
+      if (lyrics.lrc.isNotEmpty) 'lrc': lyrics.lrc,
+      if (lyrics.translation.isNotEmpty) 'translation': lyrics.translation,
+      if (lyrics.lines.isNotEmpty)
+        'lines': [
+          for (final line in lyrics.lines)
+            {
+              'start': line.start,
+              if (line.end > 0) 'end': line.end,
+              if (line.text.isNotEmpty) 'text': line.text,
+              if (line.translation.isNotEmpty) 'translation': line.translation,
+              if (line.words.isNotEmpty)
+                'words': [
+                  for (final word in line.words)
+                    {
+                      'start': word.start,
+                      if (word.end > 0) 'end': word.end,
+                      'text': word.text,
+                    },
+                ],
+            },
+        ],
+    };
+    return out.isEmpty ? null : out;
+  }
+
+  Map<String, Object?>? _playerRequestSnapshot(
+    PluginSource plugin,
+    String permission,
+  ) {
+    if (!plugin.manifest.player.contains(permission)) return null;
+    return switch (permission) {
+      'state' => playerStateSnapshot(),
+      'lyrics' => playerLyricsSnapshot(),
+      _ => null,
+    };
+  }
+
   /// Lyrics for the current song are still being fetched from the source (the source supports lyrics and isn't done yet).
+  void _broadcastLyricsChanged() {
+    final snapshot = playerLyricsSnapshot();
+    for (final source in sources.all.toList()) {
+      if (source is! PluginSource ||
+          !source.manifest.player.contains('lyrics') ||
+          !source.can(Op.lyricsChanged)) {
+        continue;
+      }
+      source.lyricsChanged(snapshot).catchError(
+        (Object e) => debugPrint('lyricsChanged ${source.id}: $e'),
+      );
+    }
+  }
+
   bool get lyricsLoading {
     if (_lyricsKey == track.key) return false;
     final ref = track.ref;
@@ -3718,6 +3954,7 @@ class AppState extends ChangeNotifier {
     final ref = t.ref;
     if (ref == null || _lyricsKey == t.key) return;
     if (_applyCachedLyrics(t)) {
+      _broadcastLyricsChanged();
       notifyListeners();
       return;
     }
@@ -3731,12 +3968,14 @@ class AppState extends ChangeNotifier {
       if (!current()) return;
       _lyrics = _parseLyrics(l);
       _lyricsKey = t.key;
+      _broadcastLyricsChanged();
       notifyListeners();
     } catch (_) {
       // Lyrics are optional; treat a load failure as none
       if (current()) {
         _lyrics = const [];
         _lyricsKey = t.key;
+        _broadcastLyricsChanged();
         notifyListeners();
       }
     }
@@ -3819,6 +4058,7 @@ class AppState extends ChangeNotifier {
   /// shown in Settings → Storage come from the server (/api/cache/stats).
   Future<void> clearLocalCaches() async {
     _cancelPreload();
+    _cancelMetaPrefetch();
     _preloadedStream = null;
     await cache.clear();
     await CoverColors.instance.clear();
@@ -3961,14 +4201,18 @@ class AppState extends ChangeNotifier {
 
   Future<void> startMcpIfEnabled() async {
     if (mcpConfig.enabled) {
-      await mcp.applyConfig(mcpConfig);
+      await updateMcpConfig(mcpConfig);
     }
   }
 
   Future<void> updateMcpConfig(McpConfig next) async {
-    final normalized = (next.requireAuth && next.token.isEmpty)
-        ? next.copyWith(token: McpConfig.generateToken())
-        : next;
+    // A NAS endpoint is reachable beyond localhost and must always be bound
+    // to one account. Unlike the desktop build, disabling Bearer auth here
+    // would make it impossible to select a user safely.
+    final normalized = next.copyWith(
+      requireAuth: true,
+      token: next.token.isEmpty ? McpConfig.generateToken() : next.token,
+    );
     mcpConfig = normalized;
     _savePrefs({'mcp': normalized.toJson()});
     await mcp.applyConfig(normalized);
@@ -3978,6 +4222,13 @@ class AppState extends ChangeNotifier {
   @override
   void dispose() {
     _disposed = true;
+    final pendingPluginDialog = pluginDialog;
+    pluginDialog = null;
+    pendingPluginDialog?.complete(false);
+    for (final prompt in _pluginDialogQueue) {
+      prompt.complete(false);
+    }
+    _pluginDialogQueue.clear();
     _scanGen++;
     _scanSrc?.cancelScan();
     _pluginGen++; // plugins being auto-restarted aren't put back
@@ -3986,6 +4237,7 @@ class AppState extends ChangeNotifier {
     _refreshTimer?.cancel();
     _pluginUpdateTimer?.cancel();
     _preloadTimer?.cancel();
+    _cancelMetaPrefetch();
     _sleepTick?.cancel();
     if (_eqSave?.isActive ?? false) {
       _eqSave!.cancel();
@@ -4063,6 +4315,28 @@ class LibraryArtist {
 
   /// Number of songs (or albums) by this artist in the library, which decides the bubble size.
   final int weight;
+}
+
+class PluginDialogPrompt {
+  PluginDialogPrompt({
+    required this.owner,
+    required this.source,
+    required this.name,
+    required this.title,
+    required this.message,
+    required this.confirmText,
+    required this.cancelText,
+    required this.danger,
+  });
+
+  final PluginSource owner;
+  final String source, name, title, message, confirmText, cancelText;
+  final bool danger;
+  final Completer<bool> _done = Completer<bool>();
+  Future<bool> get future => _done.future;
+  void complete(bool value) {
+    if (!_done.isCompleted) _done.complete(value);
+  }
 }
 
 /// What the app should show while a plugin signs in.

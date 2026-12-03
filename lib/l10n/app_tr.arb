@@ -1,0 +1,1780 @@
+{
+  "@@locale": "tr",
+  "navHome": "Ana Sayfa",
+  "navDiscover": "Keşfet",
+  "navLibrary": "Kitaplık",
+  "navSearch": "Ara",
+  "navSearchPage": "Ara",
+  "navSettings": "Ayarlar",
+  "navProfile": "Profil",
+  "actionPlay": "Çal",
+  "actionPause": "Duraklat",
+  "actionPlayAll": "Tümünü Çal",
+  "actionShuffle": "Karıştır",
+  "actionNext": "Sonraki",
+  "actionPrev": "Önceki",
+  "actionLike": "Beğen",
+  "actionUnlike": "Beğenmekten Vazgeç",
+  "actionSaveAlbum": "Albümü Kaydet",
+  "actionSavePlaylist": "Çalma Listesini Kaydet",
+  "@actionSavePlaylist": {
+    "description": "Button and menu item to save a playlist to library"
+  },
+  "actionUnsave": "Kitaplıktan Kaldır",
+  "actionFollow": "Takip Et",
+  "actionFollowing": "Takip Ediliyor",
+  "actionMore": "Daha Fazla",
+  "actionBack": "Geri",
+  "actionClose": "Kapat",
+  "windowMinimize": "Simge Durumuna Küçült",
+  "@windowMinimize": {
+    "description": "Windows title bar button"
+  },
+  "windowMaximize": "Ekranı Kapla",
+  "@windowMaximize": {
+    "description": "Windows title bar button"
+  },
+  "windowRestore": "Önceki Boyuta Getir",
+  "@windowRestore": {
+    "description": "Windows title bar button, shown instead of Maximize when the window is maximized"
+  },
+  "actionCancel": "İptal",
+  "actionConfirm": "Tamam",
+  "actionClear": "Temizle",
+  "actionClearShort": "Temizle",
+  "actionRetry": "Tekrar Dene",
+  "actionOpen": "Aç",
+  "actionSave": "Kaydet",
+  "actionSaving": "Kaydediliyor…",
+  "actionDone": "Bitti",
+  "actionApply": "Uygula",
+  "actionCopy": "Kopyala",
+  "actionReset": "Sıfırla",
+  "actionAdd": "Ekle",
+  "actionSelect": "Seç",
+  "actionAll": "Tümü",
+  "actionCollapse": "Daralt",
+  "actionExpandAllCategories": "Tüm Kategoriler",
+  "actionPrevPage": "Önceki Sayfa",
+  "actionNextPage": "Sonraki Sayfa",
+  "actionViewFullText": "Devamını Oku",
+  "actionShow": "Göster",
+  "actionHide": "Gizle",
+  "actionReload": "Yeniden Yükle",
+  "actionInstall": "Yükle",
+  "actionUpdate": "Güncelle",
+  "actionUninstall": "Kaldır",
+  "actionEnable": "Etkinleştir",
+  "actionSignIn": "Giriş Yap",
+  "actionSignOut": "Çıkış Yap",
+  "actionManageSources": "Kaynakları Yönet",
+  "actionManagePlugins": "Eklentileri Yönet",
+  "actionGoSearch": "Aramaya Git",
+  "actionLoadMore": "Daha Fazla Yükle",
+  "stateLoading": "Yükleniyor…",
+  "stateLoadingShort": "Yükleniyor…",
+  "stateLoadFailed": "Yüklenemedi",
+  "stateCouldNotLoad": "Yüklenemedi",
+  "stateSigningIn": "Giriş yapılıyor…",
+  "stateSigningInShort": "Giriş yapılıyor…",
+  "stateSignedIn": "Giriş yapıldı",
+  "stateNotSignedIn": "Giriş yapılmadı",
+  "stateNone": "Yok",
+  "statePleaseSelect": "Seçin",
+  "stateCopied": "Kopyalandı",
+  "stateSaved": "Kaydedildi",
+  "stateSaveFailed": "Kaydedilemedi: {error}",
+  "@stateSaveFailed": {
+    "placeholders": {
+      "error": {
+        "type": "String"
+      }
+    }
+  },
+  "miniShuffleOn": "Karıştır: Açık",
+  "miniRepeatOn": "Tümünü Yinele",
+  "miniRepeatOne": "Tek Parçayı Yinele",
+  "@miniRepeatOne": {
+    "description": "Tooltip for repeat-one playback mode"
+  },
+  "miniRepeatOff": "Yineleme Kapalı",
+  "miniPip": "Mini player window",
+  "@miniPip": {
+    "description": "Tooltip of the player bar button that pops the player into a small always-on-top window"
+  },
+  "miniPipClose": "Close the mini player window",
+  "@miniPipClose": {
+    "description": "Tooltip of the same button while the small window is open"
+  },
+  "miniQueue": "Sıra",
+  "miniOpenNowPlaying": "Şimdi Çalınan'ı Aç",
+  "miniMute": "Sessize Al",
+  "npTitle": "Şimdi Çalınan",
+  "npComments": "Yorumlar",
+  "npSimilar": "Benzer",
+  "npSimilarTo": "{title} benzeri",
+  "@npSimilarTo": {
+    "placeholders": {
+      "title": {
+        "type": "String"
+      }
+    }
+  },
+  "npNoSimilar": "Benzer parça bulunamadı",
+  "npUpNext": "Sıradaki",
+  "npQueueEmpty": "Sırada başka parça yok",
+  "npFromPrefix": "Kaynak: ",
+  "npViewAlbum": "Albüme Git",
+  "npViewArtist": "Sanatçıya Git",
+  "menuPlayNext": "Sıradaki Olarak Çal",
+  "menuAddedNext": "Sırada çalınacak",
+  "menuAddToQueue": "Sıraya Ekle",
+  "menuAddedToQueue": "Sıraya eklendi",
+  "menuAddToPlaylist": "Çalma Listesine Ekle",
+  "menuCreatePlaylist": "Yeni Çalma Listesi",
+  "menuPlaylistNamePlaceholder": "Çalma listesi adı",
+  "menuCreateAndAdd": "Oluştur ve Ekle",
+  "menuPlaySimilar": "Benzer Parçaları Çal",
+  "menuDislike": "Beğenme",
+  "menuRemoveFromPlaylist": "Çalma Listesinden Kaldır",
+  "shortcutGroupPlayback": "Oynatma",
+  "shortcutGroupUi": "Arayüz",
+  "shortcutGroupMediaKeys": "Medya Tuşları",
+  "shortcutPlayPause": "Çal / Duraklat",
+  "shortcutSpaceKey": "Boşluk",
+  "shortcutSeekForward": "5 sn İleri Sar",
+  "shortcutSeekBackward": "5 sn Geri Sar",
+  "shortcutVolumeUp": "Sesi Aç",
+  "shortcutVolumeDown": "Sesi Kıs",
+  "shortcutMute": "Sessize Al",
+  "shortcutRepeat": "Yineleme Modu",
+  "shortcutLikeCurrent": "Geçerli Parçayı Beğen",
+  "shortcutDismissOverlay": "Şimdi Çalınan / Pencereyi Kapat",
+  "shortcutBack": "Geri",
+  "shortcutForward": "İleri",
+  "shortcutSwitchTab": "Kenar Çubuğu Sekmesini Değiştir",
+  "shortcutKeyRangeTo": "-",
+  "shortcutMediaKeysLabel": "Klavye medya tuşları ve kulaklık düğmeleri",
+  "shortcutTypingHintMac": "Yazarken yalnızca ⌘F ve Esc etkindir",
+  "shortcutTypingHintOther": "Yazarken yalnızca Ctrl+F ve Esc etkindir",
+  "menuBarSettings": "Ayarlar…",
+  "menuBarView": "Görünüm",
+  "menuBarWindow": "Pencere",
+  "swatchLilac": "Leylak",
+  "swatchSky": "Gökyüzü",
+  "swatchMint": "Nane",
+  "swatchSun": "Güneş",
+  "swatchRose": "Gül",
+  "swatchFlame": "Alev",
+  "settingsGeneral": "Genel",
+  "settingsShortcuts": "Kısayollar",
+  "settingsPlugins": "Eklentiler",
+  "settingsAbout": "Hakkında",
+  "settingsAppearance": "Görünüm",
+  "settingsLyrics": "Şarkı Sözleri",
+  "settingsPlayback": "Oynatma",
+  "settingsStorage": "Depolama",
+  "settingsAccentColor": "Vurgu Rengi",
+  "settingsLanguage": "Dil",
+  "settingsLibraryDefaultPage": "Varsayılan Kitaplık Sayfası",
+  "@settingsLibraryDefaultPage": {
+    "description": "Settings label: default tab opened when entering the Library page"
+  },
+  "langSystem": "Sistemi İzle",
+  "settingsMiniLyric": "Mini oynatıcıda şarkı sözlerini her zaman göster",
+  "@settingsMiniLyric": {
+    "description": "Settings toggle: on, the mini player always shows the current lyric; off, only while hovering its progress bar"
+  },
+  "settingsKeepRunning": "Pencere kapatıldığında arka planda çalışmaya devam et",
+  "@settingsKeepRunning": {
+    "description": "Settings toggle: closing the window hides it and the app keeps running (macOS: reopen from the Dock; Windows: from the tray icon; Linux: the window is minimized)"
+  },
+  "settingsTrackChangeNotification": "Parça değiştiğinde bildirim gönder",
+  "@settingsTrackChangeNotification": {
+    "description": "Settings toggle: show a system notification when playback switches to a new track"
+  },
+  "trayShowWindow": "Pencereyi göster",
+  "@trayShowWindow": {
+    "description": "Windows tray icon menu item that brings the hidden window back"
+  },
+  "trayQuit": "Çıkış",
+  "@trayQuit": {
+    "description": "Windows tray icon menu item that quits the app"
+  },
+  "settingsDynamicIsland": "Dynamic Island",
+  "settingsDynamicIslandHint": "Üst çentik çevresinde çalan parçayı gösterir; kontrolleri açmak için üzerine gelin",
+  "aboutDownloadVersion": "{version} İndir",
+  "@aboutDownloadVersion": {
+    "placeholders": {
+      "version": {
+        "type": "String"
+      }
+    }
+  },
+  "aboutChecking": "Denetleniyor…",
+  "aboutCheckUpdate": "Güncellemeleri Denetle",
+  "aboutVersionPort": "Version {version} (web/NAS port)",
+  "@aboutVersionPort": {
+    "placeholders": {
+      "version": {
+        "type": "String"
+      }
+    }
+  },
+  "aboutSourcePort": "Source code (web port) · based on upstream YesPlayMusic",
+  "aboutAutoCheck": "Güncellemeleri otomatik denetle",
+  "aboutAnalytics": "Anonim kullanım istatistikleri gönder",
+  "aboutSourceAndFeedback": "Kaynak Kodu ve Geri Bildirim",
+  "aboutVersion": "Sürüm {version}",
+  "@aboutVersion": {
+    "placeholders": {
+      "version": {
+        "type": "String"
+      }
+    }
+  },
+  "aboutLogs": "Günlük Dosyaları",
+  "aboutLogsHint": "Sorun bildirirken ekleyin",
+  "aboutOpenFolder": "Klasörü Aç",
+  "aboutOpen": "Aç",
+  "updaterNewVersion": "Yeni sürüm {version} mevcut",
+  "@updaterNewVersion": {
+    "placeholders": {
+      "version": {
+        "type": "String"
+      }
+    }
+  },
+  "updaterUpToDate": "Uygulama güncel",
+  "updaterCheckFailed": "Güncellemeler denetlenemedi",
+  "storageClearTitle": "{size} önbellek temizlensin mi?",
+  "@storageClearTitle": {
+    "placeholders": {
+      "size": {
+        "type": "String"
+      }
+    }
+  },
+  "storageClearMessage": "API, ses ve görsel önbellekleri temizlenecek\nve gerektiğinde yeniden indirilecektir.",
+  "storageCleared": "{size} önbellek temizlendi",
+  "@storageCleared": {
+    "placeholders": {
+      "size": {
+        "type": "String"
+      }
+    }
+  },
+  "storageDiskTotal": "/ {total} total",
+  "@storageDiskTotal": {
+    "placeholders": {
+      "total": {
+        "type": "String"
+      }
+    }
+  },
+  "storageFree": "Free {free}",
+  "@storageFree": {
+    "placeholders": {
+      "free": {
+        "type": "String"
+      }
+    }
+  },
+  "storageOther": "Other {size}",
+  "@storageOther": {
+    "placeholders": {
+      "size": {
+        "type": "String"
+      }
+    }
+  },
+  "storageLibrary": "Library {count} tracks · {size}",
+  "@storageLibrary": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      },
+      "size": {
+        "type": "String"
+      }
+    }
+  },
+  "storageAudio": "Ses {size}",
+  "@storageAudio": {
+    "placeholders": {
+      "size": {
+        "type": "String"
+      }
+    }
+  },
+  "storageImage": "Görsel {size}",
+  "@storageImage": {
+    "placeholders": {
+      "size": {
+        "type": "String"
+      }
+    }
+  },
+  "storageClearing": "Temizleniyor…",
+  "storageClearCache": "Önbelleği Temizle",
+  "sourceMusicSource": "Müzik Kaynağı",
+  "sourceLocal": "Yerel Müzik",
+  "sourceLocalDesc": "Bilgisayarınızdaki ses dosyalarını çalın",
+  "sourceBuiltIn": "Yerleşik",
+  "sourceInUse": "Etkin",
+  "sourceScanning": "Taranıyor…",
+  "sourceNoFolders": "Klasör eklenmedi",
+  "sourceFolderAlbums": "{folders} klasör, {albums} albüm",
+  "@sourceFolderAlbums": {
+    "placeholders": {
+      "folders": {
+        "type": "int"
+      },
+      "albums": {
+        "type": "int"
+      }
+    }
+  },
+  "sourceAddFolderEllipsis": "Müzik Klasörü Ekle…",
+  "sourceAddFolder": "Klasör Ekle",
+  "sourceAddMusicFolder": "Müzik Klasörü Ekle",
+  "sourceRescan": "Yeniden Tara",
+  "sourceMusicFolders": "Müzik Klasörleri",
+  "sourceNoFoldersAdded": "Henüz müzik klasörü eklenmedi",
+  "sourceOpenInFileManager": "Dosya Yöneticisinde Aç",
+  "sourceShowInFileManager": "Dosya Yöneticisinde Göster",
+  "sourceStopScanningFolder": "Bu klasörü taramayı durdur",
+  "sourceSwitchedTo": "\"{name}\" kaynağına geçildi",
+  "@sourceSwitchedTo": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "sourceFolderAlreadyScanned": "Bu klasör zaten taranıyor",
+  "sourceNoMusicFound": "Müzik bulunamadı",
+  "sourceScanningCount": "Taranıyor… {count} şarkı okundu",
+  "@sourceScanningCount": {
+    "description": "Scan progress: number of audio files read so far",
+    "placeholders": {
+      "count": {
+        "type": "int",
+        "format": "decimalPattern"
+      }
+    }
+  },
+  "sourceFoldersUnreadable": "{count} klasör okunamadı ve atlandı",
+  "@sourceFoldersUnreadable": {
+    "description": "Toast after a scan: music folders that failed or stopped responding were skipped",
+    "placeholders": {
+      "count": {
+        "type": "int",
+        "format": "decimalPattern"
+      }
+    }
+  },
+  "sourceFolderUnreadable": "Okunamadı, atlandı",
+  "@sourceFolderUnreadable": {
+    "description": "Shown under a music folder the last scan skipped"
+  },
+  "sourceCancelScan": "Taramayı İptal Et",
+  "@sourceCancelScan": {
+    "description": "Button that stops a running local music scan"
+  },
+  "sourceNotFound": "Müzik kaynağı bulunamadı",
+  "pluginsLoadedToast": "{count} eklenti yüklendi",
+  "@pluginsLoadedToast": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "pluginFind": "Eklenti Bul",
+  "pluginInstallTitle": "Eklenti Yükle",
+  "pluginTabInstalled": "Yüklü",
+  "pluginTabOfficial": "Resmi",
+  "pluginOpenDir": "Eklenti Klasörünü Aç",
+  "pluginThirdPartyHint": "Üçüncü taraf eklentiler kendi geliştiricileri tarafından sürdürülür",
+  "pluginDevDocs": "Eklenti Geliştirme Belgeleri ›",
+  "pluginComingSoon": "Yakında",
+  "pluginInstallFromLink": "Bağlantıdan Yükle",
+  "pluginInstallFromLinkHint": "GitHub deposu, Release veya .zip",
+  "pluginUninstallTitle": "\"{name}\" kaldırılsın mı?",
+  "@pluginUninstallTitle": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "pluginUninstallMessage": "Eklenti ayarları ve giriş verileri de silinecektir",
+  "pluginUninstalled": "\"{name}\" kaldırıldı",
+  "@pluginUninstalled": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "pluginUpdateAvailable": "Güncelleme mevcut: {version}",
+  "@pluginUpdateAvailable": {
+    "placeholders": {
+      "version": {
+        "type": "String"
+      }
+    }
+  },
+  "pluginNeedSetting": "{field} gerekli",
+  "@pluginNeedSetting": {
+    "placeholders": {
+      "field": {
+        "type": "String"
+      }
+    }
+  },
+  "pluginSignedInAs": "{name} olarak giriş yapıldı",
+  "@pluginSignedInAs": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "pluginDisabledToast": "\"{name}\" devre dışı bırakıldı",
+  "@pluginDisabledToast": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "pluginEnabledToast": "\"{name}\" etkinleştirildi",
+  "@pluginEnabledToast": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "pluginHasUpdate": "Güncelleme",
+  "pluginSignInAccount": "Giriş Yap",
+  "pluginSettingsEllipsis": "Eklenti Ayarları…",
+  "pluginDisable": "Eklentiyi Devre Dışı Bırak",
+  "pluginReload": "Eklentileri Yeniden Yükle",
+  "pluginUninstallEllipsis": "Eklentiyi Kaldır…",
+  "pluginDeleteEllipsis": "Eklentiyi Sil…",
+  "pluginDisabledBadge": "Devre Dışı",
+  "pluginNotLoadedBadge": "Yüklenmedi",
+  "pluginNotLoadedStatus": "Eklenti yüklenemedi",
+  "pluginEmptyTitle": "Henüz eklenti yüklenmedi",
+  "pluginEmptyHint": "GitHub bağlantısıyla yükleyin",
+  "pluginSettingsTitle": "Eklenti Ayarları",
+  "pluginTestConnection": "Bağlantıyı Test Et",
+  "@pluginTestConnection": {
+    "description": "Button in plugin settings that tries the unsaved settings"
+  },
+  "pluginTesting": "Test ediliyor…",
+  "@pluginTesting": {
+    "description": "Shown on the Test Connection button while the test runs"
+  },
+  "pluginTestOk": "Bağlandı",
+  "@pluginTestOk": {
+    "description": "Result of Test Connection when it succeeds without a message"
+  },
+  "pluginSectionAccount": "Hesap",
+  "pluginSectionCapabilities": "Özellikler",
+  "pluginSectionPermissions": "İzinler",
+  "pluginDisabledHint": "Eklenti devre dışı. Kullanmak için etkinleştirin",
+  "pluginUninstallBtn": "Eklentiyi Kaldır",
+  "pluginSignInSyncHint": "Favorileri ve çalma listelerini eşitlemek için giriş yapın",
+  "pluginGetIt": "Al ›",
+  "pluginUpdatedToast": "\"{name}\" güncellendi",
+  "@pluginUpdatedToast": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "pluginInstalledToast": "\"{name}\" yüklendi",
+  "@pluginInstalledToast": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "pluginInstallFailed": "Yükleme başarısız: {error}",
+  "@pluginInstallFailed": {
+    "placeholders": {
+      "error": {
+        "type": "String"
+      }
+    }
+  },
+  "pluginInstallPrompt": "Bir GitHub deposu adresi\nveya eklenti indirme bağlantısı yapıştırın",
+  "pluginInstallPlaceholder": "github.com/sahip/depo",
+  "pluginInstallSupportHint": "GitHub depoları, Release, plugin.json ve .zip bağlantıları desteklenir",
+  "pluginReading": "Okunuyor…",
+  "pluginNextStep": "İleri",
+  "pluginInstallFromLocal": "Yerel klasörden yükle…",
+  "pluginPublishedAgo": ", {ago} yayımlandı",
+  "@pluginPublishedAgo": {
+    "placeholders": {
+      "ago": {
+        "type": "String"
+      }
+    }
+  },
+  "pluginLocalFolder": "Yerel klasör",
+  "pluginLatestCode": "En son kod",
+  "pluginInstalledVersion": "Yüklü {version}",
+  "@pluginInstalledVersion": {
+    "placeholders": {
+      "version": {
+        "type": "String"
+      }
+    }
+  },
+  "pluginPermissionsNeeded": "Gerekli İzinler",
+  "pluginPermNoNetwork": "Ağ erişimi yok",
+  "pluginPermNoNetworkDetail": "Hiçbir web sitesine bağlanmaz",
+  "pluginPermAnyWebsite": "Herhangi bir web sitesi",
+  "pluginPermAnyWebsiteDetail": "Herhangi bir web sitesine bağlanabilir",
+  "pluginPermAnyWebsiteFull": "Herhangi bir web sitesine erişebilir",
+  "pluginPermNetwork": "Ağ erişimi",
+  "pluginPermSignInDetail": "Giriş sayfası açar ve giriş sonrası çerezleri okur",
+  "pluginPermProcess": "Yerel programları çalıştır",
+  "pluginPermProcessBadge": "Ayrı izin gerekir",
+  "pluginPermProcessDetail": "{programs}. Varsayılan olarak kapalıdır; eklenti ayarlarından açılabilir",
+  "@pluginPermProcessDetail": {
+    "placeholders": {
+      "programs": {
+        "type": "String"
+      }
+    }
+  },
+  "pluginPermIpc": "Yerel uygulamalara bağlan",
+  "@pluginPermIpc": {
+    "description": "Install dialog permission row: the plugin connects to local apps over IPC"
+  },
+  "pluginPermIpcDetail": "Bu bilgisayardaki diğer uygulamalarla iletişim kurar: {names}",
+  "@pluginPermIpcDetail": {
+    "description": "Install dialog permission detail; names are the IPC channel names the plugin may use",
+    "placeholders": {
+      "names": {
+        "type": "String"
+      }
+    }
+  },
+  "pluginPermStorage": "Yerel depolama",
+  "pluginPermStorageDetail": "Ayarları, giriş durumunu ve önbelleği saklar",
+  "pluginCapabilitiesProvided": "Sağlanan Özellikler",
+  "pluginNavIconHint": "Simgeli öğeler kenar çubuğuna eklenir",
+  "pluginTrustHint": "Yalnızca güvendiğiniz kaynaklardan eklenti yükleyin",
+  "pluginInstalling": "Yükleniyor…",
+  "pluginYourServer": "yapılandırdığınız sunucu",
+  "pluginCanAccessHosts": "{hosts} erişimi",
+  "@pluginCanAccessHosts": {
+    "placeholders": {
+      "hosts": {
+        "type": "String"
+      }
+    }
+  },
+  "pluginCanAccessHostsMore": "{hosts} ve toplam {count} adrese erişim",
+  "@pluginCanAccessHostsMore": {
+    "placeholders": {
+      "hosts": {
+        "type": "String"
+      },
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "pluginOnlyYourServer": "Yalnızca ayarlarda belirtilen sunucuya erişir",
+  "pluginAndYourServer": "{hosts} ve ayarlarda belirtilen sunucu",
+  "@pluginAndYourServer": {
+    "placeholders": {
+      "hosts": {
+        "type": "String"
+      }
+    }
+  },
+  "pluginAnyProgram": "Herhangi bir yerel program",
+  "officialJellyfinDesc": "Bir Jellyfin sunucusuna bağlanın",
+  "officialPlexDesc": "Plex Media Server'a bağlanın",
+  "officialSubsonicDesc": "Navidrome ve diğer Subsonic sunucularına bağlanın",
+  "officialEmbyDesc": "Bir Emby sunucusuna bağlanın",
+  "officialLastfmDesc": "Dinlediklerinizi Last.fm'e kaydedin",
+  "@officialLastfmDesc": {
+    "description": "Description of the official Last.fm plugin"
+  },
+  "officialListenbrainzDesc": "ListenBrainz veya kendi sunucunuza scrobble gönderin",
+  "@officialListenbrainzDesc": {
+    "description": "Description of the official ListenBrainz plugin"
+  },
+  "officialDiscordDesc": "Dinlediğiniz şarkıyı Discord'da gösterin",
+  "@officialDiscordDesc": {
+    "description": "Description of the official Discord plugin"
+  },
+  "officialWebdavDesc": "NAS, Nextcloud veya OpenList gibi WebDAV sunucularından müzik çalın",
+  "@officialWebdavDesc": {
+    "description": "Description of the official WebDAV plugin"
+  },
+  "capSuggest": "Öneriler",
+  "capLyrics": "Şarkı Sözleri",
+  "capPlaylist": "Çalma Listeleri",
+  "capEditPlaylist": "Liste Düzenleme",
+  "capFavorites": "Favoriler",
+  "capAlbum": "Albümler",
+  "capArtist": "Sanatçılar",
+  "capRadio": "Radyo",
+  "capSimilar": "Benzer",
+  "capHistory": "Geçmiş",
+  "capScrobble": "Scrobbling",
+  "@capScrobble": {
+    "description": "Plugin capability chip: reports listens to services like Last.fm"
+  },
+  "capPlaybackStatus": "Oynatma Durumu",
+  "@capPlaybackStatus": {
+    "description": "Plugin capability chip: receives playback state (e.g. for Discord status)"
+  },
+  "capDislike": "Beğenmeme",
+  "capTrackMenu": "Parça Menüsü",
+  "mcpPortRangeError": "Bağlantı noktası 1024 ile 65535 arasında olmalıdır",
+  "mcpPortUpdated": "Bağlantı noktası {port} olarak güncellendi",
+  "@mcpPortUpdated": {
+    "placeholders": {
+      "port": {
+        "type": "int"
+      }
+    }
+  },
+  "mcpCopiedLabel": "{label} kopyalandı",
+  "@mcpCopiedLabel": {
+    "placeholders": {
+      "label": {
+        "type": "String"
+      }
+    }
+  },
+  "mcpRunning": "Çalışıyor · {url}",
+  "@mcpRunning": {
+    "placeholders": {
+      "url": {
+        "type": "String"
+      }
+    }
+  },
+  "mcpStopped": "Durduruldu",
+  "mcpEnableLocal": "Yerel MCP Sunucusunu Etkinleştir",
+  "mcpEnableHint": "Harici yapay zeka istemcilerinin oynatma ve arama yapması için yalnızca 127.0.0.1 adresini dinler",
+  "mcpSessions": "{count} oturum",
+  "@mcpSessions": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "mcpListenPort": "Bağlantı Noktası",
+  "mcpPortHint": "Varsayılan 18888 (Streamable HTTP)",
+  "mcpLazyMode": "MCP Gecikmeli Yükleme Modu",
+  "mcpLazyHintOn": "Başlangıçta {core} temel araç + istek üzerine {lazy} genişletilmiş araç sunar",
+  "@mcpLazyHintOn": {
+    "placeholders": {
+      "core": {
+        "type": "int"
+      },
+      "lazy": {
+        "type": "int"
+      }
+    }
+  },
+  "mcpLazyHintOff": "Geçerli kaynağın desteklediği tüm {total} aracı sunar",
+  "@mcpLazyHintOff": {
+    "placeholders": {
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "mcpReadOnly": "Salt Okunur Güvenli Mod",
+  "mcpReadOnlyHint": "Çalma listesi düzenleme, yorum yapma ve beğenme gibi yazma işlemlerini engeller",
+  "mcpAuthSection": "Kimlik Doğrulama",
+  "mcpRequireToken": "Bearer Token Gerektir",
+  "mcpRequireTokenHint": "İstemciler Authorization: Bearer <token> üstbilgisini göndermelidir",
+  "mcpHttpConfigTitle": "İstemci Yapılandırması (Streamable HTTP)",
+  "mcpHttpConfigDesc": "Antigravity, Cursor ve Claude gibi HTTP MCP istemcileri için:",
+  "mcpCopyHttpConfig": "HTTP Yapılandırmasını Kopyala",
+  "mcpHttpConfigLabel": "Streamable HTTP yapılandırması",
+  "mcpStdioConfigTitle": "Stdio Köprü Yapılandırması (Otomatik Uyandırma)",
+  "mcpStdioConfigDesc": "Yalnızca stdio destekleyen istemciler için; uygulama kapalıysa arka planda otomatik başlatır:",
+  "mcpCopyStdioConfig": "Stdio Yapılandırmasını Kopyala",
+  "mcpStdioConfigLabel": "Stdio köprü yapılandırması",
+  "mcpPortStartFailed": "{port} bağlantı noktasında başlatılamadı: {error}",
+  "@mcpPortStartFailed": {
+    "placeholders": {
+      "port": {
+        "type": "int"
+      },
+      "error": {
+        "type": "String"
+      }
+    }
+  },
+  "tabSongs": "Şarkılar",
+  "tabAlbums": "Albümler",
+  "tabPlaylists": "Çalma Listeleri",
+  "tabArtists": "Sanatçılar",
+  "tabArtistSearch": "Sanatçılar",
+  "sortTitleAZ": "Başlık A-Z",
+  "sortReleaseDate": "Yayın Tarihi",
+  "sortDefault": "Varsayılan",
+  "sortAlbumAZ": "Albüm A-Z",
+  "libraryEmptyTitle": "Kitaplığınız boş",
+  "libraryAddSource": "Müzik Kaynağı Ekle",
+  "libraryNoAlbums": "Henüz albüm yok",
+  "libraryNoSongs": "Henüz şarkı yok",
+  "libraryLiked": "Liked Songs",
+  "libraryNoPlaylists": "Henüz çalma listesi yok",
+  "libraryNoArtists": "Henüz sanatçı yok",
+  "libraryEarlier": "Daha Eski",
+  "libraryCreatedByMe": "Oluşturduklarım",
+  "libraryCollected": "Kaydedilenler",
+  "countTracks": "{count} parça",
+  "@countTracks": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "countSongs": "{count} şarkı",
+  "@countSongs": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "countAlbums": "{count} albüm",
+  "@countAlbums": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "countPlays": "{count} çalma",
+  "@countPlays": {
+    "placeholders": {
+      "count": {
+        "type": "String"
+      }
+    }
+  },
+  "countComments": "{count} yorum",
+  "@countComments": {
+    "placeholders": {
+      "count": {
+        "type": "String"
+      }
+    }
+  },
+  "durationHours": "{count} sa",
+  "@durationHours": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "durationMinutes": "{count} dk",
+  "@durationMinutes": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "albumTracksDuration": "{tracks} parça · {minutes} dk",
+  "@albumTracksDuration": {
+    "placeholders": {
+      "tracks": {
+        "type": "int"
+      },
+      "minutes": {
+        "type": "int"
+      }
+    }
+  },
+  "albumNotFound": "Albüm bulunamadı",
+  "albumKindAlbum": "Albüm",
+  "albumKindSingle": "Single",
+  "albumKindCompilation": "Derleme",
+  "albumTracksTitle": "Parçalar",
+  "albumReleasedIn": "{year} yılında yayınlandı",
+  "@albumReleasedIn": {
+    "placeholders": {
+      "year": {
+        "type": "int"
+      }
+    }
+  },
+  "albumReleasedOn": "Yayın tarihi: {date}",
+  "@albumReleasedOn": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "artistFollowed": "{name} takip edildi",
+  "@artistFollowed": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "artistUnfollowed": "Takip bırakıldı",
+  "artistFollowFailed": "Takip edilemedi, daha sonra tekrar deneyin",
+  "artistUnfollowFailed": "Takip bırakılamadı, daha sonra tekrar deneyin",
+  "artistSimilar": "Benzer Sanatçılar",
+  "artistHotTracksOf": "{name} Popüler Parçaları",
+  "@artistHotTracksOf": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "artistLatestRelease": "Son Yayın",
+  "artistHotTracks": "Popüler Parçalar",
+  "artistSinglesAndEps": "Single ve EP'ler",
+  "playlistSearchPlaceholder": "Çalma listesinde ara",
+  "playlistColTitle": "Başlık",
+  "playlistColAlbum": "Albüm",
+  "playlistColAdded": "Eklenme",
+  "playlistEmpty": "Bu çalma listesinde henüz parça yok",
+  "playlistNoMatch": "\"{query}\" için sonuç bulunamadı",
+  "@playlistNoMatch": {
+    "placeholders": {
+      "query": {
+        "type": "String"
+      }
+    }
+  },
+  "playlistTagCount": "\"{tag}\" etiketinde {count} parça var",
+  "@playlistTagCount": {
+    "placeholders": {
+      "tag": {
+        "type": "String"
+      },
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "searchPlaceholder": "Şarkı, albüm, sanatçı ve çalma listesi ara",
+  "searchUnsupported": "Bu eklenti aramayı desteklemiyor.",
+  "searchRecent": "Son Aramalar",
+  "searchRecentResults": "Son Sonuçlar",
+  "searchHot": "Popüler",
+  "searchRemoveHistory": "Geçmişten kaldır",
+  "searchNoSongs": "Şarkı bulunamadı",
+  "searchNoAlbums": "Albüm bulunamadı",
+  "searchNoArtists": "Sanatçı bulunamadı",
+  "searchNoPlaylists": "Çalma listesi bulunamadı",
+  "searchNoResults": "\"{query}\" için sonuç bulunamadı",
+  "@searchNoResults": {
+    "placeholders": {
+      "query": {
+        "type": "String"
+      }
+    }
+  },
+  "searchViewAllSongs": "Tüm {count} şarkıyı gör",
+  "@searchViewAllSongs": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "searchViewAllAlbums": "Tüm {count} albümü gör",
+  "@searchViewAllAlbums": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "searchAllCount": "Tümü ({count})",
+  "@searchAllCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "searchQueueName": "Ara \"{query}\"",
+  "@searchQueueName": {
+    "placeholders": {
+      "query": {
+        "type": "String"
+      }
+    }
+  },
+  "searchMcpQueueName": "Arama: {query}",
+  "@searchMcpQueueName": {
+    "placeholders": {
+      "query": {
+        "type": "String"
+      }
+    }
+  },
+  "commentSortHot": "Popüler",
+  "commentSortLatest": "En Yeni",
+  "commentWrite": "Yorum Yaz",
+  "commentEmpty": "Henüz yorum yok",
+  "commentLoadFailed": "Yorumlar yüklenemedi",
+  "commentLikeFailed": "Beğenilemedi",
+  "commentAnonymous": "Anonim",
+  "commentReply": "Yanıtla",
+  "commentPosted": "Yorum gönderildi",
+  "commentReplyPosted": "Yanıt gönderildi",
+  "commentPostFailed": "Gönderilemedi",
+  "commentWriteTo": "Yorum yap:",
+  "commentPosting": "Gönderiliyor…",
+  "commentPost": "Gönder",
+  "commentPlaceholder": "Bir yorum yazın…",
+  "commentReplyPlaceholder": "{name} kişisine yanıt ver…",
+  "@commentReplyPlaceholder": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "profileLocalUnsupported": "Yerel Müzik için profil sayfası yoktur.",
+  "profileSourceUnsupported": "\"{name}\" için profil sayfası yoktur.",
+  "@profileSourceUnsupported": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "profileSignInHint": "Profilinizi görmek için \"{name}\" hesabınıza giriş yapın.",
+  "@profileSignInHint": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "profileTopArtists": "En Çok Dinlenen Sanatçılar",
+  "profileMostPlayed": "En Çok Çalınanlar",
+  "profileMyPlaylists": "Çalma Listelerim",
+  "signOutConfirmTitle": "\"{name}\" hesabından çıkılsın mı?",
+  "@signOutConfirmTitle": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "signOutConfirmMessage": "Bu kaynağa ait kitaplık, çalma listeleri ve öneriler\ntekrar giriş yapana kadar gizlenecektir.",
+  "signInDialogTitle": "{name} Giriş",
+  "@signInDialogTitle": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "signInQrFailed": "QR kod oluşturulamadı",
+  "remoteNeedSignIn": "Giriş yapmanız gerekiyor",
+  "remoteErrorKind": "Hata ({kind})",
+  "@remoteErrorKind": {
+    "placeholders": {
+      "kind": {
+        "type": "String"
+      }
+    }
+  },
+  "remotePluginMissing": "{id} eklentisi yüklü değil. Ayarlar'dan eklentileri yeniden yükleyebilirsiniz.",
+  "@remotePluginMissing": {
+    "placeholders": {
+      "id": {
+        "type": "String"
+      }
+    }
+  },
+  "remoteSwitchToLocalHint": "Ayarlar'dan Yerel Müzik'e dönebilirsiniz",
+  "remoteNoDiscover": "Bu eklentinin Keşfet sayfası yok. Arama'yı deneyin.",
+  "remoteNoHome": "Bu eklentinin Ana Sayfası yok. Arama'yı deneyin.",
+  "remoteNoContent": "Burada henüz içerik yok.",
+  "remotePlayAlbumFailed": "Bu albüm çalınamadı, daha sonra tekrar deneyin",
+  "greetingLateNight": "İyi geceler",
+  "greetingMorning": "Günaydın",
+  "greetingNoon": "İyi günler",
+  "greetingAfternoon": "İyi günler",
+  "greetingEvening": "İyi akşamlar",
+  "localRecentlyAdded": "Son Eklenenler",
+  "localEmptyHint": "Henüz şarkı yok. Ayarlar'dan müzik klasörü ekleyin",
+  "localArtistNotFound": "Sanatçı bulunamadı",
+  "localFileMovedOrDeleted": "Dosya taşındı veya silindi",
+  "timeJustNow": "Az önce",
+  "timeMinutesAgo": "{count} dk önce",
+  "@timeMinutesAgo": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "timeHoursAgo": "{count} sa önce",
+  "@timeHoursAgo": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "timeDaysAgo": "{count} gün önce",
+  "@timeDaysAgo": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "timeMonthsAgo": "{count} ay önce",
+  "@timeMonthsAgo": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "timeYearsAgo": "{count} yıl önce",
+  "@timeYearsAgo": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "timeToday": "Bugün",
+  "timeYesterday": "Dün",
+  "dateYear": "{year}",
+  "@dateYear": {
+    "placeholders": {
+      "year": {
+        "type": "int"
+      }
+    }
+  },
+  "dateYearMonth": "{month}.{year}",
+  "@dateYearMonth": {
+    "placeholders": {
+      "year": {
+        "type": "int"
+      },
+      "month": {
+        "type": "int"
+      }
+    }
+  },
+  "dateMonthDay": "{day}.{month}",
+  "@dateMonthDay": {
+    "placeholders": {
+      "month": {
+        "type": "int"
+      },
+      "day": {
+        "type": "int"
+      }
+    }
+  },
+  "dateYearMonthDay": "{day}.{month}.{year}",
+  "@dateYearMonthDay": {
+    "placeholders": {
+      "year": {
+        "type": "int"
+      },
+      "month": {
+        "type": "int"
+      },
+      "day": {
+        "type": "int"
+      }
+    }
+  },
+  "toastSignedInAs": "Giriş yapıldı: {name}",
+  "@toastSignedInAs": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "toastPipBlocked": "Could not open the mini window — allow pop-ups for this site and try again",
+  "@toastPipBlocked": {
+    "description": "Toast when the browser refused to open the small window (popup blocked or no user activation)"
+  },
+  "toastNotSignedIn": "Giriş yapılmadı",
+  "toastSignOutFailed": "Çıkış yapılamadı",
+  "toastPlayAlbumFailed": "Bu albüm çalınamadı",
+  "toastPlayPlaylistFailed": "Bu çalma listesi çalınamadı",
+  "toastPlaybackError": "Oynatma hatası: {error}",
+  "@toastPlaybackError": {
+    "placeholders": {
+      "error": {
+        "type": "String"
+      }
+    }
+  },
+  "toastCannotPlayTrack": "\"{title}\" çalınamıyor",
+  "@toastCannotPlayTrack": {
+    "placeholders": {
+      "title": {
+        "type": "String"
+      }
+    }
+  },
+  "toastStationEmpty": "{name} içinde parça yok",
+  "@toastStationEmpty": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "toastStationOpenFailed": "{name} açılamadı",
+  "@toastStationOpenFailed": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "toastAddedToPlaylist": "\"{name}\" listesine eklendi",
+  "@toastAddedToPlaylist": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "toastAddToPlaylistFailed": "\"{name}\" listesine eklenemedi",
+  "@toastAddToPlaylistFailed": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "toastPlaylistCreated": "\"{name}\" çalma listesi oluşturuldu",
+  "@toastPlaylistCreated": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "toastCreatePlaylistFailed": "Çalma listesi oluşturulamadı",
+  "toastRemovedFromPlaylist": "Çalma listesinden kaldırıldı",
+  "toastRemoveFromPlaylistFailed": "Çalma listesinden kaldırılamadı",
+  "toastNoSimilarFound": "Benzer parça bulunamadı",
+  "toastSimilarQueueName": "\"{title}\" benzeri parçalar",
+  "@toastSimilarQueueName": {
+    "placeholders": {
+      "title": {
+        "type": "String"
+      }
+    }
+  },
+  "toastFindSimilarFailed": "Benzer parçalar bulunamadı",
+  "toastActionFailed": "\"{title}\" başarısız oldu",
+  "@toastActionFailed": {
+    "placeholders": {
+      "title": {
+        "type": "String"
+      }
+    }
+  },
+  "toastDisliked": "Buna benzer daha az parça önereceğiz",
+  "toastDislikeFailed": "{name} bilgilendirilemedi",
+  "@toastDislikeFailed": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "toastLikeFailed": "Bu parça beğenilemedi",
+  "toastUnlikeFailed": "Beğeni kaldırılamadı",
+  "toastSaveAlbumFailed": "Bu albüm kaydedilemedi",
+  "toastUnsaveAlbumFailed": "Bu albüm kaldırılamadı",
+  "toastAlbumSaved": "\"{title}\" kaydedildi",
+  "@toastAlbumSaved": {
+    "placeholders": {
+      "title": {
+        "type": "String"
+      }
+    }
+  },
+  "toastAlbumUnsaved": "Kitaplıktan kaldırıldı",
+  "toastSavePlaylistFailed": "Bu çalma listesi kaydedilemedi",
+  "@toastSavePlaylistFailed": {
+    "description": "Toast when saving a playlist fails"
+  },
+  "toastUnsavePlaylistFailed": "Bu çalma listesi kaldırılamadı",
+  "@toastUnsavePlaylistFailed": {
+    "description": "Toast when unsaving a playlist fails"
+  },
+  "toastPlaylistSaved": "\"{title}\" kaydedildi",
+  "@toastPlaylistSaved": {
+    "description": "Toast when a playlist is saved",
+    "placeholders": {
+      "title": {
+        "type": "String"
+      }
+    }
+  },
+  "toastPlaylistUnsaved": "Kitaplıktan kaldırıldı",
+  "@toastPlaylistUnsaved": {
+    "description": "Toast when a playlist is unsaved"
+  },
+  "pluginErrIdTaken": "{id} kimliği zaten kullanımda",
+  "@pluginErrIdTaken": {
+    "placeholders": {
+      "id": {
+        "type": "String"
+      }
+    }
+  },
+  "pluginErrMinAppVersion": "YesPlayMusic {required} veya üzeri gerekir (mevcut: {current})",
+  "@pluginErrMinAppVersion": {
+    "placeholders": {
+      "required": {
+        "type": "String"
+      },
+      "current": {
+        "type": "String"
+      }
+    }
+  },
+  "pluginErrEmptyLink": "Lütfen bir bağlantı girin",
+  "pluginErrInvalidLink": "Geçersiz bağlantı",
+  "pluginErrDownloadNetwork": "İndirme başarısız, ağınızı kontrol edin: {error}",
+  "@pluginErrDownloadNetwork": {
+    "placeholders": {
+      "error": {
+        "type": "String"
+      }
+    }
+  },
+  "pluginErrRepoNotFound": "{slug} GitHub deposu bulunamadı",
+  "@pluginErrRepoNotFound": {
+    "placeholders": {
+      "slug": {
+        "type": "String"
+      }
+    }
+  },
+  "pluginErrNoManifestInPath": "{path} içinde plugin.json bulunamadı",
+  "@pluginErrNoManifestInPath": {
+    "placeholders": {
+      "path": {
+        "type": "String"
+      }
+    }
+  },
+  "pluginErrNoManifestInLink": "Bu bağlantıda plugin.json bulunamadı",
+  "pluginErrMissingEntry": "Eklentide {file} giriş dosyası eksik",
+  "@pluginErrMissingEntry": {
+    "placeholders": {
+      "file": {
+        "type": "String"
+      }
+    }
+  },
+  "pluginErrNotFoundUrl": "Bulunamadı: {url}",
+  "@pluginErrNotFoundUrl": {
+    "placeholders": {
+      "url": {
+        "type": "String"
+      }
+    }
+  },
+  "pluginErrGithubRateLimit": "GitHub isteği geçici olarak reddetti (hız sınırı). Lütfen daha sonra tekrar deneyin",
+  "pluginErrDownloadHttp": "İndirme başarısız: HTTP {code}",
+  "@pluginErrDownloadHttp": {
+    "placeholders": {
+      "code": {
+        "type": "int"
+      }
+    }
+  },
+  "pluginErrTooLarge": "Eklenti çok büyük (50 MB sınırını aşıyor)",
+  "pluginErrInvalidZip": "İndirilen dosya geçerli bir .zip arşivi değil",
+  "pluginErrManifestJson": "plugin.json geçerli bir JSON değil: {error}",
+  "@pluginErrManifestJson": {
+    "placeholders": {
+      "error": {
+        "type": "String"
+      }
+    }
+  },
+  "pluginErrManifestObject": "plugin.json bir JSON nesnesi olmalıdır",
+  "pluginErrManifestIdChars": "id \"{id}\" yalnızca küçük harf, rakam ve . _ - içerebilir",
+  "@pluginErrManifestIdChars": {
+    "placeholders": {
+      "id": {
+        "type": "String"
+      }
+    }
+  },
+  "pluginErrManifestIdLocal": "id \"local\" ayrılmıştır",
+  "pluginErrManifestNoName": "name alanı eksik",
+  "pluginErrManifestMain": "main \"{file}\" eklenti klasörü içinde bir .js dosyası olmalıdır",
+  "@pluginErrManifestMain": {
+    "placeholders": {
+      "file": {
+        "type": "String"
+      }
+    }
+  },
+  "pluginErrManifestIcon": "icon \"{file}\" eklenti klasörü içinde png, jpg veya webp dosyası olmalıdır",
+  "@pluginErrManifestIcon": {
+    "placeholders": {
+      "file": {
+        "type": "String"
+      }
+    }
+  },
+  "pluginErrStopped": "{name} durduruldu",
+  "@pluginErrStopped": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "pluginErrNoManifestDir": "{dir}: plugin.json eksik",
+  "@pluginErrNoManifestDir": {
+    "placeholders": {
+      "dir": {
+        "type": "String"
+      }
+    }
+  },
+  "pluginErrMinVersionSimple": "{name}, YesPlayMusic {version} veya üzerini gerektirir",
+  "@pluginErrMinVersionSimple": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "version": {
+        "type": "String"
+      }
+    }
+  },
+  "pluginErrProcessExited": "{name}: eklenti işlemi beklenmedik şekilde sonlandı",
+  "@pluginErrProcessExited": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "pluginErrNotObject": "{name}.{op} bir nesne döndürmedi",
+  "@pluginErrNotObject": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "op": {
+        "type": "String"
+      }
+    }
+  },
+  "pluginErrNotArray": "{name}.{op} bir dizi döndürmedi",
+  "@pluginErrNotArray": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "op": {
+        "type": "String"
+      }
+    }
+  },
+  "pluginErrInvalidStreamUrl": "{name} geçersiz bir akış URL'si döndürdü",
+  "@pluginErrInvalidStreamUrl": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "pluginErrDuplicateId": "Yinelenen eklenti kimliği: {id}",
+  "@pluginErrDuplicateId": {
+    "placeholders": {
+      "id": {
+        "type": "String"
+      }
+    }
+  },
+  "pluginErrTimeoutDisabled": "Eklenti {seconds} sn içinde yanıt vermedi ve devre dışı bırakıldı",
+  "@pluginErrTimeoutDisabled": {
+    "placeholders": {
+      "seconds": {
+        "type": "int"
+      }
+    }
+  },
+  "pluginErrOomDisabled": "Eklenti belleği tükendi ve devre dışı bırakıldı",
+  "pluginErrLoadTimeout": "Yükleme zaman aşımına uğradı",
+  "pluginErrOpTimeout": "{op} zaman aşımına uğradı ({seconds} sn)",
+  "@pluginErrOpTimeout": {
+    "placeholders": {
+      "op": {
+        "type": "String"
+      },
+      "seconds": {
+        "type": "int"
+      }
+    }
+  },
+  "pluginErrClosed": "Eklenti kapatıldı",
+  "sourceErrUnsupported": "{name}, {op} işlemini desteklemiyor",
+  "@sourceErrUnsupported": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "op": {
+        "type": "String"
+      }
+    }
+  },
+  "sourceErrNotFound": "Kaynak bulunamadı: {source}",
+  "@sourceErrNotFound": {
+    "placeholders": {
+      "source": {
+        "type": "String"
+      }
+    }
+  },
+  "actionReplace": "Değiştir",
+  "@actionReplace": {
+    "description": "Install button when it replaces a different plugin that has the same id"
+  },
+  "pluginIdConflict": "\"{name}\" aynı kimlikle farklı bir kaynaktan ({source}) zaten yüklü. Değiştirmek ayarlarını, giriş durumunu ve verilen izinleri temizler.",
+  "@pluginIdConflict": {
+    "description": "Install dialog warning: a plugin with the same id from a different source is installed",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "source": {
+        "type": "String"
+      }
+    }
+  },
+  "pluginIdConflictUnknown": "\"{name}\" aynı kimlikle zaten yüklü ancak aynı kaynaktan geldiği doğrulanamıyor. Değiştirmek ayarlarını, giriş durumunu ve verilen izinleri temizler.",
+  "@pluginIdConflictUnknown": {
+    "description": "Install dialog warning: a plugin with the same id is installed and its source is unknown (local folder or placed manually)",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "pluginCheckUpdate": "Güncellemeleri Denetle",
+  "@pluginCheckUpdate": {
+    "description": "Plugin card menu item: check this plugin for a new Release now"
+  },
+  "pluginUpToDate": "\"{name}\" güncel",
+  "@pluginUpToDate": {
+    "description": "Toast after checking: the plugin is already the latest version",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "pluginUpdateFoundToast": "\"{name}\", {version} sürümüne güncellenebilir",
+  "@pluginUpdateFoundToast": {
+    "description": "Toast after checking: a new version of the plugin is available",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "version": {
+        "type": "String"
+      }
+    }
+  },
+  "pluginUpdateCheckFailed": "Güncellemeler denetlenemedi: {error}",
+  "@pluginUpdateCheckFailed": {
+    "description": "Toast when the update check could not reach GitHub",
+    "placeholders": {
+      "error": {
+        "type": "String"
+      }
+    }
+  },
+  "pluginSectionUpdates": "Güncellemeler",
+  "@pluginSectionUpdates": {
+    "description": "Section title in the plugin settings dialog"
+  },
+  "pluginAutoUpdate": "Otomatik Güncelle",
+  "@pluginAutoUpdate": {
+    "description": "Toggle in plugin settings: install new versions in the background"
+  },
+  "pluginAutoUpdateDetail": "Yeni sürümleri arka planda yükler. Yeni izin isteyen sürümler yine onayınızı gerektirir.",
+  "@pluginAutoUpdateDetail": {
+    "description": "Explains the auto update toggle"
+  },
+  "pluginAutoUpdateUnsupported": "Yalnızca GitHub'dan yüklenen veya plugin.json içinde GitHub deposu belirtilen eklentiler için geçerlidir.",
+  "@pluginAutoUpdateUnsupported": {
+    "description": "Explains why auto update is disabled for non-GitHub plugins"
+  },
+  "pluginAutoUpdatedToast": "\"{name}\", {version} sürümüne güncellendi",
+  "@pluginAutoUpdatedToast": {
+    "description": "Toast after a plugin was updated in the background",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "version": {
+        "type": "String"
+      }
+    }
+  },
+  "settingsReplayGain": "Ses Düzeyi Normalleştirme",
+  "@settingsReplayGain": {
+    "description": "Settings > Playback row title: volume normalization (ReplayGain)"
+  },
+  "settingsReplayGainHint": "Tüm parçaları benzer ses yüksekliğinde çalar",
+  "@settingsReplayGainHint": {
+    "description": "First line of the volume normalization info dialog: what the feature does"
+  },
+  "gainModeOff": "Kapalı",
+  "@gainModeOff": {
+    "description": "Volume normalization mode: off"
+  },
+  "gainModeTrack": "Parça Bazlı",
+  "@gainModeTrack": {
+    "description": "Volume normalization mode: per-track gain"
+  },
+  "gainModeAlbum": "Albüm Bazlı",
+  "@gainModeAlbum": {
+    "description": "Volume normalization mode: per-album gain"
+  },
+  "gainModeSmart": "Akıllı",
+  "@gainModeSmart": {
+    "description": "Volume normalization mode: album gain when an album plays in order, track gain otherwise"
+  },
+  "gainModeOffInfo": "Parçalar orijinal ses düzeyinde çalınır.",
+  "@gainModeOffInfo": {
+    "description": "Info dialog: explains the Off mode"
+  },
+  "gainModeTrackInfo": "Her parça benzer ses yüksekliğine ayarlanır. Karışık çalma veya farklı albümlerden oluşan listeler için uygundur.",
+  "@gainModeTrackInfo": {
+    "description": "Info dialog: explains the Per Track mode"
+  },
+  "gainModeAlbumInfo": "Tüm albüm birlikte ayarlanır, parçalar arasındaki dinamik farklar korunur. Albümleri baştan sona dinlemek için idealdir.",
+  "@gainModeAlbumInfo": {
+    "description": "Info dialog: explains the Per Album mode"
+  },
+  "gainModeSmartInfo": "Bir albümü sırayla çalarken Albüm Bazlı, diğer durumlarda (karışık, çalma listesi, radyo) Parça Bazlı kullanılır.",
+  "@gainModeSmartInfo": {
+    "description": "Info dialog: explains the Smart mode"
+  },
+  "gainModeNote": "Dosyada ReplayGain etiketleri veya eklentiden ses yüksekliği bilgisi gerekir. İkisi de olmayan parçalar ayarlanmaz.",
+  "@gainModeNote": {
+    "description": "Info dialog footnote: which tracks can be normalized"
+  },
+  "settingsEqualizer": "Ekolayzer",
+  "@settingsEqualizer": {
+    "description": "Settings section title for the 10-band equalizer"
+  },
+  "eqPresetFlat": "Düz",
+  "@eqPresetFlat": {
+    "description": "Equalizer preset: flat (all bands at 0 dB)"
+  },
+  "eqPresetPop": "Pop",
+  "@eqPresetPop": {
+    "description": "Equalizer preset: pop"
+  },
+  "eqPresetRock": "Rock",
+  "@eqPresetRock": {
+    "description": "Equalizer preset: rock"
+  },
+  "eqPresetVocal": "Vokal",
+  "@eqPresetVocal": {
+    "description": "Equalizer preset: vocal"
+  },
+  "eqPresetBassBoost": "Bas Artırma",
+  "@eqPresetBassBoost": {
+    "description": "Equalizer preset: bass boost"
+  },
+  "eqPresetTrebleBoost": "Tiz Artırma",
+  "@eqPresetTrebleBoost": {
+    "description": "Equalizer preset: treble boost"
+  },
+  "eqPresetClassical": "Klasik",
+  "@eqPresetClassical": {
+    "description": "Equalizer preset: classical"
+  },
+  "eqPresetJazz": "Caz",
+  "@eqPresetJazz": {
+    "description": "Equalizer preset: jazz"
+  },
+  "eqPresetElectronic": "Elektronik",
+  "@eqPresetElectronic": {
+    "description": "Equalizer preset: electronic"
+  },
+  "eqPresetCustom": "Özel",
+  "@eqPresetCustom": {
+    "description": "Equalizer preset: the user's own band settings"
+  },
+  "sleepTimer": "Uyku Zamanlayıcısı",
+  "@sleepTimer": {
+    "description": "Now Playing more menu: sleep timer submenu"
+  },
+  "sleepMinutes": "{n} dk",
+  "@sleepMinutes": {
+    "description": "Sleep timer menu item: stop playback after n minutes (abbreviated unit, no plural)",
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "sleepCustom": "Özel…",
+  "@sleepCustom": {
+    "description": "Sleep timer menu item: enter a custom number of minutes"
+  },
+  "sleepAfterTrack": "Bu Parça Bitince",
+  "@sleepAfterTrack": {
+    "description": "Sleep timer menu item: stop when the current track ends"
+  },
+  "sleepOff": "Zamanlayıcıyı Kapat",
+  "@sleepOff": {
+    "description": "Sleep timer menu item: cancel the timer"
+  },
+  "sleepLeft": "{time} kaldı",
+  "@sleepLeft": {
+    "description": "Appended to the cancel item: time left, e.g. 23:41",
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "sleepCustomTitle": "Oynatmayı Durdurma Süresi",
+  "@sleepCustomTitle": {
+    "description": "Custom sleep timer dialog title"
+  },
+  "sleepCustomPlaceholder": "Dakika",
+  "@sleepCustomPlaceholder": {
+    "description": "Custom sleep timer dialog input placeholder: number of minutes"
+  },
+  "sleepCustomAction": "Başlat",
+  "@sleepCustomAction": {
+    "description": "Custom sleep timer dialog confirm button"
+  },
+  "toastSleepIn": "Oynatma {n} dk sonra duracak",
+  "@toastSleepIn": {
+    "description": "Toast after starting the sleep timer",
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "toastSleepAfterTrack": "Oynatma bu parçadan sonra duracak",
+  "@toastSleepAfterTrack": {
+    "description": "Toast after choosing to stop after the current track"
+  },
+  "toastSleepOff": "Uyku zamanlayıcısı kapatıldı",
+  "@toastSleepOff": {
+    "description": "Toast after cancelling the sleep timer"
+  },
+  "shortcutEnableGlobal": "Genel kısayolları etkinleştir",
+  "@shortcutEnableGlobal": {
+    "description": "Shortcuts settings toggle label for enabling system-wide hotkeys"
+  },
+  "shortcutResetDefaults": "Varsayılanları Sıfırla",
+  "@shortcutResetDefaults": {
+    "description": "Button to restore default shortcut bindings"
+  },
+  "shortcutColumnAction": "İşlem",
+  "@shortcutColumnAction": {
+    "description": "Shortcuts table column header for action name"
+  },
+  "shortcutScopeApp": "Uygulama İçi",
+  "@shortcutScopeApp": {
+    "description": "Shortcuts column header and popover scope label for in-app shortcuts"
+  },
+  "shortcutScopeGlobal": "Genel",
+  "@shortcutScopeGlobal": {
+    "description": "Shortcuts column header and popover scope label for global shortcuts"
+  },
+  "shortcutUnset": "Atanmadı",
+  "@shortcutUnset": {
+    "description": "Placeholder text for an unbound shortcut slot"
+  },
+  "shortcutOpenSearch": "Aramayı Aç",
+  "@shortcutOpenSearch": {
+    "description": "Shortcut action label for opening search"
+  },
+  "shortcutModifiers": "Değiştiriciler",
+  "@shortcutModifiers": {
+    "description": "Shortcut editor popover section label for modifier keys"
+  },
+  "shortcutMainKey": "Tuş",
+  "@shortcutMainKey": {
+    "description": "Shortcut editor popover section label for main key"
+  },
+  "shortcutMoreKeys": "Diğer Tuşlar",
+  "@shortcutMoreKeys": {
+    "description": "Toggle in shortcut editor to view function and symbol keys"
+  },
+  "shortcutCommonKeys": "Yaygın Tuşlar",
+  "@shortcutCommonKeys": {
+    "description": "Toggle in shortcut editor to return to common QWERTY keys"
+  },
+  "shortcutClear": "Temizle",
+  "@shortcutClear": {
+    "description": "Button in shortcut editor popover to unbind the shortcut"
+  },
+  "shortcutReplace": "Değiştir",
+  "@shortcutReplace": {
+    "description": "Confirm button label when replacing a conflicting shortcut"
+  },
+  "shortcutConflictUsedBy": "\"{action}\" tarafından kullanılıyor",
+  "@shortcutConflictUsedBy": {
+    "description": "Inline conflict notice in shortcut editor showing which action already uses the key",
+    "placeholders": {
+      "action": {
+        "type": "String"
+      }
+    }
+  },
+  "storageCover": "Artwork {size}",
+  "pluginAccountAdminOnly": "Plugin accounts are managed by the NAS administrator."
+}

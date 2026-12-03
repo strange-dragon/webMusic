@@ -3,7 +3,7 @@
 // plugin calls and converts the resulting JSON into models.
 //
 // Plugin directory: <app support dir>/plugins/<id>/plugin.json
-// Plugin data: <app support dir>/plugin-data/<id>/ (storage.json, settings.json)
+// Plugin data: <app support dir>/plugin-data/users/<userId>/<id>/ (storage.json, settings.json)
 
 import 'dart:async';
 import 'dart:convert';
@@ -64,6 +64,7 @@ Future<void> _worker(_Boot b) async {
     proxy: HttpProxy.fromJson(b.proxy),
     allowPrograms: b.allowPrograms,
     onAsk: ask,
+    onCallYield: (id) => b.port.send(['entered', id]),
     onLog: (level, msg) => b.port.send(['log', level, msg]),
   )..onBroken = (why) => b.port.send(['broken', why]);
   try {
@@ -79,9 +80,8 @@ Future<void> _worker(_Boot b) async {
     switch (msg[0]) {
       case 'call':
         final id = msg[1] as int;
-        rt
-            .call(msg[2] as String, (msg[3] as Map?)?.cast())
-            .then(
+        final call = rt.call(msg[2] as String, (msg[3] as Map?)?.cast());
+        call.then(
               (v) => b.port.send(['result', id, true, v]),
               onError: (Object e) => b.port.send([
                 'result',
@@ -126,6 +126,7 @@ class PluginSource extends Source {
     this.dataDir,
     this._settings,
     this.allowPrograms,
+    this.userId,
   );
 
   /// Where the app handles plugin requests (on the main isolate). All requests fail when unset.
@@ -148,7 +149,171 @@ class PluginSource extends Source {
 
   final PluginManifest manifest;
   final String dir, dataDir;
+  /// Authenticated NAS account owning this isolated plugin runtime.
+  final int userId;
   final Map<String, String> _settings;
+
+  bool _hasCacheInvalidations = false;
+  bool _invalidateAllPluginCaches = false;
+  final Set<String> _pendingCacheInvalidations = {};
+
+  /// Request identity is scoped to the authenticated browser invocation.
+  String? invokingUserId;
+  String? invokingUiSession;
+  int _nextUiRequest = 0;
+  final List<_PluginUiDialog> _uiDialogs = [];
+  final List<_PluginPlayerRequest> _playerRequests = [];
+  final List<String> _pendingUiToasts = [];
+
+  void queueUiToast(String text) {
+    if (text.isEmpty) return;
+    if (_pendingUiToasts.length < 8) _pendingUiToasts.add(text);
+  }
+
+  List<String> takeUiToasts() {
+    final result = List<String>.of(_pendingUiToasts);
+    _pendingUiToasts.clear();
+    return result;
+  }
+
+  Future<bool> requestUiDialog(
+    String userId,
+    String sessionId,
+    Map<String, Object?> options,
+  ) {
+    if (_uiDialogs.where((d) => d.sessionId == sessionId).length >= 2) {
+      throw StateError('ui.dialog: too many queued dialogs for this invocation');
+    }
+    if (_uiDialogs.length >= 5) {
+      throw StateError('ui.dialog: too many queued dialogs');
+    }
+    final request = _PluginUiDialog(
+      id: '${++_nextUiRequest}',
+      userId: userId,
+      sessionId: sessionId,
+      options: Map.unmodifiable(options),
+    );
+    _uiDialogs.add(request);
+    return request.future.whenComplete(() {
+      _uiDialogs.remove(request);
+    });
+  }
+
+  Map<String, Object?>? pollUiDialog(String userId, String sessionId) {
+    final request = _uiDialogs.where(
+      (d) => d.userId == userId && d.sessionId == sessionId,
+    ).firstOrNull;
+    if (request == null) return null;
+    return {'id': request.id, ...request.options};
+  }
+
+  Future<void> waitForUiRequests(String userId, String sessionId) async {
+    final dialogs = _uiDialogs
+        .where((d) => d.userId == userId && d.sessionId == sessionId)
+        .map((d) => d.future);
+    final players = _playerRequests
+        .where((r) => r.userId == userId && r.sessionId == sessionId)
+        .map((r) => r.future);
+    final pending = [...dialogs, ...players];
+    if (pending.isNotEmpty) await Future.wait(pending);
+  }
+
+  Future<Object?> requestPlayerSnapshot(
+    String userId,
+    String sessionId,
+    String permission,
+  ) {
+    if (_playerRequests.where((r) => r.sessionId == sessionId).length >= 2 ||
+        _playerRequests.length >= 5) {
+      throw StateError('host.player: too many pending player requests');
+    }
+    final request = _PluginPlayerRequest(
+      id: '${++_nextUiRequest}',
+      userId: userId,
+      sessionId: sessionId,
+      permission: permission,
+    );
+    _playerRequests.add(request);
+    return request.future.whenComplete(() {
+      _playerRequests.remove(request);
+    });
+  }
+
+  Map<String, Object?>? pollPlayerRequest(String userId, String sessionId) {
+    final request = _playerRequests.where(
+      (r) => r.userId == userId && r.sessionId == sessionId,
+    ).firstOrNull;
+    if (request == null) return null;
+    return {'id': request.id, 'permission': request.permission};
+  }
+
+  bool completePlayerRequest(
+    String userId,
+    String sessionId,
+    String id,
+    Object? snapshot,
+  ) {
+    final request = _playerRequests.where((r) =>
+      r.id == id && r.userId == userId && r.sessionId == sessionId
+    ).firstOrNull;
+    if (request == null || request.completer.isCompleted) return false;
+    if (snapshot != null && snapshot is! Map) return false;
+    request.completer.complete(snapshot);
+    return true;
+  }
+
+  bool completeUiDialog(
+    String userId,
+    String sessionId,
+    String id,
+    bool confirmed,
+  ) {
+    final request = _uiDialogs.where((d) =>
+      d.id == id && d.userId == userId && d.sessionId == sessionId
+    ).firstOrNull;
+    if (request == null || request.completer.isCompleted) return false;
+    request.completer.complete(confirmed);
+    return true;
+  }
+
+  void cancelUiDialogs() {
+    for (final request in _uiDialogs.toList()) {
+      if (!request.completer.isCompleted) request.completer.complete(false);
+    }
+    _uiDialogs.clear();
+    for (final request in _playerRequests.toList()) {
+      if (!request.completer.isCompleted) request.completer.complete(null);
+    }
+    _playerRequests.clear();
+    invokingUserId = null;
+    invokingUiSession = null;
+  }
+
+  /// Queues a cache invalidation raised by the isolated plugin runtime.
+  void queueCacheInvalidation(List<String>? paths) {
+    _hasCacheInvalidations = true;
+    if (_invalidateAllPluginCaches) return;
+    if (paths == null || _pendingCacheInvalidations.length + paths.length > 64) {
+      _invalidateAllPluginCaches = true;
+      _pendingCacheInvalidations.clear();
+      return;
+    }
+    _pendingCacheInvalidations.addAll(paths);
+  }
+
+  /// Drains invalidations after the matching invoke request has completed.
+  Map<String, Object?>? takeCacheInvalidations() {
+    if (!_hasCacheInvalidations) return null;
+    final result = <String, Object?>{
+      'paths': _invalidateAllPluginCaches
+          ? null
+          : _pendingCacheInvalidations.toList(),
+    };
+    _hasCacheInvalidations = false;
+    _invalidateAllPluginCaches = false;
+    _pendingCacheInvalidations.clear();
+    return result;
+  }
 
   /// Plugin console output.
   void Function(String level, String message)? onLog;
@@ -162,6 +327,19 @@ class PluginSource extends Source {
   void _stop(String why) {
     if (stopped != null || _closed != null) return;
     stopped = why;
+    for (final timer in _executionWatchdogs.values) {
+      timer.cancel();
+    }
+    _executionWatchdogs.clear();
+    // A broken isolate cannot answer outstanding host requests. Release their
+    // callers and UI resources immediately instead of leaving them until the
+    // 25-second dialog/player timeout.
+    _dead = true;
+    _failPending();
+    cancelUiDialogs();
+    _pendingUiToasts.clear();
+    _from.close();
+    _isolate.kill(priority: Isolate.immediate);
     onStopped?.call(this);
   }
 
@@ -172,6 +350,7 @@ class PluginSource extends Source {
   var _next = 0;
   var _exports = const <String>{};
   Completer<void>? _closed;
+  final Map<int, Timer> _executionWatchdogs = {};
   var _dead = false;
 
   void _failPending() {
@@ -226,7 +405,7 @@ class PluginSource extends Source {
     Op.removeFromPlaylist, Op.movePlaylistTrack, Op.lyrics, Op.stream,
     Op.similar, Op.station, Op.dislike, Op.trackMenu, Op.menuAction,
     Op.comments, Op.postComment, Op.likeComment,
-    Op.nowPlaying, Op.scrobble, Op.playback,
+    Op.nowPlaying, Op.scrobble, Op.playback, Op.lyricsChanged,
   };
 
   @override
@@ -250,6 +429,7 @@ class PluginSource extends Source {
     required String dataRoot,
     void Function(String level, String message)? onLog,
     bool allowPrograms = false,
+    int userId = 1,
   }) async {
     final PluginManifest m;
     final String text;
@@ -287,6 +467,7 @@ class PluginSource extends Source {
       dataDir,
       initial,
       allowPrograms && m.process.isNotEmpty,
+      userId,
     )..onLog = onLog;
     await s._spawn(text);
     return s;
@@ -340,9 +521,12 @@ class PluginSource extends Source {
           );
         case 'log':
           onLog?.call(msg[1] as String, msg[2] as String);
+        case 'entered':
+          _executionWatchdogs.remove(msg[1] as int)?.cancel();
         case 'broken':
           _stop(msg[1] as String);
         case 'result':
+          _executionWatchdogs.remove(msg[1] as int)?.cancel();
           final c = _pending.remove(msg[1]);
           if (c == null) break;
           if (msg[2] == true) {
@@ -410,6 +594,12 @@ class PluginSource extends Source {
     }
     final id = ++_next;
     final c = _pending[id] = Completer<Object?>();
+    // The runtime's JS budget is the primary guard. This outer watchdog also
+    // protects the host if a native FFI call blocks the worker isolate before
+    // it can report that the JS slice has returned.
+    _executionWatchdogs[id] = Timer(const Duration(seconds: 6), () {
+      _stop(L.pluginErrTimeoutDisabled(5));
+    });
     _to.send(['call', id, op, params]);
     return _tag(await c.future);
   }
@@ -646,6 +836,10 @@ class PluginSource extends Source {
   });
 
   @override
+  Future<void> lyricsChanged(Map<String, Object?> snapshot) =>
+      invoke(Op.lyricsChanged, snapshot);
+
+  @override
   Future<TrackPage> liked({int offset = 0}) async =>
       TrackPage.fromJson(await _obj(Op.liked, {'offset': offset}));
   @override
@@ -770,6 +964,10 @@ class PluginSource extends Source {
   Future<void> close() async {
     if (_closed != null) return _closed!.future;
     _closed = Completer<void>();
+    for (final timer in _executionWatchdogs.values) {
+      timer.cancel();
+    }
+    _executionWatchdogs.clear();
     if (!_dead) {
       _to.send(['close']);
       await _closed!.future.timeout(
@@ -780,7 +978,40 @@ class PluginSource extends Source {
     }
     _from.close();
     _failPending();
+    cancelUiDialogs();
+    _pendingUiToasts.clear();
   }
+}
+
+class _PluginUiDialog {
+  _PluginUiDialog({
+    required this.id,
+    required this.userId,
+    required this.sessionId,
+    required this.options,
+  });
+  final String id, userId, sessionId;
+  final Map<String, Object?> options;
+  final Completer<bool> completer = Completer<bool>();
+  Future<bool> get future => completer.future.timeout(
+    const Duration(seconds: 25),
+    onTimeout: () => false,
+  );
+}
+
+class _PluginPlayerRequest {
+  _PluginPlayerRequest({
+    required this.id,
+    required this.userId,
+    required this.sessionId,
+    required this.permission,
+  });
+  final String id, userId, sessionId, permission;
+  final Completer<Object?> completer = Completer<Object?>();
+  Future<Object?> get future => completer.future.timeout(
+    const Duration(seconds: 25),
+    onTimeout: () => null,
+  );
 }
 
 /// Starts the plugin in each subdirectory of [root]. Failures go into [failed] (directory → reason).

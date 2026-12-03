@@ -9,6 +9,7 @@ export 'src/lrc.dart';
 export 'src/mcp_config.dart';
 export 'src/models.dart';
 export 'src/plugin_manifest.dart';
+export 'src/plugin_cache_invalidation.dart';
 export 'src/sort_order.dart';
 export 'src/source.dart';
 export 'src/version.dart';

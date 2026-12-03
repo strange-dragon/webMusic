@@ -17,6 +17,7 @@ import 'favorites_routes.dart';
 import 'library_routes.dart';
 import 'media.dart';
 import 'plugin_routes.dart';
+import 'mcp_routes.dart';
 import 'web_static.dart';
 import '../library/local_source.dart';
 
@@ -30,6 +31,7 @@ class YpmServer {
     this.auth,
     this.library,
     this.plugins,
+    this.mcp,
   );
 
   final HttpServer _http;
@@ -38,6 +40,7 @@ class YpmServer {
   final Auth auth;
   final LibraryRoutes library;
   final PluginRoutes plugins;
+  final McpRoutes mcp;
 
   static final _log = Logger('server');
 
@@ -59,9 +62,9 @@ class YpmServer {
     final plugins = PluginRoutes(config: config, db: db);
     final media = MediaRoutes(
       config: config,
-      resolve: (source, id, quality) async =>
+      resolve: (userId, source, id, quality) async =>
           await library.resolve(source, id, quality) ??
-          await plugins.resolve(source, id, quality),
+          await plugins.resolve(userId, source, id, quality),
     );
 
     final router = Router(notFoundHandler: (req) => _notFound(req, config));
@@ -104,6 +107,8 @@ class YpmServer {
       libraryStats: library.stats,
     ).install(router, api);
     plugins.install(router, api);
+    final mcp = McpRoutes(db, publicUrl: config.publicUrl);
+    mcp.install(router, api);
     FavoriteRoutes(db: db).install(router, api);
 
     // Create the admin account before the socket opens, so the first request
@@ -121,7 +126,7 @@ class YpmServer {
       poweredByHeader: null,
     );
     _log.info('listening on ${config.host}:${config.port}');
-    final self = YpmServer._(http, config, db, auth, library, plugins);
+    final self = YpmServer._(http, config, db, auth, library, plugins, mcp);
     self.firstPassword = firstPassword;
 
     // Nothing in the index yet: walk the folders in the background so a fresh
@@ -147,11 +152,12 @@ class YpmServer {
 
   Future<void> stop() async {
     await _http.close(force: true);
+    mcp.close();
     await plugins.stop();
     db.close();
   }
 
-  static const _serverVersion = '3.0.0-web';
+  static const _serverVersion = '3.1.1-web';
 
   /// Identifies the built web bundle (Flutter writes a fresh main.dart.js per
   /// build; mtime is enough to tell two builds apart).

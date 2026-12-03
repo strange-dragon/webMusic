@@ -22,6 +22,9 @@ import 'home_sections.dart' show playsText;
 String _err(Object e, String fallback) =>
     e is SourceError && e.reason.isNotEmpty ? e.reason : fallback;
 
+/// Shared width for the comments toolbar and every comment row.
+const commentsWidth = 570.0;
+
 /// 3 days ago, May 12 (this year), Jan 3, 2024.
 String commentTime(int ms, AppLocalizations l) {
   if (ms <= 0) return '';
@@ -57,7 +60,7 @@ class _CommentsPanelState extends State<CommentsPanel> {
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           SizedBox(
-            width: 760,
+            width: commentsWidth,
             height: 32,
             child: Row(
               children: [
@@ -71,13 +74,16 @@ class _CommentsPanelState extends State<CommentsPanel> {
                   ),
                   const SizedBox(width: 16),
                 ],
-                const Spacer(),
-                if (feed.total > 0)
-                  tx(
-                    context.l10n.countComments(playsText(feed.total)),
-                    13,
-                    c: wa(0.5),
-                  ),
+                Expanded(
+                  child: feed.total > 0
+                      ? tx(
+                          context.l10n.countComments(playsText(feed.total)),
+                          13,
+                          c: wa(0.5),
+                          align: TextAlign.end,
+                        )
+                      : const SizedBox.shrink(),
+                ),
                 if (feed.canPost) ...[
                   const SizedBox(width: 16),
                   Btn(
@@ -251,7 +257,7 @@ class _CommentRow extends StatelessWidget {
     final c = comment;
     final likeColor = c.liked ? accent : wa(0.55);
     return SizedBox(
-      width: 760,
+      width: commentsWidth,
       child: Padding(
         padding: const EdgeInsets.only(bottom: 28),
         child: Row(

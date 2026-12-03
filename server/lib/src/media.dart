@@ -58,7 +58,7 @@ class UrlOrigin extends Origin {
 /// gone. Implemented by the library (local files) and the plugin host (remote
 /// streams) and handed to [MediaRoutes] at boot.
 typedef OriginResolver =
-    Future<Origin?> Function(String source, String id, String quality);
+    Future<Origin?> Function(int userId, String source, String id, String quality);
 
 class MediaRoutes {
   MediaRoutes({required this.config, required this.resolve});
@@ -77,6 +77,7 @@ class MediaRoutes {
       api.authed((req, user) async {
         return _stream(
           req,
+          user.id,
           req.params['source'] ?? '',
           _routeId(req),
           req.url.queryParameters['q'] ?? '',
@@ -108,6 +109,7 @@ class MediaRoutes {
 
   Future<Response> _stream(
     Request req,
+    int userId,
     String source,
     String id,
     String quality,
@@ -119,7 +121,7 @@ class MediaRoutes {
     }
     final Origin? origin;
     try {
-      origin = await resolve(source, id, quality);
+      origin = await resolve(userId, source, id, quality);
     } catch (e) {
       return jsonError(502, '取流失败：$e');
     }

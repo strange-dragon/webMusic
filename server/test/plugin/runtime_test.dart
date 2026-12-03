@@ -13,8 +13,13 @@ void main() {
   late PluginRuntime rt;
   final logs = <String>[];
 
-  PluginRuntime make({int sliceMs = 5000, Duration? timeout}) {
-    final dir = writeFixture(p.join(tmp.path, 'plugins'));
+  PluginRuntime make({
+    int sliceMs = 5000,
+    Duration? timeout,
+    Future<Object?> Function(String, Map<String, Object?>)? onAsk,
+    List<String>? player,
+  }) {
+    final dir = writeFixture(p.join(tmp.path, 'plugins'), player: player);
     return PluginRuntime(
       manifest: PluginManifest.parse(
         File(p.join(dir, 'plugin.json')).readAsStringSync(),
@@ -23,6 +28,7 @@ void main() {
       dataDir: p.join(tmp.path, 'data'),
       settings: {'server': 'http://127.0.0.1:${server.port}'},
       onLog: (l, m) => logs.add('$l $m'),
+      onAsk: onAsk,
       sliceMs: sliceMs,
       callTimeout: timeout ?? const Duration(seconds: 10),
     );
@@ -118,6 +124,79 @@ void main() {
       rt.call('nope'),
       throwsA(isA<PluginError>().having((e) => e.code, 'code', 'unsupported')),
     );
+  });
+
+  test('host UI toast and dialog are forwarded with validated options', () async {
+    final asks = <(String, Map<String, Object?>)>[];
+    rt.dispose();
+    rt = make(onAsk: (op, args) async {
+      asks.add((op, args));
+      return true;
+    });
+    await rt.load();
+
+    expect(await rt.call('ui'), isTrue);
+    expect(asks.map((x) => x.$1), ['ui.toast', 'ui.dialog']);
+    expect(asks.first.$2, {'text': 'plugin toast'});
+    expect(asks.last.$2, {
+      'title': 'Confirm',
+      'message': 'Proceed?',
+      'confirmText': 'Continue',
+      'cancelText': 'Cancel',
+      'danger': true,
+    });
+    await expectLater(
+      rt.call('uiBad'),
+      throwsA(isA<PluginError>().having(
+        (e) => e.message,
+        'message',
+        contains('title must be a string'),
+      )),
+    );
+  });
+
+  test(
+    'host.player enforces permissions and reads the requesting browser snapshot',
+    () async {
+    await expectLater(
+      rt.call('player'),
+      throwsA(isA<PluginError>().having(
+        (e) => e.message,
+        'message',
+        contains('missing player permission "state"'),
+      )),
+    );
+
+    rt.dispose();
+    rt = make(
+      player: ['state', 'lyrics'],
+      onAsk: (op, args) async => switch (op) {
+        'player.current' => {
+          'track': {'id': 'track-1', 'source': 'fixture'},
+          'playing': true,
+          'position': 12000,
+        },
+        'player.lyrics' => {
+          'track': {'id': 'track-1', 'source': 'fixture'},
+          'loading': false,
+          'lyrics': {'lrc': '[00:01.00]hello'},
+        },
+        _ => null,
+      },
+    );
+    await rt.load();
+    expect(await rt.call('player'), {
+      'current': {
+        'track': {'id': 'track-1', 'source': 'fixture'},
+        'playing': true,
+        'position': 12000,
+      },
+      'lyrics': {
+        'track': {'id': 'track-1', 'source': 'fixture'},
+        'loading': false,
+        'lyrics': {'lrc': '[00:01.00]hello'},
+      },
+    });
   });
 
   // Storage is written to dataDir and survives a new runtime.

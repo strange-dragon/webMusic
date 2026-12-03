@@ -2322,27 +2322,9 @@ class _McpTab extends StatefulWidget {
 }
 
 class _McpTabState extends State<_McpTab> {
-  final _portCtrl = TextEditingController();
-  final _portFocus = FocusNode();
-  int? _syncedPort;
-
   @override
   void dispose() {
-    _portCtrl.dispose();
-    _portFocus.dispose();
     super.dispose();
-  }
-
-  Future<void> _applyPort(AppState app) async {
-    final parsed = int.tryParse(_portCtrl.text.trim());
-    if (parsed == null || parsed < 1024 || parsed > 65535) {
-      showToast(L.mcpPortRangeError);
-      _portCtrl.text = '${app.mcpConfig.port}';
-      return;
-    }
-    if (parsed == app.mcpConfig.port) return;
-    await app.updateMcpConfig(app.mcpConfig.copyWith(port: parsed));
-    showToast(L.mcpPortUpdated(parsed));
   }
 
   Future<void> _copy(String text, String label) async {
@@ -2358,11 +2340,6 @@ class _McpTabState extends State<_McpTab> {
     final srv = app.mcp;
     final counts = srv.toolCounts;
 
-    if (!_portFocus.hasFocus && _syncedPort != cfg.port) {
-      _syncedPort = cfg.port;
-      _portCtrl.text = '${cfg.port}';
-    }
-
     final statusColor = srv.error != null
         ? const Color(0xFFE5484D)
         : srv.running
@@ -2371,11 +2348,15 @@ class _McpTabState extends State<_McpTab> {
     final statusText = srv.error != null
         ? srv.error!
         : srv.running
-        ? l.mcpRunning(cfg.endpointUrl)
+        ? l.mcpRunning(srv.endpoint.isEmpty ? cfg.endpointUrl : srv.endpoint)
         : l.mcpStopped;
 
-    final httpJson = cfg.httpClientConfigJson();
-    final stdioJson = cfg.stdioBridgeConfigJson();
+    final httpJson = srv.endpoint.isEmpty
+        ? l.mcpEnableHint
+        : cfg.httpClientConfigJson().replaceAll(cfg.endpointUrl, srv.endpoint);
+    final stdioJson = srv.endpoint.isEmpty
+        ? l.mcpEnableHint
+        : cfg.stdioBridgeConfigJson(endpointUrl: srv.endpoint);
 
     return Row(
       crossAxisAlignment: CrossAxisAlignment.start,
@@ -2428,42 +2409,7 @@ class _McpTabState extends State<_McpTab> {
                       ),
                     ),
                     _rule(),
-                    _row(
-                      68,
-                      l.mcpListenPort,
-                      Row(
-                        mainAxisSize: MainAxisSize.min,
-                        children: [
-                          Container(
-                            width: 96,
-                            height: 36,
-                            padding: const EdgeInsets.symmetric(horizontal: 12),
-                            alignment: Alignment.center,
-                            decoration: squircle(
-                              18,
-                              color: P.dark ? wa(0.08) : ba(0.06),
-                            ),
-                            child: InputBox(
-                              controller: _portCtrl,
-                              focusNode: _portFocus,
-                              placeholder: '18888',
-                              size: 13,
-                              weight: w600,
-                              onSubmitted: (_) => _applyPort(app),
-                            ),
-                          ),
-                          const SizedBox(width: 8),
-                          Btn(
-                            label: l.actionApply,
-                            size: BtnSize.s,
-                            kind: BtnKind.secondary,
-                            onTap: () => _applyPort(app),
-                          ),
-                        ],
-                      ),
-                      hint: l.mcpPortHint,
-                    ),
-                    _rule(),
+
                     _row(
                       74,
                       l.mcpLazyMode,
@@ -2499,14 +2445,10 @@ class _McpTabState extends State<_McpTab> {
                     _row(
                       72,
                       l.mcpRequireToken,
-                      Toggle(
-                        value: cfg.requireAuth,
-                        onChanged: (v) =>
-                            app.updateMcpConfig(cfg.copyWith(requireAuth: v)),
-                      ),
+                      Ico('lock', size: 16, color: P.muted),
                       hint: l.mcpRequireTokenHint,
                     ),
-                    if (cfg.requireAuth && cfg.token.isNotEmpty) ...[
+                    if (cfg.token.isNotEmpty) ...[
                       _rule(),
                       Padding(
                         padding: const EdgeInsets.symmetric(vertical: 16),
@@ -2583,12 +2525,13 @@ class _McpTabState extends State<_McpTab> {
                         ),
                       ),
                       const SizedBox(height: 14),
-                      Btn(
-                        label: l.mcpCopyHttpConfig,
-                        size: BtnSize.m,
-                        kind: BtnKind.primary,
-                        onTap: () => _copy(httpJson, l.mcpHttpConfigLabel),
-                      ),
+                      if (srv.running)
+                        Btn(
+                          label: l.mcpCopyHttpConfig,
+                          size: BtnSize.m,
+                          kind: BtnKind.primary,
+                          onTap: () => _copy(httpJson, l.mcpHttpConfigLabel),
+                        ),
                     ],
                   ),
                 ),
@@ -2626,12 +2569,13 @@ class _McpTabState extends State<_McpTab> {
                         ),
                       ),
                       const SizedBox(height: 14),
-                      Btn(
-                        label: l.mcpCopyStdioConfig,
-                        size: BtnSize.m,
-                        kind: BtnKind.secondary,
-                        onTap: () => _copy(stdioJson, l.mcpStdioConfigLabel),
-                      ),
+                      if (srv.running)
+                        Btn(
+                          label: l.mcpCopyStdioConfig,
+                          size: BtnSize.m,
+                          kind: BtnKind.secondary,
+                          onTap: () => _copy(stdioJson, l.mcpStdioConfigLabel),
+                        ),
                     ],
                   ),
                 ),

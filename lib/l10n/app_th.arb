@@ -1,0 +1,1780 @@
+{
+  "@@locale": "th",
+  "navHome": "หน้าหลัก",
+  "navDiscover": "สำรวจ",
+  "navLibrary": "คลังเพลง",
+  "navSearch": "ค้นหา",
+  "navSearchPage": "ค้นหา",
+  "navSettings": "การตั้งค่า",
+  "navProfile": "โปรไฟล์",
+  "actionPlay": "เล่น",
+  "actionPause": "หยุดชั่วคราว",
+  "actionPlayAll": "เล่นทั้งหมด",
+  "actionShuffle": "สุ่มเล่น",
+  "actionNext": "ถัดไป",
+  "actionPrev": "ก่อนหน้า",
+  "actionLike": "ถูกใจ",
+  "actionUnlike": "เลิกถูกใจ",
+  "actionSaveAlbum": "บันทึกอัลบั้ม",
+  "actionSavePlaylist": "บันทึกเพลย์ลิสต์",
+  "@actionSavePlaylist": {
+    "description": "Button and menu item to save a playlist to library"
+  },
+  "actionUnsave": "ลบออกจากคลังเพลง",
+  "actionFollow": "ติดตาม",
+  "actionFollowing": "กำลังติดตาม",
+  "actionMore": "เพิ่มเติม",
+  "actionBack": "ย้อนกลับ",
+  "actionClose": "ปิด",
+  "windowMinimize": "ย่อหน้าต่าง",
+  "@windowMinimize": {
+    "description": "Windows title bar button"
+  },
+  "windowMaximize": "ขยายเต็มจอ",
+  "@windowMaximize": {
+    "description": "Windows title bar button"
+  },
+  "windowRestore": "คืนขนาดหน้าต่าง",
+  "@windowRestore": {
+    "description": "Windows title bar button, shown instead of Maximize when the window is maximized"
+  },
+  "actionCancel": "ยกเลิก",
+  "actionConfirm": "ตกลง",
+  "actionClear": "ล้าง",
+  "actionClearShort": "ล้าง",
+  "actionRetry": "ลองใหม่",
+  "actionOpen": "เปิด",
+  "actionSave": "บันทึก",
+  "actionSaving": "กำลังบันทึก…",
+  "actionDone": "เสร็จสิ้น",
+  "actionApply": "นำไปใช้",
+  "actionCopy": "คัดลอก",
+  "actionReset": "รีเซ็ต",
+  "actionAdd": "เพิ่ม",
+  "actionSelect": "เลือก",
+  "actionAll": "ทั้งหมด",
+  "actionCollapse": "ยุบ",
+  "actionExpandAllCategories": "หมวดหมู่ทั้งหมด",
+  "actionPrevPage": "หน้าก่อนหน้า",
+  "actionNextPage": "หน้าถัดไป",
+  "actionViewFullText": "อ่านเพิ่มเติม",
+  "actionShow": "แสดง",
+  "actionHide": "ซ่อน",
+  "actionReload": "โหลดใหม่",
+  "actionInstall": "ติดตั้ง",
+  "actionUpdate": "อัปเดต",
+  "actionUninstall": "ถอนการติดตั้ง",
+  "actionEnable": "เปิดใช้งาน",
+  "actionSignIn": "เข้าสู่ระบบ",
+  "actionSignOut": "ออกจากระบบ",
+  "actionManageSources": "จัดการแหล่งเพลง",
+  "actionManagePlugins": "จัดการปลั๊กอิน",
+  "actionGoSearch": "ไปที่ค้นหา",
+  "actionLoadMore": "โหลดเพิ่มเติม",
+  "stateLoading": "กำลังโหลด…",
+  "stateLoadingShort": "กำลังโหลด…",
+  "stateLoadFailed": "โหลดไม่สำเร็จ",
+  "stateCouldNotLoad": "ไม่สามารถโหลดได้",
+  "stateSigningIn": "กำลังเข้าสู่ระบบ…",
+  "stateSigningInShort": "เข้าสู่ระบบ…",
+  "stateSignedIn": "เข้าสู่ระบบแล้ว",
+  "stateNotSignedIn": "ยังไม่ได้เข้าสู่ระบบ",
+  "stateNone": "ไม่มี",
+  "statePleaseSelect": "เลือก",
+  "stateCopied": "คัดลอกแล้ว",
+  "stateSaved": "บันทึกแล้ว",
+  "stateSaveFailed": "บันทึกไม่สำเร็จ: {error}",
+  "@stateSaveFailed": {
+    "placeholders": {
+      "error": {
+        "type": "String"
+      }
+    }
+  },
+  "miniShuffleOn": "สุ่มเล่น: เปิด",
+  "miniRepeatOn": "เล่นซ้ำทั้งหมด",
+  "miniRepeatOne": "เล่นซ้ำเพลงเดียว",
+  "@miniRepeatOne": {
+    "description": "Tooltip for repeat-one playback mode"
+  },
+  "miniRepeatOff": "ไม่เล่นซ้ำ",
+  "miniPip": "Mini player window",
+  "@miniPip": {
+    "description": "Tooltip of the player bar button that pops the player into a small always-on-top window"
+  },
+  "miniPipClose": "Close the mini player window",
+  "@miniPipClose": {
+    "description": "Tooltip of the same button while the small window is open"
+  },
+  "miniQueue": "คิวเพลง",
+  "miniOpenNowPlaying": "เปิดกำลังเล่น",
+  "miniMute": "ปิดเสียง",
+  "npTitle": "กำลังเล่น",
+  "npComments": "ความคิดเห็น",
+  "npSimilar": "เพลงที่คล้ายกัน",
+  "npSimilarTo": "คล้ายกับ {title}",
+  "@npSimilarTo": {
+    "placeholders": {
+      "title": {
+        "type": "String"
+      }
+    }
+  },
+  "npNoSimilar": "ไม่พบเพลงที่คล้ายกัน",
+  "npUpNext": "ถัดไป",
+  "npQueueEmpty": "ไม่มีเพลงในคิวแล้ว",
+  "npFromPrefix": "จาก ",
+  "npViewAlbum": "ดูอัลบั้ม",
+  "npViewArtist": "ดูศิลปิน",
+  "menuPlayNext": "เล่นเป็นเพลงถัดไป",
+  "menuAddedNext": "จะเล่นเป็นเพลงถัดไป",
+  "menuAddToQueue": "เพิ่มเข้าคิวเพลง",
+  "menuAddedToQueue": "เพิ่มเข้าคิวแล้ว",
+  "menuAddToPlaylist": "เพิ่มลงเพลย์ลิสต์",
+  "menuCreatePlaylist": "สร้างเพลย์ลิสต์ใหม่",
+  "menuPlaylistNamePlaceholder": "ชื่อเพลย์ลิสต์",
+  "menuCreateAndAdd": "สร้างและเพิ่ม",
+  "menuPlaySimilar": "เล่นเพลงที่คล้ายกัน",
+  "menuDislike": "ไม่ชอบ",
+  "menuRemoveFromPlaylist": "ลบออกจากเพลย์ลิสต์",
+  "shortcutGroupPlayback": "การเล่น",
+  "shortcutGroupUi": "อินเทอร์เฟซ",
+  "shortcutGroupMediaKeys": "ปุ่มควบคุมสื่อ",
+  "shortcutPlayPause": "เล่น / หยุดชั่วคราว",
+  "shortcutSpaceKey": "Space",
+  "shortcutSeekForward": "กรอไปข้างหน้า 5 วิ",
+  "shortcutSeekBackward": "กรอย้อนกลับ 5 วิ",
+  "shortcutVolumeUp": "เพิ่มเสียง",
+  "shortcutVolumeDown": "ลดเสียง",
+  "shortcutMute": "ปิดเสียง",
+  "shortcutRepeat": "โหมดเล่นซ้ำ",
+  "shortcutLikeCurrent": "ถูกใจ / เลิกถูกใจเพลงนี้",
+  "shortcutDismissOverlay": "ปิดหน้ากำลังเล่น / หน้าต่างย่อย",
+  "shortcutBack": "ย้อนกลับ",
+  "shortcutForward": "ไปข้างหน้า",
+  "shortcutSwitchTab": "สลับแท็บแถบด้านข้าง",
+  "shortcutKeyRangeTo": "ถึง",
+  "shortcutMediaKeysLabel": "ปุ่มสื่อบนแป้นพิมพ์และปุ่มหูฟัง",
+  "shortcutTypingHintMac": "ขณะพิมพ์ข้อความ จะใช้ได้เฉพาะ ⌘F และ Esc",
+  "shortcutTypingHintOther": "ขณะพิมพ์ข้อความ จะใช้ได้เฉพาะ Ctrl+F และ Esc",
+  "menuBarSettings": "การตั้งค่า…",
+  "menuBarView": "มุมมอง",
+  "menuBarWindow": "หน้าต่าง",
+  "swatchLilac": "ม่วงไลแลค",
+  "swatchSky": "ฟ้าสกาย",
+  "swatchMint": "เขียวมินต์",
+  "swatchSun": "เหลืองตะวัน",
+  "swatchRose": "ชมพูกุหลาบ",
+  "swatchFlame": "ส้มเปลวไฟ",
+  "settingsGeneral": "ทั่วไป",
+  "settingsShortcuts": "คีย์ลัด",
+  "settingsPlugins": "ปลั๊กอิน",
+  "settingsAbout": "เกี่ยวกับ",
+  "settingsAppearance": "หน้าตาแอป",
+  "settingsLyrics": "เนื้อเพลง",
+  "settingsPlayback": "การเล่น",
+  "settingsStorage": "พื้นที่เก็บข้อมูล",
+  "settingsAccentColor": "สีหลัก",
+  "settingsLanguage": "ภาษา",
+  "settingsLibraryDefaultPage": "หน้าเริ่มต้นของคลังเพลง",
+  "@settingsLibraryDefaultPage": {
+    "description": "Settings label: default tab opened when entering the Library page"
+  },
+  "langSystem": "ตามระบบ",
+  "settingsMiniLyric": "แสดงเนื้อเพลงบนมินิเพลเยอร์ตลอดเวลา",
+  "@settingsMiniLyric": {
+    "description": "Settings toggle: on, the mini player always shows the current lyric; off, only while hovering its progress bar"
+  },
+  "settingsKeepRunning": "ทำงานต่อในพื้นหลังเมื่อปิดหน้าต่าง",
+  "@settingsKeepRunning": {
+    "description": "Settings toggle: closing the window hides it and the app keeps running (macOS: reopen from the Dock; Windows: from the tray icon; Linux: the window is minimized)"
+  },
+  "settingsTrackChangeNotification": "แจ้งเตือนเมื่อเปลี่ยนเพลง",
+  "@settingsTrackChangeNotification": {
+    "description": "Settings toggle: show a system notification when playback switches to a new track"
+  },
+  "trayShowWindow": "แสดงหน้าต่าง",
+  "@trayShowWindow": {
+    "description": "Windows tray icon menu item that brings the hidden window back"
+  },
+  "trayQuit": "ออก",
+  "@trayQuit": {
+    "description": "Windows tray icon menu item that quits the app"
+  },
+  "settingsDynamicIsland": "Dynamic Island",
+  "settingsDynamicIslandHint": "แสดงเพลงที่กำลังเล่นรอบรอยบากด้านบนหน้าจอ ชี้เมาส์เพื่อขยายปุ่มควบคุม",
+  "aboutDownloadVersion": "ดาวน์โหลด {version}",
+  "@aboutDownloadVersion": {
+    "placeholders": {
+      "version": {
+        "type": "String"
+      }
+    }
+  },
+  "aboutChecking": "กำลังตรวจสอบ…",
+  "aboutCheckUpdate": "ตรวจหาอัปเดต",
+  "aboutVersionPort": "Version {version} (web/NAS port)",
+  "@aboutVersionPort": {
+    "placeholders": {
+      "version": {
+        "type": "String"
+      }
+    }
+  },
+  "aboutSourcePort": "Source code (web port) · based on upstream YesPlayMusic",
+  "aboutAutoCheck": "ตรวจหาอัปเดตอัตโนมัติ",
+  "aboutAnalytics": "ส่งสถิติการใช้งานแบบไม่ระบุตัวตน",
+  "aboutSourceAndFeedback": "ซอร์สโค้ดและแจ้งปัญหา",
+  "aboutVersion": "เวอร์ชัน {version}",
+  "@aboutVersion": {
+    "placeholders": {
+      "version": {
+        "type": "String"
+      }
+    }
+  },
+  "aboutLogs": "ไฟล์บันทึก (Log)",
+  "aboutLogsHint": "แนบไฟล์นี้เมื่อแจ้งปัญหา",
+  "aboutOpenFolder": "เปิดโฟลเดอร์",
+  "aboutOpen": "เปิด",
+  "updaterNewVersion": "พบเวอร์ชันใหม่ {version}",
+  "@updaterNewVersion": {
+    "placeholders": {
+      "version": {
+        "type": "String"
+      }
+    }
+  },
+  "updaterUpToDate": "คุณใช้เวอร์ชันล่าสุดแล้ว",
+  "updaterCheckFailed": "ตรวจหาอัปเดตไม่สำเร็จ",
+  "storageClearTitle": "ล้างแคช {size} หรือไม่?",
+  "@storageClearTitle": {
+    "placeholders": {
+      "size": {
+        "type": "String"
+      }
+    }
+  },
+  "storageClearMessage": "แคช API เสียง และรูปภาพจะถูกล้างออก\nและโหลดใหม่เมื่อจำเป็น",
+  "storageCleared": "ล้างแคชแล้ว {size}",
+  "@storageCleared": {
+    "placeholders": {
+      "size": {
+        "type": "String"
+      }
+    }
+  },
+  "storageDiskTotal": "/ {total} total",
+  "@storageDiskTotal": {
+    "placeholders": {
+      "total": {
+        "type": "String"
+      }
+    }
+  },
+  "storageFree": "Free {free}",
+  "@storageFree": {
+    "placeholders": {
+      "free": {
+        "type": "String"
+      }
+    }
+  },
+  "storageOther": "Other {size}",
+  "@storageOther": {
+    "placeholders": {
+      "size": {
+        "type": "String"
+      }
+    }
+  },
+  "storageLibrary": "Library {count} tracks · {size}",
+  "@storageLibrary": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      },
+      "size": {
+        "type": "String"
+      }
+    }
+  },
+  "storageAudio": "เสียง {size}",
+  "@storageAudio": {
+    "placeholders": {
+      "size": {
+        "type": "String"
+      }
+    }
+  },
+  "storageImage": "รูปภาพ {size}",
+  "@storageImage": {
+    "placeholders": {
+      "size": {
+        "type": "String"
+      }
+    }
+  },
+  "storageClearing": "กำลังล้าง…",
+  "storageClearCache": "ล้างแคช",
+  "sourceMusicSource": "แหล่งเพลง",
+  "sourceLocal": "เพลงในเครื่อง",
+  "sourceLocalDesc": "เล่นไฟล์เสียงที่เก็บอยู่ในคอมพิวเตอร์ของคุณ",
+  "sourceBuiltIn": "ในตัว",
+  "sourceInUse": "กำลังใช้งาน",
+  "sourceScanning": "กำลังสแกน…",
+  "sourceNoFolders": "ยังไม่ได้เพิ่มโฟลเดอร์",
+  "sourceFolderAlbums": "{folders} โฟลเดอร์, {albums} อัลบั้ม",
+  "@sourceFolderAlbums": {
+    "placeholders": {
+      "folders": {
+        "type": "int"
+      },
+      "albums": {
+        "type": "int"
+      }
+    }
+  },
+  "sourceAddFolderEllipsis": "เพิ่มโฟลเดอร์เพลง…",
+  "sourceAddFolder": "เพิ่มโฟลเดอร์",
+  "sourceAddMusicFolder": "เพิ่มโฟลเดอร์เพลง",
+  "sourceRescan": "สแกนใหม่",
+  "sourceMusicFolders": "โฟลเดอร์เพลง",
+  "sourceNoFoldersAdded": "ยังไม่ได้เพิ่มโฟลเดอร์เพลง",
+  "sourceOpenInFileManager": "เปิดในตัวจัดการไฟล์",
+  "sourceShowInFileManager": "แสดงในตัวจัดการไฟล์",
+  "sourceStopScanningFolder": "หยุดสแกนโฟลเดอร์นี้",
+  "sourceSwitchedTo": "สลับไปยัง \"{name}\" แล้ว",
+  "@sourceSwitchedTo": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "sourceFolderAlreadyScanned": "โฟลเดอร์นี้อยู่ในรายการสแกนแล้ว",
+  "sourceNoMusicFound": "ไม่พบไฟล์เพลง",
+  "sourceScanningCount": "กำลังสแกน… อ่านแล้ว {count} เพลง",
+  "@sourceScanningCount": {
+    "description": "Scan progress: number of audio files read so far",
+    "placeholders": {
+      "count": {
+        "type": "int",
+        "format": "decimalPattern"
+      }
+    }
+  },
+  "sourceFoldersUnreadable": "ไม่สามารถอ่านได้ {count} โฟลเดอร์ ข้ามไปแล้ว",
+  "@sourceFoldersUnreadable": {
+    "description": "Toast after a scan: music folders that failed or stopped responding were skipped",
+    "placeholders": {
+      "count": {
+        "type": "int",
+        "format": "decimalPattern"
+      }
+    }
+  },
+  "sourceFolderUnreadable": "ไม่สามารถอ่านได้ ข้ามไปแล้ว",
+  "@sourceFolderUnreadable": {
+    "description": "Shown under a music folder the last scan skipped"
+  },
+  "sourceCancelScan": "ยกเลิกการสแกน",
+  "@sourceCancelScan": {
+    "description": "Button that stops a running local music scan"
+  },
+  "sourceNotFound": "ไม่พบแหล่งเพลงนี้",
+  "pluginsLoadedToast": "โหลดปลั๊กอินแล้ว {count} รายการ",
+  "@pluginsLoadedToast": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "pluginFind": "ค้นหาปลั๊กอิน",
+  "pluginInstallTitle": "ติดตั้งปลั๊กอิน",
+  "pluginTabInstalled": "ติดตั้งแล้ว",
+  "pluginTabOfficial": "ทางการ",
+  "pluginOpenDir": "เปิดโฟลเดอร์ปลั๊กอิน",
+  "pluginThirdPartyHint": "ปลั๊กอินภายนอกดูแลโดยผู้พัฒนาของแต่ละรายการ",
+  "pluginDevDocs": "คู่มือพัฒนาปลั๊กอิน ›",
+  "pluginComingSoon": "เร็วๆ นี้",
+  "pluginInstallFromLink": "ติดตั้งจากลิงก์",
+  "pluginInstallFromLinkHint": "คลัง GitHub, Release หรือไฟล์ .zip",
+  "pluginUninstallTitle": "ถอนการติดตั้ง \"{name}\" หรือไม่?",
+  "@pluginUninstallTitle": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "pluginUninstallMessage": "การตั้งค่าและข้อมูลการเข้าสู่ระบบของปลั๊กอินจะถูกลบไปด้วย",
+  "pluginUninstalled": "ถอนการติดตั้ง \"{name}\" แล้ว",
+  "@pluginUninstalled": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "pluginUpdateAvailable": "มีอัปเดตเป็น {version}",
+  "@pluginUpdateAvailable": {
+    "placeholders": {
+      "version": {
+        "type": "String"
+      }
+    }
+  },
+  "pluginNeedSetting": "ต้องระบุ {field}",
+  "@pluginNeedSetting": {
+    "placeholders": {
+      "field": {
+        "type": "String"
+      }
+    }
+  },
+  "pluginSignedInAs": "เข้าสู่ระบบในชื่อ {name}",
+  "@pluginSignedInAs": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "pluginDisabledToast": "ปิดใช้งาน \"{name}\" แล้ว",
+  "@pluginDisabledToast": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "pluginEnabledToast": "เปิดใช้งาน \"{name}\" แล้ว",
+  "@pluginEnabledToast": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "pluginHasUpdate": "มีอัปเดต",
+  "pluginSignInAccount": "เข้าสู่ระบบ",
+  "pluginSettingsEllipsis": "ตั้งค่าปลั๊กอิน…",
+  "pluginDisable": "ปิดใช้งานปลั๊กอิน",
+  "pluginReload": "โหลดปลั๊กอินใหม่",
+  "pluginUninstallEllipsis": "ถอนการติดตั้งปลั๊กอิน…",
+  "pluginDeleteEllipsis": "ลบปลั๊กอิน…",
+  "pluginDisabledBadge": "ปิดใช้งาน",
+  "pluginNotLoadedBadge": "ไม่ได้โหลด",
+  "pluginNotLoadedStatus": "โหลดปลั๊กอินไม่สำเร็จ",
+  "pluginEmptyTitle": "ยังไม่ได้ติดตั้งปลั๊กอิน",
+  "pluginEmptyHint": "รองรับลิงก์ GitHub",
+  "pluginSettingsTitle": "ตั้งค่าปลั๊กอิน",
+  "pluginTestConnection": "ทดสอบการเชื่อมต่อ",
+  "@pluginTestConnection": {
+    "description": "Button in plugin settings that tries the unsaved settings"
+  },
+  "pluginTesting": "กำลังทดสอบ…",
+  "@pluginTesting": {
+    "description": "Shown on the Test Connection button while the test runs"
+  },
+  "pluginTestOk": "เชื่อมต่อสำเร็จ",
+  "@pluginTestOk": {
+    "description": "Result of Test Connection when it succeeds without a message"
+  },
+  "pluginSectionAccount": "บัญชี",
+  "pluginSectionCapabilities": "ความสามารถ",
+  "pluginSectionPermissions": "สิทธิ์การเข้าถึง",
+  "pluginDisabledHint": "ปลั๊กอินถูกปิดใช้งาน เปิดใช้เพื่อให้มีผล",
+  "pluginUninstallBtn": "ถอนการติดตั้งปลั๊กอิน",
+  "pluginSignInSyncHint": "เข้าสู่ระบบเพื่อซิงก์รายการโปรดและเพลย์ลิสต์",
+  "pluginGetIt": "รับเลย ›",
+  "pluginUpdatedToast": "อัปเดต \"{name}\" แล้ว",
+  "@pluginUpdatedToast": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "pluginInstalledToast": "ติดตั้ง \"{name}\" แล้ว",
+  "@pluginInstalledToast": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "pluginInstallFailed": "ติดตั้งไม่สำเร็จ: {error}",
+  "@pluginInstallFailed": {
+    "placeholders": {
+      "error": {
+        "type": "String"
+      }
+    }
+  },
+  "pluginInstallPrompt": "วางลิงก์คลัง GitHub\nหรือลิงก์ดาวน์โหลดปลั๊กอิน",
+  "pluginInstallPlaceholder": "github.com/owner/repo",
+  "pluginInstallSupportHint": "รองรับคลัง GitHub, Release, plugin.json และลิงก์ .zip",
+  "pluginReading": "กำลังอ่าน…",
+  "pluginNextStep": "ถัดไป",
+  "pluginInstallFromLocal": "ติดตั้งจากโฟลเดอร์ในเครื่อง…",
+  "pluginPublishedAgo": ", เผยแพร่เมื่อ {ago}",
+  "@pluginPublishedAgo": {
+    "placeholders": {
+      "ago": {
+        "type": "String"
+      }
+    }
+  },
+  "pluginLocalFolder": "โฟลเดอร์ในเครื่อง",
+  "pluginLatestCode": "โค้ดล่าสุด",
+  "pluginInstalledVersion": "ติดตั้งแล้ว {version}",
+  "@pluginInstalledVersion": {
+    "placeholders": {
+      "version": {
+        "type": "String"
+      }
+    }
+  },
+  "pluginPermissionsNeeded": "สิทธิ์ที่จำเป็น",
+  "pluginPermNoNetwork": "ไม่เข้าถึงเครือข่าย",
+  "pluginPermNoNetworkDetail": "ไม่เชื่อมต่อกับเว็บไซต์ใดๆ",
+  "pluginPermAnyWebsite": "เว็บไซต์ใดก็ได้",
+  "pluginPermAnyWebsiteDetail": "สามารถเชื่อมต่อกับเว็บไซต์ใดก็ได้",
+  "pluginPermAnyWebsiteFull": "สามารถเข้าถึงเว็บไซต์ใดก็ได้",
+  "pluginPermNetwork": "การเข้าถึงเครือข่าย",
+  "pluginPermSignInDetail": "เปิดหน้าเข้าสู่ระบบและอ่านคุกกี้หลังเข้าสู่ระบบ",
+  "pluginPermProcess": "เรียกใช้โปรแกรมในเครื่อง",
+  "pluginPermProcessBadge": "ต้องอนุญาตแยกต่างหาก",
+  "pluginPermProcessDetail": "{programs} ปิดไว้โดยค่าเริ่มต้น สามารถเปิดได้ในการตั้งค่าปลั๊กอิน",
+  "@pluginPermProcessDetail": {
+    "placeholders": {
+      "programs": {
+        "type": "String"
+      }
+    }
+  },
+  "pluginPermIpc": "เชื่อมต่อกับแอปในเครื่อง",
+  "@pluginPermIpc": {
+    "description": "Install dialog permission row: the plugin connects to local apps over IPC"
+  },
+  "pluginPermIpcDetail": "สื่อสารกับแอปอื่นบนเครื่องนี้: {names}",
+  "@pluginPermIpcDetail": {
+    "description": "Install dialog permission detail; names are the IPC channel names the plugin may use",
+    "placeholders": {
+      "names": {
+        "type": "String"
+      }
+    }
+  },
+  "pluginPermStorage": "พื้นที่จัดเก็บในเครื่อง",
+  "pluginPermStorageDetail": "บันทึกการตั้งค่า สถานะเข้าสู่ระบบ และแคช",
+  "pluginCapabilitiesProvided": "ความสามารถที่มีให้",
+  "pluginNavIconHint": "รายการที่มีไอคอนจะถูกเพิ่มในแถบด้านข้าง",
+  "pluginTrustHint": "โปรดติดตั้งปลั๊กอินจากแหล่งที่เชื่อถือได้เท่านั้น",
+  "pluginInstalling": "กำลังติดตั้ง…",
+  "pluginYourServer": "เซิร์ฟเวอร์ที่คุณตั้งค่าไว้",
+  "pluginCanAccessHosts": "เข้าถึง {hosts}",
+  "@pluginCanAccessHosts": {
+    "placeholders": {
+      "hosts": {
+        "type": "String"
+      }
+    }
+  },
+  "pluginCanAccessHostsMore": "เข้าถึง {hosts} รวมทั้งหมด {count} รายการ",
+  "@pluginCanAccessHostsMore": {
+    "placeholders": {
+      "hosts": {
+        "type": "String"
+      },
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "pluginOnlyYourServer": "เข้าถึงเฉพาะเซิร์ฟเวอร์ที่ตั้งค่าไว้เท่านั้น",
+  "pluginAndYourServer": "{hosts} และเซิร์ฟเวอร์ที่ตั้งค่าไว้",
+  "@pluginAndYourServer": {
+    "placeholders": {
+      "hosts": {
+        "type": "String"
+      }
+    }
+  },
+  "pluginAnyProgram": "โปรแกรมใดก็ได้ในเครื่อง",
+  "officialJellyfinDesc": "เชื่อมต่อกับเซิร์ฟเวอร์ Jellyfin",
+  "officialPlexDesc": "เชื่อมต่อกับ Plex Media Server",
+  "officialSubsonicDesc": "เชื่อมต่อกับ Navidrome และเซิร์ฟเวอร์ Subsonic อื่นๆ",
+  "officialEmbyDesc": "เชื่อมต่อกับเซิร์ฟเวอร์ Emby",
+  "officialLastfmDesc": "บันทึกเพลงที่ฟังไปยัง Last.fm",
+  "@officialLastfmDesc": {
+    "description": "Description of the official Last.fm plugin"
+  },
+  "officialListenbrainzDesc": "ส่งข้อมูลการฟังไปยัง ListenBrainz หรือเซิร์ฟเวอร์ที่โฮสต์เอง",
+  "@officialListenbrainzDesc": {
+    "description": "Description of the official ListenBrainz plugin"
+  },
+  "officialDiscordDesc": "แสดงเพลงที่กำลังฟังบน Discord",
+  "@officialDiscordDesc": {
+    "description": "Description of the official Discord plugin"
+  },
+  "officialWebdavDesc": "เล่นเพลงจากเซิร์ฟเวอร์ WebDAV เช่น NAS, Nextcloud หรือ OpenList",
+  "@officialWebdavDesc": {
+    "description": "Description of the official WebDAV plugin"
+  },
+  "capSuggest": "คำแนะนำการค้นหา",
+  "capLyrics": "เนื้อเพลง",
+  "capPlaylist": "เพลย์ลิสต์",
+  "capEditPlaylist": "แก้ไขเพลย์ลิสต์",
+  "capFavorites": "รายการโปรด",
+  "capAlbum": "อัลบั้ม",
+  "capArtist": "ศิลปิน",
+  "capRadio": "วิทยุ",
+  "capSimilar": "เพลงคล้ายกัน",
+  "capHistory": "ประวัติการฟัง",
+  "capScrobble": "Scrobbling",
+  "@capScrobble": {
+    "description": "Plugin capability chip: reports listens to services like Last.fm"
+  },
+  "capPlaybackStatus": "สถานะการเล่น",
+  "@capPlaybackStatus": {
+    "description": "Plugin capability chip: receives playback state (e.g. for Discord status)"
+  },
+  "capDislike": "ไม่สนใจ",
+  "capTrackMenu": "เมนูเพลง",
+  "mcpPortRangeError": "หมายเลขพอร์ตต้องอยู่ระหว่าง 1024 ถึง 65535",
+  "mcpPortUpdated": "อัปเดตพอร์ตเป็น {port} แล้ว",
+  "@mcpPortUpdated": {
+    "placeholders": {
+      "port": {
+        "type": "int"
+      }
+    }
+  },
+  "mcpCopiedLabel": "คัดลอก {label} แล้ว",
+  "@mcpCopiedLabel": {
+    "placeholders": {
+      "label": {
+        "type": "String"
+      }
+    }
+  },
+  "mcpRunning": "กำลังทำงาน · {url}",
+  "@mcpRunning": {
+    "placeholders": {
+      "url": {
+        "type": "String"
+      }
+    }
+  },
+  "mcpStopped": "หยุดทำงาน",
+  "mcpEnableLocal": "เปิดใช้เซิร์ฟเวอร์ MCP ในเครื่อง",
+  "mcpEnableHint": "รับการเชื่อมต่อเฉพาะ 127.0.0.1 เพื่อให้ไคลเอนต์ AI ภายนอกควบคุมการเล่นและค้นหา",
+  "mcpSessions": "{count} เซสชัน",
+  "@mcpSessions": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "mcpListenPort": "พอร์ต",
+  "mcpPortHint": "ค่าเริ่มต้น 18888 (Streamable HTTP)",
+  "mcpLazyMode": "โหมดโหลดตามต้องการของ MCP",
+  "mcpLazyHintOn": "เปิดเผยเริ่มต้น {core} เครื่องมือหลัก + {lazy} เครื่องมือเสริมเมื่อเรียกใช้",
+  "@mcpLazyHintOn": {
+    "placeholders": {
+      "core": {
+        "type": "int"
+      },
+      "lazy": {
+        "type": "int"
+      }
+    }
+  },
+  "mcpLazyHintOff": "เปิดเผยทั้งหมด {total} เครื่องมือที่แหล่งเพลงปัจจุบันรองรับ",
+  "@mcpLazyHintOff": {
+    "placeholders": {
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "mcpReadOnly": "โหมดปลอดภัยแบบอ่านอย่างเดียว",
+  "mcpReadOnlyHint": "บล็อกการแก้ไข เช่น แก้เพลย์ลิสต์ แสดงความคิดเห็น และกดถูกใจ",
+  "mcpAuthSection": "การยืนยันตัวตน",
+  "mcpRequireToken": "ต้องใช้ Bearer Token",
+  "mcpRequireTokenHint": "ไคลเอนต์ต้องส่งส่วนหัว Authorization: Bearer <token>",
+  "mcpHttpConfigTitle": "การตั้งค่าไคลเอนต์ (Streamable HTTP)",
+  "mcpHttpConfigDesc": "สำหรับไคลเอนต์ HTTP MCP เช่น Antigravity, Cursor และ Claude:",
+  "mcpCopyHttpConfig": "คัดลอกการตั้งค่า HTTP",
+  "mcpHttpConfigLabel": "การตั้งค่า Streamable HTTP",
+  "mcpStdioConfigTitle": "การตั้งค่าสะพาน Stdio (ปลุกอัตโนมัติ)",
+  "mcpStdioConfigDesc": "สำหรับไคลเอนต์ที่รองรับเฉพาะ stdio จะเปิดแอปในพื้นหลังอัตโนมัติหากยังไม่ได้เปิด:",
+  "mcpCopyStdioConfig": "คัดลอกการตั้งค่า Stdio",
+  "mcpStdioConfigLabel": "การตั้งค่าสะพาน Stdio",
+  "mcpPortStartFailed": "เริ่มทำงานบนพอร์ต {port} ไม่สำเร็จ: {error}",
+  "@mcpPortStartFailed": {
+    "placeholders": {
+      "port": {
+        "type": "int"
+      },
+      "error": {
+        "type": "String"
+      }
+    }
+  },
+  "tabSongs": "เพลง",
+  "tabAlbums": "อัลบั้ม",
+  "tabPlaylists": "เพลย์ลิสต์",
+  "tabArtists": "ศิลปิน",
+  "tabArtistSearch": "ศิลปิน",
+  "sortTitleAZ": "ชื่อเพลง ก-ฮ / A-Z",
+  "sortReleaseDate": "วันที่วางจำหน่าย",
+  "sortDefault": "ค่าเริ่มต้น",
+  "sortAlbumAZ": "อัลบั้ม A-Z",
+  "libraryEmptyTitle": "คลังเพลงของคุณยังว่างอยู่",
+  "libraryAddSource": "เพิ่มแหล่งเพลง",
+  "libraryNoAlbums": "ยังไม่มีอัลบั้ม",
+  "libraryNoSongs": "ยังไม่มีเพลง",
+  "libraryLiked": "Liked Songs",
+  "libraryNoPlaylists": "ยังไม่มีเพลย์ลิสต์",
+  "libraryNoArtists": "ยังไม่มีศิลปิน",
+  "libraryEarlier": "ก่อนหน้านี้",
+  "libraryCreatedByMe": "สร้างโดยฉัน",
+  "libraryCollected": "ที่บันทึกไว้",
+  "countTracks": "{count} เพลง",
+  "@countTracks": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "countSongs": "{count} เพลง",
+  "@countSongs": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "countAlbums": "{count} อัลบั้ม",
+  "@countAlbums": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "countPlays": "{count} ครั้ง",
+  "@countPlays": {
+    "placeholders": {
+      "count": {
+        "type": "String"
+      }
+    }
+  },
+  "countComments": "{count} ความคิดเห็น",
+  "@countComments": {
+    "placeholders": {
+      "count": {
+        "type": "String"
+      }
+    }
+  },
+  "durationHours": "{count} ชม.",
+  "@durationHours": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "durationMinutes": "{count} นาที",
+  "@durationMinutes": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "albumTracksDuration": "{tracks} เพลง · {minutes} นาที",
+  "@albumTracksDuration": {
+    "placeholders": {
+      "tracks": {
+        "type": "int"
+      },
+      "minutes": {
+        "type": "int"
+      }
+    }
+  },
+  "albumNotFound": "ไม่พบอัลบั้มนี้",
+  "albumKindAlbum": "อัลบั้ม",
+  "albumKindSingle": "ซิงเกิล",
+  "albumKindCompilation": "อัลบั้มรวมเพลง",
+  "albumTracksTitle": "รายชื่อเพลง",
+  "albumReleasedIn": "วางจำหน่ายปี {year}",
+  "@albumReleasedIn": {
+    "placeholders": {
+      "year": {
+        "type": "int"
+      }
+    }
+  },
+  "albumReleasedOn": "วางจำหน่าย {date}",
+  "@albumReleasedOn": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "artistFollowed": "ติดตาม {name} แล้ว",
+  "@artistFollowed": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "artistUnfollowed": "เลิกติดตามแล้ว",
+  "artistFollowFailed": "ติดตามไม่สำเร็จ โปรดลองใหม่ภายหลัง",
+  "artistUnfollowFailed": "เลิกติดตามไม่สำเร็จ โปรดลองใหม่ภายหลัง",
+  "artistSimilar": "ศิลปินที่คล้ายกัน",
+  "artistHotTracksOf": "เพลงยอดนิยมของ {name}",
+  "@artistHotTracksOf": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "artistLatestRelease": "ผลงานล่าสุด",
+  "artistHotTracks": "เพลงยอดนิยม",
+  "artistSinglesAndEps": "ซิงเกิลและ EP",
+  "playlistSearchPlaceholder": "ค้นหาในเพลย์ลิสต์",
+  "playlistColTitle": "ชื่อเพลง",
+  "playlistColAlbum": "อัลบั้ม",
+  "playlistColAdded": "วันที่เพิ่ม",
+  "playlistEmpty": "ยังไม่มีเพลงในเพลย์ลิสต์นี้",
+  "playlistNoMatch": "ไม่พบ \"{query}\"",
+  "@playlistNoMatch": {
+    "placeholders": {
+      "query": {
+        "type": "String"
+      }
+    }
+  },
+  "playlistTagCount": "\"{tag}\" มี {count} เพลง",
+  "@playlistTagCount": {
+    "placeholders": {
+      "tag": {
+        "type": "String"
+      },
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "searchPlaceholder": "ค้นหาเพลง อัลบั้ม ศิลปิน และเพลย์ลิสต์",
+  "searchUnsupported": "ปลั๊กอินนี้ไม่รองรับการค้นหา",
+  "searchRecent": "ค้นหาล่าสุด",
+  "searchRecentResults": "ผลลัพธ์ล่าสุด",
+  "searchHot": "ยอดนิยม",
+  "searchRemoveHistory": "ลบออกจากประวัติ",
+  "searchNoSongs": "ไม่พบเพลง",
+  "searchNoAlbums": "ไม่พบอัลบั้ม",
+  "searchNoArtists": "ไม่พบศิลปิน",
+  "searchNoPlaylists": "ไม่พบเพลย์ลิสต์",
+  "searchNoResults": "ไม่พบผลลัพธ์สำหรับ \"{query}\"",
+  "@searchNoResults": {
+    "placeholders": {
+      "query": {
+        "type": "String"
+      }
+    }
+  },
+  "searchViewAllSongs": "ดูเพลงทั้งหมด {count} เพลง",
+  "@searchViewAllSongs": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "searchViewAllAlbums": "ดูอัลบั้มทั้งหมด {count} อัลบั้ม",
+  "@searchViewAllAlbums": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "searchAllCount": "ทั้งหมด {count}",
+  "@searchAllCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "searchQueueName": "ค้นหา \"{query}\"",
+  "@searchQueueName": {
+    "placeholders": {
+      "query": {
+        "type": "String"
+      }
+    }
+  },
+  "searchMcpQueueName": "ค้นหา: {query}",
+  "@searchMcpQueueName": {
+    "placeholders": {
+      "query": {
+        "type": "String"
+      }
+    }
+  },
+  "commentSortHot": "ยอดนิยม",
+  "commentSortLatest": "ล่าสุด",
+  "commentWrite": "เขียนความคิดเห็น",
+  "commentEmpty": "ยังไม่มีความคิดเห็น",
+  "commentLoadFailed": "โหลดความคิดเห็นไม่สำเร็จ",
+  "commentLikeFailed": "กดถูกใจไม่สำเร็จ",
+  "commentAnonymous": "ไม่ระบุชื่อ",
+  "commentReply": "ตอบกลับ",
+  "commentPosted": "โพสต์ความคิดเห็นแล้ว",
+  "commentReplyPosted": "โพสต์การตอบกลับแล้ว",
+  "commentPostFailed": "โพสต์ไม่สำเร็จ",
+  "commentWriteTo": "แสดงความคิดเห็นถึง",
+  "commentPosting": "กำลังโพสต์…",
+  "commentPost": "โพสต์",
+  "commentPlaceholder": "เขียนความคิดเห็น…",
+  "commentReplyPlaceholder": "ตอบกลับ {name}…",
+  "@commentReplyPlaceholder": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "profileLocalUnsupported": "เพลงในเครื่องไม่มีหน้าโปรไฟล์",
+  "profileSourceUnsupported": "\"{name}\" ไม่มีหน้าโปรไฟล์",
+  "@profileSourceUnsupported": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "profileSignInHint": "เข้าสู่ระบบ \"{name}\" เพื่อดูโปรไฟล์ของคุณ",
+  "@profileSignInHint": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "profileTopArtists": "ศิลปินที่ฟังบ่อยที่สุด",
+  "profileMostPlayed": "ฟังบ่อยที่สุด",
+  "profileMyPlaylists": "เพลย์ลิสต์ของฉัน",
+  "signOutConfirmTitle": "ออกจากระบบ \"{name}\" หรือไม่?",
+  "@signOutConfirmTitle": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "signOutConfirmMessage": "คลังเพลง เพลย์ลิสต์ และคำแนะนำจากแหล่งนี้จะถูกซ่อนไว้\nจนกว่าคุณจะเข้าสู่ระบบอีกครั้ง",
+  "signInDialogTitle": "เข้าสู่ระบบ {name}",
+  "@signInDialogTitle": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "signInQrFailed": "สร้างคิวอาร์โค้ดไม่สำเร็จ",
+  "remoteNeedSignIn": "ต้องเข้าสู่ระบบก่อน",
+  "remoteErrorKind": "เกิดข้อผิดพลาด ({kind})",
+  "@remoteErrorKind": {
+    "placeholders": {
+      "kind": {
+        "type": "String"
+      }
+    }
+  },
+  "remotePluginMissing": "ไม่ได้โหลดปลั๊กอิน {id} คุณสามารถโหลดปลั๊กอินใหม่ได้ในการตั้งค่า",
+  "@remotePluginMissing": {
+    "placeholders": {
+      "id": {
+        "type": "String"
+      }
+    }
+  },
+  "remoteSwitchToLocalHint": "คุณสามารถสลับกลับไปใช้เพลงในเครื่องได้ในการตั้งค่า",
+  "remoteNoDiscover": "ปลั๊กอินนี้ไม่มีหน้าสำรวจ ลองใช้การค้นหาแทน",
+  "remoteNoHome": "ปลั๊กอินนี้ไม่มีหน้าหลัก ลองใช้การค้นหาแทน",
+  "remoteNoContent": "ยังไม่มีเนื้อหาที่นี่",
+  "remotePlayAlbumFailed": "ไม่สามารถเล่นอัลบั้มนี้ได้ โปรดลองใหม่ภายหลัง",
+  "greetingLateNight": "ดึกแล้ว",
+  "greetingMorning": "สวัสดีตอนเช้า",
+  "greetingNoon": "สวัสดีตอนเที่ยง",
+  "greetingAfternoon": "สวัสดีตอนบ่าย",
+  "greetingEvening": "สวัสดีตอนเย็น",
+  "localRecentlyAdded": "เพิ่มล่าสุด",
+  "localEmptyHint": "ยังไม่มีเพลง เพิ่มโฟลเดอร์เพลงได้ในการตั้งค่า",
+  "localArtistNotFound": "ไม่พบศิลปินนี้",
+  "localFileMovedOrDeleted": "ไฟล์ถูกย้ายหรือลบไปแล้ว",
+  "timeJustNow": "เมื่อสักครู่",
+  "timeMinutesAgo": "{count} นาทีที่แล้ว",
+  "@timeMinutesAgo": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "timeHoursAgo": "{count} ชม. ที่แล้ว",
+  "@timeHoursAgo": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "timeDaysAgo": "{count} วันที่แล้ว",
+  "@timeDaysAgo": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "timeMonthsAgo": "{count} เดือนที่แล้ว",
+  "@timeMonthsAgo": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "timeYearsAgo": "{count} ปีที่แล้ว",
+  "@timeYearsAgo": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "timeToday": "วันนี้",
+  "timeYesterday": "เมื่อวาน",
+  "dateYear": "{year}",
+  "@dateYear": {
+    "placeholders": {
+      "year": {
+        "type": "int"
+      }
+    }
+  },
+  "dateYearMonth": "{month}/{year}",
+  "@dateYearMonth": {
+    "placeholders": {
+      "year": {
+        "type": "int"
+      },
+      "month": {
+        "type": "int"
+      }
+    }
+  },
+  "dateMonthDay": "{day}/{month}",
+  "@dateMonthDay": {
+    "placeholders": {
+      "month": {
+        "type": "int"
+      },
+      "day": {
+        "type": "int"
+      }
+    }
+  },
+  "dateYearMonthDay": "{day}/{month}/{year}",
+  "@dateYearMonthDay": {
+    "placeholders": {
+      "year": {
+        "type": "int"
+      },
+      "month": {
+        "type": "int"
+      },
+      "day": {
+        "type": "int"
+      }
+    }
+  },
+  "toastSignedInAs": "เข้าสู่ระบบแล้ว: {name}",
+  "@toastSignedInAs": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "toastPipBlocked": "Could not open the mini window — allow pop-ups for this site and try again",
+  "@toastPipBlocked": {
+    "description": "Toast when the browser refused to open the small window (popup blocked or no user activation)"
+  },
+  "toastNotSignedIn": "ยังไม่ได้เข้าสู่ระบบ",
+  "toastSignOutFailed": "ออกจากระบบไม่สำเร็จ",
+  "toastPlayAlbumFailed": "ไม่สามารถเล่นอัลบั้มนี้ได้",
+  "toastPlayPlaylistFailed": "ไม่สามารถเล่นเพลย์ลิสต์นี้ได้",
+  "toastPlaybackError": "ข้อผิดพลาดในการเล่น: {error}",
+  "@toastPlaybackError": {
+    "placeholders": {
+      "error": {
+        "type": "String"
+      }
+    }
+  },
+  "toastCannotPlayTrack": "ไม่สามารถเล่น \"{title}\" ได้",
+  "@toastCannotPlayTrack": {
+    "placeholders": {
+      "title": {
+        "type": "String"
+      }
+    }
+  },
+  "toastStationEmpty": "ยังไม่มีเพลงใน {name}",
+  "@toastStationEmpty": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "toastStationOpenFailed": "ไม่สามารถเปิด {name} ได้",
+  "@toastStationOpenFailed": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "toastAddedToPlaylist": "เพิ่มไปยัง \"{name}\" แล้ว",
+  "@toastAddedToPlaylist": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "toastAddToPlaylistFailed": "เพิ่มไปยัง \"{name}\" ไม่สำเร็จ",
+  "@toastAddToPlaylistFailed": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "toastPlaylistCreated": "สร้างเพลย์ลิสต์ \"{name}\" แล้ว",
+  "@toastPlaylistCreated": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "toastCreatePlaylistFailed": "สร้างเพลย์ลิสต์ไม่สำเร็จ",
+  "toastRemovedFromPlaylist": "ลบออกจากเพลย์ลิสต์แล้ว",
+  "toastRemoveFromPlaylistFailed": "ลบออกจากเพลย์ลิสต์ไม่สำเร็จ",
+  "toastNoSimilarFound": "ไม่พบเพลงที่คล้ายกัน",
+  "toastSimilarQueueName": "เพลงคล้ายกับ \"{title}\"",
+  "@toastSimilarQueueName": {
+    "placeholders": {
+      "title": {
+        "type": "String"
+      }
+    }
+  },
+  "toastFindSimilarFailed": "ค้นหาเพลงที่คล้ายกันไม่สำเร็จ",
+  "toastActionFailed": "\"{title}\" ไม่สำเร็จ",
+  "@toastActionFailed": {
+    "placeholders": {
+      "title": {
+        "type": "String"
+      }
+    }
+  },
+  "toastDisliked": "เราจะแนะนำเพลงแนวนี้น้อยลง",
+  "toastDislikeFailed": "ไม่สามารถแจ้งไปยัง {name} ได้",
+  "@toastDislikeFailed": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "toastLikeFailed": "กดถูกใจเพลงนี้ไม่สำเร็จ",
+  "toastUnlikeFailed": "เลิกถูกใจไม่สำเร็จ",
+  "toastSaveAlbumFailed": "บันทึกอัลบั้มนี้ไม่สำเร็จ",
+  "toastUnsaveAlbumFailed": "ลบอัลบั้มนี้ไม่สำเร็จ",
+  "toastAlbumSaved": "บันทึก \"{title}\" แล้ว",
+  "@toastAlbumSaved": {
+    "placeholders": {
+      "title": {
+        "type": "String"
+      }
+    }
+  },
+  "toastAlbumUnsaved": "ลบออกจากคลังเพลงแล้ว",
+  "toastSavePlaylistFailed": "บันทึกเพลย์ลิสต์นี้ไม่สำเร็จ",
+  "@toastSavePlaylistFailed": {
+    "description": "Toast when saving a playlist fails"
+  },
+  "toastUnsavePlaylistFailed": "ลบเพลย์ลิสต์นี้ไม่สำเร็จ",
+  "@toastUnsavePlaylistFailed": {
+    "description": "Toast when unsaving a playlist fails"
+  },
+  "toastPlaylistSaved": "บันทึก \"{title}\" แล้ว",
+  "@toastPlaylistSaved": {
+    "description": "Toast when a playlist is saved",
+    "placeholders": {
+      "title": {
+        "type": "String"
+      }
+    }
+  },
+  "toastPlaylistUnsaved": "ลบออกจากคลังเพลงแล้ว",
+  "@toastPlaylistUnsaved": {
+    "description": "Toast when a playlist is unsaved"
+  },
+  "pluginErrIdTaken": "id {id} ถูกใช้งานแล้ว",
+  "@pluginErrIdTaken": {
+    "placeholders": {
+      "id": {
+        "type": "String"
+      }
+    }
+  },
+  "pluginErrMinAppVersion": "ต้องใช้ YesPlayMusic {required} ขึ้นไป (ปัจจุบัน: {current})",
+  "@pluginErrMinAppVersion": {
+    "placeholders": {
+      "required": {
+        "type": "String"
+      },
+      "current": {
+        "type": "String"
+      }
+    }
+  },
+  "pluginErrEmptyLink": "โปรดกรอกลิงก์",
+  "pluginErrInvalidLink": "ไม่รู้จักลิงก์นี้",
+  "pluginErrDownloadNetwork": "ดาวน์โหลดไม่สำเร็จ โปรดตรวจสอบเครือข่าย: {error}",
+  "@pluginErrDownloadNetwork": {
+    "placeholders": {
+      "error": {
+        "type": "String"
+      }
+    }
+  },
+  "pluginErrRepoNotFound": "ไม่พบคลัง GitHub {slug}",
+  "@pluginErrRepoNotFound": {
+    "placeholders": {
+      "slug": {
+        "type": "String"
+      }
+    }
+  },
+  "pluginErrNoManifestInPath": "ไม่พบ plugin.json ใน {path}",
+  "@pluginErrNoManifestInPath": {
+    "placeholders": {
+      "path": {
+        "type": "String"
+      }
+    }
+  },
+  "pluginErrNoManifestInLink": "ไม่พบ plugin.json ในลิงก์นี้",
+  "pluginErrMissingEntry": "ปลั๊กอินขาดไฟล์เริ่มต้น {file}",
+  "@pluginErrMissingEntry": {
+    "placeholders": {
+      "file": {
+        "type": "String"
+      }
+    }
+  },
+  "pluginErrNotFoundUrl": "ไม่พบ: {url}",
+  "@pluginErrNotFoundUrl": {
+    "placeholders": {
+      "url": {
+        "type": "String"
+      }
+    }
+  },
+  "pluginErrGithubRateLimit": "GitHub ปฏิเสธคำขอชั่วคราว (เกินขีดจำกัดคำขอ) โปรดลองใหม่ภายหลัง",
+  "pluginErrDownloadHttp": "ดาวน์โหลดไม่สำเร็จ: HTTP {code}",
+  "@pluginErrDownloadHttp": {
+    "placeholders": {
+      "code": {
+        "type": "int"
+      }
+    }
+  },
+  "pluginErrTooLarge": "ปลั๊กอินมีขนาดใหญ่เกินไป (เกิน 50 MB)",
+  "pluginErrInvalidZip": "ไฟล์ที่ดาวน์โหลดไม่ใช่ไฟล์ .zip ที่ถูกต้อง",
+  "pluginErrManifestJson": "plugin.json ไม่ใช่ JSON ที่ถูกต้อง: {error}",
+  "@pluginErrManifestJson": {
+    "placeholders": {
+      "error": {
+        "type": "String"
+      }
+    }
+  },
+  "pluginErrManifestObject": "plugin.json ต้องเป็นอ็อบเจกต์ JSON",
+  "pluginErrManifestIdChars": "id \"{id}\" ใช้ได้เฉพาะตัวพิมพ์เล็ก ตัวเลข และ . _ - เท่านั้น",
+  "@pluginErrManifestIdChars": {
+    "placeholders": {
+      "id": {
+        "type": "String"
+      }
+    }
+  },
+  "pluginErrManifestIdLocal": "id \"local\" ถูกสงวนไว้",
+  "pluginErrManifestNoName": "ไม่มีฟิลด์ name",
+  "pluginErrManifestMain": "main \"{file}\" ต้องเป็นไฟล์ .js ในโฟลเดอร์ปลั๊กอิน",
+  "@pluginErrManifestMain": {
+    "placeholders": {
+      "file": {
+        "type": "String"
+      }
+    }
+  },
+  "pluginErrManifestIcon": "icon \"{file}\" ต้องเป็นไฟล์ png, jpg หรือ webp ในโฟลเดอร์ปลั๊กอิน",
+  "@pluginErrManifestIcon": {
+    "placeholders": {
+      "file": {
+        "type": "String"
+      }
+    }
+  },
+  "pluginErrStopped": "{name} หยุดทำงานแล้ว",
+  "@pluginErrStopped": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "pluginErrNoManifestDir": "{dir}: ไม่พบ plugin.json",
+  "@pluginErrNoManifestDir": {
+    "placeholders": {
+      "dir": {
+        "type": "String"
+      }
+    }
+  },
+  "pluginErrMinVersionSimple": "{name} ต้องใช้ YesPlayMusic {version} ขึ้นไป",
+  "@pluginErrMinVersionSimple": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "version": {
+        "type": "String"
+      }
+    }
+  },
+  "pluginErrProcessExited": "{name}: โปรเซสของปลั๊กอินปิดตัวลงโดยไม่คาดคิด",
+  "@pluginErrProcessExited": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "pluginErrNotObject": "{name}.{op} ไม่ได้ส่งคืนอ็อบเจกต์",
+  "@pluginErrNotObject": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "op": {
+        "type": "String"
+      }
+    }
+  },
+  "pluginErrNotArray": "{name}.{op} ไม่ได้ส่งคืนอาร์เรย์",
+  "@pluginErrNotArray": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "op": {
+        "type": "String"
+      }
+    }
+  },
+  "pluginErrInvalidStreamUrl": "{name} ส่งคืนลิงก์สตรีมที่ไม่ถูกต้อง",
+  "@pluginErrInvalidStreamUrl": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "pluginErrDuplicateId": "id ซ้ำกับปลั๊กอินอื่น: {id}",
+  "@pluginErrDuplicateId": {
+    "placeholders": {
+      "id": {
+        "type": "String"
+      }
+    }
+  },
+  "pluginErrTimeoutDisabled": "ปลั๊กอินไม่ตอบสนองภายใน {seconds} วินาที จึงถูกปิดใช้งาน",
+  "@pluginErrTimeoutDisabled": {
+    "placeholders": {
+      "seconds": {
+        "type": "int"
+      }
+    }
+  },
+  "pluginErrOomDisabled": "ปลั๊กอินใช้หน่วยความจำหมด จึงถูกปิดใช้งาน",
+  "pluginErrLoadTimeout": "หมดเวลาการโหลด",
+  "pluginErrOpTimeout": "{op} หมดเวลา ({seconds} วินาที)",
+  "@pluginErrOpTimeout": {
+    "placeholders": {
+      "op": {
+        "type": "String"
+      },
+      "seconds": {
+        "type": "int"
+      }
+    }
+  },
+  "pluginErrClosed": "ปลั๊กอินปิดอยู่",
+  "sourceErrUnsupported": "{name} ไม่รองรับ {op}",
+  "@sourceErrUnsupported": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "op": {
+        "type": "String"
+      }
+    }
+  },
+  "sourceErrNotFound": "ไม่พบแหล่งเพลง: {source}",
+  "@sourceErrNotFound": {
+    "placeholders": {
+      "source": {
+        "type": "String"
+      }
+    }
+  },
+  "actionReplace": "แทนที่",
+  "@actionReplace": {
+    "description": "Install button when it replaces a different plugin that has the same id"
+  },
+  "pluginIdConflict": "ติดตั้ง \"{name}\" จาก {source} ไว้แล้ว ซึ่งเป็นคนละแหล่งแต่มี id เดียวกัน การแทนที่จะล้างการตั้งค่า การเข้าสู่ระบบ และสิทธิ์ที่เคยอนุญาตไว้",
+  "@pluginIdConflict": {
+    "description": "Install dialog warning: a plugin with the same id from a different source is installed",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "source": {
+        "type": "String"
+      }
+    }
+  },
+  "pluginIdConflictUnknown": "ติดตั้ง \"{name}\" ที่มี id เดียวกันไว้แล้ว แต่ไม่สามารถยืนยันได้ว่ามาจากแหล่งเดียวกัน การแทนที่จะล้างการตั้งค่า การเข้าสู่ระบบ และสิทธิ์ที่เคยอนุญาตไว้",
+  "@pluginIdConflictUnknown": {
+    "description": "Install dialog warning: a plugin with the same id is installed and its source is unknown (local folder or placed manually)",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "pluginCheckUpdate": "ตรวจหาอัปเดต",
+  "@pluginCheckUpdate": {
+    "description": "Plugin card menu item: check this plugin for a new Release now"
+  },
+  "pluginUpToDate": "\"{name}\" เป็นเวอร์ชันล่าสุดแล้ว",
+  "@pluginUpToDate": {
+    "description": "Toast after checking: the plugin is already the latest version",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "pluginUpdateFoundToast": "อัปเดต \"{name}\" เป็น {version} ได้แล้ว",
+  "@pluginUpdateFoundToast": {
+    "description": "Toast after checking: a new version of the plugin is available",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "version": {
+        "type": "String"
+      }
+    }
+  },
+  "pluginUpdateCheckFailed": "ตรวจหาอัปเดตไม่สำเร็จ: {error}",
+  "@pluginUpdateCheckFailed": {
+    "description": "Toast when the update check could not reach GitHub",
+    "placeholders": {
+      "error": {
+        "type": "String"
+      }
+    }
+  },
+  "pluginSectionUpdates": "การอัปเดต",
+  "@pluginSectionUpdates": {
+    "description": "Section title in the plugin settings dialog"
+  },
+  "pluginAutoUpdate": "อัปเดตอัตโนมัติ",
+  "@pluginAutoUpdate": {
+    "description": "Toggle in plugin settings: install new versions in the background"
+  },
+  "pluginAutoUpdateDetail": "ติดตั้งเวอร์ชันใหม่ในพื้นหลัง เวอร์ชันที่ขอสิทธิ์เพิ่มจะยังคงต้องให้คุณยืนยัน",
+  "@pluginAutoUpdateDetail": {
+    "description": "Explains the auto update toggle"
+  },
+  "pluginAutoUpdateUnsupported": "ใช้ได้เฉพาะปลั๊กอินที่ติดตั้งจาก GitHub หรือระบุคลัง GitHub ใน plugin.json",
+  "@pluginAutoUpdateUnsupported": {
+    "description": "Explains why auto update is disabled for non-GitHub plugins"
+  },
+  "pluginAutoUpdatedToast": "อัปเดต \"{name}\" เป็น {version} แล้ว",
+  "@pluginAutoUpdatedToast": {
+    "description": "Toast after a plugin was updated in the background",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "version": {
+        "type": "String"
+      }
+    }
+  },
+  "settingsReplayGain": "ปรับระดับเสียงให้เท่ากัน",
+  "@settingsReplayGain": {
+    "description": "Settings > Playback row title: volume normalization (ReplayGain)"
+  },
+  "settingsReplayGainHint": "ทำให้ทุกเพลงมีระดับความดังใกล้เคียงกัน",
+  "@settingsReplayGainHint": {
+    "description": "First line of the volume normalization info dialog: what the feature does"
+  },
+  "gainModeOff": "ปิด",
+  "@gainModeOff": {
+    "description": "Volume normalization mode: off"
+  },
+  "gainModeTrack": "ตามเพลง",
+  "@gainModeTrack": {
+    "description": "Volume normalization mode: per-track gain"
+  },
+  "gainModeAlbum": "ตามอัลบั้ม",
+  "@gainModeAlbum": {
+    "description": "Volume normalization mode: per-album gain"
+  },
+  "gainModeSmart": "อัจฉริยะ",
+  "@gainModeSmart": {
+    "description": "Volume normalization mode: album gain when an album plays in order, track gain otherwise"
+  },
+  "gainModeOffInfo": "เล่นเพลงตามระดับเสียงเดิมโดยไม่ปรับแต่ง",
+  "@gainModeOffInfo": {
+    "description": "Info dialog: explains the Off mode"
+  },
+  "gainModeTrackInfo": "ปรับความดังแต่ละเพลงให้ใกล้เคียงกัน เหมาะกับการสุ่มเล่นหรือเพลย์ลิสต์ที่รวมหลายอัลบั้ม",
+  "@gainModeTrackInfo": {
+    "description": "Info dialog: explains the Per Track mode"
+  },
+  "gainModeAlbumInfo": "ปรับทั้งอัลบั้มพร้อมกันเพื่อคงความต่างของเสียงดัง-เบาระหว่างเพลง เหมาะกับการฟังเต็มอัลบั้ม",
+  "@gainModeAlbumInfo": {
+    "description": "Info dialog: explains the Per Album mode"
+  },
+  "gainModeSmartInfo": "ใช้โหมดตามอัลบั้มเมื่อเล่นอัลบั้มตามลำดับ และใช้ตามเพลงในกรณีอื่น (สุ่มเล่น เพลย์ลิสต์ วิทยุ)",
+  "@gainModeSmartInfo": {
+    "description": "Info dialog: explains the Smart mode"
+  },
+  "gainModeNote": "ต้องมีแท็ก ReplayGain ในไฟล์เพลงหรือข้อมูลความดังจากปลั๊กอิน เพลงที่ไม่มีจะไม่ถูกปรับ",
+  "@gainModeNote": {
+    "description": "Info dialog footnote: which tracks can be normalized"
+  },
+  "settingsEqualizer": "อีควอไลเซอร์",
+  "@settingsEqualizer": {
+    "description": "Settings section title for the 10-band equalizer"
+  },
+  "eqPresetFlat": "ปกติ",
+  "@eqPresetFlat": {
+    "description": "Equalizer preset: flat (all bands at 0 dB)"
+  },
+  "eqPresetPop": "ป็อป",
+  "@eqPresetPop": {
+    "description": "Equalizer preset: pop"
+  },
+  "eqPresetRock": "ร็อก",
+  "@eqPresetRock": {
+    "description": "Equalizer preset: rock"
+  },
+  "eqPresetVocal": "เสียงร้อง",
+  "@eqPresetVocal": {
+    "description": "Equalizer preset: vocal"
+  },
+  "eqPresetBassBoost": "เพิ่มเบส",
+  "@eqPresetBassBoost": {
+    "description": "Equalizer preset: bass boost"
+  },
+  "eqPresetTrebleBoost": "เพิ่มเสียงแหลม",
+  "@eqPresetTrebleBoost": {
+    "description": "Equalizer preset: treble boost"
+  },
+  "eqPresetClassical": "คลาสสิก",
+  "@eqPresetClassical": {
+    "description": "Equalizer preset: classical"
+  },
+  "eqPresetJazz": "แจ๊ส",
+  "@eqPresetJazz": {
+    "description": "Equalizer preset: jazz"
+  },
+  "eqPresetElectronic": "อิเล็กทรอนิกส์",
+  "@eqPresetElectronic": {
+    "description": "Equalizer preset: electronic"
+  },
+  "eqPresetCustom": "กำหนดเอง",
+  "@eqPresetCustom": {
+    "description": "Equalizer preset: the user's own band settings"
+  },
+  "sleepTimer": "ตั้งเวลาปิดเพลง",
+  "@sleepTimer": {
+    "description": "Now Playing more menu: sleep timer submenu"
+  },
+  "sleepMinutes": "{n} นาที",
+  "@sleepMinutes": {
+    "description": "Sleep timer menu item: stop playback after n minutes (abbreviated unit, no plural)",
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "sleepCustom": "กำหนดเอง…",
+  "@sleepCustom": {
+    "description": "Sleep timer menu item: enter a custom number of minutes"
+  },
+  "sleepAfterTrack": "จบเพลงนี้",
+  "@sleepAfterTrack": {
+    "description": "Sleep timer menu item: stop when the current track ends"
+  },
+  "sleepOff": "ปิดตัวตั้งเวลา",
+  "@sleepOff": {
+    "description": "Sleep timer menu item: cancel the timer"
+  },
+  "sleepLeft": "เหลือ {time}",
+  "@sleepLeft": {
+    "description": "Appended to the cancel item: time left, e.g. 23:41",
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "sleepCustomTitle": "หยุดเล่นเพลงหลังจาก",
+  "@sleepCustomTitle": {
+    "description": "Custom sleep timer dialog title"
+  },
+  "sleepCustomPlaceholder": "จำนวนนาที",
+  "@sleepCustomPlaceholder": {
+    "description": "Custom sleep timer dialog input placeholder: number of minutes"
+  },
+  "sleepCustomAction": "เริ่ม",
+  "@sleepCustomAction": {
+    "description": "Custom sleep timer dialog confirm button"
+  },
+  "toastSleepIn": "จะหยุดเล่นเพลงในอีก {n} นาที",
+  "@toastSleepIn": {
+    "description": "Toast after starting the sleep timer",
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "toastSleepAfterTrack": "จะหยุดเล่นเพลงหลังจบเพลงนี้",
+  "@toastSleepAfterTrack": {
+    "description": "Toast after choosing to stop after the current track"
+  },
+  "toastSleepOff": "ปิดตัวตั้งเวลาปิดเพลงแล้ว",
+  "@toastSleepOff": {
+    "description": "Toast after cancelling the sleep timer"
+  },
+  "shortcutEnableGlobal": "เปิดใช้คีย์ลัดส่วนกลาง",
+  "@shortcutEnableGlobal": {
+    "description": "Shortcuts settings toggle label for enabling system-wide hotkeys"
+  },
+  "shortcutResetDefaults": "คืนค่าเริ่มต้น",
+  "@shortcutResetDefaults": {
+    "description": "Button to restore default shortcut bindings"
+  },
+  "shortcutColumnAction": "การทำงาน",
+  "@shortcutColumnAction": {
+    "description": "Shortcuts table column header for action name"
+  },
+  "shortcutScopeApp": "ในแอป",
+  "@shortcutScopeApp": {
+    "description": "Shortcuts column header and popover scope label for in-app shortcuts"
+  },
+  "shortcutScopeGlobal": "ส่วนกลาง",
+  "@shortcutScopeGlobal": {
+    "description": "Shortcuts column header and popover scope label for global shortcuts"
+  },
+  "shortcutUnset": "ยังไม่ตั้งค่า",
+  "@shortcutUnset": {
+    "description": "Placeholder text for an unbound shortcut slot"
+  },
+  "shortcutOpenSearch": "เปิดการค้นหา",
+  "@shortcutOpenSearch": {
+    "description": "Shortcut action label for opening search"
+  },
+  "shortcutModifiers": "ปุ่มร่วม",
+  "@shortcutModifiers": {
+    "description": "Shortcut editor popover section label for modifier keys"
+  },
+  "shortcutMainKey": "ปุ่มหลัก",
+  "@shortcutMainKey": {
+    "description": "Shortcut editor popover section label for main key"
+  },
+  "shortcutMoreKeys": "ปุ่มเพิ่มเติม",
+  "@shortcutMoreKeys": {
+    "description": "Toggle in shortcut editor to view function and symbol keys"
+  },
+  "shortcutCommonKeys": "ปุ่มทั่วไป",
+  "@shortcutCommonKeys": {
+    "description": "Toggle in shortcut editor to return to common QWERTY keys"
+  },
+  "shortcutClear": "ล้าง",
+  "@shortcutClear": {
+    "description": "Button in shortcut editor popover to unbind the shortcut"
+  },
+  "shortcutReplace": "แทนที่",
+  "@shortcutReplace": {
+    "description": "Confirm button label when replacing a conflicting shortcut"
+  },
+  "shortcutConflictUsedBy": "ถูกใช้โดย \"{action}\"",
+  "@shortcutConflictUsedBy": {
+    "description": "Inline conflict notice in shortcut editor showing which action already uses the key",
+    "placeholders": {
+      "action": {
+        "type": "String"
+      }
+    }
+  },
+  "storageCover": "Artwork {size}",
+  "pluginAccountAdminOnly": "Plugin accounts are managed by the NAS administrator."
+}

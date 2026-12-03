@@ -18,7 +18,7 @@ English | [简体中文](README.zh-CN.md)
 
 ## What is this
 
-webMusic is a browser / NAS adaptation modified from the upstream YesPlayMusic 3.0 Flutter desktop app. It keeps the original Flutter pages, player state, song models and `plugin.json` plugin protocol as closely as possible, while replacing desktop-only capabilities with browser APIs or NAS-side services.
+webMusic is a browser / NAS adaptation modified from the upstream YesPlayMusic 3.1.1 Flutter desktop app. It keeps the original Flutter pages, player state, song models and `plugin.json` plugin protocol as closely as possible, while replacing desktop-only capabilities with browser APIs or NAS-side services.
 
 The original desktop project is maintained in the [YesPlayMusic upstream repository](https://github.com/qier222/YesPlayMusic).
 
@@ -107,7 +107,7 @@ See the [plugin development guide](docs/plugins.md) for the full API.
 
 ## Current limitations
 
-The browser / NAS branch has not ported the original desktop MCP server yet. The UI does not expose a non-functional MCP toggle. Use the original desktop client for MCP until the NAS-side implementation is completed.
+The NAS edition includes an authenticated MCP Streamable HTTP endpoint. See [MCP setup and limitations](docs/mcp.zh-CN.md) for connection details; the signed-in browser must remain online to execute playback and music-source tools.
 
 
 ## Building and deploying

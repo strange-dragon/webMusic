@@ -8,7 +8,7 @@ YesPlayMusic 本身不带任何在线音乐服务。除了本地音乐，所有�
 
 > 安全提示：插件在 NAS 容器内运行，可以访问清单声明的网站、容器内 IPC 和自己的数据目录；经 NAS 管理员授权后还能启动容器内程序。只安装你信任的插件。详见 [SECURITY.zh-CN.md](../SECURITY.zh-CN.md)。
 
-这份指南跟随 `main` 分支。尚未发布的接口包括 `host.pid`、`host.ipc`、`host.files`、`testConnection`、听歌上报和播放状态回调，以及 `AudioStream` 的 ReplayGain 字段。为 3.0.0 开发时，请参照 [3.0.0 的插件指南](https://github.com/qier222/YesPlayMusic/blob/v3.0.0/docs/plugins.md)。
+这份指南描述 webMusic 3.1.1-web 的 NAS 插件行为。插件 API 尽量沿用 YesPlayMusic 上游协议；NAS 版的运行时、多用户隔离和权限管理以本文为准。
 
 ## 目录
 
@@ -72,8 +72,8 @@ export async function stream({ id }) {
 
 | 位置 | 插件目录 | 插件数据 |
 | --- | --- | --- |
-| NAS 容器内（默认） | `/data/plugins/<id>/` | `/data/plugin-data/<id>/` |
-| 宿主机 bind mount（默认 Compose） | `./data/plugins/<id>/` | `./data/plugin-data/<id>/` |
+| NAS 容器内（默认） | `/data/plugins/<id>/` | `/data/plugin-data/users/<userId>/<id>/` |
+| 宿主机 bind mount（默认 Compose） | `./data/plugins/<id>/` | `./data/plugin-data/users/<userId>/<id>/` |
 
 开发时可以把插件目录放在持久化数据目录中，或将一个插件目录 bind mount 到容器内。插件目录里以 `.` 开头的文件夹会被忽略。不要把插件目录放在音乐只读挂载卷里。
 
@@ -104,13 +104,13 @@ export async function stream({ id }) {
 
 发布新版本时，先改 `plugin.json` 的 `version`，再发一个 tag 和它一致的 GitHub Release（`v1.2.0` 或 `1.2.0` 都行）。
 
-插件卡片的 ⋯ 菜单里可以在当前浏览器隐藏 / 停用插件：这只影响当前浏览器的音乐来源和插件卡片，不会停止 NAS 上的共享插件实例，也不会影响其他用户；设置和数据仍保留。提供音乐库或搜索的插件才会出现在「音乐来源」里。卸载会删除插件目录和它的插件数据。
+插件卡片的 ⋯ 菜单里可以在当前浏览器隐藏 / 停用插件：这只影响当前浏览器的音乐来源和插件卡片，不会停止 NAS 上该用户的插件实例，也不会影响其他用户；设置和数据仍保留。提供音乐库或搜索的插件才会出现在「音乐来源」里。卸载会删除插件目录和它的插件数据。
 
-插件数据目录里有：
+插件代码和安装目录由 NAS 全局管理；运行数据按 NAS 用户隔离，实际目录为 `plugin-data/users/<userId>/<pluginId>/`。每个用户的数据目录里有：
 
-- `storage.json`：`host.storage` 存的东西。
-- `settings.json`：用户在插件设置弹窗里填的设置。
-- `files/`：`host.files` 写的文件。
+- `storage.json`：该用户的 `host.storage` 数据。
+- `settings.json`：该用户在插件设置弹窗里填的设置。
+- `files/`：该用户通过 `host.files` 写的文件。
 
 ## plugin.json
 
@@ -162,6 +162,7 @@ export async function stream({ id }) {
 | `permissions.network` | | `fetch` 能访问的主机，见下表。不写就不能联网。 |
 | `permissions.process` | | `host.spawn` 能启动的程序，见 [host.spawn](#hostspawncommand-args)。`true` 等于 `["*"]`。 |
 | `permissions.ipc` | | `host.ipc` 能连的本机通道名字，见 [host.ipc](#hostipcconnectname)。 |
+| `permissions.player` | | 只读播放器权限：`["state"]` 允许 `host.player.current()`，`["lyrics"]` 允许 `host.player.lyrics()`；两项可以同时申请。数据只来自发起调用的浏览器会话。 |
 | `settings` | | 插件卡片上点「设置」打开的弹窗里显示的设置项。值始终是字符串（`boolean` 是 `"true"` / `""`）。`type` 可以是 `text`（默认）、`password`、`boolean`、`select`。`help` 是说明，`link` 是一个「去获取」链接。 |
 | `navigation` | | 侧边栏条目：`{ "builtin": "home" \| "liked" \| "savedAlbums" \| "stations" \| "shows" }`，或 `{ "title", "page", "icon" }` 打开插件的 `browse(page)`。 |
 | `searchKinds` | | 搜索支持的分类列表，可选值 `tracks`、`albums`、`artists`、`playlists`。不写时按插件导出的函数推断（始终包含 `tracks`，导出 `album` / `artist` / `playlist` 则包含对应分类）；不支持的分类在搜索页会直接隐藏对应标签页。 |
@@ -196,13 +197,13 @@ export async function stream({ id }) {
 | `atob`、`btoa` | |
 | `host` | 应用提供的能力，见下一节。 |
 
-## NAS 多浏览器行为
+## NAS 多用户行为
 
-每个插件 ID 在 NAS 服务端只运行一个实例，所有已登录浏览器共同使用它。插件账号会话、共享设置、运行语言和本地程序授权都是 NAS 级配置，不按浏览器分别保存。插件账号登录/退出及共享配置变更由 NAS 管理员执行；普通用户可以使用管理员已经配置好的账号和设置。
+插件代码和安装目录由 NAS 全局管理，但每个登录用户都有独立的插件运行实例。QuickJS 模块状态、`host.storage`、`host.files`、插件设置、登录状态和插件事件都按用户隔离；一个用户的播放状态、歌词或插件账号凭据不会进入另一个用户的插件上下文。用户可分别登录音乐源账号和修改自己的插件设置。
 
-多个浏览器可以同时浏览和播放。服务端会按插件 ID 串行处理同一插件的启动、重载、安装、卸载和本地程序权限变更；不同插件之间仍可独立运行，避免同时打开多个浏览器时重复创建或替换同一个插件实例。
+插件安装、更新、卸载和 `host.spawn` 本地程序授权由 NAS 管理员统一管理。管理员执行这些操作时，会关闭该插件的所有用户实例；各用户下次加载插件时会自动启动新实例。旧版共享数据会在管理员首次加载插件时迁移到该管理员自己的数据目录，不再作为所有用户共享的数据使用。
 
-插件运行语言也是 NAS 级设置。管理员修改语言后，服务端会广播给所有正在运行的插件实例，并保存该设置供后续启动使用。
+插件运行语言仍是 NAS 级设置。管理员修改语言后，服务端会广播给所有正在运行的用户实例，并保存供后续启动使用。
 
 ## host API
 
@@ -213,18 +214,22 @@ export async function stream({ id }) {
 | `host.dir` | 插件目录的绝对路径。 |
 | `host.dataDir` | 插件数据目录的绝对路径。 |
 | `host.pid` | NAS 服务进程 id。 |
-| `host.storage.get(key)` / `.set(key, value)` / `.remove(key)` | 同步的键值存储，值是任意 JSON。存在 NAS 端 `storage.json`（整个最多 8 MB），同一个插件的所有用户共享，适合放服务端登录状态、缓存。 |
+| `host.storage.get(key)` / `.set(key, value)` / `.remove(key)` | 同步的键值存储，值是任意 JSON。存在 NAS 端该用户专属的 `storage.json`（整个最多 8 MB），适合放当前用户的登录状态和缓存。 |
 | `host.files.write(name, data)` | 把 `data`（字符串按 UTF-8 存，或 `Uint8Array` / `ArrayBuffer`）写进插件数据目录下的 `files/<name>`，返回它的 `file://` 地址，可以直接当 `imageUrl` 或 `AudioStream.url` 用。`name` 是相对路径，可以带子目录（`covers/1.jpg`），不能有 `..`、`:`、空段或开头的 `/`。单个文件最大 32 MB。适合存封面和放不进 `storage` 的大块数据。 |
 | `host.files.read(name)` / `.readText(name)` | 读 `files/<name>`，返回 `Uint8Array` / 字符串，没有这个文件返回 `null`。 |
 | `host.files.url(name)` | 文件存在时返回它的 `file://` 地址，否则 `null`。 |
 | `host.files.remove(name)` | 删掉这个文件，不存在也不报错。 |
-| `host.setting(key)` | 读取 NAS 管理员配置的插件共享设置（字符串，没填是 `""`）。所有用户共享；管理员改设置后马上生效，不用重新加载。 |
+| `host.setting(key)` | 读取当前用户的插件设置（字符串，没填是 `""`）。用户修改后马上生效，不用重新加载。 |
 | `host.language()` | NAS 级插件运行语言（BCP-47），例如 `zh-CN`、`zh-TW`、`en`、`ja`。管理员修改后会广播给所有正在运行的插件实例，并保存供后续启动使用；不会按浏览器分别设置。 |
 | `host.t(text)` | 用插件目录里 `locales/<语言>.json` 翻译一句话（支持按前缀回退，例如 `zh-CN` → `zh`、`zh-TW` → `zh-Hant`、`en` → `en-US`），没有翻译时原样返回。同一份翻译表也会用于翻译 `plugin.json` 里的 `name`、`description`、`settings`（`label`、`help`、`options[].label`）和 `navigation[].title`。 |
 | `host.openURL(url)` | 浏览器 / NAS 版不支持。该 API 在原版是同步调用，服务端无法可靠触发用户浏览器弹窗；插件应在自己的页面中渲染可点击的 HTTP(S) 链接。 |
+| `host.ui.toast(text)` | 在发起本次插件调用的浏览器会话显示短提示；`text` 必须是字符串，最长 120 个字符。 |
+| `host.ui.dialog(options)` | 显示确认弹窗，返回 `Promise<boolean>`；确认返回 `true`，取消、关闭或按 Esc 返回 `false`。支持 `title`（必填，最长 80）、`message`（最长 1000）、`confirmText` / `cancelText`（各最长 24）和 `danger`（布尔值）。弹窗只会显示给发起调用的浏览器会话；建议在插件函数中使用 `await`。为避免插件调用一直挂起，用户需在约 25 秒内作答，否则按取消处理。 |
+| `host.player.current()` | 需要 `permissions.player: ["state"]`。返回当前曲目、播放状态、毫秒级进度 / 时长和快照时间；没有曲目时 `track` 为 `null`。 |
+| `host.player.lyrics()` | 需要 `permissions.player: ["lyrics"]`。返回当前曲目、歌词加载状态，以及原文、翻译和逐行 / 逐词时间信息；尚未载入时 `lyrics` 为 `null`。 |
 | `host.crypto.md5(text)` | 返回十六进制字符串。 |
 | `host.crypto.aesEcbEncrypt(key, text)` | AES-128-ECB + PKCS7，返回十六进制字符串。 |
-| `host.signInPrompt({ qr, text })` | 在浏览器版的登录弹窗里显示二维码（`qr` 是要编码的内容）和一句说明。在 `signIn` 里反复调用来更新状态（比如「已扫码，请在手机上确认」）。插件账号是 NAS 全局共享的，只有管理员可以发起登录。 |
+| `host.signInPrompt({ qr, text })` | 在发起登录的浏览器会话里显示二维码（`qr` 是要编码的内容）和一句说明。在 `signIn` 里反复调用来更新状态（比如「已扫码，请在手机上确认」）。登录状态按 NAS 用户隔离。 |
 | `host.webSignIn({ url, cookiesOf, until, userAgent })` | 浏览器 / NAS 版不支持。浏览器不能把跨域 HttpOnly Cookie 交给 NAS 服务端插件，请提供二维码、手动 Cookie 或令牌输入方案。 |
 | `host.spawn(command, args)` | 见下文。 |
 | `host.ipc.connect(name)` | 见下文。 |
@@ -351,8 +356,9 @@ export async function stream({ id }) {
 | `nowPlaying` | `{ track }` | | 一首歌开始播放。 |
 | `scrobble` | `{ track, startedAt, played }` | | 一首歌听够了，应该记进听歌记录。`startedAt` 是开始播放的时刻（UTC 的 ISO 8601），`played` 是实际听了多久（毫秒）。 |
 | `playback` | `{ track, playing, position }` | | 播放状态变了：换歌、播放 / 暂停、拖进度、停止。`track` 为 `null` 表示什么都没在放，`position` 是此刻的进度（毫秒）。连续的变化只发最后一次。适合用来显示 Discord 这类「正在听」状态。 |
+| `lyricsChanged` | 歌词快照 | | 当前曲目的歌词加载完成或歌词数据变化时触发。需要 `permissions.player: ["lyrics"]`；参数结构与 `host.player.lyrics()` 相同。事件只在该用户自己的浏览器会话内广播。 |
 
-和其他函数不同，这三个函数**不管歌来自哪个源都会调用**：本地音乐、其他插件的歌都算，只要插件启用着、导出了它们就会收到。所以只做听歌上报、不提供任何音乐的插件也可以，它不会出现在「音乐来源」里。`track.source` 是歌曲所属的源（`local` 是本地音乐）。
+和其他函数不同，听歌上报事件**不管歌来自哪个源都会调用**：本地音乐、其他插件的歌都算，只要插件启用着、导出了它们就会收到；事件只会发送给当前浏览器所属用户的插件实例。所以只做听歌上报、不提供任何音乐的插件也可以，它不会出现在「音乐来源」里。`track.source` 是歌曲所属的源（`local` 是本地音乐）。
 
 什么时候算「听够了」沿用 Last.fm 的规则：短于 30 秒的歌不上报；实际听了一半或 4 分钟（先到哪个算哪个）就上报，拖进度条跳过的部分不算。一首歌每放一遍最多上报一次。
 

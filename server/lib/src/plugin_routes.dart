@@ -5,9 +5,8 @@
 // other half: the plugins are started here (one isolate each, see
 // plugin_source.dart), and the browser talks to them through these routes.
 //
-// Plugins are server-wide, not per user: one instance serves every listener,
-// which is also what makes sign-in cookies shared. What is per user is the
-// player state and favourites (see favorites_routes.dart).
+// Plugin code is installed server-wide, but each authenticated account gets
+// its own runtime, storage, settings and event stream.
 //
 // Staging: fetching a plugin copies it to `plugins/.staging-<micros>` and parks
 // the package here until the user confirms. The token handed to the browser is
@@ -51,8 +50,7 @@ class _PluginSignInSession {
 class PluginRoutes {
   PluginRoutes({required this.config, required this.db}) {
     PluginSource.onAsk = _onPluginAsk;
-    // Plugin isolates are shared by every browser, so restore their global
-    // runtime language before the first /list request can start them.
+    // Restore the server-wide UI language before any per-user runtime starts.
     final savedLanguage = db.readMeta(_pluginLanguageKey);
     if (savedLanguage != null && _validLanguage(savedLanguage)) {
       PluginSource.language = savedLanguage;
@@ -68,8 +66,8 @@ class PluginRoutes {
   final _streamCache = <String, _PreparedPluginStream>{};
   final _streamPending = <String, Future<_PreparedPluginStream>>{};
   final _signInSessions = <String, _PluginSignInSession>{};
-  // One isolate per plugin is shared by every browser. Serialize lifecycle
-  // changes by plugin ID without blocking unrelated plugins.
+  // Runtime state is keyed by plugin ID + account ID. Installation and
+  // permission changes still coordinate all instances of a plugin.
   final _pluginLocks = KeyedMutex();
   int _streamGeneration = 0;
 
@@ -81,10 +79,54 @@ class PluginRoutes {
     String op,
     Map<String, Object?> args,
   ) async {
+    if (op == 'player.current' || op == 'player.lyrics') {
+      final permission = op == 'player.current' ? 'state' : 'lyrics';
+      if (!plugin.manifest.player.contains(permission)) {
+        throw StateError('missing player permission "$permission"');
+      }
+      final userId = plugin.invokingUserId;
+      final sessionId = plugin.invokingUiSession;
+      if (userId == null || sessionId == null || sessionId.isEmpty) {
+        throw StateError('host.player: no active browser invocation');
+      }
+      return plugin.requestPlayerSnapshot(userId, sessionId, permission);
+    }
+    if (op == 'ui.toast') {
+      final text = args['text'];
+      if (text is! String || plugin.invokingUserId == null) {
+        throw StateError('ui.toast: no active browser invocation');
+      }
+      plugin.queueUiToast(text);
+      return null;
+    }
+    if (op == 'ui.dialog') {
+      final userId = plugin.invokingUserId;
+      final sessionId = plugin.invokingUiSession;
+      if (userId == null || sessionId == null || sessionId.isEmpty) {
+        throw StateError('ui.dialog: no active browser invocation');
+      }
+      return plugin.requestUiDialog(userId, sessionId, args);
+    }
+    if (op == 'cache.invalidate') {
+      final raw = args['paths'];
+      if (raw == null) {
+        plugin.queueCacheInvalidation(null);
+        _invalidateStreamCache();
+      } else if (raw is List && raw.every((x) => x is String)) {
+        final paths = raw.cast<String>();
+        plugin.queueCacheInvalidation(paths);
+        if (paths.any((path) => path == 'stream' || path.startsWith('stream/'))) {
+          _invalidateStreamCache();
+        }
+      } else {
+        throw StateError('cache.invalidate: invalid paths payload');
+      }
+      return null;
+    }
     if (op != 'signInPrompt') {
       throw StateError('$op is not available in the NAS web edition');
     }
-    final session = _signInSessions[plugin.manifest.id];
+    final session = _signInSessions[_instanceKey(plugin.manifest.id, plugin.userId)];
     if (session == null) return null;
     session.prompt = {
       'qr': args['qr']?.toString() ?? '',
@@ -114,13 +156,11 @@ class PluginRoutes {
   }
 
 
-  /// Running plugins by id. Restarting one replaces the entry.
+  /// Running plugin instances, keyed by plugin ID and authenticated user ID.
   final _running = <String, PluginSource>{};
 
-  /// What the browser last asked for per plugin ("run local programs"), so a
-  /// changed permission restarts the isolate exactly once. PluginSource also
-  /// ANDs this with the plugin's own `process` permissions, so the value on the
-  /// object isn't comparable to the request.
+  /// Requested process grant for each user-scoped runtime instance. A global
+  /// grant change closes all instances; each user's next list request restarts it.
   final _allowRequested = <String, bool>{};
 
   /// Fetched but not installed packages by staging directory.
@@ -129,7 +169,7 @@ class PluginRoutes {
   void install(Router router, ApiRouter api) {
     router.post(
       '/api/plugins/list',
-      api.authed((req, user) async => json(await _list())),
+      api.authed((req, user) async => json(await _list(user.id, user.isAdmin))),
     );
 
     router.post(
@@ -148,24 +188,23 @@ class PluginRoutes {
               !File(p.join(currentDir, 'plugin.json')).existsSync()) {
             return jsonError(404, '插件目录已不存在');
           }
-          final current = _running[id];
+          final current = _find(id, user.id);
           if (current != null && current.stopped == null) {
             return json({'plugin': _json(current)});
           }
-          final old = _running.remove(id);
-          if (old != null) await old.close();
+          await _closePluginInstances(id);
           _invalidateStreamCache();
           final allowPrograms = _programPermissions().contains(id);
           try {
             final source = await PluginSource.start(
               currentDir,
-              dataRoot: config.pluginDataDir,
+              dataRoot: await _prepareUserData(user.id, user.isAdmin, id),
+              userId: user.id,
               allowPrograms: allowPrograms,
               onLog: _logger(id),
             );
             source.setLanguage(PluginSource.language);
-            _running[id] = source..onStopped = _onStopped;
-            _allowRequested[id] = allowPrograms;
+            _putRunning(id, user.id, source, allowPrograms);
             return json({'plugin': _json(source)});
           } on SourceError catch (e) {
             return json({'error': e.reason}, status: 500);
@@ -179,64 +218,135 @@ class PluginRoutes {
     router.post(
       '/api/plugins/<id>/invoke',
       api.authed((req, user) async {
-        final s = _find(req.params['id']!);
+        final s = _find(req.params['id']!, user.id);
         if (s == null) return jsonError(404, '插件未运行');
         final body = await readJson(req);
         final op = '${body['op'] ?? ''}';
         if (op.isEmpty) return jsonError(400, '缺少 op');
-        if ((op == Op.signIn || op == Op.signOut) && !user.isAdmin) {
-          return jsonError(403, '插件账号由 NAS 管理员统一管理');
+        if (op == Op.lyricsChanged && !s.manifest.player.contains('lyrics')) {
+          return jsonError(403, '缺少播放器歌词权限');
         }
         final params = body['params'];
         final typedParams = params is Map
             ? params.cast<String, Object?>()
             : null;
+        final rawUiSession = body['uiSession'];
+        final uiSession = rawUiSession is String &&
+                rawUiSession.length >= 16 &&
+                rawUiSession.length <= 128
+            ? rawUiSession
+            : '';
         _PluginSignInSession? signInSession;
+        final signInKey = _instanceKey(s.manifest.id, user.id);
+        Map<String, Object?>? cacheInvalidations;
+        List<String> uiToasts = const [];
         if (op == Op.signIn) {
-          if (_signInSessions.containsKey(s.manifest.id)) {
+          if (_signInSessions.containsKey(signInKey)) {
             return jsonError(409, '这个音乐源正在另一个登录流程中');
           }
           signInSession = _PluginSignInSession(user.id);
-          _signInSessions[s.manifest.id] = signInSession;
+          _signInSessions[signInKey] = signInSession;
+        }
+        if (op == Op.stream && '${typedParams?['id'] ?? ''}'.isEmpty) {
+          return jsonError(400, '缺少歌曲 ID');
         }
         try {
           final Object? data;
-          if (op == Op.stream) {
-            final trackId = '${typedParams?['id'] ?? ''}';
-            final quality = '${typedParams?['quality'] ?? 'high'}';
-            if (trackId.isEmpty) return jsonError(400, '缺少歌曲 ID');
-            final prepared = await _preparedStream(s, trackId, quality);
-            data = _streamJson(s.manifest.id, trackId, quality, prepared.stream);
-          } else {
-            data = await s.invoke(op, typedParams);
-          }
+          data = await _withPluginLock(s.manifest.id, () async {
+            s
+              ..invokingUserId = user.id.toString()
+              ..invokingUiSession = uiSession;
+            try {
+              if (op == Op.stream) {
+                final trackId = '${typedParams?['id'] ?? ''}';
+                final quality = '${typedParams?['quality'] ?? 'high'}';
+                final prepared = await _preparedStream(s, trackId, quality);
+                return _streamJson(s.manifest.id, trackId, quality, prepared.stream);
+              }
+              return await s.invoke(op, typedParams);
+            } finally {
+              await s.waitForUiRequests(user.id.toString(), uiSession);
+              cacheInvalidations = s.takeCacheInvalidations();
+              uiToasts = s.takeUiToasts();
+              s
+                ..invokingUserId = null
+                ..invokingUiSession = null;
+            }
+          });
           return json({
             'data': data,
+            if (cacheInvalidations != null) 'cacheInvalidations': cacheInvalidations,
+            if (uiToasts.isNotEmpty) 'uiToasts': uiToasts,
             if (s.stopped != null) 'stopped': s.stopped,
           });
         } on SourceError catch (e) {
           return json({
             'error': e.reason,
+            if (cacheInvalidations != null) 'cacheInvalidations': cacheInvalidations,
+            if (uiToasts.isNotEmpty) 'uiToasts': uiToasts,
             if (s.stopped != null) 'stopped': s.stopped,
           });
         } catch (e) {
           return json({
             'error': '$e',
+            if (cacheInvalidations != null) 'cacheInvalidations': cacheInvalidations,
+            if (uiToasts.isNotEmpty) 'uiToasts': uiToasts,
             if (s.stopped != null) 'stopped': s.stopped,
           });
         } finally {
           if (signInSession != null &&
-              identical(_signInSessions[s.manifest.id], signInSession)) {
-            _signInSessions.remove(s.manifest.id);
+              identical(_signInSessions[signInKey], signInSession)) {
+            _signInSessions.remove(signInKey);
           }
         }
       }),
     );
 
     router.get(
+      '/api/plugins/<id>/ui-dialog',
+      api.authed((req, user) async {
+        final source = _find(req.params['id']!, user.id);
+        if (source == null) return jsonError(404, '插件未运行');
+        final session = req.url.queryParameters['session'] ?? '';
+        if (session.length < 16 || session.length > 128) {
+          return jsonError(400, '无效的 UI 会话标识');
+        }
+        return json({
+          'dialog': source.pollUiDialog(user.id.toString(), session),
+          'playerRequest': source.pollPlayerRequest(user.id.toString(), session),
+        });
+      }),
+    );
+
+    router.post(
+      '/api/plugins/<id>/ui-dialog/answer',
+      api.authed((req, user) async {
+        final source = _find(req.params['id']!, user.id);
+        if (source == null) return jsonError(404, '插件未运行');
+        final body = await readJson(req);
+        final session = body['session'];
+        final id = body['id'];
+        if (session is! String || session.length < 16 || session.length > 128 ||
+            id is! String || id.isEmpty || id.length > 32) {
+          return jsonError(400, '无效的 UI 对话请求');
+        }
+        final kind = body['kind'] ?? 'dialog';
+        if (kind != 'dialog' && kind != 'player') {
+          return jsonError(400, '未知的插件 UI 请求类型');
+        }
+        final accepted = kind == 'player'
+            ? source.completePlayerRequest(user.id.toString(), session, id, body['snapshot'])
+            : source.completeUiDialog(
+                user.id.toString(), session, id, body['confirmed'] == true,
+              );
+        return json({'ok': accepted});
+      }),
+    );
+
+    router.get(
       '/api/plugins/<id>/sign-in-prompt',
       api.authed((req, user) async {
-        final session = _signInSessions[req.params['id']!];
+        final session = _signInSessions[_instanceKey(req.params['id']!, user.id)];
         if (session == null || session.userId != user.id) {
           return json({'revision': 0, 'prompt': null});
         }
@@ -249,8 +359,8 @@ class PluginRoutes {
 
     router.get(
       '/api/plugins/<id>/settings',
-      api.admin((req, user) async {
-        final source = _find(req.params['id']!);
+      api.authed((req, user) async {
+        final source = _find(req.params['id']!, user.id);
         if (source == null) return jsonError(404, '插件未运行');
         return json({'settings': source.settings});
       }),
@@ -258,15 +368,17 @@ class PluginRoutes {
 
     router.post(
       '/api/plugins/<id>/settings',
-      api.admin((req, user) async {
-        final s = _find(req.params['id']!);
+      api.authed((req, user) async {
+        final s = _find(req.params['id']!, user.id);
         if (s == null) return jsonError(404, '插件未运行');
         final body = await readJson(req);
         final key = '${body['key'] ?? ''}';
         if (key.isEmpty) return jsonError(400, '缺少 key');
-        await s.setSetting(key, '${body['value'] ?? ''}');
-        _invalidateStreamCache();
-        return json({'ok': true, 'settings': s.settings});
+        return _withPluginLock(s.manifest.id, () async {
+          await s.setSetting(key, '${body['value'] ?? ''}');
+          _invalidateStreamCache();
+          return json({'ok': true, 'settings': s.settings});
+        });
       }),
     );
 
@@ -297,20 +409,18 @@ class PluginRoutes {
           final grants = _programPermissions();
           enabled ? grants.add(id) : grants.remove(id);
           db.writeMeta(_processPermissionKey, jsonEncode(grants.toList()..sort()));
-          final old = _running.remove(id);
-          if (old != null) await old.close();
+          await _closePluginInstances(id);
           _invalidateStreamCache();
-          _allowRequested.remove(id);
           try {
             final source = await PluginSource.start(
               dir,
-              dataRoot: config.pluginDataDir,
+              dataRoot: await _prepareUserData(user.id, true, id),
+              userId: user.id,
               allowPrograms: enabled,
               onLog: _logger(id),
             );
             source.setLanguage(PluginSource.language);
-            _running[id] = source..onStopped = _onStopped;
-            _allowRequested[id] = enabled;
+            _putRunning(id, user.id, source, enabled);
             return json({'plugin': _json(source)});
           } on SourceError catch (e) {
             return jsonError(500, e.reason);
@@ -336,13 +446,13 @@ class PluginRoutes {
     router.post(
       '/api/plugins/<id>/language',
       api.admin((req, user) =>
-          _setRuntimeLanguage(req, pluginId: req.params['id'])),
+          _setRuntimeLanguage(req, pluginId: req.params['id'], userId: user.id)),
     );
 
     router.get(
       '/api/plugins/<id>/locale',
       api.authed((req, user) async {
-        final s = _find(req.params['id']!);
+        final s = _find(req.params['id']!, user.id);
         if (s == null) return jsonError(404, '插件未运行');
         final lang = req.url.queryParameters['lang'] ?? 'zh-CN';
         return json({'table': loadPluginLocale(s.dir, lang)});
@@ -354,7 +464,7 @@ class PluginRoutes {
     router.get(
       '/api/plugins/<id>/icon',
       api.authed((req, user) async {
-        final s = _find(req.params['id']!);
+        final s = _find(req.params['id']!, user.id);
         if (s == null) return jsonError(404, '插件未运行');
         final rel = s.manifest.icon;
         if (rel.isEmpty) return jsonError(404, '这个插件没有图标');
@@ -431,8 +541,7 @@ class PluginRoutes {
             return jsonError(400, '要替换的目录不在 plugins/ 下');
           }
           _staged.remove(token);
-          final old = _running.remove(pkg.manifest.id);
-          if (old != null) await old.close();
+          await _closePluginInstances(pkg.manifest.id);
           try {
             final dir = await installPlugin(
               pkg,
@@ -441,12 +550,13 @@ class PluginRoutes {
             );
             final grants = _programPermissions()..remove(pkg.manifest.id);
             db.writeMeta(_processPermissionKey, jsonEncode(grants.toList()..sort()));
-            _allowRequested.remove(pkg.manifest.id);
-            _invalidateStreamCache();
+              _invalidateStreamCache();
             return json({'id': pkg.manifest.id, 'dir': dir});
           } on InstallError catch (e) {
+            await pkg.discard();
             return jsonError(400, e.message);
           } catch (e) {
+            await pkg.discard();
             return jsonError(500, '$e');
           }
         });
@@ -498,16 +608,30 @@ class PluginRoutes {
           if (pluginIdIn(currentDir) != id) {
             return jsonError(400, '插件 ID 不匹配');
           }
-          final source = _running.remove(id);
-          if (source != null) await source.close();
-          _allowRequested.remove(id);
+          await _closePluginInstances(id);
           final grants = _programPermissions()..remove(id);
           db.writeMeta(_processPermissionKey, jsonEncode(grants.toList()..sort()));
           _invalidateStreamCache();
           try {
             await Directory(currentDir).delete(recursive: true);
-            final data = Directory(p.join(config.pluginDataDir, id));
-            if (await data.exists()) await data.delete(recursive: true);
+            final legacyData = Directory(p.join(config.pluginDataDir, id));
+            if (await legacyData.exists()) {
+              await legacyData.delete(recursive: true);
+            }
+            // Plugin data is isolated by NAS account; uninstall must remove
+            // every account's copy, not just the pre-isolation legacy path.
+            final usersRoot = Directory(p.join(config.pluginDataDir, 'users'));
+            if (await usersRoot.exists()) {
+              for (final entry in usersRoot.listSync(followLinks: false)) {
+                if (entry is! Directory || FileSystemEntity.isLinkSync(entry.path)) {
+                  continue;
+                }
+                final userData = Directory(p.join(entry.path, id));
+                if (await userData.exists()) {
+                  await userData.delete(recursive: true);
+                }
+              }
+            }
             return json({'ok': true});
           } on FileSystemException catch (e) {
             return jsonError(500, '卸载插件失败：${e.message}');
@@ -551,8 +675,8 @@ class PluginRoutes {
   }
 
   /// Resolves an online track through the server-side plugin host.
-  Future<Origin?> resolve(String source, String id, String quality) async {
-    final plugin = _running[source];
+  Future<Origin?> resolve(int userId, String source, String id, String quality) async {
+    final plugin = _find(source, userId);
     if (plugin == null || plugin.stopped != null || !plugin.can(Op.stream)) {
       return null;
     }
@@ -562,7 +686,7 @@ class PluginRoutes {
   Future<_PreparedPluginStream> _preparedStream(
     PluginSource plugin, String id, String quality,
   ) async {
-    final key = jsonEncode([plugin.manifest.id, id, quality]);
+    final key = jsonEncode([plugin.manifest.id, plugin.userId, id, quality]);
     final now = DateTime.now();
     final cached = _streamCache[key];
     if (cached != null && cached.expiresAt.isAfter(now)) return cached;
@@ -574,7 +698,7 @@ class PluginRoutes {
     try {
       final result = await pending;
       if (generation != _streamGeneration ||
-          !identical(_running[plugin.manifest.id], plugin) ||
+          !identical(_running[_instanceKey(plugin.manifest.id, plugin.userId)], plugin) ||
           plugin.stopped != null) {
         _streamCache.remove(key);
         throw StateError('插件已重启，请重新获取音源');
@@ -606,7 +730,7 @@ class PluginRoutes {
       );
     }
     if (generation != _streamGeneration ||
-        !identical(_running[plugin.manifest.id], plugin) ||
+        !identical(_running[_instanceKey(plugin.manifest.id, plugin.userId)], plugin) ||
         plugin.stopped != null) {
       throw StateError('插件已重启，请重新获取音源');
     }
@@ -617,7 +741,7 @@ class PluginRoutes {
     if (_streamCache.length >= _maxCachedStreams) {
       _streamCache.remove(_streamCache.keys.first);
     }
-    _streamCache[jsonEncode([plugin.manifest.id, id, quality])] = prepared;
+    _streamCache[jsonEncode([plugin.manifest.id, plugin.userId, id, quality])] = prepared;
     return prepared;
   }
 
@@ -657,8 +781,9 @@ class PluginRoutes {
   Future<Response> _setRuntimeLanguage(
     Request req, {
     String? pluginId,
+    int? userId,
   }) async {
-    if (pluginId != null && _find(pluginId) == null) {
+    if (pluginId != null && (userId == null || _find(pluginId, userId) == null)) {
       return jsonError(404, '插件未运行');
     }
     final body = await readJson(req);
@@ -687,18 +812,54 @@ class PluginRoutes {
     return null;
   }
 
-  PluginSource? _find(String id) => _running[id];
+  String _instanceKey(String id, int userId) => '$id::$userId';
+
+  String _userDataRoot(int userId) => p.join(config.pluginDataDir, 'users', '$userId');
+
+  Future<String> _prepareUserData(int userId, bool isAdmin, String pluginId) async {
+    final root = _userDataRoot(userId);
+    if (isAdmin) {
+      final legacy = Directory(p.join(config.pluginDataDir, pluginId));
+      final target = Directory(p.join(root, pluginId));
+      if (await legacy.exists() && !await target.exists()) {
+        await target.parent.create(recursive: true);
+        await legacy.rename(target.path);
+      }
+    }
+    return root;
+  }
+
+  PluginSource? _find(String id, int userId) => _running[_instanceKey(id, userId)];
+
+  void _putRunning(String id, int userId, PluginSource source, bool allowPrograms) {
+    final key = _instanceKey(id, userId);
+    _running[key] = source..onStopped = _onStopped;
+    _allowRequested[key] = allowPrograms;
+  }
+
+  Future<void> _closePluginInstances(String id) async {
+    final prefix = '$id::';
+    final keys = _running.keys.where((key) => key.startsWith(prefix)).toList();
+    for (final key in keys) {
+      final source = _running.remove(key);
+      _allowRequested.remove(key);
+      if (source != null) await source.close();
+    }
+    _signInSessions.removeWhere((key, _) => key.startsWith(prefix));
+    _invalidateStreamCache();
+  }
 
   void _onStopped(PluginSource s) {
-    if (!identical(_running[s.manifest.id], s)) return;
+    final entry = _running.entries.where((e) => identical(e.value, s)).firstOrNull;
+    if (entry == null) return;
     _invalidateStreamCache();
-    _running[s.manifest.id] = s;
+    _running[entry.key] = s;
   }
 
   void Function(String level, String message) _logger(String id) =>
       (level, message) => stdout.writeln('[plugin $id] $level: $message');
 
-  Future<Map<String, Object?>> _list() async {
+  Future<Map<String, Object?>> _list(int userId, bool isAdmin) async {
     final root = config.pluginDir;
     await Directory(root).create(recursive: true);
     final dirs = [
@@ -720,29 +881,31 @@ class PluginRoutes {
         continue;
       }
 
+      final instanceKey = _instanceKey(id, userId);
       final pluginJson = await _withPluginLock(id, () async {
         if (!Directory(dir).existsSync() ||
             !File(p.join(dir, 'plugin.json')).existsSync()) {
           return null;
         }
-        var source = _running[id];
+        var source = _running[instanceKey];
         // Read the grant only after the lock: a permission update may have
         // completed while this list request waited behind it.
         final wantPrograms = _programPermissions().contains(id);
         if (source != null &&
             (source.dir != dir ||
-                _allowRequested[id] != wantPrograms ||
+                _allowRequested[instanceKey] != wantPrograms ||
                 source.stopped != null)) {
           await source.close();
           source = null;
-          _running.remove(id);
+          _running.remove(instanceKey);
           _invalidateStreamCache();
         }
         if (source == null) {
           try {
             source = await PluginSource.start(
               dir,
-              dataRoot: config.pluginDataDir,
+              dataRoot: await _prepareUserData(userId, isAdmin, id),
+              userId: userId,
               allowPrograms: wantPrograms,
               onLog: _logger(id),
             );
@@ -754,8 +917,7 @@ class PluginRoutes {
             return null;
           }
           source.setLanguage(PluginSource.language);
-          _allowRequested[id] = wantPrograms;
-          _running[id] = source..onStopped = _onStopped;
+          _putRunning(id, userId, source, wantPrograms);
         }
         return _json(source);
       });
@@ -764,13 +926,14 @@ class PluginRoutes {
 
     // Folders that vanished or were disabled: release their isolates. Disabled
     // ones never reached [present], so one loop covers both cases.
-    for (final id in _running.keys.toList()) {
+    for (final key in _running.keys.where((key) => key.endsWith('::$userId')).toList()) {
+      final id = key.substring(0, key.lastIndexOf('::'));
       await _withPluginLock(id, () async {
         if (present.contains(id)) return;
-        final source = _running.remove(id);
+        final source = _running.remove(key);
+        _allowRequested.remove(key);
         if (source != null) {
           await source.close();
-          _allowRequested.remove(id);
           _invalidateStreamCache();
         }
       });

@@ -81,6 +81,25 @@ export function files() {
   host.files.remove("covers/a.jpg");
   return { bin, text, bad, got, read, missing, url, gone: host.files.url("covers/a.jpg") };
 }
+export async function ui() {
+  host.ui.toast("plugin toast");
+  return await host.ui.dialog({
+    title: "Confirm",
+    message: "Proceed?",
+    confirmText: "Continue",
+    cancelText: "Cancel",
+    danger: true,
+  });
+}
+export function uiBad() {
+  return host.ui.dialog({ title: 42 });
+}
+export async function player() {
+  return {
+    current: await host.player.current(),
+    lyrics: await host.player.lyrics(),
+  };
+}
 export function misc() {
   return {
     md5: host.crypto.md5("abc"),
@@ -109,6 +128,8 @@ export function stream({ id, quality }) {
 export function escape() { return import("../../outside.js"); }
 export function nowPlaying({ track }) { host.storage.set("k", ["now", track]); }
 export function scrobble(args) { host.storage.set("k", ["scrobble", args]); }
+export function lyricsChanged(snapshot) { host.storage.set("lyrics-event", snapshot); }
+export function readLyricsEvent() { return host.storage.get("lyrics-event") ?? null; }
 ''';
 
 /// Writes a plugin under [root] and returns the plugin directory.
@@ -116,6 +137,7 @@ String writeFixture(
   String root, {
   String id = 'fixture',
   List<String>? network,
+  List<String>? player,
 }) {
   final dir = p.join(root, id);
   void w(String rel, String text) => (File(
@@ -130,6 +152,7 @@ String writeFixture(
       'main': 'index.js',
       'permissions': {
         'network': network ?? ['{setting:server}'],
+        if (player != null) 'player': player,
       },
       'settings': [
         {'key': 'server', 'label': 'Server'},
