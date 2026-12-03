@@ -54,6 +54,18 @@ class ApiRouter {
     };
   }
 
+  /// Cookie-only guard for credential management. A bearer token must not be
+  /// able to mint or revoke other long-lived credentials.
+  Handler cookieAuthed(
+    Future<Response> Function(Request req, User user) handler,
+  ) {
+    return (Request req) async {
+      final user = auth.cookieUserFor(req);
+      if (user == null) return jsonError(401, '需要浏览器登录会话');
+      return handler(req, user);
+    };
+  }
+
   /// Wraps a handler so it only runs for an administrator.
   Handler admin(Future<Response> Function(Request req, User user) handler) {
     return authed((req, user) async {
@@ -94,6 +106,44 @@ class ApiRouter {
     router.get(
       '/api/me',
       authed((req, user) async => json({'user': user.toJson()})),
+    );
+
+    // ── native API credentials (browser session only) ──
+    router.get(
+      '/api/tokens',
+      cookieAuthed((req, user) async => json({
+        'tokens': auth.apiTokens(user.id),
+      })),
+    );
+
+    router.post(
+      '/api/tokens',
+      cookieAuthed((req, user) async {
+        final body = await readJson(req);
+        final name = '${body['name'] ?? ''}'.trim();
+        final days = body['expiresInDays'] is num
+            ? (body['expiresInDays'] as num).toInt()
+            : 90;
+        if (name.isEmpty || name.length > 64) {
+          return jsonError(400, '设备名称长度必须为 1–64 个字符');
+        }
+        if (days < 1 || days > 365) {
+          return jsonError(400, 'Token 有效期必须为 1–365 天');
+        }
+        final token = auth.createApiToken(user.id, name, expiresInDays: days);
+        return json(token, status: 201);
+      }),
+    );
+
+    router.delete(
+      '/api/tokens/<id|int>',
+      cookieAuthed((req, user) async {
+        final id = int.parse(req.params['id']!);
+        if (!auth.revokeApiToken(user.id, id)) {
+          return jsonError(404, 'API Token 不存在');
+        }
+        return json({'ok': true});
+      }),
     );
 
     // ── users (admin) ──
