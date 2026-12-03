@@ -64,13 +64,13 @@ void main() {
     await temp.delete(recursive: true);
   });
 
-  Uri get streamUri => base.replace(
+  Uri streamUri() => base.replace(
     pathSegments: ['api', 'stream', 'local', track.path],
   );
 
   test('authenticated media endpoint streams a partial byte range', () async {
     final response = await client.get(
-      streamUri,
+      streamUri(),
       headers: {'cookie': cookie, 'range': 'bytes=2-5'},
     );
 
@@ -92,7 +92,7 @@ void main() {
   });
 
   test('media endpoint rejects unauthenticated clients', () async {
-    final response = await client.get(streamUri);
+    final response = await client.get(streamUri());
     expect(response.statusCode, 401);
   });
 }
