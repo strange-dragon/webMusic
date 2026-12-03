@@ -26,6 +26,7 @@ import '../plugin/locale.dart';
 import '../plugin/manifest.dart';
 import '../plugin/plugin_source.dart';
 import '../services/plugin_interaction_service.dart';
+import '../services/plugin_runtime_registry.dart';
 import 'package:ypm_core/ypm_core.dart' show AudioStream, Op, SourceError;
 import 'api.dart';
 import 'config.dart';
@@ -61,11 +62,11 @@ class PluginRoutes {
   final PluginInteractionService interactions = PluginInteractionService();
   // Runtime state is keyed by plugin ID + account ID. Installation and
   // permission changes still coordinate all instances of a plugin.
-  final _pluginLocks = KeyedMutex();
+  final PluginRuntimeRegistry runtimes = PluginRuntimeRegistry();
   int _streamGeneration = 0;
 
   Future<T> _withPluginLock<T>(String id, Future<T> Function() action) =>
-      _pluginLocks.protect(id, action);
+      runtimes.protect(id, action);
 
   Future<Object?> _onPluginAsk(
     PluginSource plugin,
@@ -146,13 +147,6 @@ class PluginRoutes {
     }
   }
 
-
-  /// Running plugin instances, keyed by plugin ID and authenticated user ID.
-  final _running = <String, PluginSource>{};
-
-  /// Requested process grant for each user-scoped runtime instance. A global
-  /// grant change closes all instances; each user's next list request restarts it.
-  final _allowRequested = <String, bool>{};
 
   /// Fetched but not installed packages by staging directory.
   final _staged = <String, PluginPackage>{};
@@ -647,12 +641,7 @@ class PluginRoutes {
   Future<void> stop() async {
     // The HTTP listener is stopped before this method; wait for any lifecycle
     // operation already in progress before closing the remaining isolates.
-    await _pluginLocks.waitForIdle();
-    for (final s in _running.values) {
-      await s.close();
-    }
-    _running.clear();
-    _allowRequested.clear();
+    await runtimes.stopAll();
     _invalidateStreamCache();
   }
 
@@ -680,7 +669,7 @@ class PluginRoutes {
     try {
       final result = await pending;
       if (generation != _streamGeneration ||
-          !identical(_running[_instanceKey(plugin.manifest.id, plugin.userId)], plugin) ||
+          !runtimes.isCurrent(plugin) ||
           plugin.stopped != null) {
         _streamCache.remove(key);
         throw StateError('插件已重启，请重新获取音源');
@@ -778,7 +767,7 @@ class PluginRoutes {
   void _applyRuntimeLanguage(String tag) {
     PluginSource.language = tag;
     db.writeMeta(_pluginLanguageKey, tag);
-    for (final source in _running.values.toList()) {
+    for (final source in runtimes.activeSources) {
       if (source.stopped == null) source.setLanguage(tag);
     }
   }
@@ -811,31 +800,27 @@ class PluginRoutes {
     return root;
   }
 
-  PluginSource? _find(String id, int userId) => _running[_instanceKey(id, userId)];
+  PluginSource? _find(String id, int userId) => runtimes.find(id, userId);
 
   void _putRunning(String id, int userId, PluginSource source, bool allowPrograms) {
-    final key = _instanceKey(id, userId);
-    _running[key] = source..onStopped = _onStopped;
-    _allowRequested[key] = allowPrograms;
+    runtimes.register(
+      id,
+      userId,
+      source,
+      allowPrograms,
+      onStopped: _onStopped,
+    );
   }
 
   Future<void> _closePluginInstances(String id) async {
-    final prefix = '$id::';
-    final keys = _running.keys.where((key) => key.startsWith(prefix)).toList();
-    for (final key in keys) {
-      final source = _running.remove(key);
-      _allowRequested.remove(key);
-      if (source != null) await source.close();
-    }
+    await runtimes.closePlugin(id);
     interactions.closePlugin(id);
     _invalidateStreamCache();
   }
 
   void _onStopped(PluginSource s) {
-    final entry = _running.entries.where((e) => identical(e.value, s)).firstOrNull;
-    if (entry == null) return;
+    if (!runtimes.containsSource(s)) return;
     _invalidateStreamCache();
-    _running[entry.key] = s;
   }
 
   void Function(String level, String message) _logger(String id) =>
@@ -869,17 +854,17 @@ class PluginRoutes {
             !File(p.join(dir, 'plugin.json')).existsSync()) {
           return null;
         }
-        var source = _running[instanceKey];
+        var source = runtimes.find(id, userId);
         // Read the grant only after the lock: a permission update may have
         // completed while this list request waited behind it.
         final wantPrograms = _programPermissions().contains(id);
         if (source != null &&
             (source.dir != dir ||
-                _allowRequested[instanceKey] != wantPrograms ||
+                runtimes.requestedProgramPermission(id, userId) != wantPrograms ||
                 source.stopped != null)) {
           await source.close();
           source = null;
-          _running.remove(instanceKey);
+          runtimes.remove(id, userId);
           _invalidateStreamCache();
         }
         if (source == null) {
@@ -908,12 +893,11 @@ class PluginRoutes {
 
     // Folders that vanished or were disabled: release their isolates. Disabled
     // ones never reached [present], so one loop covers both cases.
-    for (final key in _running.keys.where((key) => key.endsWith('::$userId')).toList()) {
+    for (final key in runtimes.keysForUser(userId)) {
       final id = key.substring(0, key.lastIndexOf('::'));
       await _withPluginLock(id, () async {
         if (present.contains(id)) return;
-        final source = _running.remove(key);
-        _allowRequested.remove(key);
+        final source = runtimes.removeKey(key);
         if (source != null) {
           await source.close();
           _invalidateStreamCache();
