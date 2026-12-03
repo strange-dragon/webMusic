@@ -89,7 +89,7 @@ class LibraryRoutes {
           final (file, contentType) = await service.cover(
             req.url.queryParameters['p'] ?? '',
           );
-          return media.serveFile(req, file, contentType: contentType);
+          return await media.serveFile(req, file, contentType: contentType);
         } on LibraryServiceException catch (error) {
           return jsonError(error.statusCode, error.message);
         }
