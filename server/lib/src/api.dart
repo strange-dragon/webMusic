@@ -100,8 +100,13 @@ class ApiRouter {
     // Keep the original /api/* endpoints stable while exposing the same
     // transport contract under /api/v1/* for native clients.
     router.all('/api/v1/<path|.*>', (req) {
-      final path = req.params['path'] ?? '';
-      return router.call(req.change(url: req.url.replace(path: '/api/$path')));
+      const prefix = '/api/v1/';
+      final requestPath = req.url.path;
+      if (!requestPath.startsWith(prefix)) return jsonError(404, 'Not found');
+      final legacyPath = requestPath.substring(prefix.length);
+      return router.call(
+        req.change(url: req.url.replace(path: '/api/$legacyPath')),
+      );
     });
     // ── session ──
     router.post('/api/login', (Request req) async {
