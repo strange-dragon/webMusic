@@ -53,6 +53,7 @@ packages/ypm_core 只放平台无关的模型、枚举、序列化、协议和�
 | 曲库扫描、索引、搜索、歌词 | 服务端 LibraryService / LocalSource + Shelf 路由适配器 | 业务服务已与 HTTP 层拆开，可供其他传输层复用 |
 | 音频流、图片代理、Range | 服务端 MediaRoutes | 已是客户端无关的 HTTP 能力 |
 | 收藏 | 服务端 FavoriteService / Db | 已由独立服务持久化并按用户隔离 |
+| 用户状态 | 服务端 ApiRouter / Db | 已有按用户隔离的 JSON 状态 API |
 | 插件运行时 | 服务端 QuickJS | 执行环境在服务端；部分 UI 对话和播放器请求仍依赖客户端桥接 |
 | 播放器状态与控制 | Web 客户端 AppState / AudioEngine | 尚无完整的设备无关播放会话 API |
 | PiP、Media Session | Web 客户端浏览器适配 | 必须保留为 Web 平台适配，不应移入服务端 |
