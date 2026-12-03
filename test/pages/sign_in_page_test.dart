@@ -41,7 +41,7 @@ void main() {
     );
 
     await tester.tap(find.text('登录'));
-    await tester.pumpAndSettle();
+    await tester.pump();
 
     expect(find.text('请输入用户名和密码'), findsOneWidget);
     expect(calls, 0);
@@ -67,7 +67,8 @@ void main() {
     await tester.enterText(fields.at(0), '  alice  ');
     await tester.enterText(fields.at(1), 'wrong-password');
     await tester.tap(find.text('登录'));
-    await tester.pumpAndSettle();
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 250));
 
     expect(find.text('账号或密码错误'), findsOneWidget);
     expect(signedIn, isFalse);
@@ -106,7 +107,8 @@ void main() {
     expect(calls, 1);
 
     pending.complete(user);
-    await tester.pumpAndSettle();
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 250));
     expect(signedInUser, user);
     expect(find.text('登录'), findsOneWidget);
     expect(find.text('登录中…'), findsNothing);
