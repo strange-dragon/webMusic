@@ -67,7 +67,8 @@ class ServerConfig {
   String get pluginDir => p.join(dataDir, 'plugins');
   String get pluginDataDir => p.join(dataDir, 'plugin-data');
   String get cacheDir => p.join(dataDir, 'cache');
-  /// Legacy folder retained so older audio-cache data can still be inspected or cleared.
+  /// Legacy folder retained so older audio-cache data can still be inspected
+  /// or cleared.
   String get audioCacheDir => p.join(cacheDir, 'audio');
   String get imageCacheDir => p.join(cacheDir, 'image');
   String get coverCacheDir => p.join(cacheDir, 'cover');
