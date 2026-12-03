@@ -82,3 +82,39 @@ class MediaService {
     return 'audio/mpeg';
   }
 }
+
+/// A validated byte range for media seeking.
+class MediaByteRange {
+  const MediaByteRange(this.start, this.end);
+
+  final int start;
+  final int end;
+
+  int get length => end - start + 1;
+
+  /// Parses a single RFC 7233 byte range. Multiple ranges are intentionally
+  /// unsupported because the media endpoint streams one contiguous segment.
+  static MediaByteRange? parse(String header, int total) {
+    if (total <= 0) return null;
+    final match = RegExp(r'^bytes=(\\d*)-(\\d*)$')
+        .firstMatch(header.trim());
+    if (match == null) return null;
+    final rawStart = match[1] ?? '';
+    final rawEnd = match[2] ?? '';
+    if (rawStart.isEmpty && rawEnd.isEmpty) return null;
+
+    if (rawStart.isEmpty) {
+      final suffixLength = int.tryParse(rawEnd);
+      if (suffixLength == null || suffixLength <= 0) return null;
+      final start = (total - suffixLength).clamp(0, total);
+      return MediaByteRange(start, total - 1);
+    }
+
+    final start = int.tryParse(rawStart);
+    if (start == null || start >= total) return null;
+    final end = rawEnd.isEmpty
+        ? total - 1
+        : (int.tryParse(rawEnd) ?? total - 1).clamp(start, total - 1);
+    return MediaByteRange(start, end);
+  }
+}

@@ -188,6 +188,8 @@ class MediaRoutes {
       return jsonError(502, '取图失败：${e.message}');
     } on TimeoutException {
       return jsonError(504, '取图超时');
+    } on HttpException catch (e) {
+      return jsonError(413, e.message);
     } finally {
       client.close(force: true);
     }
@@ -220,7 +222,7 @@ class MediaRoutes {
     }
 
     final range = req.headers['range'];
-    final parsed = range == null ? null : _parseRange(range, total);
+    final parsed = range == null ? null : MediaByteRange.parse(range, total);
     if (range != null && parsed == null) {
       return Response(
         416,
@@ -236,14 +238,15 @@ class MediaRoutes {
         headers: {...base, 'content-length': '$total'},
       );
     }
-    final (start, end) = parsed;
+    final start = parsed.start;
+    final end = parsed.end;
     return Response(
       206,
       body: req.method == 'HEAD' ? null : file.openRead(start, end + 1),
       headers: {
         ...base,
         'content-range': 'bytes $start-$end/$total',
-        'content-length': '${end - start + 1}',
+        'content-length': '${parsed.length}',
       },
     );
   }
@@ -350,26 +353,6 @@ class MediaRoutes {
     File file, {
     required String contentType,
   }) => _fileRange(req, file, contentType);
-
-  static (int, int)? _parseRange(String header, int total) {
-    final m = RegExp(r'^bytes=(\d*)-(\d*)$').firstMatch(header.trim());
-    if (m == null) return null;
-    final rawStart = m[1] ?? '', rawEnd = m[2] ?? '';
-    if (rawStart.isEmpty && rawEnd.isEmpty) return null;
-    if (rawStart.isEmpty) {
-      // "bytes=-500" — the last 500 bytes.
-      final n = int.tryParse(rawEnd);
-      if (n == null || n <= 0) return null;
-      final start = (total - n).clamp(0, total);
-      return (start, total - 1);
-    }
-    final start = int.tryParse(rawStart);
-    if (start == null || start >= total) return null;
-    final end = rawEnd.isEmpty
-        ? total - 1
-        : (int.tryParse(rawEnd) ?? total - 1).clamp(start, total - 1);
-    return (start, end);
-  }
 
   static Future<List<int>> _collect(Stream<List<int>> s, int cap) async {
     final out = BytesBuilder(copy: false);
