@@ -111,7 +111,7 @@ void main() {
     expect(create.statusCode, 401);
 
     final revoke = await client.delete(
-      base.resolve('/api/tokens/1'),
+      base.resolve('/api/tokens?id=1'),
       headers: {'authorization': 'Bearer $secret'},
     );
     expect(revoke.statusCode, 401);
@@ -140,7 +140,7 @@ void main() {
     expect(before.statusCode, 200);
 
     final revoked = await client.delete(
-      base.resolve('/api/tokens/$id'),
+      base.resolve('/api/tokens?id=$id'),
       headers: {'cookie': cookie},
     );
     expect(revoked.statusCode, 200);
