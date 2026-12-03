@@ -52,6 +52,22 @@ class Db {
         device TEXT NOT NULL DEFAULT ''
       );
     ''');
+    // Native clients use revocable API tokens instead of browser cookies.
+    // Only a SHA-256 digest is persisted; the plaintext is returned once.
+    _db.execute('''
+      CREATE TABLE IF NOT EXISTS api_tokens (
+        id INTEGER PRIMARY KEY AUTOINCREMENT,
+        user_id INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+        name TEXT NOT NULL,
+        token_hash TEXT NOT NULL UNIQUE,
+        created_at INTEGER NOT NULL,
+        last_used INTEGER NOT NULL DEFAULT 0,
+        expires_at INTEGER
+      );
+    ''');
+    _db.execute(
+      'CREATE INDEX IF NOT EXISTS api_tokens_user ON api_tokens(user_id)',
+    );
     _db.execute('''
       CREATE TABLE IF NOT EXISTS state (
         user_id INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE,
