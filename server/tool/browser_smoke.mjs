@@ -203,7 +203,7 @@ for (const target of targets) {
         button.dataset.state = 'ended';
       }, { once: true });
       document.body.append(button, audio);
-      window.__webMusicAudioTest = { audio, context, gain, url };
+      window.__webMusicAudioTest = { audio, context, gain, url, button };
     });
     await page.click('#webmusic-audio-test');
     await page.waitForFunction(
