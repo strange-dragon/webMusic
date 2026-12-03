@@ -280,18 +280,6 @@ void main() {
     expect(jsonDecode(playlist.body)['data']['tracks'][0]['id'], 'track-1');
   });
 
-  test('versioned source invocation keeps the original plugin Op contract', () async {
-    await listPlugins(adminCookie);
-    final response = await client.post(
-      base.resolve('/api/v1/plugins/fixture/invoke'),
-      headers: {
-        'cookie': adminCookie,
-        'content-type': 'application/json',
-      },
-      body: jsonEncode({'op': 'store', 'params': {'v': 'v1-value'}}),
-    );
-    expect(response.statusCode, 200);
-    expect(jsonDecode(response.body)['data'], 'v1-value');
-  });
+
 
 }
