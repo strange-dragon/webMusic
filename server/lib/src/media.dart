@@ -15,27 +15,27 @@
 //     origin. Proxying them makes that automatic.
 
 import 'dart:async';
-import 'dart:convert';
 import 'dart:io';
-import 'dart:typed_data';
 
-import 'package:crypto/crypto.dart';
 import 'package:shelf/shelf.dart';
 import 'package:shelf_router/shelf_router.dart';
 
 import 'api.dart';
 import 'config.dart';
 import '../net/public_url.dart';
+import '../services/image_cache_service.dart';
 
 export '../services/media_service.dart' show Origin, FileOrigin, UrlOrigin, OriginResolver;
 import '../services/media_service.dart';
 
 class MediaRoutes {
   MediaRoutes({required this.config, required OriginResolver resolve})
-    : service = MediaService(resolveOrigin: resolve);
+    : service = MediaService(resolveOrigin: resolve),
+      imageCache = ImageCacheService(cacheDirectory: config.imageCacheDir);
 
   final ServerConfig config;
   final MediaService service;
+  final ImageCacheService imageCache;
 
   /// Largest image the proxy will hold on to, so one odd URL can't fill the disk.
   static const _maxImageBytes = 12 << 20;
@@ -126,16 +126,13 @@ class MediaRoutes {
         parsed.userInfo.isNotEmpty) {
       return jsonError(400, '只支持不带账号信息的 http(s) 图片地址');
     }
-    final target = _resized(parsed, width);
+    final target = imageCache.resizedUri(parsed, width);
     if (!await PublicUrlGuard.allows(target)) {
       return jsonError(403, '图片地址不能指向本机、内网或保留地址');
     }
-    final key = sha1.convert(utf8.encode(target.toString())).toString();
-    final cached = File(
-      '${config.imageCacheDir}/${key.substring(0, 2)}/$key',
-    );
+    final cached = imageCache.fileFor(target);
     if (await cached.exists()) {
-      return _immutable(cached, await _typeOf(cached));
+      return _immutable(cached, await imageCache.contentTypeOf(cached));
     }
 
     final client = HttpClient()
@@ -178,14 +175,10 @@ class MediaRoutes {
         await res.drain<void>();
         return jsonError(502, '图片源返回 ${res.statusCode}');
       }
-      final bytes = await _collect(res, _maxImageBytes);
+      final bytes = await _collect(res, ImageCacheService.maxImageBytes);
       final type = res.headers.contentType?.mimeType ??
           _typeFromPath(current.path) ?? 'image/jpeg';
-      await cached.parent.create(recursive: true);
-      final tmp = File('${cached.path}.tmp');
-      await tmp.writeAsBytes(bytes, flush: true);
-      await tmp.rename(cached.path);
-      await File('${cached.path}.type').writeAsString(type, flush: true);
+      await imageCache.store(cached, bytes, type);
       return Response.ok(bytes, headers: {
         'content-type': type,
         'content-length': '${bytes.length}',
@@ -198,41 +191,6 @@ class MediaRoutes {
     } finally {
       client.close(force: true);
     }
-  }
-
-  /// Some hosts (NetEase, QQ) take a size parameter and send far fewer bytes
-  /// for a 300px cover than for the 3000px one.
-  Uri _resized(Uri uri, int width) {
-    if (width <= 0) return uri;
-    final host = uri.host;
-    if (host.endsWith('music.126.net') || host.endsWith('y.qq.com')) {
-      return uri.replace(
-        queryParameters: {
-          ...uri.queryParameters,
-          'param': '${width}y$width',
-        },
-      );
-    }
-    return uri;
-  }
-
-  Future<String> _typeOf(File file) async {
-    final side = File('${file.path}.type');
-    try {
-      if (await side.exists()) return (await side.readAsString()).trim();
-    } catch (_) {}
-    return _typeFromPath(file.path) ?? 'image/jpeg';
-  }
-
-  static String? _typeFromPath(String path) {
-    final ext = path.toLowerCase();
-    if (ext.endsWith('.png')) return 'image/png';
-    if (ext.endsWith('.webp')) return 'image/webp';
-    if (ext.endsWith('.gif')) return 'image/gif';
-    if (ext.endsWith('.bmp')) return 'image/bmp';
-    if (ext.endsWith('.svg')) return 'image/svg+xml';
-    if (ext.endsWith('.jpg') || ext.endsWith('.jpeg')) return 'image/jpeg';
-    return null;
   }
 
   // ── responses ──
@@ -417,7 +375,9 @@ class MediaRoutes {
     final out = BytesBuilder(copy: false);
     await for (final chunk in s) {
       out.add(chunk);
-      if (out.length > cap) break;
+      if (out.length > cap) {
+        throw const HttpException('图片超过缓存大小限制');
+      }
     }
     return out.takeBytes();
   }
