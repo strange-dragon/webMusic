@@ -144,14 +144,17 @@ void main() {
       payload: {'positionMs': 90000},
     );
 
-    expect(playback.claimCommands(userId, second.id), isEmpty);
+    expect(
+      () => playback.claimCommands(userId, second.id),
+      throwsA(isA<PlaybackSessionError>()),
+    );
     final received = playback.claimCommands(userId, first.id);
     expect(received, hasLength(1));
     expect(received.single.id, command.id);
     expect(received.single.payload['positionMs'], 90000);
     expect(
-      playback.completeCommand(userId, second.id, command.id),
-      isFalse,
+      () => playback.completeCommand(userId, second.id, command.id),
+      throwsA(isA<PlaybackSessionError>()),
     );
     expect(
       playback.completeCommand(userId, first.id, command.id),
