@@ -48,7 +48,7 @@ void main() {
       };
 
       final callExpectation = expectLater(
-        s.invoke('spin'),
+        s.invoke('oom'),
         throwsA(anything),
       );
       await stopped.future.timeout(const Duration(seconds: 10));

@@ -161,16 +161,16 @@ void main() {
     expect(failed.keys.map(p.basename), ['a-odd']);
   });
 
-  // A plugin disabled for an infinite loop: the caller gets the reason, onStopped tells the app, and later calls all fail.
-  test('runaway plugin reports why it stopped', () async {
+  // A plugin that exhausts its memory is stopped in the worker and reported to the host.
+  test('out-of-memory plugin reports why it stopped', () async {
     final s = await PluginSource.start(writeFixture(plugins), dataRoot: data);
     addTearDown(s.close);
     final stopped = <String?>[];
     s.onStopped = (x) => stopped.add(x.stopped);
-    await expectLater(s.invoke('spin'), throwsA(anything));
+    await expectLater(s.invoke('oom'), throwsA(anything));
     await pumpEventQueue();
     expect(stopped, hasLength(1));
-    expect(stopped.single, contains('5'));
+    expect(stopped.single, contains('内存'));
     await expectLater(s.invoke('wait', {'ms': 1}), throwsA(anything));
     // Closing on purpose doesn't count as "stopping mid-run"
     await s.close();
