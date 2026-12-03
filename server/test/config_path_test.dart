@@ -25,7 +25,7 @@ void main() {
       dataDir: p.join(temp.path, 'data'),
       musicDir: music.path, musicDirs: [music.path],
       webDir: p.join(temp.path, 'web'), publicUrl: '',
-      cacheMaxBytes: 1024, repoUrl: 'https://example.com/project',
+      repoUrl: 'https://example.com/project',
     );
   });
 
