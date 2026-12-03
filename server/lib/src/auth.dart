@@ -195,9 +195,11 @@ class Auth {
   User? userFor(Request req) {
     final authorization = req.headers['authorization'];
     if (authorization != null) {
-      final match = RegExp(r'^Bearer +(.+)
-      if (match == null) return null;
-      return _userForApiToken(match.group(1)!.trim());
+      final value = authorization.trim();
+      if (!value.toLowerCase().startsWith('bearer ')) return null;
+      final token = value.substring(7).trim();
+      if (token.isEmpty || token.contains(' ')) return null;
+      return _userForApiToken(token);
     }
     return cookieUserFor(req);
   }
