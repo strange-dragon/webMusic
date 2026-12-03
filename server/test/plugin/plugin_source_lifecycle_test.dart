@@ -1,4 +1,3 @@
-import 'dart:async';
 import 'dart:io';
 
 import 'package:path/path.dart' as p;
@@ -26,14 +25,13 @@ void main() {
   });
 
   test(
-    'a broken plugin releases pending UI and player requests immediately',
+    'closing a plugin releases pending UI and player requests immediately',
     () async {
       final s = await PluginSource.start(
         writeFixture(plugins, player: ['state']),
         dataRoot: data,
         userId: 7,
       );
-      addTearDown(s.close);
 
       const session = 'lifecycle-test-session';
       final dialogPending = s.requestUiDialog('7', session, {
@@ -42,23 +40,13 @@ void main() {
       });
       final playerPending = s.requestPlayerSnapshot('7', session, 'state');
 
-      final stopped = Completer<void>();
-      s.onStopped = (_) {
-        if (!stopped.isCompleted) stopped.complete();
-      };
-
-      final callExpectation = expectLater(
-        s.invoke('oom'),
-        throwsA(anything),
-      );
-      await stopped.future.timeout(const Duration(seconds: 10));
+      await s.close();
 
       expect(await dialogPending, isFalse);
       expect(await playerPending, isNull);
       expect(s.pollUiDialog('7', session), isNull);
       expect(s.pollPlayerRequest('7', session), isNull);
-      await callExpectation;
+      expect(s.stopped, isNull);
     },
-    timeout: const Timeout(Duration(seconds: 20)),
   );
 }

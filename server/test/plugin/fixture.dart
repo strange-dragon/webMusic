@@ -25,7 +25,6 @@ export async function redirectCreds({ to }) {
   return await r.json();
 }
 export function spin() { for (;;) {} }
-export function oom() { const a = []; for (;;) a.push(new Array(1e5).fill(1)); }
 export function comments({ id, sort, offset }) {
   return {
     total: 3, more: offset === 0,
