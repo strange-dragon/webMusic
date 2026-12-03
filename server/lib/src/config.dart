@@ -13,7 +13,6 @@ class ServerConfig {
     required this.musicDirs,
     required this.webDir,
     required this.publicUrl,
-    required this.cacheMaxBytes,
     required this.repoUrl,
   });
 
@@ -39,10 +38,6 @@ class ServerConfig {
       // Used to build absolute URLs handed to plugins (host.files.url and the
       // signed media URLs), so it must match what the browser sees.
       publicUrl: (env['YPM_PUBLIC_URL'] ?? '').replaceAll(RegExp(r'/+$'), ''),
-      // Shown by Settings → Storage and enforced when the audio cache is
-      // trimmed. 2 GiB is a sensible default for a household NAS.
-      cacheMaxBytes:
-          (int.tryParse(env['YPM_CACHE_MAX_MB'] ?? '') ?? 2048) << 20,
       // Where this build's source lives: the About page links here and the
       // update check finds releases under it. A fork can point it at itself
       // without rebuilding the web bundle.
@@ -64,9 +59,6 @@ class ServerConfig {
   final String webDir;
   final String publicUrl;
 
-  /// Cap for everything under [cacheDir] (audio, images, extracted covers).
-  final int cacheMaxBytes;
-
   /// Source repository, without a trailing slash.
   final String repoUrl;
 
@@ -75,6 +67,7 @@ class ServerConfig {
   String get pluginDir => p.join(dataDir, 'plugins');
   String get pluginDataDir => p.join(dataDir, 'plugin-data');
   String get cacheDir => p.join(dataDir, 'cache');
+  /// Legacy folder retained so older audio-cache data can still be inspected or cleared.
   String get audioCacheDir => p.join(cacheDir, 'audio');
   String get imageCacheDir => p.join(cacheDir, 'image');
   String get coverCacheDir => p.join(cacheDir, 'cover');
