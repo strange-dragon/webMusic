@@ -11,6 +11,7 @@ import 'package:flutter/painting.dart';
 import 'package:flutter/services.dart';
 
 import '../backend/api.dart';
+import '../backend/native_media_request.dart';
 
 /// Fetches cover bytes (used by the dominant-colour extractor).
 class ImageDiskCache {
@@ -22,9 +23,17 @@ class ImageDiskCache {
   int maxBytes = 200 << 20;
 
   /// Raw bytes of a cover, through the same-origin proxy that the display uses.
-  Future<Uint8List> bytes(String source) => NetworkAssetBundle(
-    coverUri(source),
-  ).load('').then((d) => d.buffer.asUint8List());
+  Future<Uint8List> bytes(String source) {
+    final uri = coverUri(source);
+    return NetworkAssetBundle(
+      uri,
+      headers: nativeBearerHeadersForUri(
+        uri,
+        serverBaseUrl: Api.instance.base,
+        bearerToken: Api.instance.bearerToken,
+      ),
+    ).load('').then((d) => d.buffer.asUint8List());
+  }
 
   Future<void> evict(String url) async {}
   Future<int> size() async => 0;
@@ -37,7 +46,11 @@ class ImageDiskCache {
 /// what lets CanvasKit decode them and read their pixels.
 Uri coverUri(String source) {
   if (source.isEmpty) return _blank;
-  if (source.startsWith('/api/')) return Uri.parse(source);
+  if (source.startsWith('/api/')) {
+    return Api.instance.base.isEmpty
+        ? Uri.parse(source)
+        : Uri.parse('${Api.instance.base}$source');
+  }
   if (source.startsWith('http://') || source.startsWith('https://')) {
     return Uri.parse(Api.instance.imageUrl(source));
   }
@@ -70,9 +83,15 @@ class DiskCachedImage extends ImageProvider<DiskCachedImage> {
     DiskCachedImage key,
     ImageDecoderCallback decode,
   ) {
+    final uri = coverUri(key.url);
     final provider = NetworkImage(
-      coverUri(key.url).toString(),
+      uri.toString(),
       scale: key.scale,
+      headers: nativeBearerHeadersForUri(
+        uri,
+        serverBaseUrl: Api.instance.base,
+        bearerToken: Api.instance.bearerToken,
+      ),
     );
     return provider.loadImage(provider, decode);
   }

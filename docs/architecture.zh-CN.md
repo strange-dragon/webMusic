@@ -90,7 +90,7 @@ packages/ypm_core 只放平台无关的模型、枚举、序列化、协议和�
 - [x] 把曲库、收藏、缓存和用户状态的核心操作迁移到独立服务层；媒体音源解析、格式识别、图片缓存策略和 Range 解析已拆分；音乐源目录发现已拆为 PluginCatalogService；搜索、推荐、榜单与歌单仍通过原有 Source / Op 协议调用，版本化 API 文档已明确原生客户端复用方式。
 - [x] 抽离插件运行时注册表与 UI 交互协调服务：实例按插件 / 用户隔离，生命周期操作按插件串行化；登录提示、确认对话框、播放器快照请求按插件 / 用户 / UI 会话隔离。HTTP 路由只负责认证、参数校验和调用服务。实际 UI 呈现仍由客户端执行，移动端适配器待实现。
 - [x] 定义播放会话 / 设备模型：设备注册、当前设备、队列、播放状态、进度上报、远程控制及冲突策略。播放音频本身仍由目标设备执行。
-- [进行中] 原生播放引擎使用 just_audio，支持 Android / iOS 音频流、Range 请求、队列预加载、音量 / ReplayGain 与 Android 系统均衡器；NAS 地址和 API Token 已接入安全凭据存储及首次连接流程，仍需后台媒体控制和 Android / iOS 工程。
+- [进行中] 原生播放引擎使用 just_audio；audio_service 负责 Android 媒体通知、锁屏控制和 iOS Control Center，NAS 地址 / API Token 使用安全凭据存储，封面与音频请求按同源策略附加 Bearer Token。仍需 Android / iOS 工程、Manifest / Info.plist 后台能力配置及真机验证。
 - [ ] 增加完整的 API 契约测试和文档；之后再建立 Android / iOS 客户端，不先复制 Web 状态层。
 
 ## 渐进式实施顺序

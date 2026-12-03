@@ -25,6 +25,7 @@ import 'mcp/mcp_server.dart';
 import 'package:ypm_core/ypm_core.dart' as m;
 import 'package:ypm_core/ypm_core.dart' hide Album, LyricLine, Track;
 import 'music/player.dart';
+import 'music/native_playback_controls.dart';
 import 'music/replay_gain.dart';
 import 'music/scrobble.dart';
 import 'plugin/installer.dart';
@@ -2427,6 +2428,18 @@ class AppState extends ChangeNotifier {
       _next(play: true, completed: true);
     };
     e.onAdvanced = _onAdvanced;
+    if (e is NativePlaybackControls) {
+      e.onRemotePlay = play;
+      e.onRemotePause = pause;
+      e.onRemoteNext = () => next();
+      e.onRemotePrevious = prev;
+      e.onPlaying = (value) {
+        if (!_engineOnTrack || playing == value) return;
+        playing = value;
+        notifyListeners();
+        _playbackSoon(force: true);
+      };
+    }
     e.onError = (msg) {
       // A browser can reject play() or fail decoding after the stream URL was
       // resolved. Keep the app/Media Session state aligned with the audio
@@ -3015,7 +3028,18 @@ class AppState extends ChangeNotifier {
       final at = position;
       final rg = _rg;
       _engineSeconds = 0;
-      await _eng.open(
+      final engine = _eng;
+      if (engine is NativePlaybackControls) {
+        engine.setMediaMetadata(
+          id: t.key,
+          title: t.title,
+          artist: t.artist,
+          album: t.album,
+          artworkUrl: t.cover,
+          duration: Duration(seconds: t.seconds),
+        );
+      }
+      await engine.open(
         s,
         key: t.key,
         play: playing,

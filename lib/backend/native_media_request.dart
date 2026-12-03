@@ -32,18 +32,37 @@ class NativeMediaRequest {
       resolved = Uri.parse('$baseText$path');
     }
 
-    final headers = Map<String, String>.from(stream.headers);
-    final token = bearerToken?.trim() ?? '';
-    final sameOrigin = base != null &&
-        base.hasAuthority &&
-        resolved.scheme == base.scheme &&
-        resolved.host == base.host &&
-        resolved.port == base.port;
-    final isApiPath = resolved.path == '/api' ||
-        resolved.path.contains('/api/');
-    if (token.isNotEmpty && sameOrigin && isApiPath) {
-      headers['Authorization'] = 'Bearer $token';
-    }
+    final headers = Map<String, String>.from(stream.headers)
+      ..addAll(
+        nativeBearerHeadersForUri(
+          resolved,
+          serverBaseUrl: serverBaseUrl,
+          bearerToken: bearerToken,
+        ),
+      );
     return NativeMediaRequest(uri: resolved, headers: Map.unmodifiable(headers));
   }
+}
+
+/// Returns a Bearer header only for an API request on the configured NAS
+/// origin. This is shared by audio streams, cover images and lock-screen art.
+Map<String, String> nativeBearerHeadersForUri(
+  Uri uri, {
+  required String serverBaseUrl,
+  String? bearerToken,
+}) {
+  final baseText = serverBaseUrl.trim().replaceFirst(RegExp(r'/+
+), '');
+  final base = Uri.tryParse(baseText);
+  final token = bearerToken?.trim() ?? '';
+  final sameOrigin = base != null &&
+      base.hasAuthority &&
+      uri.scheme == base.scheme &&
+      uri.host == base.host &&
+      uri.port == base.port;
+  final isApiPath = uri.path == '/api' || uri.path.contains('/api/');
+  if (token.isNotEmpty && sameOrigin && isApiPath) {
+    return {'Authorization': 'Bearer $token'};
+  }
+  return const {};
 }

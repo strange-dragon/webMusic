@@ -47,6 +47,22 @@ void main() {
       expect(request.headers['Authorization'], 'Bearer secret-token');
     });
 
+    test('adds bearer headers to NAS cover requests but not external URLs', () {
+      final server = nativeBearerHeadersForUri(
+        Uri.parse('https://music.example.test/player/api/img?u=cover'),
+        serverBaseUrl: 'https://music.example.test/player',
+        bearerToken: 'secret-token',
+      );
+      final external = nativeBearerHeadersForUri(
+        Uri.parse('https://cdn.example.test/cover.jpg'),
+        serverBaseUrl: 'https://music.example.test/player',
+        bearerToken: 'secret-token',
+      );
+
+      expect(server['Authorization'], 'Bearer secret-token');
+      expect(external, isEmpty);
+    });
+
     test('rejects relative streams before a server URL is configured', () {
       expect(
         () => NativeMediaRequest.fromAudioStream(

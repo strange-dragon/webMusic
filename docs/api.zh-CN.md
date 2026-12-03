@@ -90,6 +90,7 @@ curl -H "Authorization: Bearer $YPM_API_TOKEN" \
 - 请求 NAS 同源的 `/api/stream/*` 时附带 `Authorization: Bearer ...`，并支持标准 HTTP Range，以便拖动进度条和断点读取。
 - 只有确认请求目标与已配置 NAS 地址同源时才附加 Bearer Token；第三方 CDN / 外部流地址不得收到 NAS Token。
 - 插件上游鉴权 Header 由 NAS 代理保存和使用，原生客户端只请求 NAS 的流代理，不直接访问插件上游地址。
+- 图片统一使用 `/api/img` 或 `/api/library/cover` 代理；原生端同样只对 NAS 同源 API 图片请求附加 Bearer Token，第三方图片源不接收 NAS Token。
 - 原生客户端应使用 `AudioStream.headers` 中的源请求头，同时保留服务端认证头的优先级。
 
 ## 音乐源调用契约

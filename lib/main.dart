@@ -34,7 +34,7 @@ import 'ui.dart';
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
   await initializeVfs();
-  AudioEngine.init();
+  await AudioEngine.init();
   AppLog.init('');
   AppLog.captureErrors();
   AppLog.write('I', 'YesPlayMusic web client starting');

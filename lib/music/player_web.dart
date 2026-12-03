@@ -73,12 +73,13 @@ class AudioEngine implements PlaybackEngine {
   static web.AudioContext? _sharedContext;
   static JSFunction? _gestureListener;
 
-  static void init() {
-    if (_gestureListener != null) return;
+  static Future<void> init() {
+    if (_gestureListener != null) return Future<void>.value();
     final listener = ((web.Event _) => _primeFromGesture()).toJS;
     _gestureListener = listener;
     web.window.addEventListener('pointerdown', listener, true.toJS);
     web.window.addEventListener('keydown', listener, true.toJS);
+    return Future<void>.value();
   }
 
   static void _primeFromGesture() {

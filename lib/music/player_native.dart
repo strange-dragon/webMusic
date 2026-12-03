@@ -5,9 +5,11 @@
 // just_audio owns native decoding, buffering, seeking and gapless preloading.
 
 import 'dart:async';
+import 'dart:io';
 import 'dart:math' as math;
 
-import 'package:flutter/foundation.dart' show defaultTargetPlatform, TargetPlatform;
+import 'package:flutter/foundation.dart' show debugPrint;
+
 import 'package:audio_session/audio_session.dart';
 import 'package:just_audio/just_audio.dart' as ja;
 import 'package:ypm_core/ypm_core.dart';
@@ -15,6 +17,8 @@ import 'package:ypm_core/ypm_core.dart';
 import '../backend/api.dart';
 import '../backend/native_media_request.dart';
 import 'live_spectrum.dart';
+import 'native_audio_handler.dart';
+import 'native_playback_controls.dart';
 
 abstract interface class PlaybackEngine {
   abstract void Function(Duration)? onPosition, onDuration;
@@ -51,16 +55,71 @@ abstract interface class PlaybackEngine {
   Future<void> dispose();
 }
 
-class AudioEngine implements PlaybackEngine {
+class AudioEngine implements PlaybackEngine, NativePlaybackControls {
   AudioEngine() {
-    final android = defaultTargetPlatform == TargetPlatform.android;
-    _equalizer = android ? ja.AndroidEqualizer() : null;
-    _player = ja.AudioPlayer(
-      audioPipeline: _equalizer == null
-          ? null
-          : ja.AudioPipeline(androidAudioEffects: [_equalizer]),
-      handleInterruptions: true,
-    );
+    final handler = _handler;
+    if (handler != null) {
+      _handlerRef = handler;
+      _player = handler.player;
+      _equalizer = handler.equalizer;
+      handler.onPlayCommand = () => onRemotePlay?.call();
+      handler.onPauseCommand = () => onRemotePause?.call();
+      handler.onNextCommand = () => onRemoteNext?.call();
+      handler.onPreviousCommand = () => onRemotePrevious?.call();
+    } else {
+      _equalizer = Platform.isAndroid ? ja.AndroidEqualizer() : null;
+      _player = ja.AudioPlayer(
+        audioPipeline: _equalizer == null
+            ? null
+            : ja.AudioPipeline(androidAudioEffects: [_equalizer!]),
+        handleInterruptions: true,
+      );
+    }
+    _attachPlayerStreams();
+  }
+
+  static NativeAudioHandler? _handler;
+  static Future<void>? _initFuture;
+
+  /// Initialise the OS media service before the first Flutter frame.
+  static Future<void> init() => _initFuture ??= _initialize();
+
+  static Future<void> _initialize() async {
+    if (!Platform.isAndroid && !Platform.isIOS) return;
+    await _configureAudioSession();
+    try {
+      _handler = await AudioService.init<NativeAudioHandler>(
+        builder: NativeAudioHandler.new,
+        config: const AudioServiceConfig(
+          androidNotificationChannelId: 'app.webmusic.audio',
+          androidNotificationChannelName: 'webMusic 播放控制',
+          androidNotificationOngoing: true,
+          androidStopForegroundOnPause: false,
+          artDownscaleWidth: 512,
+          artDownscaleHeight: 512,
+        ),
+      );
+    } catch (error) {
+      // Keep foreground playback available if the platform service cannot
+      // start; the native player falls back to a direct just_audio instance.
+      debugPrint('AudioService init failed: $error');
+    }
+  }
+
+  static Future<void> _configureAudioSession() async {
+    try {
+      final session = await AudioSession.instance;
+      await session.configure(const AudioSessionConfiguration.music());
+    } catch (_) {
+      // Some desktop / VM targets do not register the audio-session plugin.
+    }
+  }
+
+  late final ja.AudioPlayer _player;
+  late final ja.AndroidEqualizer? _equalizer;
+  NativeAudioHandler? _handlerRef;
+
+  void _attachPlayerStreams() {
     _subscriptions.add(_player.positionStream.listen((value) {
       onPosition?.call(value);
     }));
@@ -80,28 +139,6 @@ class AudioEngine implements PlaybackEngine {
       onError?.call(error.message ?? '$error');
     }));
   }
-
-  static bool _sessionStarted = false;
-
-  /// Configure the OS audio focus/session once before the first player starts.
-  static void init() {
-    if (_sessionStarted) return;
-    _sessionStarted = true;
-    unawaited(_configureAudioSession());
-  }
-
-  static Future<void> _configureAudioSession() async {
-    try {
-      final session = await AudioSession.instance;
-      await session.configure(const AudioSessionConfiguration.music());
-    } catch (_) {
-      // The adapter is also used by VM tests and non-mobile targets where
-      // there may be no native audio-session plugin registered.
-    }
-  }
-
-  late final ja.AudioPlayer _player;
-  late final ja.AndroidEqualizer? _equalizer;
   final _subscriptions = <StreamSubscription<dynamic>>[];
 
   @override
@@ -114,6 +151,28 @@ class AudioEngine implements PlaybackEngine {
   void Function(String)? onError;
   @override
   void Function(String key)? onAdvanced;
+
+  @override
+  void Function()? onRemotePlay, onRemotePause, onRemoteNext, onRemotePrevious;
+
+  @override
+  void setMediaMetadata({
+    required String id,
+    required String title,
+    required String artist,
+    required String album,
+    required String artworkUrl,
+    required Duration duration,
+  }) {
+    _handlerRef?.updateMetadata(
+      id: id,
+      title: title,
+      artist: artist,
+      album: album,
+      artworkUrl: artworkUrl,
+      duration: duration,
+    );
+  }
 
   String? _currentKey;
   String? _queuedKey;
@@ -351,7 +410,14 @@ class AudioEngine implements PlaybackEngine {
     for (final subscription in _subscriptions) {
       await subscription.cancel();
     }
-    await _player.dispose();
+    final handler = _handlerRef;
+    if (handler != null) {
+      handler.clearAppCommands();
+      await _player.stop();
+      await _player.clearAudioSources();
+    } else {
+      await _player.dispose();
+    }
     _queuedKey = null;
     _currentKey = null;
   }
