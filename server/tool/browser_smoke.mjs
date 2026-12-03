@@ -137,12 +137,131 @@ for (const target of targets) {
     }));
     assert.equal(capabilities.audioContext, true, 'Web Audio must be available');
     assert.equal(capabilities.pipBridge, true, 'mini-player bridge must load');
+
+    // Exercise the same HTMLMediaElement -> MediaElementSource -> GainNode
+    // graph used by the web player, with a generated silent WAV fixture.
+    await page.evaluate(() => {
+      const sampleRate = 22050;
+      const frames = Math.floor(sampleRate * 0.3);
+      const buffer = new ArrayBuffer(44 + frames * 2);
+      const view = new DataView(buffer);
+      const write = (offset, value) => {
+        for (let i = 0; i < value.length; i++) {
+          view.setUint8(offset + i, value.charCodeAt(i));
+        }
+      };
+      write(0, 'RIFF');
+      view.setUint32(4, 36 + frames * 2, true);
+      write(8, 'WAVE');
+      write(12, 'fmt ');
+      view.setUint32(16, 16, true);
+      view.setUint16(20, 1, true);
+      view.setUint16(22, 1, true);
+      view.setUint32(24, sampleRate, true);
+      view.setUint32(28, sampleRate * 2, true);
+      view.setUint16(32, 2, true);
+      view.setUint16(34, 16, true);
+      write(36, 'data');
+      view.setUint32(40, frames * 2, true);
+      for (let i = 0; i < frames; i++) {
+        view.setInt16(
+          44 + i * 2,
+          Math.round(Math.sin((2 * Math.PI * 440 * i) / sampleRate) * 5000),
+          true,
+        );
+      }
+
+      const url = URL.createObjectURL(new Blob([buffer], { type: 'audio/wav' }));
+      const audio = document.createElement('audio');
+      audio.preload = 'auto';
+      audio.crossOrigin = 'anonymous';
+      audio.src = url;
+
+      const context = new AudioContext();
+      const source = context.createMediaElementSource(audio);
+      const gain = context.createGain();
+      gain.gain.value = 0;
+      source.connect(gain);
+      gain.connect(context.destination);
+
+      const button = document.createElement('button');
+      button.id = 'webmusic-audio-test';
+      button.textContent = 'Play audio fixture';
+      button.style.cssText =
+        'position:fixed;top:8px;left:8px;z-index:2147483647';
+      button.addEventListener('click', async () => {
+        try {
+          await context.resume();
+          await audio.play();
+          button.dataset.state = 'playing';
+        } catch (error) {
+          button.dataset.state = 'error';
+          button.dataset.error = String(error);
+        }
+      });
+      audio.addEventListener('ended', () => {
+        button.dataset.state = 'ended';
+      }, { once: true });
+      document.body.append(button, audio);
+      window.__webMusicAudioTest = { audio, context, gain, url };
+    });
+    await page.click('#webmusic-audio-test');
+    await page.waitForFunction(
+      () => document.querySelector('#webmusic-audio-test')?.dataset.state === 'ended',
+      null,
+      { timeout: 10000 },
+    );
+    const audioResult = await page.evaluate(async () => {
+      const { audio, context, gain, url } = window.__webMusicAudioTest;
+      const result = {
+        ended: audio.ended,
+        currentTime: audio.currentTime,
+        duration: audio.duration,
+        contextState: context.state,
+        gain: gain.gain.value,
+      };
+      await context.close();
+      URL.revokeObjectURL(url);
+      return result;
+    });
+    assert.equal(audioResult.ended, true, 'WAV fixture must finish playing');
+    assert.ok(audioResult.currentTime > 0, 'audio time must advance');
+    assert.equal(audioResult.gain, 0, 'test audio must remain silent');
+
+    const mediaSessionResult = await page.evaluate(() => {
+      if (!navigator.mediaSession || typeof MediaMetadata !== 'function') {
+        return null;
+      }
+      const session = navigator.mediaSession;
+      session.metadata = new MediaMetadata({
+        title: 'webMusic browser test',
+        artist: 'CI',
+        album: 'Compatibility',
+      });
+      session.playbackState = 'playing';
+      session.setActionHandler('play', () => {});
+      session.setActionHandler('pause', () => {});
+      const result = {
+        title: session.metadata?.title,
+        playbackState: session.playbackState,
+      };
+      session.setActionHandler('play', null);
+      session.setActionHandler('pause', null);
+      session.metadata = null;
+      session.playbackState = 'none';
+      return result;
+    });
+    assert.deepEqual(mediaSessionResult, {
+      title: 'webMusic browser test',
+      playbackState: 'playing',
+    }, 'Media Session metadata and action handlers must be writable');
+
     assert.equal(canvasKitLoads.length > 0, true, 'local CanvasKit must load');
     assert.deepEqual(badAssets, [], 'browser must not receive failed app assets');
     assert.deepEqual(pageErrors, [], 'browser must not raise uncaught page errors');
 
     console.log('  browser version: ' + browser.version());
-    console.log('  PASS app boot, local CanvasKit, authenticated session, PiP preview');
+    console.log('  PASS app boot, authentication, PiP, Web Audio playback, Media Session');
     console.log('  capabilities: ' + JSON.stringify(capabilities));
     await context.close();
   } finally {
