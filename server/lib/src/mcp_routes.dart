@@ -646,7 +646,10 @@ class McpRoutes {
         if (!controller.isClosed) await controller.close();
       }
     }
-    return Response.ok(eventStream(), headers: {
+    return Response.ok(
+      eventStream(),
+      context: const {'shelf.io.buffer_output': false},
+      headers: {
       'content-type': 'text/event-stream; charset=utf-8',
       'cache-control': 'no-cache, no-transform',
       'connection': 'keep-alive',

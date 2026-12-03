@@ -79,7 +79,6 @@ Future<void> _worker(_Boot b) async {
     switch (msg[0]) {
       case 'call':
         final id = msg[1] as int;
-        b.port.send(['entering', id]);
         final call = rt.call(msg[2] as String, (msg[3] as Map?)?.cast());
         b.port.send(['entered', id]);
         call.then(
@@ -328,8 +327,10 @@ class PluginSource extends Source {
   void _stop(String why) {
     if (stopped != null || _closed != null) return;
     stopped = why;
-    _executionWatchdog?.cancel();
-    _executionWatchdog = null;
+    for (final timer in _executionWatchdogs.values) {
+      timer.cancel();
+    }
+    _executionWatchdogs.clear();
     // A broken isolate cannot answer outstanding host requests. Release their
     // callers and UI resources immediately instead of leaving them until the
     // 25-second dialog/player timeout.
@@ -349,7 +350,7 @@ class PluginSource extends Source {
   var _next = 0;
   var _exports = const <String>{};
   Completer<void>? _closed;
-  Timer? _executionWatchdog;
+  final Map<int, Timer> _executionWatchdogs = {};
   var _dead = false;
 
   void _failPending() {
@@ -520,17 +521,12 @@ class PluginSource extends Source {
           );
         case 'log':
           onLog?.call(msg[1] as String, msg[2] as String);
-        case 'entering':
-          _executionWatchdog?.cancel();
-          _executionWatchdog = Timer(const Duration(seconds: 6), () {
-            _stop(L.pluginErrTimeoutDisabled(5));
-          });
         case 'entered':
-          _executionWatchdog?.cancel();
-          _executionWatchdog = null;
+          _executionWatchdogs.remove(msg[1] as int)?.cancel();
         case 'broken':
           _stop(msg[1] as String);
         case 'result':
+          _executionWatchdogs.remove(msg[1] as int)?.cancel();
           final c = _pending.remove(msg[1]);
           if (c == null) break;
           if (msg[2] == true) {
@@ -598,6 +594,12 @@ class PluginSource extends Source {
     }
     final id = ++_next;
     final c = _pending[id] = Completer<Object?>();
+    // The runtime's JS budget is the primary guard. This outer watchdog also
+    // protects the host if a native FFI call blocks the worker isolate before
+    // it can report that the JS slice has returned.
+    _executionWatchdogs[id] = Timer(const Duration(seconds: 6), () {
+      _stop(L.pluginErrTimeoutDisabled(5));
+    });
     _to.send(['call', id, op, params]);
     return _tag(await c.future);
   }
@@ -962,8 +964,10 @@ class PluginSource extends Source {
   Future<void> close() async {
     if (_closed != null) return _closed!.future;
     _closed = Completer<void>();
-    _executionWatchdog?.cancel();
-    _executionWatchdog = null;
+    for (final timer in _executionWatchdogs.values) {
+      timer.cancel();
+    }
+    _executionWatchdogs.clear();
     if (!_dead) {
       _to.send(['close']);
       await _closed!.future.timeout(
