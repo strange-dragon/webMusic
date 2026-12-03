@@ -33,6 +33,7 @@ class PlaybackSyncService {
   bool _refreshing = false;
   bool _polling = false;
   bool _writing = false;
+  bool _snapshotDirty = false;
   String? _lastSnapshot;
   Timer? _heartbeatTimer;
   Timer? _pollTimer;
@@ -101,8 +102,14 @@ class PlaybackSyncService {
           scheduleSnapshot();
         }
       }
-    } catch (_) {
+    } on ApiException catch (e) {
+      if (e.status == 404) {
+        _deviceId = null;
+        store.removeLocal(_deviceKey);
+      }
       // Playback sync is best-effort. It must never block local playback.
+      _active = false;
+    } catch (_) {
       _active = false;
     } finally {
       _refreshing = false;
@@ -110,6 +117,7 @@ class PlaybackSyncService {
   }
 
   void scheduleSnapshot() {
+    _snapshotDirty = true;
     if (_disposed || !_active) return;
     _snapshotTimer?.cancel();
     _snapshotTimer = Timer(_snapshotDebounce, _writeSnapshot);
@@ -118,6 +126,7 @@ class PlaybackSyncService {
   Future<void> _writeSnapshot() async {
     if (_disposed || !_active || _writing || _deviceId == null) return;
     _writing = true;
+    _snapshotDirty = false;
     try {
       final value = snapshot();
       final encoded = jsonEncode(value.toJson());
@@ -150,6 +159,7 @@ class PlaybackSyncService {
       // The next state change / heartbeat retries the snapshot.
     } finally {
       _writing = false;
+      if (_snapshotDirty) scheduleSnapshot();
     }
   }
 

@@ -2117,7 +2117,7 @@ class AppState extends ChangeNotifier {
     return PlaybackQueueSnapshot(
       tracks: [for (final t in real) t.ref!],
       index: real.isEmpty ? 0 : math.max(0, real.indexOf(track)).toInt(),
-      positionMs: (position * 1000).round().clamp(0, 1 << 62),
+      positionMs: (position * 1000).round().clamp(0, 1 << 62).toInt(),
       playing: playing,
       from: queueFrom,
       name: _queueName,
