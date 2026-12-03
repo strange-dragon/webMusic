@@ -621,7 +621,7 @@ class McpRoutes {
       final heartbeat = Timer.periodic(const Duration(seconds: 20), (_) {
         if (!controller.isClosed) {
           try {
-            controller.add(utf8.encode(': ping\\n\\n'));
+            controller.add(utf8.encode(': ping\n\n'));
           } on StateError {
             // A disconnect can race a heartbeat.
           }
@@ -632,7 +632,7 @@ class McpRoutes {
         // Yield the replay directly so the HTTP response flushes immediately.
         // Events arriving after registration are buffered for the live stream.
         if (replay.isEmpty) {
-          yield utf8.encode(': connected\\n\\n');
+          yield utf8.encode(': connected\n\n');
         } else {
           for (final event in replay) {
             yield utf8.encode(event);
