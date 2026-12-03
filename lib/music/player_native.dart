@@ -9,6 +9,7 @@ import 'dart:io';
 import 'dart:math' as math;
 
 import 'package:flutter/foundation.dart' show debugPrint;
+import 'package:audio_service/audio_service.dart';
 
 import 'package:audio_session/audio_session.dart';
 import 'package:just_audio/just_audio.dart' as ja;
@@ -71,7 +72,7 @@ class AudioEngine implements PlaybackEngine, NativePlaybackControls {
       _player = ja.AudioPlayer(
         audioPipeline: _equalizer == null
             ? null
-            : ja.AudioPipeline(androidAudioEffects: [_equalizer!]),
+            : ja.AudioPipeline(androidAudioEffects: [_equalizer]),
         handleInterruptions: true,
       );
     }

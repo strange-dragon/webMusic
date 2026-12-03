@@ -9,6 +9,7 @@
 import 'package:flutter/foundation.dart';
 import 'package:flutter/painting.dart';
 import 'package:flutter/services.dart';
+import 'package:http/http.dart' as http;
 
 import '../backend/api.dart';
 import '../backend/native_media_request.dart';
@@ -23,16 +24,20 @@ class ImageDiskCache {
   int maxBytes = 200 << 20;
 
   /// Raw bytes of a cover, through the same-origin proxy that the display uses.
-  Future<Uint8List> bytes(String source) {
+  Future<Uint8List> bytes(String source) async {
     final uri = coverUri(source);
-    return NetworkAssetBundle(
+    final response = await http.get(
       uri,
       headers: nativeBearerHeadersForUri(
         uri,
         serverBaseUrl: Api.instance.base,
         bearerToken: Api.instance.bearerToken,
       ),
-    ).load('').then((d) => d.buffer.asUint8List());
+    );
+    if (response.statusCode < 200 || response.statusCode >= 300) {
+      throw StateError('封面请求失败：HTTP ${response.statusCode}');
+    }
+    return response.bodyBytes;
   }
 
   Future<void> evict(String url) async {}

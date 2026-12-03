@@ -2429,10 +2429,11 @@ class AppState extends ChangeNotifier {
     };
     e.onAdvanced = _onAdvanced;
     if (e is NativePlaybackControls) {
-      e.onRemotePlay = play;
-      e.onRemotePause = pause;
-      e.onRemoteNext = () => next();
-      e.onRemotePrevious = prev;
+      final nativeControls = e as NativePlaybackControls;
+      nativeControls.onRemotePlay = play;
+      nativeControls.onRemotePause = pause;
+      nativeControls.onRemoteNext = () => next();
+      nativeControls.onRemotePrevious = prev;
       e.onPlaying = (value) {
         if (!_engineOnTrack || playing == value) return;
         playing = value;
@@ -3030,7 +3031,7 @@ class AppState extends ChangeNotifier {
       _engineSeconds = 0;
       final engine = _eng;
       if (engine is NativePlaybackControls) {
-        engine.setMediaMetadata(
+        (engine as NativePlaybackControls).setMediaMetadata(
           id: t.key,
           title: t.title,
           artist: t.artist,

@@ -51,8 +51,7 @@ Map<String, String> nativeBearerHeadersForUri(
   required String serverBaseUrl,
   String? bearerToken,
 }) {
-  final baseText = serverBaseUrl.trim().replaceFirst(RegExp(r'/+
-), '');
+  final baseText = serverBaseUrl.trim().replaceFirst(RegExp(r'/+$'), '');
   final base = Uri.tryParse(baseText);
   final token = bearerToken?.trim() ?? '';
   final sameOrigin = base != null &&
