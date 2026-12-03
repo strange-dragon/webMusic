@@ -80,7 +80,10 @@ for (const target of targets) {
     // both engines without requiring a real OS-level PiP window.
     await page.goto(baseUrl + '/?pipPreview=1', { waitUntil: 'domcontentloaded' });
     await page.waitForFunction(
-      () => !!document.querySelector('iframe[title="mini player preview"]'),
+      () => {
+        const frame = document.querySelector('iframe[title="mini player preview"]');
+        return !!frame?.contentDocument?.querySelector('.title');
+      },
       null,
       { timeout: 60000 },
     );
