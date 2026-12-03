@@ -24,7 +24,7 @@ void main() {
   });
 
   test('different plugin lifecycle locks do not block each other', () async {
-    final mutex = KeyedMutex();
+    final mutex = PluginRuntimeRegistry();
     final events = <String>[];
     final first = mutex.protect('source-a', () async {
       await Future<void>.delayed(const Duration(milliseconds: 20));
@@ -39,7 +39,7 @@ void main() {
   });
 
   test('waitForIdle waits for outstanding lifecycle operations', () async {
-    final mutex = KeyedMutex();
+    final mutex = PluginRuntimeRegistry();
     var completed = false;
     final operation = mutex.protect('source', () async {
       await Future<void>.delayed(const Duration(milliseconds: 10));
