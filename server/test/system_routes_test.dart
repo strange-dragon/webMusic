@@ -24,7 +24,6 @@ void main() {
       musicDirs: [temp.path],
       webDir: temp.path,
       publicUrl: '',
-      cacheMaxBytes: 1024 * 1024,
       repoUrl: 'https://github.com/strange-dragon/webMusic',
     );
     final router = Router();

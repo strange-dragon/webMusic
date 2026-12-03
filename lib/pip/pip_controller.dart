@@ -89,14 +89,25 @@ class PipController {
   /// the window would look identical, so nothing is sent.
   String _signature(AppState app) {
     final t = app.track;
+    final lyricIndex = app.lyricIndex;
+    final lyrics = pipLinesSignature(
+      _line(app, lyricIndex - 1),
+      _line(app, lyricIndex),
+      _line(app, lyricIndex < 0 ? 0 : lyricIndex + 1),
+    );
     return [
       t.key,
+      t.title,
+      t.artist,
+      t.album,
+      t.cover,
       app.playing ? 1 : 0,
       app.isLiked ? 1 : 0,
-      (app.volume * 100).round(),
+      app.volume.toStringAsFixed(3),
       app.muted ? 1 : 0,
-      app.lyricIndex,
+      lyricIndex,
       app.lyricMode.name,
+      lyrics,
       app.playbackDuration.round(),
       // Seconds, not the raw 10Hz value: this is what makes the stream ~1Hz.
       app.position.floor(),
@@ -107,11 +118,7 @@ class PipController {
 
   String _themeSignature() => [
     P.dark ? 1 : 0,
-    P.ground.toARGB32(),
-    P.ink.toARGB32(),
-    P.floating.toARGB32(),
-    P.line.toARGB32(),
-    accent.toARGB32(),
+    ..._theme().values,
   ].join(',');
 
   void _maybePush() {

@@ -1,3 +1,5 @@
+import 'dart:convert';
+
 // What the mini window is told, as plain values.
 //
 // Deliberately free of AppState: the controller fills one of these in, the
@@ -19,6 +21,11 @@ class PipLine {
 
   Map<String, Object?> toJson() => {'t': text, 's': sub, 'start': start};
 }
+
+/// Stable fingerprint of the three lyric lines currently visible in the mini
+/// window. Lyrics can arrive asynchronously without changing the lyric index.
+String pipLinesSignature(PipLine? prev, PipLine? cur, PipLine? next) =>
+    jsonEncode([prev?.toJson(), cur?.toJson(), next?.toJson()]);
 
 /// A snapshot of the player at one instant.
 class PipSnapshot {

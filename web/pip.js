@@ -1,5 +1,5 @@
-// The mini player window: Document Picture-in-Picture, with a plain popup as
-// the fallback for browsers that don't have it (Firefox, Safari).
+// The mini player window: Document Picture-in-Picture when the browser
+// exposes the API, with a plain popup/window fallback otherwise.
 //
 // This file owns the whole window — markup, styles and interaction — so the
 // Flutter side only has to push a state object at it and listen for commands.
@@ -716,20 +716,24 @@
     f.style.cssText = 'position:fixed;right:24px;bottom:24px;width:' + WIDTH +
       'px;height:' + HEIGHT + 'px;border:0;z-index:2147483647;border-radius:14px;' +
       'box-shadow:0 24px 60px rgba(0,0,0,.45);background:#0b0b0d';
-    document.body.appendChild(f);
     previewFrame = f;
-    mount(f.contentDocument, { mode: 'preview', base: baseUrl() });
+    // Firefox can replace an iframe's initial empty document after insertion.
+    // Give it a real srcdoc navigation and mount only after that document loads.
+    f.addEventListener('load', function () {
+      if (previewFrame !== f) return;
+      var target = f.contentDocument;
+      if (!target) return;
+      mount(target, { mode: 'preview', base: baseUrl() });
+      if (state) render(state, true);
+    }, { once: true });
+    f.srcdoc = '<!doctype html><html><head></head><body></body></html>';
+    document.body.appendChild(f);
     // The iframe never fires pagehide; closing it is a reload away.
   }
 
   var PREVIEW = /(?:^|[?&])pipPreview=1(?:&|$)/.test(location.search);
 
   function update(json) {
-    if (!doc) {
-      if (PREVIEW) preview();
-      else return;
-      if (!doc) return;
-    }
     var s = null;
     try {
       s = typeof json === 'string' ? JSON.parse(json) : json;
@@ -737,6 +741,13 @@
       return;
     }
     if (!s) return;
+    if (!doc) {
+      if (!PREVIEW) return;
+      // Keep the newest snapshot while the iframe's initial document loads.
+      state = s;
+      preview();
+      if (!doc) return;
+    }
     render(s, false);
   }
 

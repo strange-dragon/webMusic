@@ -13,7 +13,7 @@ Web · NAS · Docker
 
 [English](README.md) | 简体中文
 
-[部署](#部署) · [功能](#功能) · [截图](#截图) · [安装插件](#安装插件) · [开发插件](#开发插件) · [功能限制](#功能限制) · [从源码构建](#从源码构建)
+[部署](#部署) · [功能](#功能) · [截图](#截图) · [安装插件](#安装插件) · [开发插件](#开发插件) · [功能限制](#功能限制) · [架构说明](docs/architecture.zh-CN.md) · [HTTP API](docs/api.zh-CN.md) · [从源码构建](#从源码构建)
 
 </div>
 
@@ -42,7 +42,7 @@ webMusic 是基于上游 YesPlayMusic 3.1.1 Flutter 桌面版修改的浏览器 
 - **浏览器媒体集成**：支持 Media Session 的浏览器可向系统媒体面板提供曲名、封面和播放状态，并接收媒体键操作；具体能力取决于浏览器。
 - **键盘操作**：常用操作都有快捷键，打字时不会误触。
 
-浏览器端的迷你播放器依赖 Document Picture-in-Picture（Chromium 116+）；其他浏览器使用降级显示。音乐库扫描由 NAS 执行，会显示进度，也可以取消。
+迷你播放器在浏览器暴露 [Document Picture-in-Picture API](https://developer.mozilla.org/en-US/docs/Web/API/Document_Picture-in-Picture_API) 时使用（Chromium 116+ 完整支持；Firefox 151 目前列为预览支持，实际取决于浏览器版本、通道及配置）。Safari 不支持 Document PiP；它的视频 PiP 只能承载 video 元素，不能显示这套自定义歌词界面。没有 Document PiP 的环境会降级为普通弹出窗口或标签页；弹窗可能被拦截，也无法保证始终置顶，因此不等同于系统级画中画。音乐库扫描由 NAS 执行，会显示进度，也可以取消。
 
 ### 截图
 

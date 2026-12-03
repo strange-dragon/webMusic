@@ -142,6 +142,7 @@ class YpmServer {
     };
   }
 
+
   static Future<Response> _notFound(Request req, ServerConfig config) async {
     final path = req.url.path;
     if (path.startsWith('api/')) {
