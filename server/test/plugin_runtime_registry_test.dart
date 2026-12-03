@@ -1,9 +1,9 @@
 import 'package:test/test.dart';
-import 'package:ypm_server/util/keyed_mutex.dart';
+import 'package:ypm_server/services/plugin_runtime_registry.dart';
 
 void main() {
   test('keyed mutex serializes lifecycle operations for the same plugin', () async {
-    final mutex = KeyedMutex();
+    final mutex = PluginRuntimeRegistry();
     final events = <String>[];
     final first = mutex.protect('source', () async {
       events.add('first-start');
