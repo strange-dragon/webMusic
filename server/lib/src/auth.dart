@@ -195,7 +195,105 @@ class Auth {
   User? userFor(Request req) {
     final authorization = req.headers['authorization'];
     if (authorization != null) {
-      final match = RegExp(r'^Bearer\\s+(.+)$', caseSensitive: false)
+      final match = RegExp(r'^Bearer +(.+)(authorization.trim());
+      if (match == null) return null;
+      return _userForApiToken(match.group(1)!.trim());
+    }
+    return cookieUserFor(req);
+  }
+
+  /// Cookie-only authentication for browser-session management operations.
+  User? cookieUserFor(Request req) {
+    final token = _cookie(req, _cookieName);
+    if (token == null || token.isEmpty) return null;
+    final rows = db.query(
+      'SELECT u.*, s.last_seen AS last_seen, '
+      's.created_at AS session_created_at FROM sessions s '
+      'JOIN users u ON u.id = s.user_id '
+      'WHERE s.token = ? AND u.disabled = 0',
+      [_digest(token)],
+    );
+    if (rows.isEmpty) return null;
+    final row = rows.first;
+    final now = DateTime.now().millisecondsSinceEpoch;
+    final createdAt = row['session_created_at'] as int;
+    if (now - createdAt >= const Duration(days: _sessionDays).inMilliseconds) {
+      destroySession(token);
+      return null;
+    }
+    // Touch at most every few minutes: one write per request would be wasteful.
+    if (now - (row['last_seen'] as int) > 300000) {
+      db.run('UPDATE sessions SET last_seen = ? WHERE token = ?', [
+        now,
+        _digest(token),
+      ]);
+    }
+    return User.fromRow(row);
+  }
+
+  /// Set-Cookie value for a new session.
+  String cookieFor(String token, {bool secure = false}) =>
+      '$_cookieName=$token; Path=/; HttpOnly; SameSite=Lax; '
+      'Max-Age=${_sessionDays * 86400}${secure ? '; Secure' : ''}';
+
+  String clearCookieFor({bool secure = false}) =>
+      '$_cookieName=; Path=/; HttpOnly; SameSite=Lax; Max-Age=0'
+      '${secure ? '; Secure' : ''}';
+
+  // ── password hashing ──
+
+  String _hash(String password) {
+    final salt = List<int>.generate(16, (_) => _random.nextInt(256));
+    final key = _pbkdf2(password, salt, _iterations);
+    return 'pbkdf2\$$_iterations\$${base64Encode(salt)}\$${base64Encode(key)}';
+  }
+
+  bool _check(String password, String stored) {
+    final parts = stored.split(r'$');
+    if (parts.length != 4 || parts.first != 'pbkdf2') return false;
+    final iterations = int.tryParse(parts[1]) ?? 0;
+    if (iterations <= 0) return false;
+    final salt = base64Decode(parts[2]);
+    final expected = base64Decode(parts[3]);
+    final got = _pbkdf2(password, salt, iterations);
+    if (got.length != expected.length) return false;
+    // Constant-time compare.
+    var diff = 0;
+    for (var i = 0; i < got.length; i++) {
+      diff |= got[i] ^ expected[i];
+    }
+    return diff == 0;
+  }
+
+  static List<int> _pbkdf2(String password, List<int> salt, int iterations) {
+    final d = PBKDF2KeyDerivator(HMac(SHA256Digest(), 64))
+      ..init(Pbkdf2Parameters(Uint8List.fromList(salt), iterations, 32));
+    return d.process(Uint8List.fromList(utf8.encode(password)));
+  }
+
+  static String _token() {
+    final bytes = List<int>.generate(32, (_) => Random.secure().nextInt(256));
+    return base64Url.encode(bytes).replaceAll('=', '');
+  }
+
+  /// Session tokens are stored hashed: a database dump doesn't yield live cookies.
+  static String _digest(String token) =>
+      sha256.convert(utf8.encode(token)).toString();
+
+  static String? _cookie(Request req, String name) {
+    final raw = req.headers['cookie'];
+    if (raw == null) return null;
+    for (final part in raw.split(';')) {
+      final i = part.indexOf('=');
+      if (i <= 0) continue;
+      if (part.substring(0, i).trim() == name) {
+        return part.substring(i + 1).trim();
+      }
+    }
+    return null;
+  }
+}
+, caseSensitive: false)
           .firstMatch(authorization.trim());
       if (match == null) return null;
       return _userForApiToken(match.group(1)!.trim());
