@@ -136,9 +136,10 @@ class ApiRouter {
     );
 
     router.delete(
-      '/api/tokens/<id|int>',
+      '/api/tokens/<id>',
       cookieAuthed((req, user) async {
-        final id = int.parse(req.params['id']!);
+        final id = int.tryParse(req.params['id'] ?? '');
+        if (id == null) return jsonError(400, '无效的 Token ID');
         if (!auth.revokeApiToken(user.id, id)) {
           return jsonError(404, 'API Token 不存在');
         }
