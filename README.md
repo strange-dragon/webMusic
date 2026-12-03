@@ -41,7 +41,7 @@ For the original desktop player, use the [upstream Releases](https://github.com/
 - **Browser media integration**: supported browsers publish track metadata and playback state through the Media Session API and can receive media-key actions; support depends on the browser and OS.
 - **Keyboard control**: common actions have shortcuts, which won't fire while you're typing.
 
-The mini player uses Document Picture-in-Picture where available (Chromium 116+), with a fallback in other browsers. NAS library scans show progress and can be canceled.
+The mini player uses Document Picture-in-Picture in supported Chromium browsers (116+). Firefox, Safari and other browsers without Document PiP use a regular popup fallback; popup policies may block it, and it is not guaranteed to stay above other windows. This fallback is not native OS-level picture-in-picture. NAS library scans show progress and can be canceled.
 
 ### Screenshots
 

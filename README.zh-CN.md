@@ -42,7 +42,7 @@ webMusic 是基于上游 YesPlayMusic 3.1.1 Flutter 桌面版修改的浏览器 
 - **浏览器媒体集成**：支持 Media Session 的浏览器可向系统媒体面板提供曲名、封面和播放状态，并接收媒体键操作；具体能力取决于浏览器。
 - **键盘操作**：常用操作都有快捷键，打字时不会误触。
 
-浏览器端的迷你播放器依赖 Document Picture-in-Picture（Chromium 116+）；其他浏览器使用降级显示。音乐库扫描由 NAS 执行，会显示进度，也可以取消。
+浏览器端的迷你播放器在支持的 Chromium 浏览器（116+）中使用 Document Picture-in-Picture。Firefox、Safari 等不支持该 API 的浏览器会降级为普通弹出窗口；弹窗可能被浏览器拦截，也无法保证始终置顶，因此不等同于系统级画中画。音乐库扫描由 NAS 执行，会显示进度，也可以取消。
 
 ### 截图
 
