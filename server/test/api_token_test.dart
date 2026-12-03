@@ -87,7 +87,7 @@ void main() {
     expect(listed.statusCode, 200);
     final listedTokens = (jsonDecode(listed.body) as Map)['tokens'] as List;
     expect(listedTokens, hasLength(1));
-    expect(listedTokens.first, isNot(contains('token')));
+    expect(listedTokens.first, isNot(containsPair('token', anything)));
     expect(listedTokens.first['name'], 'Android phone');
   });
 
@@ -159,6 +159,26 @@ void main() {
       headers: {'authorization': 'Bearer $anotherToken'},
     );
     expect(afterPasswordChange.statusCode, 401);
+  });
+
+  test('expired bearer tokens are rejected and purged', () async {
+    final created = auth.createApiToken(userId, 'expired device');
+    final token = created['token'] as String;
+    final id = created['id'] as int;
+    db.run(
+      'UPDATE api_tokens SET expires_at = ? WHERE id = ?',
+      [DateTime.now().millisecondsSinceEpoch - 1000, id],
+    );
+
+    final response = await client.get(
+      base.resolve('/api/me'),
+      headers: {'authorization': 'Bearer $token'},
+    );
+    expect(response.statusCode, 401);
+    expect(
+      db.query('SELECT id FROM api_tokens WHERE id = ?', [id]),
+      isEmpty,
+    );
   });
 
   test('token creation validates name and expiry', () async {
