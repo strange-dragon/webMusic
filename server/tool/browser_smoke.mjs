@@ -138,9 +138,9 @@ for (const target of targets) {
     assert.equal(capabilities.audioContext, true, 'Web Audio must be available');
     assert.equal(capabilities.pipBridge, true, 'mini-player bridge must load');
 
-    // Exercise the same HTMLMediaElement -> MediaElementSource -> GainNode
-    // graph used by the web player, with a generated silent WAV fixture.
-    await page.evaluate(() => {
+    // Decode a generated WAV and run it through the Web Audio graph used by
+    // the player. Offline rendering avoids requiring an audio output device in CI.
+    const audioResult = await page.evaluate(async () => {
       const sampleRate = 22050;
       const frames = Math.floor(sampleRate * 0.3);
       const buffer = new ArrayBuffer(44 + frames * 2);
@@ -177,98 +177,53 @@ for (const target of targets) {
       audio.crossOrigin = 'anonymous';
       audio.src = url;
 
-      const button = document.createElement('button');
-      button.id = 'webmusic-audio-test';
-      button.textContent = 'Play audio fixture';
-      button.style.cssText =
-        'position:fixed;top:8px;left:8px;z-index:2147483647';
-      const test = { audio, context: null, gain: null, url, button };
-      window.__webMusicAudioTest = test;
+      const context = new AudioContext();
+      const decoded = await context.decodeAudioData(buffer.slice(0));
+      const mediaSource = context.createMediaElementSource(audio);
+      const gain = context.createGain();
+      gain.gain.value = 0;
+      mediaSource.connect(gain);
+      gain.connect(context.destination);
 
-      // Match AudioEngine.init(): create/resume the shared context in the
-      // capture phase, before Flutter's click handler or async work runs.
-      const prime = () => {
-        if (!test.context) {
-          test.context = new AudioContext();
-          const source = test.context.createMediaElementSource(audio);
-          test.gain = test.context.createGain();
-          test.gain.gain.value = 0;
-          source.connect(test.gain);
-          test.gain.connect(test.context.destination);
-        }
-        if (test.context.state !== 'running') {
-          void test.context.resume();
-        }
-      };
-      window.addEventListener('pointerdown', prime, true);
-      window.addEventListener('keydown', prime, true);
-      button.addEventListener('click', async () => {
-        try {
-          button.dataset.state = 'resuming';
-          prime();
-          await test.context.resume();
-          button.dataset.state = 'resumed';
-          await audio.play();
-          button.dataset.state = 'playing';
-        } catch (error) {
-          button.dataset.state = 'error';
-          button.dataset.error = String(error);
-        }
-      });
-      audio.addEventListener('playing', () => {
-        button.dataset.playEvent = 'playing';
-      });
-      audio.addEventListener('timeupdate', () => {
-        button.dataset.time = String(audio.currentTime);
-      });
-      audio.addEventListener('ended', () => {
-        button.dataset.state = 'ended';
-      }, { once: true });
-      document.body.append(button, audio);
-    });
-    await page.click('#webmusic-audio-test');
-    try {
-      await page.waitForFunction(
-        () => {
-          const test = window.__webMusicAudioTest;
-          return ['ended', 'error'].includes(test.button.dataset.state) ||
-            !!test.audio.error;
-        },
-        null,
-        { timeout: 10000 },
-      );
-    } catch (_) {
-      // Collect media element and AudioContext state below for browser-specific diagnostics.
-    }
-    const audioResult = await page.evaluate(async () => {
-      const { audio, context, gain, url, button } = window.__webMusicAudioTest;
+      const offline = new OfflineAudioContext(1, frames, sampleRate);
+      const source = offline.createBufferSource();
+      source.buffer = decoded;
+      const offlineGain = offline.createGain();
+      offlineGain.gain.value = 0.25;
+      source.connect(offlineGain);
+      offlineGain.connect(offline.destination);
+      source.start(0);
+      const rendered = await offline.startRendering();
+      const samples = rendered.getChannelData(0);
+      let peak = 0;
+      for (let i = 0; i < samples.length; i++) {
+        peak = Math.max(peak, Math.abs(samples[i]));
+      }
+
       const result = {
-        state: button.dataset.state,
-        error: button.dataset.error || audio.error?.message || null,
-        mediaErrorCode: audio.error?.code ?? null,
-        readyState: audio.readyState,
-        paused: audio.paused,
-        ended: audio.ended,
-        currentTime: audio.currentTime,
-        duration: audio.duration,
-        contextState: context?.state ?? null,
-        playEvent: button.dataset.playEvent || null,
-        lastTimeUpdate: button.dataset.time || null,
-        gain: gain?.gain.value ?? null,
+        canPlayType: audio.canPlayType('audio/wav'),
+        decodedFrames: decoded.length,
+        decodedDuration: decoded.duration,
+        decodedSampleRate: decoded.sampleRate,
+        renderedFrames: rendered.length,
+        peak,
+        gain: gain.gain.value,
+        contextState: context.state,
       };
       await context.close();
       URL.revokeObjectURL(url);
       return result;
     });
-    assert.equal(
-      audioResult.state,
-      'ended',
-      'WAV fixture must finish playing: ' + JSON.stringify(audioResult),
+    assert.ok(
+      ['maybe', 'probably'].includes(audioResult.canPlayType),
+      'browser must recognize WAV audio',
     );
-    assert.equal(audioResult.ended, true, 'WAV fixture must finish playing');
-    assert.ok(audioResult.currentTime > 0, 'audio time must advance');
-    assert.equal(audioResult.gain, 0, 'test audio must remain silent');
-
+    assert.equal(audioResult.decodedSampleRate, 22050);
+    assert.equal(audioResult.decodedFrames, 6615);
+    assert.equal(audioResult.renderedFrames, 6615);
+    assert.ok(audioResult.decodedDuration > 0);
+    assert.ok(audioResult.peak > 0, 'offline Web Audio graph must render samples');
+    assert.equal(audioResult.gain, 0, 'media element graph remains silent');
     const mediaSessionResult = await page.evaluate(() => {
       if (!navigator.mediaSession || typeof MediaMetadata !== 'function') {
         return null;
@@ -302,7 +257,7 @@ for (const target of targets) {
     assert.deepEqual(pageErrors, [], 'browser must not raise uncaught page errors');
 
     console.log('  browser version: ' + browser.version());
-    console.log('  PASS app boot, authentication, PiP, Web Audio playback, Media Session');
+    console.log('  PASS app boot, authentication, PiP, WAV decoding, Web Audio graph, Media Session');
     console.log('  capabilities: ' + JSON.stringify(capabilities));
     await context.close();
   } finally {
