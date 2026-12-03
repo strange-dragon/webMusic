@@ -4237,6 +4237,7 @@ class AppState extends ChangeNotifier {
     _refreshTimer?.cancel();
     _pluginUpdateTimer?.cancel();
     _preloadTimer?.cancel();
+    _cancelMetaPrefetch();
     _sleepTick?.cancel();
     if (_eqSave?.isActive ?? false) {
       _eqSave!.cancel();
