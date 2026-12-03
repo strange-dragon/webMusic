@@ -1,8 +1,11 @@
 import 'dart:async';
 import 'dart:convert';
 
+import 'package:path/path.dart' as p;
+
 import 'api.dart';
 import 'store.dart';
+import 'vfs.dart';
 import 'package:ypm_core/ypm_core.dart';
 
 /// Background adapter between the original Web AppState and the shared
@@ -21,10 +24,12 @@ class PlaybackSyncService {
   final PlaybackQueueSnapshot Function() snapshot;
   final Future<void> Function(Map<String, Object?> command) onCommand;
 
-  static const _deviceKey = 'playback-device-id:web';
   static const _heartbeatInterval = Duration(seconds: 10);
   static const _pollInterval = Duration(seconds: 2);
   static const _snapshotDebounce = Duration(seconds: 2);
+
+  String get _devicePath =>
+      p.join(supportRoot, '.local', 'playback-device-${store.userId}.txt');
 
   String? _deviceId;
   int _revision = 0;
@@ -55,14 +60,14 @@ class PlaybackSyncService {
 
   Future<void> _ensureDevice() async {
     if (_deviceId != null) return;
-    final saved = store.readLocal(_deviceKey);
+    final saved = readLocalDoc(_devicePath);
     if (saved != null && saved.isNotEmpty) {
       final devices = await api.playbackDevices();
       if (devices.any((d) => d['id'] == saved)) {
         _deviceId = saved;
         return;
       }
-      store.removeLocal(_deviceKey);
+      deleteLocalDoc(_devicePath);
     }
     final device = await api.registerPlaybackDevice(
       name: 'Web player',
@@ -73,7 +78,7 @@ class PlaybackSyncService {
       throw ApiException(0, '注册播放设备失败：响应缺少设备 ID');
     }
     _deviceId = id;
-    store.writeLocal(_deviceKey, id);
+    writeLocalDoc(_devicePath, id);
   }
 
   Future<void> _refreshLease() async {

@@ -7,12 +7,15 @@
 
 import 'dart:async';
 
+import 'package:flutter/foundation.dart' show kIsWeb;
 import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:intl/date_symbol_data_local.dart';
 
 import 'backend/api.dart';
+import 'backend/native_connection.dart';
+import 'backend/vfs.dart';
 import 'backend/store.dart';
 import 'cover_color.dart';
 import 'l10n/l10n.dart';
@@ -20,6 +23,7 @@ import 'music/player.dart';
 import 'log.dart';
 import 'media_session.dart';
 import 'pages/sign_in_page.dart';
+import 'pages/native_connection_page.dart';
 import 'pip/pip_controller.dart';
 import 'shell.dart';
 import 'shortcuts.dart';
@@ -29,6 +33,7 @@ import 'ui.dart';
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
+  await initializeVfs();
   AudioEngine.init();
   AppLog.init('');
   AppLog.captureErrors();
@@ -55,6 +60,7 @@ class YesPlayMusic extends StatefulWidget {
 class _YesPlayMusicState extends State<YesPlayMusic> {
   ApiUser? _user;
   bool _checked = false;
+  bool _needsConnection = false;
   String? _bootError;
 
   @override
@@ -65,6 +71,19 @@ class _YesPlayMusicState extends State<YesPlayMusic> {
 
   Future<void> _probe() async {
     try {
+      if (!kIsWeb) {
+        await NativeConnection.instance.restore();
+        if (!NativeConnection.instance.configured) {
+          if (!mounted) return;
+          setState(() {
+            _user = null;
+            _checked = true;
+            _needsConnection = true;
+            _bootError = null;
+          });
+          return;
+        }
+      }
       final u = await Api.instance.me();
       if (u != null) {
         await Store.instance.restoreDocuments(u.id, const [
@@ -78,13 +97,16 @@ class _YesPlayMusicState extends State<YesPlayMusic> {
       setState(() {
         _user = u;
         _checked = true;
+        _needsConnection = !kIsWeb && u == null;
         _bootError = null;
       });
     } catch (e) {
       if (!mounted) return;
       setState(() {
+        _user = null;
         _checked = true;
-        _bootError = '$e';
+        _needsConnection = !kIsWeb;
+        _bootError = kIsWeb ? '$e' : null;
       });
     }
   }
@@ -96,12 +118,22 @@ class _YesPlayMusicState extends State<YesPlayMusic> {
       'doc:search_history.json',
     ]);
     Store.instance.syncToServer = true;
-    if (mounted) setState(() => _user = u);
+    if (mounted) {
+      setState(() {
+        _user = u;
+        _needsConnection = false;
+        _bootError = null;
+      });
+    }
   }
 
   void _onSignedOut() {
     Store.instance.syncToServer = false;
-    setState(() => _user = null);
+    if (!kIsWeb) unawaited(NativeConnection.instance.clear());
+    setState(() {
+      _user = null;
+      _needsConnection = !kIsWeb;
+    });
   }
 
   @override
@@ -118,6 +150,25 @@ class _YesPlayMusicState extends State<YesPlayMusic> {
       return Directionality(
         textDirection: TextDirection.ltr,
         child: _BootError(message: boot, onRetry: _probe),
+      );
+    }
+    if (_needsConnection && !kIsWeb) {
+      return WidgetsApp(
+        color: const Color(0xFF0B0B0D),
+        debugShowCheckedModeBanner: false,
+        supportedLocales: AppLocalizations.supportedLocales,
+        localeListResolutionCallback: resolveAppLocale,
+        localizationsDelegates: const [
+          AppLocalizations.delegate,
+          GlobalWidgetsLocalizations.delegate,
+        ],
+        builder: (context, _) {
+          syncGlobalL10n(context);
+          return NativeConnectionPage(
+            initialServerUrl: NativeConnection.instance.serverUrl,
+            onConnected: _onSignedIn,
+          );
+        },
       );
     }
     final u = _user;

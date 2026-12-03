@@ -25,7 +25,7 @@ Web 登录接口仍然是：
 
 ### 原生客户端
 
-原生客户端不需要模拟浏览器 Cookie，也不应长期保存账号密码。先在已登录的 Web 页面中创建专属 API Token，再将 Token 安全存放在系统凭据存储（Android Keystore / iOS Keychain）中。
+原生客户端不需要模拟浏览器 Cookie，也不应长期保存账号密码。首次连接时输入 NAS 基础地址和 API Token；客户端通过 `/api/me` 验证后，将地址与 Token 安全存放在 Android Keystore / iOS Keychain。Token 可随时在 Web 管理端撤销。
 
 Token 管理接口只接受有效的浏览器 Cookie 会话，Bearer Token 本身不能创建、列出或撤销其他 Token：
 
