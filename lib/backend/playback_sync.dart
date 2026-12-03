@@ -1,6 +1,7 @@
 import 'dart:async';
 import 'dart:convert';
 
+import 'package:flutter/foundation.dart' show defaultTargetPlatform, kIsWeb, TargetPlatform;
 import 'package:path/path.dart' as p;
 
 import 'api.dart';
@@ -30,6 +31,28 @@ class PlaybackSyncService {
 
   String get _devicePath =>
       p.join(supportRoot, '.local', 'playback-device-${store.userId}.txt');
+
+  String get _devicePlatform {
+    if (kIsWeb) return 'web';
+    return switch (defaultTargetPlatform) {
+      TargetPlatform.android => 'android',
+      TargetPlatform.iOS => 'ios',
+      TargetPlatform.macOS => 'macos',
+      TargetPlatform.windows => 'windows',
+      TargetPlatform.linux => 'linux',
+      TargetPlatform.fuchsia => 'unknown',
+    };
+  }
+
+  String get _deviceName => switch (_devicePlatform) {
+    'web' => 'Web player',
+    'android' => 'Android player',
+    'ios' => 'iPhone / iPad player',
+    'macos' => 'macOS player',
+    'windows' => 'Windows player',
+    'linux' => 'Linux player',
+    _ => 'Music player',
+  };
 
   String? _deviceId;
   int _revision = 0;
@@ -61,7 +84,7 @@ class PlaybackSyncService {
   Future<void> _ensureDevice() async {
     if (_deviceId != null) return;
     final saved = readLocalDoc(_devicePath);
-    if (saved != null && saved.isNotEmpty) {
+    if (saved.isNotEmpty) {
       final devices = await api.playbackDevices();
       if (devices.any((d) => d['id'] == saved)) {
         _deviceId = saved;
@@ -70,8 +93,8 @@ class PlaybackSyncService {
       deleteLocalDoc(_devicePath);
     }
     final device = await api.registerPlaybackDevice(
-      name: 'Web player',
-      platform: 'web',
+      name: _deviceName,
+      platform: _devicePlatform,
     );
     final id = device['id'];
     if (id is! String || id.isEmpty) {
@@ -115,7 +138,7 @@ class PlaybackSyncService {
     } on ApiException catch (e) {
       if (e.status == 404) {
         _deviceId = null;
-        store.removeLocal(_deviceKey);
+        deleteLocalDoc(_devicePath);
       }
       // Playback sync is best-effort. It must never block local playback.
       _active = false;
