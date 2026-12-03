@@ -51,7 +51,7 @@ void main() {
     final library = LibraryRoutes(config: config, source: source, db: db);
     final media = MediaRoutes(
       config: config,
-      resolve: (userId, source, id, quality) async => null,
+      resolve: (_, _, _, _) async => null,
     );
     final router = Router();
     library.install(router, ApiRouter(auth, db), media);
@@ -67,7 +67,9 @@ void main() {
     await tmp.delete(recursive: true);
   });
 
-  test('repeated automatic scans return the current index during cooldown', () async {
+  test(
+    'repeated automatic scans return the current index during cooldown',
+    () async {
     final headers = {'cookie': adminCookie};
     final first = await client.post(
       base.resolve('/api/library/scan'),
@@ -89,6 +91,7 @@ void main() {
       base.resolve('/api/library/scan?full=1'),
       headers: headers,
     );
-    expect(manual.statusCode, 429);
-  });
+      expect(manual.statusCode, 429);
+    },
+  );
 }
