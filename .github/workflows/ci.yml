@@ -125,8 +125,6 @@ jobs:
           npm install --no-save --no-package-lock playwright@1.56.1
           npx playwright install --with-deps chromium firefox
       - name: Verify Firefox and Chromium runtime
-        env:
-          YPM_TEST_ADMIN_PASSWORD: ${{ secrets.YPM_TEST_ADMIN_PASSWORD }}
         run: |
           ADMIN_PASSWORD="$(docker logs webmusic-smoke 2>&1 | awk '/密码：/ {print $NF; exit}')"
           if [ -z "$ADMIN_PASSWORD" ]; then
