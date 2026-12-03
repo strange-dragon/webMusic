@@ -153,6 +153,27 @@ UI 会话标识长度必须为 16–128 个字符；请求 ID 由服务端生成
 
 这套交互协调逻辑由服务端 `PluginInteractionService` 提供，与 Shelf 路由解耦。当前 Web 客户端仍负责实际呈现与回答；移动端可复用同一服务端协议，但需要实现自己的二维码、确认界面和播放器快照适配器。
 
+## 跨设备播放会话 API（基础版）
+
+设备和播放会话使用独立于 Web 页面状态的服务端契约，全部接受 Cookie 或 Bearer Token。用户身份始终从认证凭据取得，不接受客户端传入 user ID。
+
+| 方法 | 路径 | 用途 |
+| --- | --- | --- |
+| POST | `/api/v1/playback/devices` | 注册设备，body：`{"name":"Desktop","platform":"web"}` |
+| GET | `/api/v1/playback/devices` | 列出当前用户的设备 |
+| DELETE | `/api/v1/playback/devices/{id}` | 撤销设备 |
+| POST | `/api/v1/playback/devices/{id}/claim` | 申请活动播放设备；可用 `{"takeover":true}` 明确接管 |
+| POST | `/api/v1/playback/devices/{id}/heartbeat` | 续期活动设备租约 |
+| POST | `/api/v1/playback/devices/{id}/release` | 主动释放播放控制权 |
+| GET / PUT | `/api/v1/playback/session` | 读取 / 更新队列快照 |
+| POST | `/api/v1/playback/commands` | 向当前活动设备投递远程播放命令 |
+| GET | `/api/v1/playback/devices/{id}/commands` | 活动设备轮询待执行命令 |
+| POST | `/api/v1/playback/devices/{id}/commands/{commandId}/complete` | 确认命令执行结果 |
+
+活动设备租约默认 30 秒，必须定期 heartbeat；其他设备不能静默抢占，必须明确 takeover。队列快照使用 `PlaybackQueueSnapshot`，包含 track refs、index、毫秒 position、playing、来源、随机播放、循环模式及原始队列顺序。写入需要携带 `expectedRevision`，服务端以递增 revision 拒绝过期覆盖。命令只投递给活动设备，并要求设备确认；服务端只协调状态和命令，不在 NAS 上解码或输出音频。
+
+远程命令当前定义为 `play`、`pause`、`togglePlay`、`next`、`prev`、`seekTo`、`playTrack`、`playQueueAt`、`addNext`、`addToQueue`、`removeQueueAt`、`clearQueue`、`setShuffle` 和 `setRepeat`。客户端适配器应把这些命令映射到原有 AppState 方法，不应复制一套播放器状态机。
+
 ## 移动端能力边界
 
 Bearer Token 解决的是原生客户端身份认证，不代表移动端播放器已完成。移动端可直接读取曲库、收藏、用户状态和媒体流；但以下能力仍需单独设计和实现：

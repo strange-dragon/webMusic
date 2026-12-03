@@ -420,7 +420,7 @@ class PlaybackSessionService {
       final rows = db.query(
         'SELECT * FROM playback_commands WHERE user_id = ? AND target_device_id = ? '
         "AND status = 'pending' AND expires_at > ? ORDER BY created_at LIMIT ?",
-        [userId, deviceId, now, limit.clamp(1, 50)],
+        [userId, deviceId, now, limit.clamp(1, 50).toInt()],
       );
       for (final row in rows) {
         db.run(
@@ -454,6 +454,18 @@ class PlaybackSessionService {
   }) {
     _requireDevice(userId, deviceId);
     final now = _now();
+    final session = db.query(
+      'SELECT active_device_id, lease_expires_at FROM playback_sessions WHERE user_id = ?',
+      [userId],
+    );
+    if (session.isEmpty ||
+        session.first['active_device_id'] != deviceId ||
+        (session.first['lease_expires_at'] as int) <= now) {
+      throw const PlaybackSessionError(
+        'device_not_active',
+        '当前设备没有有效的播放控制权',
+      );
+    }
     final changed = db.query(
       "SELECT id FROM playback_commands WHERE id = ? AND user_id = ? AND target_device_id = ? AND status = 'claimed'",
       [commandId, userId, deviceId],
