@@ -127,6 +127,49 @@ class Auth {
       userId,
     ]);
     db.run('DELETE FROM sessions WHERE user_id = ?', [userId]);
+    db.run('DELETE FROM api_tokens WHERE user_id = ?', [userId]);
+  }
+
+  // ── native API tokens ──
+
+  Map<String, Object?> createApiToken(int userId, String name, {int expiresInDays = 90}) {
+    final token = 'ypm_api_' + _token();
+    final now = DateTime.now().millisecondsSinceEpoch;
+    final expiresAt = now + Duration(days: expiresInDays).inMilliseconds;
+    final id = db.insert(
+      'INSERT INTO api_tokens(user_id, name, token_hash, created_at, expires_at) VALUES(?,?,?,?,?)',
+      [userId, name, _digest(token), now, expiresAt],
+    );
+    return {'id': id, 'name': name, 'createdAt': now, 'lastUsedAt': null, 'expiresAt': expiresAt, 'token': token};
+  }
+
+  List<Map<String, Object?>> apiTokens(int userId) => [
+    for (final row in db.query('SELECT id, name, created_at, last_used, expires_at FROM api_tokens WHERE user_id = ? ORDER BY created_at DESC', [userId]))
+      {'id': row['id'], 'name': row['name'], 'createdAt': row['created_at'], 'lastUsedAt': (row['last_used'] as int) == 0 ? null : row['last_used'], 'expiresAt': row['expires_at']},
+  ];
+
+  bool revokeApiToken(int userId, int tokenId) {
+    db.run('DELETE FROM api_tokens WHERE id = ? AND user_id = ?', [tokenId, userId]);
+    return db.query('SELECT changes() AS n').first['n'] == 1;
+  }
+
+  User? _userForApiToken(String token) {
+    final rows = db.query(
+      'SELECT u.*, t.id AS api_token_id, t.last_used AS api_token_last_used, t.expires_at AS api_token_expires_at FROM api_tokens t JOIN users u ON u.id = t.user_id WHERE t.token_hash = ? AND u.disabled = 0',
+      [_digest(token)],
+    );
+    if (rows.isEmpty) return null;
+    final row = rows.first;
+    final now = DateTime.now().millisecondsSinceEpoch;
+    final expiresAt = row['api_token_expires_at'] as int?;
+    if (expiresAt != null && now >= expiresAt) {
+      db.run('DELETE FROM api_tokens WHERE id = ?', [row['api_token_id']]);
+      return null;
+    }
+    if (now - (row['api_token_last_used'] as int) > 300000) {
+      db.run('UPDATE api_tokens SET last_used = ? WHERE id = ?', [now, row['api_token_id']]);
+    }
+    return User.fromRow(row);
   }
 
   // ── sessions ──
