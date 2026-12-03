@@ -299,6 +299,63 @@ void main() {
     expect(invalidParams.statusCode, 400);
   });
 
+  test('SSE idle connection starts with a valid connected comment', () async {
+    final configured = await client.post(
+      base.resolve('/api/mcp/config'),
+      headers: {'cookie': cookie, 'content-type': 'application/json'},
+      body: jsonEncode({'enabled': true, 'token': ''}),
+    );
+    final token = (jsonDecode(configured.body)['config'] as Map)['token'];
+    final initialized = await client.post(
+      base.resolve('/mcp'),
+      headers: {
+        'authorization': 'Bearer $token',
+        'content-type': 'application/json',
+        'accept': 'application/json, text/event-stream',
+      },
+      body: jsonEncode({
+        'jsonrpc': '2.0',
+        'id': 1,
+        'method': 'initialize',
+        'params': {
+          'protocolVersion': '2025-03-26',
+          'capabilities': {},
+          'clientInfo': {'name': 'test-client', 'version': '1.0.0'},
+        },
+      }),
+    );
+    final sid = initialized.headers['mcp-session-id']!;
+    await client.post(
+      base.resolve('/mcp'),
+      headers: {
+        'authorization': 'Bearer $token',
+        'content-type': 'application/json',
+        'accept': 'application/json, text/event-stream',
+        'mcp-session-id': sid,
+        'mcp-protocol-version': '2025-03-26',
+      },
+      body: jsonEncode({
+        'jsonrpc': '2.0',
+        'method': 'notifications/initialized',
+      }),
+    );
+
+    final response = await client.send(
+      http.Request('GET', base.resolve('/mcp'))
+        ..headers.addAll({
+          'authorization': 'Bearer $token',
+          'mcp-session-id': sid,
+          'mcp-protocol-version': '2025-03-26',
+          'accept': 'text/event-stream',
+        }),
+    );
+    expect(response.statusCode, 200);
+    expect(
+      utf8.decode(await response.stream.first),
+      ': connected\n\n',
+    );
+  });
+
   test('SSE reconnect replays notifications after Last-Event-ID', () async {
     final configured = await client.post(
       base.resolve('/api/mcp/config'),
