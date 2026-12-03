@@ -25,6 +25,7 @@ import '../plugin/installer.dart';
 import '../plugin/locale.dart';
 import '../plugin/manifest.dart';
 import '../plugin/plugin_source.dart';
+import '../services/plugin_interaction_service.dart';
 import 'package:ypm_core/ypm_core.dart' show AudioStream, Op, SourceError;
 import 'api.dart';
 import 'config.dart';
@@ -37,14 +38,6 @@ class _PreparedPluginStream {
   final AudioStream stream;
   final Origin origin;
   final DateTime expiresAt;
-}
-
-class _PluginSignInSession {
-  _PluginSignInSession(this.userId);
-
-  final int userId;
-  int revision = 0;
-  Map<String, Object?>? prompt;
 }
 
 class PluginRoutes {
@@ -65,7 +58,7 @@ class PluginRoutes {
   static const _maxCachedStreams = 512;
   final _streamCache = <String, _PreparedPluginStream>{};
   final _streamPending = <String, Future<_PreparedPluginStream>>{};
-  final _signInSessions = <String, _PluginSignInSession>{};
+  final PluginInteractionService interactions = PluginInteractionService();
   // Runtime state is keyed by plugin ID + account ID. Installation and
   // permission changes still coordinate all instances of a plugin.
   final _pluginLocks = KeyedMutex();
@@ -126,13 +119,11 @@ class PluginRoutes {
     if (op != 'signInPrompt') {
       throw StateError('$op is not available in the NAS web edition');
     }
-    final session = _signInSessions[_instanceKey(plugin.manifest.id, plugin.userId)];
-    if (session == null) return null;
-    session.prompt = {
-      'qr': args['qr']?.toString() ?? '',
-      'text': args['text']?.toString() ?? '',
-    };
-    session.revision++;
+    interactions.publishSignInPrompt(
+      plugin.manifest.id,
+      plugin.userId,
+      args,
+    );
     return null;
   }
 
@@ -236,16 +227,14 @@ class PluginRoutes {
                 rawUiSession.length <= 128
             ? rawUiSession
             : '';
-        _PluginSignInSession? signInSession;
-        final signInKey = _instanceKey(s.manifest.id, user.id);
+        var signInStarted = false;
         Map<String, Object?>? cacheInvalidations;
         List<String> uiToasts = const [];
         if (op == Op.signIn) {
-          if (_signInSessions.containsKey(signInKey)) {
+          if (!interactions.beginSignIn(s.manifest.id, user.id)) {
             return jsonError(409, '这个音乐源正在另一个登录流程中');
           }
-          signInSession = _PluginSignInSession(user.id);
-          _signInSessions[signInKey] = signInSession;
+          signInStarted = true;
         }
         if (op == Op.stream && '${typedParams?['id'] ?? ''}'.isEmpty) {
           return jsonError(400, '缺少歌曲 ID');
@@ -294,9 +283,8 @@ class PluginRoutes {
             if (s.stopped != null) 'stopped': s.stopped,
           });
         } finally {
-          if (signInSession != null &&
-              identical(_signInSessions[signInKey], signInSession)) {
-            _signInSessions.remove(signInKey);
+          if (signInStarted) {
+            interactions.endSignIn(s.manifest.id, user.id);
           }
         }
       }),
@@ -311,10 +299,7 @@ class PluginRoutes {
         if (session.length < 16 || session.length > 128) {
           return jsonError(400, '无效的 UI 会话标识');
         }
-        return json({
-          'dialog': source.pollUiDialog(user.id.toString(), session),
-          'playerRequest': source.pollPlayerRequest(user.id.toString(), session),
-        });
+        return json(interactions.pollUiRequests(source, user.id, session));
       }),
     );
 
@@ -334,11 +319,15 @@ class PluginRoutes {
         if (kind != 'dialog' && kind != 'player') {
           return jsonError(400, '未知的插件 UI 请求类型');
         }
-        final accepted = kind == 'player'
-            ? source.completePlayerRequest(user.id.toString(), session, id, body['snapshot'])
-            : source.completeUiDialog(
-                user.id.toString(), session, id, body['confirmed'] == true,
-              );
+        final accepted = interactions.answerUiRequest(
+          source: source,
+          userId: user.id,
+          session: session,
+          id: id,
+          kind: kind as String,
+          snapshot: body['snapshot'],
+          confirmed: body['confirmed'] == true,
+        );
         return json({'ok': accepted});
       }),
     );
@@ -346,14 +335,7 @@ class PluginRoutes {
     router.get(
       '/api/plugins/<id>/sign-in-prompt',
       api.authed((req, user) async {
-        final session = _signInSessions[_instanceKey(req.params['id']!, user.id)];
-        if (session == null || session.userId != user.id) {
-          return json({'revision': 0, 'prompt': null});
-        }
-        return json({
-          'revision': session.revision,
-          'prompt': session.prompt,
-        });
+        return json(interactions.signInPrompt(req.params['id']!, user.id));
       }),
     );
 
@@ -845,7 +827,7 @@ class PluginRoutes {
       _allowRequested.remove(key);
       if (source != null) await source.close();
     }
-    _signInSessions.removeWhere((key, _) => key.startsWith(prefix));
+    interactions.closePlugin(id);
     _invalidateStreamCache();
   }
 
