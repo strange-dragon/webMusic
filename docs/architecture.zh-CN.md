@@ -61,7 +61,7 @@ packages/ypm_core 只放平台无关的模型、枚举、序列化、协议和�
 | 收藏 | 服务端 FavoriteService / Db | 已由独立服务持久化并按用户隔离 |
 | 用户状态 | 服务端 UserStateService / Db | 已从 HTTP 路由抽离，可供其他传输层复用 |
 | 插件目录与运行时 | 服务端 PluginCatalogService / PluginRuntimeRegistry / PluginSource / QuickJS | 插件目录发现、manifest ID 去重与运行实例生命周期分别由 Catalog / Registry 管理；UI 对话由 PluginInteractionService 协调，插件音源解析与短期缓存由 PluginStreamService 管理，实际呈现仍由客户端负责 |
-| 播放器状态与控制 | Web 客户端 AppState / AudioEngine | 尚无完整的设备无关播放会话 API |
+| 播放器状态与控制 | Web AppState / Web Audio；原生端 AppState / just_audio 适配器 | 共享队列快照与设备会话 API 已具备；原生音频适配器已加入，后台媒体服务与平台工程仍待完成 |
 | PiP、Media Session | Web 客户端浏览器适配 | 必须保留为 Web 平台适配，不应移入服务端 |
 | MCP | 服务端网关 + 当前浏览器执行桥 | 播放器及部分音乐源工具仍要求浏览器在线，不能视为移动端 REST API 的替代品 |
 
@@ -89,7 +89,8 @@ packages/ypm_core 只放平台无关的模型、枚举、序列化、协议和�
 - [x] 增加 `/api/v1/*` 版本入口，旧 `/api/*` 路径保持兼容；[进行中] 将 REST API 错误统一为机器可读错误码（MCP 协议响应保留协议规定格式）。
 - [x] 把曲库、收藏、缓存和用户状态的核心操作迁移到独立服务层；媒体音源解析、格式识别、图片缓存策略和 Range 解析已拆分；音乐源目录发现已拆为 PluginCatalogService；搜索、推荐、榜单与歌单仍通过原有 Source / Op 协议调用，版本化 API 文档已明确原生客户端复用方式。
 - [x] 抽离插件运行时注册表与 UI 交互协调服务：实例按插件 / 用户隔离，生命周期操作按插件串行化；登录提示、确认对话框、播放器快照请求按插件 / 用户 / UI 会话隔离。HTTP 路由只负责认证、参数校验和调用服务。实际 UI 呈现仍由客户端执行，移动端适配器待实现。
-- [ ] 定义播放会话 / 设备模型：设备注册、当前设备、队列、播放状态、进度上报、远程控制及冲突策略。播放音频本身仍由目标设备执行。
+- [x] 定义播放会话 / 设备模型：设备注册、当前设备、队列、播放状态、进度上报、远程控制及冲突策略。播放音频本身仍由目标设备执行。
+- [进行中] 原生播放引擎使用 just_audio，支持 Android / iOS 音频流、Range 请求、队列预加载、音量 / ReplayGain 与 Android 系统均衡器；仍需接入安全凭据存储、服务地址配置、后台媒体控制和 Android / iOS 工程。
 - [ ] 增加完整的 API 契约测试和文档；之后再建立 Android / iOS 客户端，不先复制 Web 状态层。
 
 ## 渐进式实施顺序

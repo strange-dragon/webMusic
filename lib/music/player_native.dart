@@ -12,6 +12,8 @@ import 'package:audio_session/audio_session.dart';
 import 'package:just_audio/just_audio.dart' as ja;
 import 'package:ypm_core/ypm_core.dart';
 
+import '../backend/api.dart';
+import '../backend/native_media_request.dart';
 import 'live_spectrum.dart';
 
 abstract interface class PlaybackEngine {
@@ -135,10 +137,17 @@ class AudioEngine implements PlaybackEngine {
     return _duration;
   }
 
-  ja.AudioSource _source(AudioStream stream) => ja.AudioSource.uri(
-    Uri.parse(stream.url),
-    headers: stream.headers.isEmpty ? null : stream.headers,
-  );
+  ja.AudioSource _source(AudioStream stream) {
+    final request = NativeMediaRequest.fromAudioStream(
+      stream: stream,
+      serverBaseUrl: Api.instance.base,
+      bearerToken: Api.instance.bearerToken,
+    );
+    return ja.AudioSource.uri(
+      request.uri,
+      headers: request.headers.isEmpty ? null : request.headers,
+    );
+  }
 
   @override
   Future<void> open(

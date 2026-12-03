@@ -83,6 +83,15 @@ curl -H "Authorization: Bearer $YPM_API_TOKEN" \
 
 当前已提供 `/api/v1/*` 版本化入口，并将其转发到兼容路由；现有 `/api/*` 路径继续保留，Web 客户端无需立即迁移。新增 API 契约优先记录在版本化路径下。
 
+## 原生客户端音频流请求
+
+音乐源的 `stream` 操作仍沿用原插件协议。NAS 返回的 `AudioStream.url` 可能是相对路径（例如 `/api/stream/{source}/{id}`），原生客户端必须相对于配置的 NAS 基础地址解析，不能把相对 URL 直接交给原生音频解码器。
+
+- 请求 NAS 同源的 `/api/stream/*` 时附带 `Authorization: Bearer ...`，并支持标准 HTTP Range，以便拖动进度条和断点读取。
+- 只有确认请求目标与已配置 NAS 地址同源时才附加 Bearer Token；第三方 CDN / 外部流地址不得收到 NAS Token。
+- 插件上游鉴权 Header 由 NAS 代理保存和使用，原生客户端只请求 NAS 的流代理，不直接访问插件上游地址。
+- 原生客户端应使用 `AudioStream.headers` 中的源请求头，同时保留服务端认证头的优先级。
+
 ## 音乐源调用契约
 
 原生客户端与 Web 使用同一套音乐源插件协议，不另建一套搜索、歌单或推荐业务实现。插件目录由服务端扫描并按插件 manifest 的 `id` 标识；每个认证用户拥有独立的插件运行实例、设置和数据。
