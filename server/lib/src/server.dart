@@ -1,9 +1,7 @@
 import 'dart:async';
-import 'dart:convert';
 import 'dart:io';
 
 import 'package:logging/logging.dart';
-import 'package:path/path.dart' as p;
 import 'package:shelf/shelf.dart';
 import 'package:shelf/shelf_io.dart' as shelf_io;
 import 'package:shelf_router/shelf_router.dart';
@@ -18,6 +16,7 @@ import 'library_routes.dart';
 import 'media.dart';
 import 'plugin_routes.dart';
 import 'mcp_routes.dart';
+import 'system_routes.dart';
 import 'web_static.dart';
 import '../library/local_source.dart';
 
@@ -69,35 +68,7 @@ class YpmServer {
 
     final router = Router(notFoundHandler: (req) => _notFound(req, config));
 
-    router.get('/api/health', (Request req) {
-      return _json({'ok': true, 'version': _serverVersion});
-    });
-
-    router.get('/api/version', (Request req) {
-      return _json({
-        'version': _serverVersion,
-        'server': _serverVersion,
-        // Bumped whenever the web bundle changes, so the client can notice a
-        // new build without reloading the whole page.
-        'web': _webBuildId(config.webDir),
-        // Filled in by the update check once it can reach GitHub; an empty
-        // string means "this is the newest build we know of".
-        'latest': '',
-        'repo': config.repoUrl,
-        'releasePage': '${config.repoUrl}/releases',
-        'updateAvailable': false,
-      });
-    });
-
-    // The browser client buffers its log lines and posts them here so the
-    // container log is the only place you have to look when something breaks.
-    router.post('/api/log', (Request req) async {
-      try {
-        final body = await req.readAsString();
-        if (body.isNotEmpty) _log.info('client: $body');
-      } catch (_) {}
-      return Response(204);
-    });
+    SystemRoutes(config).install(router);
 
     api.install(router);
     library.install(router, api, media);
@@ -157,16 +128,6 @@ class YpmServer {
     db.close();
   }
 
-  static const _serverVersion = '3.1.1-web';
-
-  /// Identifies the built web bundle (Flutter writes a fresh main.dart.js per
-  /// build; mtime is enough to tell two builds apart).
-  static String _webBuildId(String webDir) {
-    final main = File(p.join(webDir, 'main.dart.js'));
-    if (!main.existsSync()) return 'none';
-    return main.lastModifiedSync().millisecondsSinceEpoch.toRadixString(36);
-  }
-
   static Middleware _logging() {
     return (inner) {
       return (req) async {
@@ -181,16 +142,10 @@ class YpmServer {
     };
   }
 
-  static Response _json(Object body, {int status = 200}) => Response(
-    status,
-    body: jsonEncode(body),
-    headers: {'content-type': 'application/json; charset=utf-8'},
-  );
-
   static Future<Response> _notFound(Request req, ServerConfig config) async {
     final path = req.url.path;
     if (path.startsWith('api/')) {
-      return _json({'error': 'not_found'}, status: 404);
+      return json({'error': 'not_found'}, status: 404);
     }
     return _serveStatic(req, config);
   }

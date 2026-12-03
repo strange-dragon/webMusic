@@ -12,7 +12,7 @@ webMusic 将 MCP 协议入口放在 NAS 服务端，工具执行则由当前账�
 
 在 webMusic 中打开「设置 → MCP Server」，启用 MCP，然后复制 HTTP 客户端配置或 Bearer Token。每个 NAS 用户有独立的 MCP Token、会话和浏览器执行桥接；不要把 Token 分享给其他用户。
 
-NAS MCP 与网页服务共用同一个 HTTP/HTTPS 端口，不需要额外开放 18888 端口。反向代理需要把 `/mcp`、`/health` 和 `/api/mcp/*` 转发到 webMusic 服务，并允许长连接及 SSE 响应通过。
+NAS MCP 与网页服务共用同一个 HTTP/HTTPS 端口，不需要额外开放 MCP 专用端口。反向代理需要把 `/mcp`、`/health` 和 `/api/mcp/*` 转发到 webMusic 服务，并允许长连接及 SSE 响应通过。
 
 ## 浏览器执行桥接
 
@@ -49,7 +49,7 @@ Resources：
 
 ## stdio 客户端
 
-只支持 stdio 的客户端可以使用设置页生成的桥接配置。桥接脚本位于仓库 `bin/ypm_mcp_bridge.dart`，需要在可运行 Dart SDK 的客户端机器上执行；配置会把请求转发到 NAS endpoint，并附上 Bearer Token。不要使用旧版只连接 `127.0.0.1:18888` 的配置。
+只支持 stdio 的客户端可以使用设置页生成的桥接配置。桥接脚本位于仓库 `bin/ypm_mcp_bridge.dart`，需要在可运行 Dart SDK 的客户端机器上执行；配置会把请求转发到 NAS endpoint，并附上 Bearer Token。
 
 ## 安全说明
 

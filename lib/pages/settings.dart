@@ -2348,12 +2348,12 @@ class _McpTabState extends State<_McpTab> {
     final statusText = srv.error != null
         ? srv.error!
         : srv.running
-        ? l.mcpRunning(srv.endpoint.isEmpty ? cfg.endpointUrl : srv.endpoint)
+        ? l.mcpRunning(srv.endpoint)
         : l.mcpStopped;
 
     final httpJson = srv.endpoint.isEmpty
         ? l.mcpEnableHint
-        : cfg.httpClientConfigJson().replaceAll(cfg.endpointUrl, srv.endpoint);
+        : cfg.httpClientConfigJson(endpointUrl: srv.endpoint);
     final stdioJson = srv.endpoint.isEmpty
         ? l.mcpEnableHint
         : cfg.stdioBridgeConfigJson(endpointUrl: srv.endpoint);
