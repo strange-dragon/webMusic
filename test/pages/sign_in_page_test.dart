@@ -2,8 +2,8 @@ import 'dart:async';
 
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:ypm_web/backend/api.dart';
-import 'package:ypm_web/pages/sign_in_page.dart';
+import 'package:yesplaymusic/backend/api.dart';
+import 'package:yesplaymusic/pages/sign_in_page.dart';
 
 void main() {
   const user = ApiUser(
