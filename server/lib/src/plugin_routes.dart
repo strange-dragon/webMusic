@@ -782,8 +782,6 @@ class PluginRoutes {
     return null;
   }
 
-  String _instanceKey(String id, int userId) => '$id::$userId';
-
   String _userDataRoot(int userId) => p.join(config.pluginDataDir, 'users', '$userId');
 
   Future<String> _prepareUserData(int userId, bool isAdmin, String pluginId) async {
