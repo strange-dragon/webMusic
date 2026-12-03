@@ -251,10 +251,10 @@ for (const target of targets) {
         ended: audio.ended,
         currentTime: audio.currentTime,
         duration: audio.duration,
-        contextState: context.state,
+        contextState: context?.state ?? null,
         playEvent: button.dataset.playEvent || null,
         lastTimeUpdate: button.dataset.time || null,
-        gain: gain.gain.value,
+        gain: gain?.gain.value ?? null,
       };
       await context.close();
       URL.revokeObjectURL(url);
