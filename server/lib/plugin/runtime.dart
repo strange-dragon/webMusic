@@ -59,6 +59,7 @@ class PluginRuntime {
     HttpProxy? proxy,
     this.allowPrograms = false,
     this.onAsk,
+    this.onCallYield,
   }) : // named parameters can't be private, so this._language can't be used
        // ignore: prefer_initializing_formals
        _language = language,
@@ -98,6 +99,8 @@ class PluginRuntime {
 
   /// Things for the app to do (e.g. webSignIn showing a sign-in window), forwarded to the main isolate.
   final Future<Object?> Function(String op, Map<String, Object?> args)? onAsk;
+  /// Called after a plugin export returns from its synchronous JS execution slice.
+  final void Function(int id)? onCallYield;
 
   final _procs = <int, PluginProcess>{};
   var _nextProc = 0;
@@ -240,6 +243,7 @@ class PluginRuntime {
       },
       'log' => _log(args),
       'settle' => _settle(args),
+      'callYield' => _callYield(args),
       'timer' => _timer(args),
       'clearTimer' => _clearTimer(args['id']),
       'fetch' => _fetchStart(args),
@@ -403,6 +407,12 @@ class PluginRuntime {
         'danger': danger == true,
       }) == true,
     );
+  }
+
+  Object? _callYield(Map<String, Object?> args) {
+    final id = args['id'];
+    if (id is int) onCallYield?.call(id);
+    return null;
   }
 
   Object? _settle(Map<String, Object?> a) {

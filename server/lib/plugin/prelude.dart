@@ -513,7 +513,9 @@ Object.defineProperty(g, "__ypm", { value: Object.freeze({
     Promise.resolve().then(() => {
       const f = mod && mod[name];
       if (typeof f !== "function") { const e = new Error(`${name} is not exported`); e.code = "unsupported"; throw e; }
-      return f(params === null || params === undefined ? {} : params);
+      const value = f(params === null || params === undefined ? {} : params);
+      sync("callYield", { id });
+      return value;
     }).then((v) => settle(id, true, v), (e) => settle(id, false, e));
   },
   resolve: (id, ok, value) => {

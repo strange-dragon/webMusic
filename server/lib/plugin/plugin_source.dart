@@ -64,6 +64,7 @@ Future<void> _worker(_Boot b) async {
     proxy: HttpProxy.fromJson(b.proxy),
     allowPrograms: b.allowPrograms,
     onAsk: ask,
+    onCallYield: (id) => b.port.send(['entered', id]),
     onLog: (level, msg) => b.port.send(['log', level, msg]),
   )..onBroken = (why) => b.port.send(['broken', why]);
   try {
@@ -80,7 +81,6 @@ Future<void> _worker(_Boot b) async {
       case 'call':
         final id = msg[1] as int;
         final call = rt.call(msg[2] as String, (msg[3] as Map?)?.cast());
-        b.port.send(['entered', id]);
         call.then(
               (v) => b.port.send(['result', id, true, v]),
               onError: (Object e) => b.port.send([
