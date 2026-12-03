@@ -48,6 +48,7 @@ for (const target of targets) {
     await page.goto(baseUrl + '/', { waitUntil: 'domcontentloaded' });
     await page.waitForFunction(
       () => !!document.querySelector('flutter-view') && !!window.ypmPip,
+      null,
       { timeout: 60000 },
     );
 
