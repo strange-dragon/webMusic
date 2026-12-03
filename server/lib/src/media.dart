@@ -27,44 +27,15 @@ import 'api.dart';
 import 'config.dart';
 import '../net/public_url.dart';
 
-/// Where a track really lives.
-sealed class Origin {
-  const Origin(this.type);
-
-  /// `Stream.type` — 'mp3', 'flac', 'm4a'… Drives the Content-Type.
-  final String type;
-}
-
-/// A file on this machine, served straight off disk.
-class FileOrigin extends Origin {
-  const FileOrigin(this.file, super.type);
-  final File file;
-}
-
-/// A URL somewhere else, fetched by the server on the browser's behalf.
-class UrlOrigin extends Origin {
-  const UrlOrigin(
-    this.url,
-    super.type, {
-    this.headers = const {},
-    this.allowRedirect,
-  });
-  final Uri url;
-  final Map<String, String> headers;
-  final bool Function(Uri target)? allowRedirect;
-}
-
-/// Turns `source + id` into something fetchable, or null when the track is
-/// gone. Implemented by the library (local files) and the plugin host (remote
-/// streams) and handed to [MediaRoutes] at boot.
-typedef OriginResolver =
-    Future<Origin?> Function(int userId, String source, String id, String quality);
+export '../services/media_service.dart' show Origin, FileOrigin, UrlOrigin, OriginResolver;
+import '../services/media_service.dart';
 
 class MediaRoutes {
-  MediaRoutes({required this.config, required this.resolve});
+  MediaRoutes({required this.config, required OriginResolver resolve})
+    : service = MediaService(resolveOrigin: resolve);
 
   final ServerConfig config;
-  final OriginResolver resolve;
+  final MediaService service;
 
   /// Largest image the proxy will hold on to, so one odd URL can't fill the disk.
   static const _maxImageBytes = 12 << 20;
@@ -121,7 +92,7 @@ class MediaRoutes {
     }
     final Origin? origin;
     try {
-      origin = await resolve(userId, source, id, quality);
+      origin = await service.resolve(userId, source, id, quality);
     } catch (e) {
       return jsonError(502, '取流失败：$e');
     }
@@ -130,7 +101,7 @@ class MediaRoutes {
     switch (origin) {
       case FileOrigin(:final file, :final type):
         if (!file.existsSync()) return jsonError(410, '文件已不存在');
-        return _fileRange(req, file, _mime(type, file.path));
+        return _fileRange(req, file, service.contentType(type, file.path));
       case UrlOrigin(
         :final url,
         :final type,
@@ -138,7 +109,7 @@ class MediaRoutes {
         :final allowRedirect,
       ):
         return _proxied(
-          req, url, _mime(type, url.path), headers,
+          req, url, service.contentType(type, url.path), headers,
           allowRedirect: allowRedirect,
         );
     }
@@ -451,27 +422,4 @@ class MediaRoutes {
     return out.takeBytes();
   }
 
-  static String _mime(String type, String path) => switch (type) {
-    'mp3' => 'audio/mpeg',
-    'flac' => 'audio/flac',
-    'm4a' => 'audio/mp4',
-    'aac' => 'audio/aac',
-    'ogg' => 'audio/ogg',
-    'opus' => 'audio/ogg',
-    'wav' => 'audio/wav',
-    'aiff' || 'aif' => 'audio/aiff',
-    'ape' => 'audio/x-ape',
-    _ => _guessFromPath(path),
-  };
-
-  static String _guessFromPath(String path) {
-    final ext = path.toLowerCase();
-    if (ext.endsWith('.flac')) return 'audio/flac';
-    if (ext.endsWith('.m4a') || ext.endsWith('.mp4')) return 'audio/mp4';
-    if (ext.endsWith('.ogg') || ext.endsWith('.opus')) return 'audio/ogg';
-    if (ext.endsWith('.wav')) return 'audio/wav';
-    if (ext.endsWith('.aac')) return 'audio/aac';
-    if (ext.endsWith('.ape')) return 'audio/x-ape';
-    return 'audio/mpeg';
-  }
 }
