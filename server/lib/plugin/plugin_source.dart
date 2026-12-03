@@ -79,9 +79,10 @@ Future<void> _worker(_Boot b) async {
     switch (msg[0]) {
       case 'call':
         final id = msg[1] as int;
-        rt
-            .call(msg[2] as String, (msg[3] as Map?)?.cast())
-            .then(
+        b.port.send(['entering', id]);
+        final call = rt.call(msg[2] as String, (msg[3] as Map?)?.cast());
+        b.port.send(['entered', id]);
+        call.then(
               (v) => b.port.send(['result', id, true, v]),
               onError: (Object e) => b.port.send([
                 'result',
@@ -327,6 +328,8 @@ class PluginSource extends Source {
   void _stop(String why) {
     if (stopped != null || _closed != null) return;
     stopped = why;
+    _executionWatchdog?.cancel();
+    _executionWatchdog = null;
     // A broken isolate cannot answer outstanding host requests. Release their
     // callers and UI resources immediately instead of leaving them until the
     // 25-second dialog/player timeout.
@@ -346,6 +349,7 @@ class PluginSource extends Source {
   var _next = 0;
   var _exports = const <String>{};
   Completer<void>? _closed;
+  Timer? _executionWatchdog;
   var _dead = false;
 
   void _failPending() {
@@ -516,6 +520,14 @@ class PluginSource extends Source {
           );
         case 'log':
           onLog?.call(msg[1] as String, msg[2] as String);
+        case 'entering':
+          _executionWatchdog?.cancel();
+          _executionWatchdog = Timer(const Duration(seconds: 6), () {
+            _stop(L.pluginErrTimeoutDisabled(5));
+          });
+        case 'entered':
+          _executionWatchdog?.cancel();
+          _executionWatchdog = null;
         case 'broken':
           _stop(msg[1] as String);
         case 'result':
@@ -950,6 +962,8 @@ class PluginSource extends Source {
   Future<void> close() async {
     if (_closed != null) return _closed!.future;
     _closed = Completer<void>();
+    _executionWatchdog?.cancel();
+    _executionWatchdog = null;
     if (!_dead) {
       _to.send(['close']);
       await _closed!.future.timeout(

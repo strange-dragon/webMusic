@@ -614,21 +614,11 @@ class McpRoutes {
         return Response(400, body: 'Last-Event-ID is ahead of this session');
       }
     }
-    final controller = StreamController<List<int>>();
-    Timer? heartbeat;
-    controller.onListen = () {
-      // Replay after the response stream is subscribed. Notifications received
-      // before this point remain in the session buffer; later ones flow live.
+    Stream<List<int>> eventStream() async* {
+      final controller = StreamController<List<int>>();
       session.streams.add(controller);
       final replay = session.eventsAfter(lastEventId ?? 0);
-      if (replay.isEmpty) {
-        controller.add(utf8.encode(': connected\\n\\n'));
-      } else {
-        for (final event in replay) {
-          controller.add(utf8.encode(event));
-        }
-      }
-      heartbeat = Timer.periodic(const Duration(seconds: 20), (_) {
+      final heartbeat = Timer.periodic(const Duration(seconds: 20), (_) {
         if (!controller.isClosed) {
           try {
             controller.add(utf8.encode(': ping\\n\\n'));
@@ -637,14 +627,26 @@ class McpRoutes {
           }
         }
       });
-      session.heartbeats.add(heartbeat!);
-    };
-    controller.onCancel = () {
-      heartbeat?.cancel();
-      if (heartbeat != null) session.heartbeats.remove(heartbeat);
-      session.streams.remove(controller);
-    };
-    return Response.ok(controller.stream, headers: {
+      session.heartbeats.add(heartbeat);
+      try {
+        // Yield the replay directly so the HTTP response flushes immediately.
+        // Events arriving after registration are buffered for the live stream.
+        if (replay.isEmpty) {
+          yield utf8.encode(': connected\\n\\n');
+        } else {
+          for (final event in replay) {
+            yield utf8.encode(event);
+          }
+        }
+        yield* controller.stream;
+      } finally {
+        heartbeat.cancel();
+        session.heartbeats.remove(heartbeat);
+        session.streams.remove(controller);
+        if (!controller.isClosed) await controller.close();
+      }
+    }
+    return Response.ok(eventStream(), headers: {
       'content-type': 'text/event-stream; charset=utf-8',
       'cache-control': 'no-cache, no-transform',
       'connection': 'keep-alive',
