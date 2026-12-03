@@ -218,11 +218,7 @@ class PluginRoutes {
         if (op == Op.stream && '${typedParams?['id'] ?? ''}'.isEmpty) {
           return jsonError(400, '缺少歌曲 ID');
         }
-        if (op == Op.lyricsChanged && !s.manifest.player.contains('lyrics')) {
-          return jsonError(403, '缺少播放器歌词权限');
-        }
-        try {
-          final result = await invocations.invoke(
+        final result = await invocations.invoke(
             source: s,
             userId: user.id,
             op: op,
@@ -232,8 +228,7 @@ class PluginRoutes {
           if (result.signInConflict) {
             return jsonError(409, '这个音乐源正在另一个登录流程中');
           }
-          return json(result.toJson());
-        }
+        return json(result.toJson());
       }),
     );
 
