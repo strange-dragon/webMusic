@@ -40,9 +40,9 @@ class LibraryRoutes {
   bool _scanning = false;
   int _parsed = 0;
   DateTime? _scannedAt;
-  DateTime? _lastManualScanAt;
+  DateTime? _lastScanRequestAt;
   List<String> _unreadable = const [];
-  static const _manualScanCooldown = Duration(seconds: 30);
+  static const _scanRequestCooldown = Duration(seconds: 30);
 
   static const _foldersKey = 'musicFolders';
 
@@ -101,11 +101,15 @@ class LibraryRoutes {
         final full = req.url.queryParameters['full'] == '1';
         if (_scanning) return json(_payload()..['skipped'] = 'scan_in_progress');
         final now = DateTime.now();
-        final last = _lastManualScanAt;
-        if (last != null && now.difference(last) < _manualScanCooldown) {
+        final last = _lastScanRequestAt;
+        if (last != null && now.difference(last) < _scanRequestCooldown) {
+          // Startup scans are opportunistic. Another tab may have just scanned
+          // the same empty library, so return the current index instead of
+          // surfacing a rate-limit error as an uncaught browser exception.
+          if (!full) return json(_payload()..['skipped'] = 'cooldown');
           return jsonError(429, '扫描请求过于频繁，请稍后再试');
         }
-        _lastManualScanAt = now;
+        _lastScanRequestAt = now;
         try {
           return json(await scan(full: full));
         } on ScanCancelled {
