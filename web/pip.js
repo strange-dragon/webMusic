@@ -1,5 +1,5 @@
-// The mini player window: Document Picture-in-Picture, with a plain popup as
-// the fallback for browsers that don't have it (Firefox, Safari).
+// The mini player window: Document Picture-in-Picture when the browser
+// exposes the API, with a plain popup/window fallback otherwise.
 //
 // This file owns the whole window — markup, styles and interaction — so the
 // Flutter side only has to push a state object at it and listen for commands.
