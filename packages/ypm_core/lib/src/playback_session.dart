@@ -36,7 +36,7 @@ class PlaybackQueueSnapshot {
 
   bool get hasQueue => tracks.isNotEmpty;
   Track? get currentTrack =>
-      tracks.isEmpty ? null : tracks[index.clamp(0, tracks.length - 1)];
+      tracks.isEmpty ? null : tracks[index.clamp(0, tracks.length - 1).toInt()];
 
   factory PlaybackQueueSnapshot.fromJson(Json json) {
     final tracks = [
@@ -69,7 +69,9 @@ class PlaybackQueueSnapshot {
     }
     return PlaybackQueueSnapshot(
       tracks: tracks,
-      index: tracks.isEmpty ? 0 : rawIndex.clamp(0, tracks.length - 1),
+      index: tracks.isEmpty
+          ? 0
+          : rawIndex.clamp(0, tracks.length - 1).toInt(),
       positionMs: rawPosition < 0 ? 0 : rawPosition,
       playing: json['playing'] == true,
       from: json['from'] is String ? json['from'] as String : '',
