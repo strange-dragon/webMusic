@@ -56,7 +56,7 @@ packages/ypm_core 只放平台无关的模型、枚举、序列化、协议和�
 | 音频流、图片代理、Range HTTP 传输 | 服务端 MediaRoutes | 仍是 Shelf HTTP 适配层；Range 解析规则已抽为 MediaByteRange，后续可替换传输适配器 |
 | 收藏 | 服务端 FavoriteService / Db | 已由独立服务持久化并按用户隔离 |
 | 用户状态 | 服务端 UserStateService / Db | 已从 HTTP 路由抽离，可供其他传输层复用 |
-| 插件运行时 | 服务端 PluginRuntimeRegistry / PluginSource / QuickJS | 运行实例、用户隔离和生命周期锁已从 Shelf 路由抽离；UI 对话由 PluginInteractionService 协调，实际呈现仍由客户端负责 |
+| 插件运行时 | 服务端 PluginRuntimeRegistry / PluginSource / QuickJS | 运行实例、用户隔离和生命周期锁已从 Shelf 路由抽离；UI 对话由 PluginInteractionService 协调，插件音源解析与短期缓存由 PluginStreamService 管理，实际呈现仍由客户端负责 |
 | 播放器状态与控制 | Web 客户端 AppState / AudioEngine | 尚无完整的设备无关播放会话 API |
 | PiP、Media Session | Web 客户端浏览器适配 | 必须保留为 Web 平台适配，不应移入服务端 |
 | MCP | 服务端网关 + 当前浏览器执行桥 | 播放器及部分音乐源工具仍要求浏览器在线，不能视为移动端 REST API 的替代品 |
@@ -92,7 +92,7 @@ packages/ypm_core 只放平台无关的模型、枚举、序列化、协议和�
 
 1. [进行中] 固化 API 边界和能力清单；继续为登录、登出、用户状态、收藏、曲库和媒体接口补齐契约测试。
 2. [已完成基础版] 增加 Bearer Token 与设备凭据管理，保持 Cookie 登录兼容；后续补设置页管理界面和细粒度权限。
-3. [进行中] 抽离领域服务与 HTTP 路由：曲库、收藏、缓存、用户状态、插件运行时注册表和插件 UI 交互已完成服务层拆分；媒体音源解析、图片缓存策略及 Range 解析已拆分，Shelf 媒体传输仍留在适配层；`/api/v1/*` 已提供版本化入口；继续检查插件安装 / 更新编排和 MCP 模块，并保持旧 API 路径兼容。
+3. [进行中] 抽离领域服务与 HTTP 路由：曲库、收藏、缓存、用户状态、插件运行时注册表、插件 UI 交互和插件音源解析 / 短期缓存已完成服务层拆分；媒体音源解析、图片缓存策略及 Range 解析已拆分，Shelf 媒体传输仍留在适配层；`/api/v1/*` 已提供版本化入口；继续检查插件安装 / 更新编排和 MCP 模块，并保持旧 API 路径兼容。
 4. [待做] 完成音乐源 / 插件的移动端调用协议，并明确哪些插件 UI 能力需要客户端交互。
 5. [待做] 设计跨设备播放会话协议，先补服务端与 Web 适配，再开发移动端音频执行层。
 
