@@ -56,7 +56,7 @@ class AudioEngine implements PlaybackEngine {
     _player = ja.AudioPlayer(
       audioPipeline: _equalizer == null
           ? null
-          : ja.AudioPipeline(androidAudioEffects: [_equalizer!]),
+          : ja.AudioPipeline(androidAudioEffects: [_equalizer]),
       handleInterruptions: true,
     );
     _subscriptions.add(_player.positionStream.listen((value) {
@@ -75,7 +75,7 @@ class AudioEngine implements PlaybackEngine {
     }));
     _subscriptions.add(_player.currentIndexStream.listen(_onCurrentIndex));
     _subscriptions.add(_player.errorStream.listen((error) {
-      onError?.call(error.message);
+      onError?.call(error.message ?? '$error');
     }));
   }
 
@@ -99,7 +99,7 @@ class AudioEngine implements PlaybackEngine {
   }
 
   late final ja.AudioPlayer _player;
-  final ja.AndroidEqualizer? _equalizer;
+  late final ja.AndroidEqualizer? _equalizer;
   final _subscriptions = <StreamSubscription<dynamic>>[];
 
   @override
