@@ -207,9 +207,9 @@ class PluginRoutes {
             _putRunning(id, user.id, source, allowPrograms);
             return json({'plugin': _json(source)});
           } on SourceError catch (e) {
-            return json({'error': e.reason}, status: 500);
+            return jsonError(500, e.reason);
           } catch (e) {
-            return json({'error': '$e'}, status: 500);
+            return jsonError(500, '$e');
           }
         });
       }),
