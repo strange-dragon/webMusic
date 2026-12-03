@@ -96,7 +96,7 @@ class MediaByteRange {
   /// unsupported because the media endpoint streams one contiguous segment.
   static MediaByteRange? parse(String header, int total) {
     if (total <= 0) return null;
-    final match = RegExp(r'^bytes=(\\d*)-(\\d*)$')
+    final match = RegExp(r'^bytes=(\d*)-(\d*)$')
         .firstMatch(header.trim());
     if (match == null) return null;
     final rawStart = match[1] ?? '';
