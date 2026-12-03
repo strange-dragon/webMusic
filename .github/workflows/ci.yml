@@ -75,7 +75,7 @@ jobs:
 
   docker:
     name: Docker build and runtime smoke test
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     needs: [flutter, server]
     steps:
       - name: Checkout
@@ -116,6 +116,24 @@ jobs:
         env:
           YPM_WEB: build/web
         run: node server/tool/verify_web.js http://127.0.0.1:18080
+      - name: Set up Node for browser tests
+        uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - name: Install Playwright browsers
+        run: |
+          npm install --no-save --no-package-lock playwright@1.56.1
+          npx playwright install --with-deps chromium firefox
+      - name: Verify Firefox and Chromium runtime
+        run: |
+          ADMIN_PASSWORD="$(docker logs webmusic-smoke 2>&1 | awk '/密码：/ {print $NF; exit}')"
+          if [ -z "$ADMIN_PASSWORD" ]; then
+            echo "Could not read the generated first-admin password from container logs"
+            docker logs webmusic-smoke
+            exit 1
+          fi
+          echo "::add-mask::$ADMIN_PASSWORD"
+          YPM_TEST_ADMIN_PASSWORD="$ADMIN_PASSWORD" node server/tool/browser_smoke.mjs http://127.0.0.1:18080
       - name: Export verified Docker image
         run: docker save webmusic:ci --output webmusic-image.tar
       - name: Upload verified Docker image
