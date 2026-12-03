@@ -39,7 +39,7 @@ Last updated: 2026-12-03
 - Replaced stale progress reports with this current implementation ledger.
 
 ## Verification
-The previous feature-branch workflow passed Flutter analysis/tests, Dart server analysis/tests, QuickJS build, Docker build/start, health endpoint, browser entry point and Docker image export. A fresh full CI run is required for this merge commit; it also exercises Firefox and Chromium.
+Final verification on branch head `c5c88c20836e642fd119f5e3db41def6d7be3daa` passed in [GitHub Actions run 47079702285](https://github.com/strange-dragon/webMusic/actions/runs/47079702285): Flutter analysis/tests and Web build; Dart server/shared-package analysis/tests; QuickJS native build; Docker build/start/health check; compressed asset/cache checks; Firefox and Chromium browser smoke tests; Docker image export and artifact upload.
 
 ## Environment-specific checks
 - Verify the PiP window on the target NAS browser and screen sizes.
