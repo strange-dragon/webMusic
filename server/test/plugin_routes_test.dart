@@ -243,6 +243,34 @@ void main() {
           body: jsonEncode({'op': op, 'params': params}),
         );
 
+    final settingsBefore = await client.get(
+      base.resolve('/api/v1/plugins/fixture/settings'),
+      headers: {'cookie': adminCookie},
+    );
+    expect(settingsBefore.statusCode, 200);
+    expect(jsonDecode(settingsBefore.body)['settings']['server'], isEmpty);
+
+    final settingsAfter = await client.post(
+      base.resolve('/api/v1/plugins/fixture/settings'),
+      headers: {
+        'cookie': adminCookie,
+        'content-type': 'application/json',
+      },
+      body: jsonEncode({
+        'key': 'server',
+        'value': 'http://127.0.0.1:${upstream!.port}',
+      }),
+    );
+    expect(settingsAfter.statusCode, 200);
+
+    final account = await sourceOp('account');
+    expect(jsonDecode(account.body)['data']['name'], 'Fixture account');
+
+    final testConnection = await sourceOp('testConnection', {
+      'settings': {'server': 'http://127.0.0.1:${upstream!.port}'},
+    });
+    expect(jsonDecode(testConnection.body)['data']['message'], 'ok 3');
+
     final home = await sourceOp('home');
     expect(home.statusCode, 200);
     expect(jsonDecode(home.body)['data']['title'], 'Home');

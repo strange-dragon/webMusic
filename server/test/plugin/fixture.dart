@@ -8,6 +8,7 @@ import 'package:path/path.dart' as p;
 const fixtureJs = r'''
 import { helper } from "./lib/util.js";
 
+export function account() { return { id: 'account-1', name: 'Fixture account' }; }
 export function home() {
   return { title: "Home", sections: [{ title: "Daily", tracks: [{ id: "daily-1", name: "Daily track" }] }] };
 }

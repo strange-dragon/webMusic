@@ -103,7 +103,14 @@ curl -H "Authorization: Bearer $YPM_API_TOKEN" \
 }
 ```
 
-`op` 名称直接对应 `packages/ypm_core` 中的 `Op` 常量和原插件导出函数；`params` 结构也沿用现有客户端调用，不由服务端重新命名。常用发现与歌单操作如下：
+`op` 名称直接对应 `packages/ypm_core` 中的 `Op` 常量和原插件导出函数；`params` 结构也沿用现有客户端调用，不由服务端重新命名。账号与配置仍沿用原插件协议：
+
+- `account`、`signIn`、`signOut`：查询账号、登录和退出登录；登录流程可能需要客户端展示二维码或提示，因此应同时提供有效的 `uiSession`。
+- `testConnection`：使用尚未保存的设置测试连接，参数为 `{"settings":{"key":"value"}}`。
+- `GET /api/v1/plugins/{id}/settings`：读取当前用户的插件设置。
+- `POST /api/v1/plugins/{id}/settings`：保存单项设置，JSON body 为 `{"key":"server","value":"https://example.com"}`。插件设置和运行数据按 NAS 用户隔离。
+
+常用发现与歌单操作如下：
 
 | op | params | 说明 |
 | --- | --- | --- |
