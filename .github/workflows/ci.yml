@@ -2,7 +2,7 @@ name: CI
 
 on:
   push:
-    branches: [main]
+    branches: [main, feature/upstream-plugin-parity]
   pull_request:
     branches: [main]
   workflow_dispatch:
@@ -30,6 +30,8 @@ jobs:
         run: flutter pub get
       - name: Analyze Flutter client
         run: flutter analyze --fatal-infos lib test
+      - name: Analyze stdio MCP bridge
+        run: dart analyze bin/ypm_mcp_bridge.dart
       - name: Test Flutter client
         run: flutter test --reporter expanded
       - name: Build browser client
