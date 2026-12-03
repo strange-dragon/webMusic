@@ -71,7 +71,7 @@ jobs:
         run: ./native/build.sh
       - name: Test server
         working-directory: server
-        run: dart test --reporter expanded
+        run: dart test --concurrency=1 --reporter expanded
 
   docker:
     name: Docker build and runtime smoke test

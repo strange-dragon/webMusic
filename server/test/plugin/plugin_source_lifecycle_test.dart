@@ -47,14 +47,17 @@ void main() {
         if (!stopped.isCompleted) stopped.complete();
       };
 
-      final call = s.invoke('spin');
+      final callExpectation = expectLater(
+        s.invoke('spin'),
+        throwsA(anything),
+      );
       await stopped.future.timeout(const Duration(seconds: 10));
 
       expect(await dialogPending, isFalse);
       expect(await playerPending, isNull);
       expect(s.pollUiDialog('7', session), isNull);
       expect(s.pollPlayerRequest('7', session), isNull);
-      await expectLater(call, throwsA(anything));
+      await callExpectation;
     },
     timeout: const Timeout(Duration(seconds: 20)),
   );

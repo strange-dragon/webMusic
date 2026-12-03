@@ -382,6 +382,8 @@ class McpRoutes {
     if (rawOrigin == null) return null;
     final origin = Uri.tryParse(rawOrigin);
     if (configured == null ||
+        (configured.scheme != 'http' && configured.scheme != 'https') ||
+        configured.host.isEmpty ||
         origin == null ||
         (origin.scheme != 'http' && origin.scheme != 'https') ||
         origin.host.isEmpty ||
@@ -613,28 +615,33 @@ class McpRoutes {
       }
     }
     final controller = StreamController<List<int>>();
-    session.streams.add(controller);
-    final replay = session.eventsAfter(lastEventId ?? 0);
-    if (replay.isEmpty) {
-      controller.add(utf8.encode(': connected\n\n'));
-    } else {
-      for (final event in replay) {
-        controller.add(utf8.encode(event));
-      }
-    }
-    final heartbeat = Timer.periodic(const Duration(seconds: 20), (_) {
-      if (!controller.isClosed) {
-        try {
-          controller.add(utf8.encode(': ping\n\n'));
-        } on StateError {
-          // A disconnect can race a heartbeat.
+    Timer? heartbeat;
+    controller.onListen = () {
+      // Replay after the response stream is subscribed. Notifications received
+      // before this point remain in the session buffer; later ones flow live.
+      session.streams.add(controller);
+      final replay = session.eventsAfter(lastEventId ?? 0);
+      if (replay.isEmpty) {
+        controller.add(utf8.encode(': connected\\n\\n'));
+      } else {
+        for (final event in replay) {
+          controller.add(utf8.encode(event));
         }
       }
-    });
-    session.heartbeats.add(heartbeat);
+      heartbeat = Timer.periodic(const Duration(seconds: 20), (_) {
+        if (!controller.isClosed) {
+          try {
+            controller.add(utf8.encode(': ping\\n\\n'));
+          } on StateError {
+            // A disconnect can race a heartbeat.
+          }
+        }
+      });
+      session.heartbeats.add(heartbeat!);
+    };
     controller.onCancel = () {
-      heartbeat.cancel();
-      session.heartbeats.remove(heartbeat);
+      heartbeat?.cancel();
+      if (heartbeat != null) session.heartbeats.remove(heartbeat);
       session.streams.remove(controller);
     };
     return Response.ok(controller.stream, headers: {
