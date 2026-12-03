@@ -7,13 +7,12 @@ import 'api.dart';
 import 'config.dart';
 
 class CacheRoutes {
-  CacheRoutes({required ServerConfig config, this.libraryStats})
-    : service = CacheService(config: config, libraryStats: libraryStats);
+  CacheRoutes({
+    required ServerConfig config,
+    Map<String, int> Function()? libraryStats,
+  }) : service = CacheService(config: config, libraryStats: libraryStats);
 
   final CacheService service;
-
-  /// Tracks and bytes of the library, supplied by the library service.
-  final Map<String, int> Function()? libraryStats;
 
   void install(Router router, ApiRouter api) {
     router.get(
