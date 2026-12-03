@@ -54,12 +54,12 @@ packages/ypm_core 只放平台无关的模型、枚举、序列化、协议和�
 | 音频流、图片代理、Range | 服务端 MediaRoutes | 已是客户端无关的 HTTP 能力 |
 | 收藏 | 服务端 FavoriteService / Db | 已由独立服务持久化并按用户隔离 |
 | 用户状态 | 服务端 UserStateService / Db | 已从 HTTP 路由抽离，可供其他传输层复用 |
-| 插件运行时 | 服务端 QuickJS | 执行环境在服务端；部分 UI 对话和播放器请求仍依赖客户端桥接 |
+| 插件运行时 | 服务端 PluginSource / QuickJS | 执行环境与 HTTP 分离；PluginInteractionService 管理按用户隔离的 UI 请求、播放器快照与登录提示；UI 的实际呈现仍由客户端负责 |
 | 播放器状态与控制 | Web 客户端 AppState / AudioEngine | 尚无完整的设备无关播放会话 API |
 | PiP、Media Session | Web 客户端浏览器适配 | 必须保留为 Web 平台适配，不应移入服务端 |
 | MCP | 服务端网关 + 当前浏览器执行桥 | 播放器及部分音乐源工具仍要求浏览器在线，不能视为移动端 REST API 的替代品 |
 
-当前已经有第一层分离：Flutter 通过 lib/backend/api.dart 调用 HTTP API；NAS 服务端独立运行 Shelf；平台无关类型放在 ypm_core。曲库、收藏、缓存和用户状态已拆成不依赖 Shelf 的 LibraryService、FavoriteService、CacheService、UserStateService，并由 HTTP 适配层调用。插件运行时管理、媒体代理和 MCP 仍需逐步检查边界；客户端播放状态也仍是 Web 进程内状态。
+当前已经有第一层分离：Flutter 通过 lib/backend/api.dart 调用 HTTP API；NAS 服务端独立运行 Shelf；平台无关类型放在 ypm_core。曲库、收藏、缓存、用户状态和插件 UI 交互协调已拆成不依赖 Shelf 的 LibraryService、FavoriteService、CacheService、UserStateService、PluginInteractionService，并由 HTTP 适配层调用。QuickJS 运行时本身通过 PluginSource 隔离在独立 isolate；插件安装 / 生命周期编排仍由 PluginRoutes 管理，媒体代理和 MCP 的传输边界仍需逐步检查；客户端播放状态也仍是 Web 进程内状态。
 
 ## API 契约规则
 
@@ -82,7 +82,7 @@ packages/ypm_core 只放平台无关的模型、枚举、序列化、协议和�
 - [x] 让受保护的 API 接受 Cookie 或 Bearer；Token 管理端点强制 Cookie，登录 / 登出继续保留浏览器 Cookie 语义。
 - [x] 增加 `/api/v1/*` 版本入口，旧 `/api/*` 路径保持兼容；[进行中] 将 REST API 错误统一为机器可读错误码（MCP 协议响应保留协议规定格式）。
 - [x] 把曲库、收藏、缓存和用户状态的核心操作迁移到独立服务层；音乐源目录、歌单 / 搜索及插件运行时仍待迁移。
-- [ ] 明确插件 API 的客户端无关部分与必须由客户端呈现的交互部分；对二维码、网页登录、确认弹窗等能力定义异步交互协议。
+- [x] 抽离插件 UI 交互协调服务：登录提示、确认对话框、播放器快照请求按插件 / 用户 / UI 会话隔离；HTTP 路由只负责认证、参数校验和调用服务。实际 UI 呈现仍由客户端执行，移动端适配器待实现。
 - [ ] 定义播放会话 / 设备模型：设备注册、当前设备、队列、播放状态、进度上报、远程控制及冲突策略。播放音频本身仍由目标设备执行。
 - [ ] 增加完整的 API 契约测试和文档；之后再建立 Android / iOS 客户端，不先复制 Web 状态层。
 
@@ -90,7 +90,7 @@ packages/ypm_core 只放平台无关的模型、枚举、序列化、协议和�
 
 1. [进行中] 固化 API 边界和能力清单；继续为登录、登出、用户状态、收藏、曲库和媒体接口补齐契约测试。
 2. [已完成基础版] 增加 Bearer Token 与设备凭据管理，保持 Cookie 登录兼容；后续补设置页管理界面和细粒度权限。
-3. [进行中] 抽离领域服务与 HTTP 路由：曲库、收藏、缓存、用户状态已完成服务层拆分；`/api/v1/*` 已提供版本化入口；继续审查插件运行时、媒体和 MCP 模块，并保持旧 API 路径兼容。
+3. [进行中] 抽离领域服务与 HTTP 路由：曲库、收藏、缓存、用户状态和插件 UI 交互已完成服务层拆分；`/api/v1/*` 已提供版本化入口；继续检查插件安装 / 生命周期编排、媒体和 MCP 模块，并保持旧 API 路径兼容。
 4. [待做] 完成音乐源 / 插件的移动端调用协议，并明确哪些插件 UI 能力需要客户端交互。
 5. [待做] 设计跨设备播放会话协议，先补服务端与 Web 适配，再开发移动端音频执行层。
 
