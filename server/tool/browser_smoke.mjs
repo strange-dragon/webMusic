@@ -207,13 +207,22 @@ for (const target of targets) {
     });
     await page.click('#webmusic-audio-test');
     await page.waitForFunction(
-      () => document.querySelector('#webmusic-audio-test')?.dataset.state === 'ended',
+      () => {
+        const test = window.__webMusicAudioTest;
+        return ['ended', 'error'].includes(test.button.dataset.state) ||
+          !!test.audio.error;
+      },
       null,
       { timeout: 10000 },
     );
     const audioResult = await page.evaluate(async () => {
-      const { audio, context, gain, url } = window.__webMusicAudioTest;
+      const { audio, context, gain, url, button } = window.__webMusicAudioTest;
       const result = {
+        state: button.dataset.state,
+        error: button.dataset.error || audio.error?.message || null,
+        mediaErrorCode: audio.error?.code ?? null,
+        readyState: audio.readyState,
+        paused: audio.paused,
         ended: audio.ended,
         currentTime: audio.currentTime,
         duration: audio.duration,
@@ -224,6 +233,11 @@ for (const target of targets) {
       URL.revokeObjectURL(url);
       return result;
     });
+    assert.equal(
+      audioResult.state,
+      'ended',
+      'WAV fixture must finish playing: ' + JSON.stringify(audioResult),
+    );
     assert.equal(audioResult.ended, true, 'WAV fixture must finish playing');
     assert.ok(audioResult.currentTime > 0, 'audio time must advance');
     assert.equal(audioResult.gain, 0, 'test audio must remain silent');
