@@ -26,6 +26,7 @@ import '../plugin/locale.dart';
 import '../plugin/manifest.dart';
 import '../plugin/plugin_source.dart';
 import '../services/plugin_interaction_service.dart';
+import '../services/plugin_invocation_service.dart';
 import '../services/plugin_runtime_registry.dart';
 import 'package:ypm_core/ypm_core.dart' show Op, SourceError;
 import 'api.dart';
@@ -55,6 +56,11 @@ class PluginRoutes {
   late final PluginStreamService streams = PluginStreamService(
     runtimes: runtimes,
     findPlugin: _find,
+  );
+  late final PluginInvocationService invocations = PluginInvocationService(
+    interactions: interactions,
+    streams: streams,
+    withPluginLock: (id, action) => _withPluginLock<Object?>(id, action),
   );
 
   Future<T> _withPluginLock<T>(String id, Future<T> Function() action) =>
@@ -209,65 +215,24 @@ class PluginRoutes {
                 rawUiSession.length <= 128
             ? rawUiSession
             : '';
-        var signInStarted = false;
-        Map<String, Object?>? cacheInvalidations;
-        List<String> uiToasts = const [];
-        if (op == Op.signIn) {
-          if (!interactions.beginSignIn(s.manifest.id, user.id)) {
-            return jsonError(409, '这个音乐源正在另一个登录流程中');
-          }
-          signInStarted = true;
-        }
         if (op == Op.stream && '${typedParams?['id'] ?? ''}'.isEmpty) {
           return jsonError(400, '缺少歌曲 ID');
         }
+        if (op == Op.lyricsChanged && !s.manifest.player.contains('lyrics')) {
+          return jsonError(403, '缺少播放器歌词权限');
+        }
         try {
-          final Object? data;
-          data = await _withPluginLock(s.manifest.id, () async {
-            s
-              ..invokingUserId = user.id.toString()
-              ..invokingUiSession = uiSession;
-            try {
-              if (op == Op.stream) {
-                final trackId = '${typedParams?['id'] ?? ''}';
-                final quality = '${typedParams?['quality'] ?? 'high'}';
-                final prepared = await streams.prepare(s, trackId, quality);
-                return streams.toJson(s.manifest.id, trackId, quality, prepared.stream);
-              }
-              return await s.invoke(op, typedParams);
-            } finally {
-              await s.waitForUiRequests(user.id.toString(), uiSession);
-              cacheInvalidations = s.takeCacheInvalidations();
-              uiToasts = s.takeUiToasts();
-              s
-                ..invokingUserId = null
-                ..invokingUiSession = null;
-            }
-          });
-          return json({
-            'data': data,
-            if (cacheInvalidations != null) 'cacheInvalidations': cacheInvalidations,
-            if (uiToasts.isNotEmpty) 'uiToasts': uiToasts,
-            if (s.stopped != null) 'stopped': s.stopped,
-          });
-        } on SourceError catch (e) {
-          return json({
-            'error': e.reason,
-            if (cacheInvalidations != null) 'cacheInvalidations': cacheInvalidations,
-            if (uiToasts.isNotEmpty) 'uiToasts': uiToasts,
-            if (s.stopped != null) 'stopped': s.stopped,
-          });
-        } catch (e) {
-          return json({
-            'error': '$e',
-            if (cacheInvalidations != null) 'cacheInvalidations': cacheInvalidations,
-            if (uiToasts.isNotEmpty) 'uiToasts': uiToasts,
-            if (s.stopped != null) 'stopped': s.stopped,
-          });
-        } finally {
-          if (signInStarted) {
-            interactions.endSignIn(s.manifest.id, user.id);
+          final result = await invocations.invoke(
+            source: s,
+            userId: user.id,
+            op: op,
+            params: typedParams,
+            uiSession: uiSession,
+          );
+          if (result.signInConflict) {
+            return jsonError(409, '这个音乐源正在另一个登录流程中');
           }
+          return json(result.toJson());
         }
       }),
     );
