@@ -9,6 +9,7 @@ import 'package:path/path.dart' as p;
 
 import 'analytics.dart';
 import 'backend/api.dart';
+import 'backend/playback_sync.dart';
 import 'backend/vfs.dart';
 import 'cover_color.dart';
 import 'data.dart';
@@ -66,6 +67,7 @@ class AppState extends ChangeNotifier {
     super.notifyListeners();
     _savePlayerSoon();
     _trackPage();
+    _playbackSync?.scheduleSnapshot();
   }
 
   // ───── Anonymous stats ─────
@@ -2094,6 +2096,97 @@ class AppState extends ChangeNotifier {
   }
 
   /// State changed: written at most once every 2 seconds.
+  /// Starts cross-device synchronization after the original plugins and queue are ready.
+  void startPlaybackSync() {
+    if (_disposed || _playbackSync != null || !Api.instance.signedIn) return;
+    final sync = PlaybackSyncService(
+      snapshot: _playbackSnapshot,
+      onCommand: _applyPlaybackCommand,
+    );
+    _playbackSync = sync;
+    pos.addListener(sync.scheduleSnapshot);
+    unawaited(sync.start());
+  }
+
+  PlaybackQueueSnapshot _playbackSnapshot() {
+    final real = [for (final t in queue) if (t.ref != null) t];
+    final original = _unshuffled;
+    final unshuffled = shuffle && original != null
+        ? _unshuffledIndices(real, original)
+        : null;
+    return PlaybackQueueSnapshot(
+      tracks: [for (final t in real) t.ref!],
+      index: real.isEmpty ? 0 : math.max(0, real.indexOf(track)).toInt(),
+      positionMs: (position * 1000).round().clamp(0, 1 << 62),
+      playing: playing,
+      from: queueFrom,
+      name: _queueName,
+      shuffle: shuffle,
+      repeat: switch (repeatMode) {
+        LoopMode.off => PlaybackRepeatMode.off,
+        LoopMode.all => PlaybackRepeatMode.all,
+        LoopMode.one => PlaybackRepeatMode.one,
+      },
+      unshuffled: unshuffled,
+    );
+  }
+
+  Future<void> _applyPlaybackCommand(Map<String, Object?> command) async {
+    final type = command['command'];
+    final rawPayload = command['payload'];
+    final payload = rawPayload is Map
+        ? rawPayload.cast<String, Object?>()
+        : const <String, Object?>{};
+    if (type == 'play') {
+      play();
+    } else if (type == 'pause') {
+      pause();
+    } else if (type == 'togglePlay') {
+      togglePlay();
+    } else if (type == 'next') {
+      next();
+    } else if (type == 'prev') {
+      prev();
+    } else if (type == 'seekTo') {
+      final value = payload['positionMs'];
+      if (value is num) seekTo(value.toDouble() / 1000);
+    } else if (type == 'playTrack' ||
+        type == 'addNext' ||
+        type == 'addToQueue') {
+      final rawTrack = payload['track'];
+      if (rawTrack is! Map) throw StateError('播放命令缺少 track');
+      final ref = m.Track.fromJson(rawTrack.cast<String, dynamic>());
+      final track = Track.of(ref);
+      if (type == 'playTrack') {
+        playTrack(track);
+      } else if (type == 'addNext') {
+        addNext(track);
+      } else {
+        addToQueue(track);
+      }
+    } else if (type == 'playQueueAt') {
+      final value = payload['index'];
+      if (value is num) playQueueAt(value.toInt());
+    } else if (type == 'removeQueueAt') {
+      final value = payload['index'];
+      if (value is num) removeQueueAt(value.toInt());
+    } else if (type == 'clearQueue') {
+      clearQueue();
+    } else if (type == 'setShuffle') {
+      final enabled = payload['enabled'] == true;
+      if (shuffle != enabled) toggleShuffle();
+    } else if (type == 'setRepeat') {
+      final mode = switch (payload['mode']) {
+        'off' => LoopMode.off,
+        'one' => LoopMode.one,
+        _ => LoopMode.all,
+      };
+      setLoopMode(mode);
+    } else {
+      throw StateError('不支持的播放命令：$type');
+    }
+  }
+
   void _savePlayerSoon() {
     if (_playerSave?.isActive ?? false) return;
     _playerSave = Timer(const Duration(seconds: 2), _savePlayer);
@@ -2221,6 +2314,8 @@ class AppState extends ChangeNotifier {
       () => _savePrefs({'volume': volume, 'muted': muted}),
     );
   }
+
+  PlaybackSyncService? _playbackSync;
 
   bool shuffle = false;
   LoopMode repeatMode = LoopMode.all;
@@ -4251,6 +4346,12 @@ class AppState extends ChangeNotifier {
     }
     _playerSave?.cancel();
     _savePlayer();
+    final playbackSync = _playbackSync;
+    _playbackSync = null;
+    if (playbackSync != null) {
+      pos.removeListener(playbackSync.scheduleSnapshot);
+      unawaited(playbackSync.dispose());
+    }
     _engineKey = null;
     _engine?.dispose();
     audioCache.dispose();
