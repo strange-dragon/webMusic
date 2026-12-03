@@ -32,7 +32,6 @@ import 'api.dart';
 import 'config.dart';
 import 'db.dart';
 import 'media.dart';
-import '../util/keyed_mutex.dart';
 
 class _PreparedPluginStream {
   const _PreparedPluginStream(this.stream, this.origin, this.expiresAt);
@@ -701,7 +700,7 @@ class PluginRoutes {
       );
     }
     if (generation != _streamGeneration ||
-        !identical(_running[_instanceKey(plugin.manifest.id, plugin.userId)], plugin) ||
+        !runtimes.isCurrent(plugin) ||
         plugin.stopped != null) {
       throw StateError('插件已重启，请重新获取音源');
     }
