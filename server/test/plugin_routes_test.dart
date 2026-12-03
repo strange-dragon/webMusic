@@ -214,6 +214,56 @@ void main() {
     expect(Directory(p.join(config.pluginDataDir, 'users', '$userId', 'fixture')).existsSync(), isFalse);
   });
 
+
+  test('versioned source discovery, search and playlist Ops preserve original payloads', () async {
+    await listPlugins(adminCookie);
+    upstream = await fixtureServer();
+
+    final configured = await client.post(
+      base.resolve('/api/plugins/fixture/settings'),
+      headers: {
+        'cookie': adminCookie,
+        'content-type': 'application/json',
+      },
+      body: jsonEncode({
+        'key': 'server',
+        'value': 'http://127.0.0.1:${upstream!.port}',
+      }),
+    );
+    expect(configured.statusCode, 200);
+
+    Future<http.Response> sourceOp(String op, [Map<String, Object?> params = const {}]) =>
+        client.post(
+          base.resolve('/api/v1/plugins/fixture/invoke'),
+          headers: {
+            'cookie': adminCookie,
+            'content-type': 'application/json',
+          },
+          body: jsonEncode({'op': op, 'params': params}),
+        );
+
+    final home = await sourceOp('home');
+    expect(home.statusCode, 200);
+    expect(jsonDecode(home.body)['data']['title'], 'Home');
+
+    final browse = await sourceOp('browse', {'page': 'charts'});
+    expect(jsonDecode(browse.body)['data']['title'], 'charts');
+
+    final search = await sourceOp('search', {
+      'query': 'test song',
+      'kind': 'tracks',
+      'offset': 0,
+    });
+    final searchData = jsonDecode(search.body)['data'];
+    expect(searchData['tracks'][0]['name'], 'test song|1');
+
+    final playlists = await sourceOp('playlists');
+    expect(jsonDecode(playlists.body)['data'][0]['id'], 'mine-1');
+
+    final playlist = await sourceOp('playlist', {'id': 'mine-1'});
+    expect(jsonDecode(playlist.body)['data']['tracks'][0]['id'], 'track-1');
+  });
+
   test('versioned source invocation keeps the original plugin Op contract', () async {
     await listPlugins(adminCookie);
     final response = await client.post(
