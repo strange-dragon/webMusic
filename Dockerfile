@@ -46,6 +46,7 @@ RUN test -s /src/web/main.dart.js \
 # Debian base here makes /runtime/lib collide with Debian's merged-/usr /lib
 # symlink, so keep this stage minimal and copy only the runtime dependencies.
 FROM scratch
+LABEL org.opencontainers.image.source="https://github.com/strange-dragon/webMusic"
 COPY --from=build /runtime/ /
 COPY --from=build --chown=10001:10001 /out/ypm_server /app/ypm_server
 COPY --from=build --chown=10001:10001 /src/server/native/out/libypm_qjs.so /app/libypm_qjs.so
@@ -64,7 +65,7 @@ ENV HOME=/data \
     YPM_HOST=0.0.0.0
 
 # /music: the share to index (can be mounted read-only).
-# /data: database, plugin directory, caches, logs — the only thing that has to
+# /data: database, plugins, caches, logs — the only thing that has to
 #        survive a restart.
 VOLUME ["/music", "/data"]
 EXPOSE 8080
