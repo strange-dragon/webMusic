@@ -9,6 +9,7 @@ import 'package:shelf_router/shelf_router.dart';
 
 import 'auth.dart';
 import 'db.dart';
+import '../services/user_state_service.dart';
 
 Response json(Object? body, {int status = 200, Map<String, String>? headers}) =>
     Response(
@@ -21,8 +22,26 @@ Response json(Object? body, {int status = 200, Map<String, String>? headers}) =>
       },
     );
 
-Response jsonError(int status, String message) =>
-    json({'error': message}, status: status);
+String _errorCode(int status) => switch (status) {
+  400 => 'bad_request',
+  401 => 'unauthorized',
+  403 => 'forbidden',
+  404 => 'not_found',
+  409 => 'conflict',
+  413 => 'payload_too_large',
+  422 => 'validation_error',
+  429 => 'rate_limited',
+  502 => 'upstream_error',
+  503 => 'unavailable',
+  504 => 'timeout',
+  _ when status >= 500 => 'internal_error',
+  _ => 'request_error',
+};
+
+Response jsonError(int status, String message, {String? code}) => json(
+  {'error': message, 'code': code ?? _errorCode(status)},
+  status: status,
+);
 
 Future<Map<String, Object?>> readJson(Request req) async {
   final raw = await req.readAsString();
@@ -38,10 +57,11 @@ Future<Map<String, Object?>> readJson(Request req) async {
 /// Registers the routes that need no session, plus a wrapper that enforces one
 /// for everything else.
 class ApiRouter {
-  ApiRouter(this.auth, this.db);
+  ApiRouter(this.auth, this.db) : state = UserStateService(db);
 
   final Auth auth;
   final Db db;
+  final UserStateService state;
 
   /// Wraps a handler so it only runs for a signed-in user.
   Handler authed(
@@ -77,6 +97,22 @@ class ApiRouter {
   /// Registers every session-scoped route on the server's router. Called once,
   /// after the public routes, so `/api/health` &c. keep priority.
   void install(Router router) {
+    // Keep the original /api/* endpoints stable while exposing the same
+    // transport contract under /api/v1/* for native clients.
+    router.all('/api/v1/<path|.*>', (req, path) {
+      // A fresh Request clears Shelf Router's handlerPath metadata; change()
+      // cannot rewrite a request outside the matched /api/v1/* prefix.
+      return router.call(
+        Request(
+          req.method,
+          req.requestedUri.replace(path: '/api/$path'),
+          headers: req.headers,
+          body: req.read(),
+          protocolVersion: req.protocolVersion,
+          context: req.context,
+        ),
+      );
+    });
     // ── session ──
     router.post('/api/login', (Request req) async {
       final body = await readJson(req);
@@ -197,7 +233,7 @@ class ApiRouter {
     router.get(
       '/api/state/<key>',
       authed((req, user) async {
-        final value = db.readState(user.id, req.params['key']!);
+        final value = state.read(user.id, req.params['key']!);
         if (value == null) return Response(204);
         return json({'value': value});
       }),
@@ -207,7 +243,7 @@ class ApiRouter {
       '/api/state/<key>',
       authed((req, user) async {
         final body = await readJson(req);
-        db.writeState(user.id, req.params['key']!, body['value']);
+        state.write(user.id, req.params['key']!, body['value']);
         return json(const {'ok': true});
       }),
     );
@@ -215,7 +251,7 @@ class ApiRouter {
     router.delete(
       '/api/state/<key>',
       authed((req, user) async {
-        db.deleteState(user.id, req.params['key']!);
+        state.delete(user.id, req.params['key']!);
         return json(const {'ok': true});
       }),
     );

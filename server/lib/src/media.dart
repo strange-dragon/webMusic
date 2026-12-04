@@ -15,59 +15,28 @@
 //     origin. Proxying them makes that automatic.
 
 import 'dart:async';
-import 'dart:convert';
 import 'dart:io';
 import 'dart:typed_data';
 
-import 'package:crypto/crypto.dart';
 import 'package:shelf/shelf.dart';
 import 'package:shelf_router/shelf_router.dart';
 
 import 'api.dart';
 import 'config.dart';
 import '../net/public_url.dart';
+import '../services/image_cache_service.dart';
 
-/// Where a track really lives.
-sealed class Origin {
-  const Origin(this.type);
-
-  /// `Stream.type` — 'mp3', 'flac', 'm4a'… Drives the Content-Type.
-  final String type;
-}
-
-/// A file on this machine, served straight off disk.
-class FileOrigin extends Origin {
-  const FileOrigin(this.file, super.type);
-  final File file;
-}
-
-/// A URL somewhere else, fetched by the server on the browser's behalf.
-class UrlOrigin extends Origin {
-  const UrlOrigin(
-    this.url,
-    super.type, {
-    this.headers = const {},
-    this.allowRedirect,
-  });
-  final Uri url;
-  final Map<String, String> headers;
-  final bool Function(Uri target)? allowRedirect;
-}
-
-/// Turns `source + id` into something fetchable, or null when the track is
-/// gone. Implemented by the library (local files) and the plugin host (remote
-/// streams) and handed to [MediaRoutes] at boot.
-typedef OriginResolver =
-    Future<Origin?> Function(int userId, String source, String id, String quality);
+export '../services/media_service.dart' show Origin, FileOrigin, UrlOrigin, OriginResolver;
+import '../services/media_service.dart';
 
 class MediaRoutes {
-  MediaRoutes({required this.config, required this.resolve});
+  MediaRoutes({required this.config, required OriginResolver resolve})
+    : service = MediaService(resolveOrigin: resolve),
+      imageCache = ImageCacheService(cacheDirectory: config.imageCacheDir);
 
   final ServerConfig config;
-  final OriginResolver resolve;
-
-  /// Largest image the proxy will hold on to, so one odd URL can't fill the disk.
-  static const _maxImageBytes = 12 << 20;
+  final MediaService service;
+  final ImageCacheService imageCache;
 
   void install(Router router, ApiRouter api) {
     // `<id|.*>` because a local track id is an absolute path: the client
@@ -121,7 +90,7 @@ class MediaRoutes {
     }
     final Origin? origin;
     try {
-      origin = await resolve(userId, source, id, quality);
+      origin = await service.resolve(userId, source, id, quality);
     } catch (e) {
       return jsonError(502, '取流失败：$e');
     }
@@ -130,7 +99,7 @@ class MediaRoutes {
     switch (origin) {
       case FileOrigin(:final file, :final type):
         if (!file.existsSync()) return jsonError(410, '文件已不存在');
-        return _fileRange(req, file, _mime(type, file.path));
+        return _fileRange(req, file, service.contentType(type, file.path));
       case UrlOrigin(
         :final url,
         :final type,
@@ -138,7 +107,7 @@ class MediaRoutes {
         :final allowRedirect,
       ):
         return _proxied(
-          req, url, _mime(type, url.path), headers,
+          req, url, service.contentType(type, url.path), headers,
           allowRedirect: allowRedirect,
         );
     }
@@ -155,16 +124,13 @@ class MediaRoutes {
         parsed.userInfo.isNotEmpty) {
       return jsonError(400, '只支持不带账号信息的 http(s) 图片地址');
     }
-    final target = _resized(parsed, width);
+    final target = imageCache.resizedUri(parsed, width);
     if (!await PublicUrlGuard.allows(target)) {
       return jsonError(403, '图片地址不能指向本机、内网或保留地址');
     }
-    final key = sha1.convert(utf8.encode(target.toString())).toString();
-    final cached = File(
-      '${config.imageCacheDir}/${key.substring(0, 2)}/$key',
-    );
+    final cached = imageCache.fileFor(target);
     if (await cached.exists()) {
-      return _immutable(cached, await _typeOf(cached));
+      return _immutable(cached, await imageCache.contentTypeOf(cached));
     }
 
     final client = HttpClient()
@@ -207,14 +173,10 @@ class MediaRoutes {
         await res.drain<void>();
         return jsonError(502, '图片源返回 ${res.statusCode}');
       }
-      final bytes = await _collect(res, _maxImageBytes);
+      final bytes = await _collect(res, ImageCacheService.maxImageBytes);
       final type = res.headers.contentType?.mimeType ??
-          _typeFromPath(current.path) ?? 'image/jpeg';
-      await cached.parent.create(recursive: true);
-      final tmp = File('${cached.path}.tmp');
-      await tmp.writeAsBytes(bytes, flush: true);
-      await tmp.rename(cached.path);
-      await File('${cached.path}.type').writeAsString(type, flush: true);
+          ImageCacheService.contentTypeFromPath(current.path) ?? 'image/jpeg';
+      await imageCache.store(cached, bytes, type);
       return Response.ok(bytes, headers: {
         'content-type': type,
         'content-length': '${bytes.length}',
@@ -224,44 +186,11 @@ class MediaRoutes {
       return jsonError(502, '取图失败：${e.message}');
     } on TimeoutException {
       return jsonError(504, '取图超时');
+    } on HttpException catch (e) {
+      return jsonError(413, e.message);
     } finally {
       client.close(force: true);
     }
-  }
-
-  /// Some hosts (NetEase, QQ) take a size parameter and send far fewer bytes
-  /// for a 300px cover than for the 3000px one.
-  Uri _resized(Uri uri, int width) {
-    if (width <= 0) return uri;
-    final host = uri.host;
-    if (host.endsWith('music.126.net') || host.endsWith('y.qq.com')) {
-      return uri.replace(
-        queryParameters: {
-          ...uri.queryParameters,
-          'param': '${width}y$width',
-        },
-      );
-    }
-    return uri;
-  }
-
-  Future<String> _typeOf(File file) async {
-    final side = File('${file.path}.type');
-    try {
-      if (await side.exists()) return (await side.readAsString()).trim();
-    } catch (_) {}
-    return _typeFromPath(file.path) ?? 'image/jpeg';
-  }
-
-  static String? _typeFromPath(String path) {
-    final ext = path.toLowerCase();
-    if (ext.endsWith('.png')) return 'image/png';
-    if (ext.endsWith('.webp')) return 'image/webp';
-    if (ext.endsWith('.gif')) return 'image/gif';
-    if (ext.endsWith('.bmp')) return 'image/bmp';
-    if (ext.endsWith('.svg')) return 'image/svg+xml';
-    if (ext.endsWith('.jpg') || ext.endsWith('.jpeg')) return 'image/jpeg';
-    return null;
   }
 
   // ── responses ──
@@ -291,7 +220,7 @@ class MediaRoutes {
     }
 
     final range = req.headers['range'];
-    final parsed = range == null ? null : _parseRange(range, total);
+    final parsed = range == null ? null : MediaByteRange.parse(range, total);
     if (range != null && parsed == null) {
       return Response(
         416,
@@ -307,14 +236,15 @@ class MediaRoutes {
         headers: {...base, 'content-length': '$total'},
       );
     }
-    final (start, end) = parsed;
+    final start = parsed.start;
+    final end = parsed.end;
     return Response(
       206,
       body: req.method == 'HEAD' ? null : file.openRead(start, end + 1),
       headers: {
         ...base,
         'content-range': 'bytes $start-$end/$total',
-        'content-length': '${end - start + 1}',
+        'content-length': '${parsed.length}',
       },
     );
   }
@@ -422,56 +352,15 @@ class MediaRoutes {
     required String contentType,
   }) => _fileRange(req, file, contentType);
 
-  static (int, int)? _parseRange(String header, int total) {
-    final m = RegExp(r'^bytes=(\d*)-(\d*)$').firstMatch(header.trim());
-    if (m == null) return null;
-    final rawStart = m[1] ?? '', rawEnd = m[2] ?? '';
-    if (rawStart.isEmpty && rawEnd.isEmpty) return null;
-    if (rawStart.isEmpty) {
-      // "bytes=-500" — the last 500 bytes.
-      final n = int.tryParse(rawEnd);
-      if (n == null || n <= 0) return null;
-      final start = (total - n).clamp(0, total);
-      return (start, total - 1);
-    }
-    final start = int.tryParse(rawStart);
-    if (start == null || start >= total) return null;
-    final end = rawEnd.isEmpty
-        ? total - 1
-        : (int.tryParse(rawEnd) ?? total - 1).clamp(start, total - 1);
-    return (start, end);
-  }
-
   static Future<List<int>> _collect(Stream<List<int>> s, int cap) async {
     final out = BytesBuilder(copy: false);
     await for (final chunk in s) {
       out.add(chunk);
-      if (out.length > cap) break;
+      if (out.length > cap) {
+        throw const HttpException('图片超过缓存大小限制');
+      }
     }
     return out.takeBytes();
   }
 
-  static String _mime(String type, String path) => switch (type) {
-    'mp3' => 'audio/mpeg',
-    'flac' => 'audio/flac',
-    'm4a' => 'audio/mp4',
-    'aac' => 'audio/aac',
-    'ogg' => 'audio/ogg',
-    'opus' => 'audio/ogg',
-    'wav' => 'audio/wav',
-    'aiff' || 'aif' => 'audio/aiff',
-    'ape' => 'audio/x-ape',
-    _ => _guessFromPath(path),
-  };
-
-  static String _guessFromPath(String path) {
-    final ext = path.toLowerCase();
-    if (ext.endsWith('.flac')) return 'audio/flac';
-    if (ext.endsWith('.m4a') || ext.endsWith('.mp4')) return 'audio/mp4';
-    if (ext.endsWith('.ogg') || ext.endsWith('.opus')) return 'audio/ogg';
-    if (ext.endsWith('.wav')) return 'audio/wav';
-    if (ext.endsWith('.aac')) return 'audio/aac';
-    if (ext.endsWith('.ape')) return 'audio/x-ape';
-    return 'audio/mpeg';
-  }
 }

@@ -8,9 +8,10 @@
 
 import 'package:flutter/foundation.dart';
 import 'package:flutter/painting.dart';
-import 'package:flutter/services.dart';
+import 'package:http/http.dart' as http;
 
 import '../backend/api.dart';
+import '../backend/native_media_request.dart';
 
 /// Fetches cover bytes (used by the dominant-colour extractor).
 class ImageDiskCache {
@@ -22,9 +23,21 @@ class ImageDiskCache {
   int maxBytes = 200 << 20;
 
   /// Raw bytes of a cover, through the same-origin proxy that the display uses.
-  Future<Uint8List> bytes(String source) => NetworkAssetBundle(
-    coverUri(source),
-  ).load('').then((d) => d.buffer.asUint8List());
+  Future<Uint8List> bytes(String source) async {
+    final uri = coverUri(source);
+    final response = await http.get(
+      uri,
+      headers: nativeBearerHeadersForUri(
+        uri,
+        serverBaseUrl: Api.instance.base,
+        bearerToken: Api.instance.bearerToken,
+      ),
+    );
+    if (response.statusCode < 200 || response.statusCode >= 300) {
+      throw StateError('封面请求失败：HTTP ${response.statusCode}');
+    }
+    return response.bodyBytes;
+  }
 
   Future<void> evict(String url) async {}
   Future<int> size() async => 0;
@@ -37,7 +50,11 @@ class ImageDiskCache {
 /// what lets CanvasKit decode them and read their pixels.
 Uri coverUri(String source) {
   if (source.isEmpty) return _blank;
-  if (source.startsWith('/api/')) return Uri.parse(source);
+  if (source.startsWith('/api/')) {
+    return Api.instance.base.isEmpty
+        ? Uri.parse(source)
+        : Uri.parse('${Api.instance.base}$source');
+  }
   if (source.startsWith('http://') || source.startsWith('https://')) {
     return Uri.parse(Api.instance.imageUrl(source));
   }
@@ -70,9 +87,15 @@ class DiskCachedImage extends ImageProvider<DiskCachedImage> {
     DiskCachedImage key,
     ImageDecoderCallback decode,
   ) {
+    final uri = coverUri(key.url);
     final provider = NetworkImage(
-      coverUri(key.url).toString(),
+      uri.toString(),
       scale: key.scale,
+      headers: nativeBearerHeadersForUri(
+        uri,
+        serverBaseUrl: Api.instance.base,
+        bearerToken: Api.instance.bearerToken,
+      ),
     );
     return provider.loadImage(provider, decode);
   }

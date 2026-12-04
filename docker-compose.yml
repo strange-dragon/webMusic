@@ -1,21 +1,25 @@
 # webMusic on a NAS or any Docker host.
 #
-#   flutter build web --release --source-maps   # first: the bundle goes into the image
-#   docker compose up -d --build
+# Pull and start the published image:
+#   docker compose pull
+#   docker compose up -d
+#
+# To build from source instead, use docker-compose.build.yml as an override:
+#   docker compose -f docker-compose.yml -f docker-compose.build.yml up -d --build
 #
 # The admin account is created on first start; the generated password is printed
 # in `docker compose logs` (only once — it is never stored in clear).
 
 services:
   webmusic:
-    build: .
-    image: webmusic:latest
+    image: ${YPM_IMAGE:-ghcr.io/strange-dragon/webmusic:latest}
     container_name: webmusic
     restart: unless-stopped
+    pull_policy: always
     # Set PUID/PGID in .env to the owner of ./data on the NAS.
     user: "${PUID:-10001}:${PGID:-10001}"
     ports:
-      - "8080:8080"
+      - "${WEBMUSIC_PORT:-8080}:8080"
     volumes:
       # Music to index. Read-only is enough: covers extracted from tags are
       # written under /data.
@@ -23,10 +27,9 @@ services:
       # Database, plugins, caches, logs. Back this up.
       - ./data:/data
     environment:
-      TZ: Asia/Taipei
+      TZ: ${TZ:-Asia/Taipei}
       # Absolute URL the browser uses, needed when a plugin or a media link has
-      # to be handed out with a host (e.g. https://music.example.com). Empty
-      # means "same origin as the request".
-      YPM_PUBLIC_URL: ""
-      # Where "source code" and the update check point. Set to your fork.
-      YPM_REPO_URL: "${YPM_REPO_URL:-https://github.com/strange-dragon/webMusic}"
+      # to be handed out with a host. Empty means same origin as the request.
+      YPM_PUBLIC_URL: ${YPM_PUBLIC_URL:-}
+      # Where "source code" and the update check point.
+      YPM_REPO_URL: ${YPM_REPO_URL:-https://github.com/strange-dragon/webMusic}

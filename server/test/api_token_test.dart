@@ -53,6 +53,23 @@ void main() {
     await tmp.delete(recursive: true);
   });
 
+  test('versioned API routes preserve bearer authentication', () async {
+    final token = auth.createApiToken(userId, 'versioned client')['token'] as String;
+    final response = await client.get(
+      base.resolve('/api/v1/me'),
+      headers: {'authorization': 'Bearer $token'},
+    );
+    expect(response.statusCode, 200);
+    expect((jsonDecode(response.body) as Map)['user']['id'], userId);
+  });
+
+  test('API errors expose stable machine-readable codes', () async {
+    final response = await client.get(base.resolve('/api/v1/me'));
+    expect(response.statusCode, 401);
+    expect(jsonDecode(response.body), containsPair('code', 'unauthorized'));
+    expect(jsonDecode(response.body), containsPair('error', isA<String>()));
+  });
+
   test('cookie session can create a bearer token for native clients', () async {
     final created = await client.post(
       base.resolve('/api/tokens'),

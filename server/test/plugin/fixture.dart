@@ -8,6 +8,19 @@ import 'package:path/path.dart' as p;
 const fixtureJs = r'''
 import { helper } from "./lib/util.js";
 
+export function account() { return { id: 'account-1', name: 'Fixture account' }; }
+export function home() {
+  return { title: "Home", sections: [{ title: "Daily", tracks: [{ id: "daily-1", name: "Daily track" }] }] };
+}
+export function browse({ page }) {
+  return { title: page, sections: [{ title: "Charts", playlists: [{ id: "chart-1", name: "Chart" }] }] };
+}
+export function playlists() {
+  return [{ id: "mine-1", name: "My playlist", mine: true, trackCount: 1 }];
+}
+export function playlist({ id }) {
+  return { id, name: "My playlist", tracks: [{ id: "track-1", name: "Track one" }] };
+}
 export async function search({ query }) {
   const u = new URL("/search", host.setting("server"));
   u.searchParams.set("q", query);

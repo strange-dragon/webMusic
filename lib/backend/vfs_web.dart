@@ -15,6 +15,8 @@ import 'store.dart';
 /// only the meaning of the prefix changed, so the names stay unique.
 const String supportRoot = '/ypm';
 
+Future<void> initializeVfs() async {}
+
 /// Text of the document at [path], or '' when it doesn't exist yet.
 String readDoc(String path) => Store.instance.read(_key(path)) ?? '';
 
@@ -30,3 +32,11 @@ String _key(String path) {
       : path;
   return 'doc:$rel';
 }
+
+/// Local-only documents use browser localStorage and are not mirrored.
+String readLocalDoc(String path) => Store.instance.readLocal(_key(path)) ?? '';
+
+void writeLocalDoc(String path, String text) =>
+    Store.instance.writeLocal(_key(path), text);
+
+void deleteLocalDoc(String path) => Store.instance.removeLocal(_key(path));

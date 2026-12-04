@@ -1,0 +1,481 @@
+import 'dart:convert';
+import 'dart:math';
+
+import 'package:ypm_core/ypm_core.dart';
+
+import '../src/db.dart';
+
+class PlaybackSessionError implements Exception {
+  const PlaybackSessionError(this.code, this.message);
+
+  final String code;
+  final String message;
+
+  @override
+  String toString() => message;
+}
+
+class PlaybackDevice {
+  const PlaybackDevice({
+    required this.id,
+    required this.name,
+    required this.platform,
+    required this.createdAt,
+    required this.lastSeenAt,
+  });
+
+  final String id;
+  final String name;
+  final String platform;
+  final int createdAt;
+  final int lastSeenAt;
+
+  Map<String, Object?> toJson() => {
+    'id': id,
+    'name': name,
+    'platform': platform,
+    'createdAt': createdAt,
+    'lastSeenAt': lastSeenAt,
+  };
+
+  factory PlaybackDevice.fromRow(dynamic row) => PlaybackDevice(
+    id: row['id'] as String,
+    name: row['name'] as String,
+    platform: row['platform'] as String,
+    createdAt: row['created_at'] as int,
+    lastSeenAt: row['last_seen_at'] as int,
+  );
+}
+
+class PlaybackSessionState {
+  const PlaybackSessionState({
+    required this.activeDeviceId,
+    required this.leaseExpiresAt,
+    required this.revision,
+    required this.updatedAt,
+    required this.snapshot,
+  });
+
+  final String? activeDeviceId;
+  final int leaseExpiresAt;
+  final int revision;
+  final int updatedAt;
+  final PlaybackQueueSnapshot snapshot;
+
+  Map<String, Object?> toJson() => {
+    'activeDeviceId': activeDeviceId,
+    'leaseExpiresAt': leaseExpiresAt,
+    'revision': revision,
+    'updatedAt': updatedAt,
+    'snapshot': snapshot.toJson(),
+  };
+}
+
+class PlaybackCommand {
+  const PlaybackCommand({
+    required this.id,
+    required this.command,
+    required this.payload,
+    required this.createdAt,
+    required this.expiresAt,
+  });
+
+  final String id;
+  final String command;
+  final Map<String, Object?> payload;
+  final int createdAt;
+  final int expiresAt;
+
+  Map<String, Object?> toJson() => {
+    'id': id,
+    'command': command,
+    'payload': payload,
+    'createdAt': createdAt,
+    'expiresAt': expiresAt,
+  };
+}
+
+/// Server-side device ownership, playback lease, snapshot revision and command
+/// queue. It does not execute audio; the active device applies commands through
+/// its existing AppState / PlaybackEngine adapter.
+class PlaybackSessionService {
+  PlaybackSessionService(
+    this.db, {
+    this.leaseDuration = const Duration(seconds: 30),
+    this.commandTtl = const Duration(seconds: 30),
+  });
+
+  final Db db;
+  final Duration leaseDuration;
+  final Duration commandTtl;
+  final Random _random = Random.secure();
+
+  static const supportedCommands = {
+    'play',
+    'pause',
+    'togglePlay',
+    'next',
+    'prev',
+    'seekTo',
+    'playTrack',
+    'playQueueAt',
+    'addNext',
+    'addToQueue',
+    'removeQueueAt',
+    'clearQueue',
+    'setShuffle',
+    'setRepeat',
+  };
+
+  int _now() => DateTime.now().millisecondsSinceEpoch;
+
+  String _id() {
+    final bytes = List<int>.generate(24, (_) => _random.nextInt(256));
+    return base64Url.encode(bytes).replaceAll('=', '');
+  }
+
+  PlaybackDevice registerDevice(
+    int userId, {
+    required String name,
+    required String platform,
+  }) {
+    final cleanName = name.trim();
+    final cleanPlatform = platform.trim();
+    if (cleanName.isEmpty || cleanName.length > 64) {
+      throw const PlaybackSessionError(
+        'invalid_device_name',
+        '设备名称长度必须为 1–64 个字符',
+      );
+    }
+    if (cleanPlatform.isEmpty || cleanPlatform.length > 32) {
+      throw const PlaybackSessionError(
+        'invalid_platform',
+        '设备平台标识长度必须为 1–32 个字符',
+      );
+    }
+    final now = _now();
+    final device = PlaybackDevice(
+      id: _id(),
+      name: cleanName,
+      platform: cleanPlatform,
+      createdAt: now,
+      lastSeenAt: now,
+    );
+    db.run(
+      'INSERT INTO playback_devices(id,user_id,name,platform,created_at,last_seen_at) '
+      'VALUES(?,?,?,?,?,?)',
+      [device.id, userId, device.name, device.platform, now, now],
+    );
+    return device;
+  }
+
+  List<PlaybackDevice> listDevices(int userId) => [
+    for (final row in db.query(
+      'SELECT * FROM playback_devices WHERE user_id = ? ORDER BY last_seen_at DESC',
+      [userId],
+    ))
+      PlaybackDevice.fromRow(row),
+  ];
+
+  bool revokeDevice(int userId, String deviceId) {
+    final rows = db.query(
+      'SELECT id FROM playback_devices WHERE id = ? AND user_id = ?',
+      [deviceId, userId],
+    );
+    if (rows.isEmpty) return false;
+    db.run(
+      'DELETE FROM playback_devices WHERE id = ? AND user_id = ?',
+      [deviceId, userId],
+    );
+    return true;
+  }
+
+  void _requireDevice(int userId, String deviceId) {
+    if (db.query(
+      'SELECT id FROM playback_devices WHERE id = ? AND user_id = ?',
+      [deviceId, userId],
+    ).isEmpty) {
+      throw const PlaybackSessionError('device_not_found', '设备不存在或已撤销');
+    }
+  }
+
+  PlaybackSessionState readSession(int userId) {
+    final rows = db.query(
+      'SELECT * FROM playback_sessions WHERE user_id = ?',
+      [userId],
+    );
+    if (rows.isEmpty) {
+      return PlaybackSessionState(
+        activeDeviceId: null,
+        leaseExpiresAt: 0,
+        revision: 0,
+        updatedAt: 0,
+        snapshot: const PlaybackQueueSnapshot(),
+      );
+    }
+    final row = rows.first;
+    PlaybackQueueSnapshot snapshot;
+    try {
+      final decoded = jsonDecode(row['snapshot_json'] as String);
+      snapshot = decoded is Map
+          ? PlaybackQueueSnapshot.fromJson(decoded.cast<String, Object?>())
+          : const PlaybackQueueSnapshot();
+    } catch (_) {
+      snapshot = const PlaybackQueueSnapshot();
+    }
+    return PlaybackSessionState(
+      activeDeviceId: row['active_device_id'] as String?,
+      leaseExpiresAt: row['lease_expires_at'] as int,
+      revision: row['revision'] as int,
+      updatedAt: row['updated_at'] as int,
+      snapshot: snapshot,
+    );
+  }
+
+  PlaybackSessionState claimPlayback(
+    int userId,
+    String deviceId, {
+    bool takeover = false,
+  }) {
+    _requireDevice(userId, deviceId);
+    final now = _now();
+    db.tx(() {
+      final rows = db.query(
+        'SELECT active_device_id, lease_expires_at FROM playback_sessions WHERE user_id = ?',
+        [userId],
+      );
+      if (rows.isNotEmpty) {
+        final active = rows.first['active_device_id'] as String?;
+        final lease = rows.first['lease_expires_at'] as int;
+        if (active != null &&
+            active != deviceId &&
+            lease > now &&
+            !takeover) {
+          throw const PlaybackSessionError(
+            'device_in_use',
+            '另一个设备正在播放；需要先释放或明确接管',
+          );
+        }
+      }
+      db.run(
+        'INSERT INTO playback_sessions(user_id,active_device_id,lease_expires_at,revision,snapshot_json,updated_at) '
+        "VALUES(?,?,?,?,?,?) ON CONFLICT(user_id) DO UPDATE SET "
+        'active_device_id=excluded.active_device_id, '
+        'lease_expires_at=excluded.lease_expires_at, '
+        'updated_at=excluded.updated_at',
+        [
+          userId,
+          deviceId,
+          now + leaseDuration.inMilliseconds,
+          0,
+          jsonEncode(const PlaybackQueueSnapshot().toJson()),
+          now,
+        ],
+      );
+      db.run(
+        'UPDATE playback_devices SET last_seen_at = ? WHERE id = ? AND user_id = ?',
+        [now, deviceId, userId],
+      );
+    });
+    return readSession(userId);
+  }
+
+  PlaybackSessionState heartbeat(int userId, String deviceId) {
+    _requireDevice(userId, deviceId);
+    final now = _now();
+    db.run(
+      'UPDATE playback_devices SET last_seen_at = ? WHERE id = ? AND user_id = ?',
+      [now, deviceId, userId],
+    );
+    db.run(
+      'UPDATE playback_sessions SET lease_expires_at = ?, updated_at = ? '
+      'WHERE user_id = ? AND active_device_id = ?',
+      [now + leaseDuration.inMilliseconds, now, userId, deviceId],
+    );
+    return readSession(userId);
+  }
+
+  PlaybackSessionState releasePlayback(int userId, String deviceId) {
+    _requireDevice(userId, deviceId);
+    final now = _now();
+    db.run(
+      'UPDATE playback_sessions SET active_device_id = NULL, lease_expires_at = 0, updated_at = ? '
+      'WHERE user_id = ? AND active_device_id = ?',
+      [now, userId, deviceId],
+    );
+    return readSession(userId);
+  }
+
+  PlaybackSessionState writeSnapshot(
+    int userId,
+    String deviceId,
+    PlaybackQueueSnapshot snapshot, {
+    required int expectedRevision,
+  }) {
+    _requireDevice(userId, deviceId);
+    final now = _now();
+    db.tx(() {
+      final rows = db.query(
+        'SELECT active_device_id, lease_expires_at, revision FROM playback_sessions WHERE user_id = ?',
+        [userId],
+      );
+      if (rows.isEmpty ||
+          rows.first['active_device_id'] != deviceId ||
+          (rows.first['lease_expires_at'] as int) <= now) {
+        throw const PlaybackSessionError(
+          'device_not_active',
+          '当前设备没有有效的播放控制权',
+        );
+      }
+      final revision = rows.first['revision'] as int;
+      if (revision != expectedRevision) {
+        throw const PlaybackSessionError(
+          'revision_conflict',
+          '播放状态已被其他请求更新，请先读取最新状态',
+        );
+      }
+      db.run(
+        'UPDATE playback_sessions SET snapshot_json = ?, revision = ?, updated_at = ?, '
+        'lease_expires_at = ? WHERE user_id = ?',
+        [
+          jsonEncode(snapshot.toJson()),
+          revision + 1,
+          now,
+          now + leaseDuration.inMilliseconds,
+          userId,
+        ],
+      );
+      db.run(
+        'UPDATE playback_devices SET last_seen_at = ? WHERE id = ? AND user_id = ?',
+        [now, deviceId, userId],
+      );
+    });
+    return readSession(userId);
+  }
+
+  PlaybackCommand enqueueCommand(
+    int userId,
+    String command, {
+    Map<String, Object?> payload = const {},
+  }) {
+    if (!supportedCommands.contains(command)) {
+      throw const PlaybackSessionError(
+        'unsupported_command',
+        '不支持的播放命令',
+      );
+    }
+    final session = readSession(userId);
+    final target = session.activeDeviceId;
+    final now = _now();
+    if (target == null || session.leaseExpiresAt <= now) {
+      throw const PlaybackSessionError(
+        'no_active_device',
+        '当前没有在线的播放设备',
+      );
+    }
+    final item = PlaybackCommand(
+      id: _id(),
+      command: command,
+      payload: Map.unmodifiable(payload),
+      createdAt: now,
+      expiresAt: now + commandTtl.inMilliseconds,
+    );
+    db.run(
+      'INSERT INTO playback_commands(id,user_id,target_device_id,command,payload_json,status,created_at,expires_at) '
+      "VALUES(?,?,?,?,?,'pending',?,?)",
+      [
+        item.id,
+        userId,
+        target,
+        command,
+        jsonEncode(payload),
+        item.createdAt,
+        item.expiresAt,
+      ],
+    );
+    return item;
+  }
+
+  List<PlaybackCommand> claimCommands(
+    int userId,
+    String deviceId, {
+    int limit = 20,
+  }) {
+    _requireDevice(userId, deviceId);
+    final now = _now();
+    final claimed = <PlaybackCommand>[];
+    db.tx(() {
+      final session = db.query(
+        'SELECT active_device_id, lease_expires_at FROM playback_sessions WHERE user_id = ?',
+        [userId],
+      );
+      if (session.isEmpty ||
+          session.first['active_device_id'] != deviceId ||
+          (session.first['lease_expires_at'] as int) <= now) {
+        throw const PlaybackSessionError(
+          'device_not_active',
+          '当前设备没有有效的播放控制权',
+        );
+      }
+      final rows = db.query(
+        'SELECT * FROM playback_commands WHERE user_id = ? AND target_device_id = ? '
+        "AND status = 'pending' AND expires_at > ? ORDER BY created_at LIMIT ?",
+        [userId, deviceId, now, limit.clamp(1, 50).toInt()],
+      );
+      for (final row in rows) {
+        db.run(
+          "UPDATE playback_commands SET status = 'claimed', claimed_at = ? WHERE id = ? AND status = 'pending'",
+          [now, row['id']],
+        );
+        final decoded = jsonDecode(row['payload_json'] as String);
+        claimed.add(PlaybackCommand(
+          id: row['id'] as String,
+          command: row['command'] as String,
+          payload: decoded is Map
+              ? Map<String, Object?>.from(decoded)
+              : const {},
+          createdAt: row['created_at'] as int,
+          expiresAt: row['expires_at'] as int,
+        ));
+      }
+      db.run(
+        "DELETE FROM playback_commands WHERE status = 'pending' AND expires_at <= ?",
+        [now],
+      );
+    });
+    return claimed;
+  }
+
+  bool completeCommand(
+    int userId,
+    String deviceId,
+    String commandId, {
+    Map<String, Object?> result = const {},
+  }) {
+    _requireDevice(userId, deviceId);
+    final now = _now();
+    final session = db.query(
+      'SELECT active_device_id, lease_expires_at FROM playback_sessions WHERE user_id = ?',
+      [userId],
+    );
+    if (session.isEmpty ||
+        session.first['active_device_id'] != deviceId ||
+        (session.first['lease_expires_at'] as int) <= now) {
+      throw const PlaybackSessionError(
+        'device_not_active',
+        '当前设备没有有效的播放控制权',
+      );
+    }
+    final changed = db.query(
+      "SELECT id FROM playback_commands WHERE id = ? AND user_id = ? AND target_device_id = ? AND status = 'claimed'",
+      [commandId, userId, deviceId],
+    );
+    if (changed.isEmpty) return false;
+    db.run(
+      "UPDATE playback_commands SET status = 'completed', completed_at = ?, result_json = ? "
+      "WHERE id = ? AND user_id = ? AND target_device_id = ? AND status = 'claimed'",
+      [now, jsonEncode(result), commandId, userId, deviceId],
+    );
+    return true;
+  }
+}

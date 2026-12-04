@@ -10,6 +10,7 @@ import 'dart:async';
 import 'dart:convert';
 
 import 'package:http/http.dart' as http;
+import 'package:ypm_core/ypm_core.dart' show PlaybackQueueSnapshot;
 
 /// A failure the UI can show as-is. [status] is 0 for network errors.
 class ApiException implements Exception {
@@ -59,6 +60,9 @@ class Api {
   static const _timeout = Duration(seconds: 30);
   final _client = http.Client();
 
+  /// Optional native-client credential. Web builds leave this null and use the HttpOnly cookie.
+  String? bearerToken;
+
   /// Session state, refreshed from /api/me. Null until the first probe.
   ApiUser? user;
 
@@ -79,6 +83,8 @@ class Api {
   Map<String, String> get _jsonHeaders => {
     'Accept': 'application/json',
     'Content-Type': 'application/json',
+    if (bearerToken case final token? when token.isNotEmpty)
+      'Authorization': 'Bearer $token',
   };
 
   Future<http.Response> _send(
@@ -254,6 +260,19 @@ class Api {
     if (r.statusCode == 204 || r.bodyBytes.isEmpty) return null;
     final j = _decode(r, '读取设置');
     return j['value'];
+  }
+
+  /// PUT returning decoded JSON, used by versioned stateful APIs.
+  Future<Map<String, Object?>> putJson(String path, Object? body) async {
+    final r = await _send(
+      () => _client.put(
+        uri(path),
+        headers: _jsonHeaders,
+        body: jsonEncode(body),
+      ),
+      path,
+    );
+    return _decode(r, path);
   }
 
   Future<void> writeState(String key, Object? value) async {
@@ -454,6 +473,127 @@ class Api {
   /// [which] is `audio`, `image`, `cover` or `all`.
   Future<Map<String, Object?>> clearCache({String which = 'all'}) =>
       postJson('/api/cache/clear', {'which': which});
+
+  // --------------------------------------------------------- playback session
+
+  Future<List<Map<String, Object?>>> playbackDevices() async {
+    final j = await getJson('/api/v1/playback/devices');
+    final raw = j['devices'];
+    return [
+      if (raw is List)
+        for (final value in raw)
+          if (value is Map) value.cast<String, Object?>(),
+    ];
+  }
+
+  Future<Map<String, Object?>> registerPlaybackDevice({
+    required String name,
+    required String platform,
+  }) async {
+    final j = await postJson('/api/v1/playback/devices', {
+      'name': name,
+      'platform': platform,
+    });
+    final device = j['device'];
+    return device is Map ? device.cast<String, Object?>() : const {};
+  }
+
+  Future<void> revokePlaybackDevice(String id) async {
+    final path = '/api/v1/playback/devices/${Uri.encodeComponent(id)}';
+    final r = await _send(
+      () => _client.delete(uri(path), headers: _jsonHeaders),
+      path,
+    );
+    if (r.statusCode >= 400) _fail(r, path);
+  }
+
+  Future<Map<String, Object?>> claimPlaybackDevice(
+    String id, {
+    bool takeover = false,
+  }) async {
+    final j = await postJson(
+      '/api/v1/playback/devices/${Uri.encodeComponent(id)}/claim',
+      {'takeover': takeover},
+    );
+    final session = j['session'];
+    return session is Map ? session.cast<String, Object?>() : const {};
+  }
+
+  Future<Map<String, Object?>> heartbeatPlaybackDevice(String id) async {
+    final j = await postJson(
+      '/api/v1/playback/devices/${Uri.encodeComponent(id)}/heartbeat',
+    );
+    final session = j['session'];
+    return session is Map ? session.cast<String, Object?>() : const {};
+  }
+
+  Future<Map<String, Object?>> releasePlaybackDevice(String id) async {
+    final j = await postJson(
+      '/api/v1/playback/devices/${Uri.encodeComponent(id)}/release',
+    );
+    final session = j['session'];
+    return session is Map ? session.cast<String, Object?>() : const {};
+  }
+
+  Future<Map<String, Object?>> playbackSession() async {
+    final j = await getJson('/api/v1/playback/session');
+    final session = j['session'];
+    return session is Map ? session.cast<String, Object?>() : const {};
+  }
+
+  Future<Map<String, Object?>> updatePlaybackSession({
+    required String deviceId,
+    required int expectedRevision,
+    required PlaybackQueueSnapshot snapshot,
+  }) async {
+    final j = await putJson('/api/v1/playback/session', {
+      'deviceId': deviceId,
+      'expectedRevision': expectedRevision,
+      'snapshot': snapshot.toJson(),
+    });
+    final session = j['session'];
+    return session is Map ? session.cast<String, Object?>() : const {};
+  }
+
+  Future<Map<String, Object?>> enqueuePlaybackCommand(
+    String command, {
+    Map<String, Object?> payload = const {},
+  }) async {
+    final j = await postJson('/api/v1/playback/commands', {
+      'command': command,
+      'payload': payload,
+    });
+    final value = j['command'];
+    return value is Map ? value.cast<String, Object?>() : const {};
+  }
+
+  Future<List<Map<String, Object?>>> pollPlaybackCommands(
+    String deviceId, {
+    int limit = 20,
+  }) async {
+    final j = await getJson(
+      '/api/v1/playback/devices/${Uri.encodeComponent(deviceId)}/commands',
+      query: {'limit': '$limit'},
+    );
+    final raw = j['commands'];
+    return [
+      if (raw is List)
+        for (final value in raw)
+          if (value is Map) value.cast<String, Object?>(),
+    ];
+  }
+
+  Future<void> completePlaybackCommand(
+    String deviceId,
+    String commandId, {
+    Map<String, Object?> result = const {},
+  }) async {
+    await postJson(
+      '/api/v1/playback/devices/${Uri.encodeComponent(deviceId)}/commands/'
+      '${Uri.encodeComponent(commandId)}/complete',
+      {'result': result},
+    );
+  }
 
   // ----------------------------------------------------------------- media
 

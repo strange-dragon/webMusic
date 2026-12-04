@@ -45,6 +45,38 @@ class Store {
     return _memory[k];
   }
 
+  /// Reads a browser-local value that must never be mirrored to another device.
+  String? readLocal(String key) {
+    final k = _k(key);
+    if (_hasLocalStorage) {
+      try {
+        return _localStorage.getItem(k);
+      } catch (_) {}
+    }
+    return _memory[k];
+  }
+
+  /// Writes a browser-local value without queuing a server state upload.
+  void writeLocal(String key, String value) {
+    final k = _k(key);
+    _memory[k] = value;
+    if (_hasLocalStorage) {
+      try {
+        _localStorage.setItem(k, value);
+      } catch (_) {}
+    }
+  }
+
+  void removeLocal(String key) {
+    final k = _k(key);
+    _memory.remove(k);
+    if (_hasLocalStorage) {
+      try {
+        _localStorage.removeItem(k);
+      } catch (_) {}
+    }
+  }
+
   void write(String key, String value) {
     final k = _k(key);
     _pendingDeletes.remove(key);

@@ -39,7 +39,7 @@ abstract interface class PlaybackEngine {
 class AudioEngine implements PlaybackEngine {
   AudioEngine();
 
-  static void init() {}
+  static Future<void> init() async {}
 
   @override
   void Function(Duration)? onPosition, onDuration;
