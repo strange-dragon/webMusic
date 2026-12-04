@@ -1,0 +1,11 @@
+# Optional override for building the image from a checked-out source tree.
+# Usage:
+#   flutter pub get
+#   flutter build web --release
+#   docker compose -f docker-compose.yml -f docker-compose.build.yml up -d --build
+
+services:
+  webmusic:
+    build:
+      context: .
+      dockerfile: Dockerfile
