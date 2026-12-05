@@ -16,6 +16,7 @@ import 'package:crypto/crypto.dart';
 import 'package:path/path.dart' as p;
 
 import '../l10n/l10n.dart';
+import '../services/cover_art_service.dart';
 import 'package:ypm_core/ypm_core.dart';
 import 'mp3_info.dart';
 
@@ -47,6 +48,7 @@ class LocalSource extends Source {
   /// Folders to scan. Mutable: the library can add or drop one at runtime.
   List<String> folders;
   final String cacheDir;
+  CoverArtService? _coverArtService;
 
   @override
   SourceInfo get info => SourceInfo(
@@ -103,7 +105,7 @@ class LocalSource extends Source {
   }
 
   /// Populates the in-memory index from persisted entries belonging to [folders] without touching disk.
-  void hydrate(Iterable<LocalEntry> entries) {
+  Future<void> hydrate(Iterable<LocalEntry> entries) async {
     final roots = {for (final f in folders) p.normalize(f)};
     final seen = <String>{};
     final list = <LocalEntry>[];
@@ -115,6 +117,7 @@ class LocalSource extends Source {
     }
     _fillAlbumArtists(list);
     _index(list);
+    await _fetchMissingCovers();
   }
 
   /// Synchronous album list sorted by name, for fast shelf hydration.
@@ -227,6 +230,86 @@ class LocalSource extends Source {
             .reduce((a, b) => a.isAfter(b) ? a : b)
             .toIso8601String(),
     };
+  }
+
+  void _rebuildIndexes() {
+    final byAlbum = <String, List<LocalEntry>>{};
+    final byArtist = <String, List<LocalEntry>>{};
+    final byAlbumArtist = <String, List<LocalEntry>>{};
+    for (final e in _entries) {
+      if (e.album.isNotEmpty) {
+        (byAlbum[albumId(e)] ??= []).add(e);
+        if (e.albumArtist.isNotEmpty) {
+          (byAlbumArtist[artistId(e.albumArtist)] ??= []).add(e);
+        }
+      }
+      for (final a in e.artists) {
+        (byArtist[artistId(a)] ??= []).add(e);
+      }
+    }
+    for (final ts in byAlbum.values) {
+      ts.sort((a, b) {
+        final c = a.disc.compareTo(b.disc);
+        if (c != 0) return c;
+        final n = a.number.compareTo(b.number);
+        return n != 0 ? n : a.path.compareTo(b.path);
+      });
+    }
+    _byAlbum = byAlbum;
+    _byArtist = byArtist;
+    _byAlbumArtist = byAlbumArtist;
+    _albumAdded = {
+      for (final MapEntry(:key, :value) in byAlbum.entries)
+        key: value
+            .map((e) => e.modified)
+            .reduce((a, b) => a.isAfter(b) ? a : b)
+            .toIso8601String(),
+    };
+  }
+
+  Future<void> _fetchMissingCovers() async {
+    _coverArtService ??= CoverArtService(cacheDirectory: cacheDir);
+
+    // Build map of albums without covers
+    final albumsNeedingCover = <String, (String artist, String album)>{};
+    for (final e in _entries) {
+      if (e.album.isNotEmpty && e.cover.isEmpty) {
+        final key = albumId(e);
+        if (!albumsNeedingCover.containsKey(key)) {
+          final artist = e.albumArtist.isNotEmpty ? e.albumArtist : e.artists.firstOrNull ?? '';
+          albumsNeedingCover[key] = (artist, e.album);
+        }
+      }
+    }
+
+    if (albumsNeedingCover.isEmpty) return;
+
+    for (final entry in albumsNeedingCover.entries) {
+      final key = entry.key;
+      final (artist, album) = entry.value;
+      try {
+        final coverPath = await _coverArtService!.fetchAndCacheCover(artist, album);
+        if (coverPath != null) {
+          // Update all entries for this album
+          final albumEntries = _byAlbum[key];
+          if (albumEntries != null) {
+            for (final e in albumEntries) {
+              if (e.cover.isEmpty) {
+                final idx = _entries.indexWhere((x) => x.path == e.path);
+                if (idx >= 0) {
+                  _entries[idx] = _cloneEntry(e, cover: coverPath);
+                }
+              }
+            }
+          }
+        }
+      } catch (_) {
+        // Ignore individual failures
+      }
+    }
+
+    // Rebuild indexes with new covers
+    _rebuildIndexes();
   }
 
   static String albumId(LocalEntry e) =>
