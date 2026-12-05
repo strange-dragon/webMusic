@@ -203,6 +203,16 @@
   "sourceScanning": "Scanning…",
   "sourceNoFolders": "No folders added",
   "sourceFolderAlbums": "{folders} folders, {albums} albums",
+  "@sourceFolderAlbums": {
+    "placeholders": {
+      "folders": {
+        "type": "Object"
+      },
+      "albums": {
+        "type": "Object"
+      }
+    }
+  },
   "sourceAddFolderEllipsis": "Add Music Folder…",
   "sourceAddFolder": "Add Folder",
   "sourceAddMusicFolder": "Add Music Folder",
@@ -297,6 +307,16 @@
   "pluginYourServer": "your configured server",
   "pluginCanAccessHosts": "Accesses {hosts}",
   "pluginCanAccessHostsMore": "Accesses {hosts} and {count} total",
+  "@pluginCanAccessHostsMore": {
+    "placeholders": {
+      "hosts": {
+        "type": "Object"
+      },
+      "count": {
+        "type": "Object"
+      }
+    }
+  },
   "pluginOnlyYourServer": "Only accesses the server configured in settings",
   "pluginAndYourServer": "{hosts}, and the server configured in settings",
   "pluginAnyProgram": "Any local program",
@@ -349,6 +369,16 @@
   "mcpCopyStdioConfig": "Copy Stdio Bridge Config",
   "mcpStdioConfigLabel": "Stdio bridge config",
   "mcpPortStartFailed": "Failed to start on port {port}: {error}",
+  "@mcpPortStartFailed": {
+    "placeholders": {
+      "port": {
+        "type": "Object"
+      },
+      "error": {
+        "type": "Object"
+      }
+    }
+  },
   "tabSongs": "Songs",
   "tabAlbums": "Albums",
   "tabPlaylists": "Playlists",
@@ -376,6 +406,16 @@
   "durationHours": "{count} hr",
   "durationMinutes": "{count} min",
   "albumTracksDuration": "{tracks} tracks · {minutes} min",
+  "@albumTracksDuration": {
+    "placeholders": {
+      "tracks": {
+        "type": "Object"
+      },
+      "minutes": {
+        "type": "Object"
+      }
+    }
+  },
   "albumNotFound": "Album not found",
   "albumKindAlbum": "Album",
   "albumKindSingle": "Single",
@@ -399,6 +439,16 @@
   "playlistEmpty": "No tracks in this playlist",
   "playlistNoMatch": "No matches for \"{query}\"",
   "playlistTagCount": "\"{tag}\" has {count} tracks",
+  "@playlistTagCount": {
+    "placeholders": {
+      "tag": {
+        "type": "Object"
+      },
+      "count": {
+        "type": "Object"
+      }
+    }
+  },
   "searchPlaceholder": "Search songs, albums, artists, and playlists",
   "searchUnsupported": "This plugin does not support search.",
   "searchRecent": "Recent Searches",
@@ -468,8 +518,41 @@
   "timeYesterday": "Yesterday",
   "dateYear": "{year}",
   "dateYearMonth": "{year}-{month}",
+  "@dateYearMonth": {
+    "placeholders": {
+      "year": {
+        "type": "Object"
+      },
+      "month": {
+        "type": "Object"
+      }
+    }
+  },
   "dateMonthDay": "{month}/{day}",
+  "@dateMonthDay": {
+    "placeholders": {
+      "month": {
+        "type": "Object"
+      },
+      "day": {
+        "type": "Object"
+      }
+    }
+  },
   "dateYearMonthDay": "{year}-{month}-{day}",
+  "@dateYearMonthDay": {
+    "placeholders": {
+      "year": {
+        "type": "Object"
+      },
+      "month": {
+        "type": "Object"
+      },
+      "day": {
+        "type": "Object"
+      }
+    }
+  },
   "toastSignedInAs": "Signed in: {name}",
   "toastPipBlocked": "Could not open the mini window — allow pop-ups for this site and try again",
   "toastNotSignedIn": "Not signed in",
@@ -504,6 +587,16 @@
   "toastPlaylistUnsaved": "Removed from library",
   "pluginErrIdTaken": "id {id} is already in use",
   "pluginErrMinAppVersion": "Requires YesPlayMusic {required} or later (current: {current})",
+  "@pluginErrMinAppVersion": {
+    "placeholders": {
+      "required": {
+        "type": "Object"
+      },
+      "current": {
+        "type": "Object"
+      }
+    }
+  },
   "pluginErrEmptyLink": "Please enter a link",
   "pluginErrInvalidLink": "Unrecognized link",
   "pluginErrDownloadNetwork": "Download failed, check your network: {error}",

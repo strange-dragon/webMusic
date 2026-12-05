@@ -624,7 +624,7 @@ class AppLocalizationsZh extends AppLocalizations {
   String get sourceNoFolders => '未添加文件夹';
 
   @override
-  String sourceFolderAlbums(Object albums, Object folders) {
+  String sourceFolderAlbums(Object folders, Object albums) {
     return '$folders 个文件夹，$albums 张专辑';
   }
 
@@ -952,7 +952,7 @@ class AppLocalizationsZh extends AppLocalizations {
   }
 
   @override
-  String pluginCanAccessHostsMore(Object count, Object hosts) {
+  String pluginCanAccessHostsMore(Object hosts, Object count) {
     return '可访问 $hosts 等 $count 个';
   }
 
@@ -1124,7 +1124,7 @@ class AppLocalizationsZh extends AppLocalizations {
   String get mcpStdioConfigLabel => 'Stdio 桥接配置';
 
   @override
-  String mcpPortStartFailed(Object error, Object port) {
+  String mcpPortStartFailed(Object port, Object error) {
     return '端口 $port 启动失败：$error';
   }
 
@@ -1221,7 +1221,7 @@ class AppLocalizationsZh extends AppLocalizations {
   }
 
   @override
-  String albumTracksDuration(Object minutes, Object tracks) {
+  String albumTracksDuration(Object tracks, Object minutes) {
     return '$tracks 首 · $minutes 分钟';
   }
 
@@ -1302,7 +1302,7 @@ class AppLocalizationsZh extends AppLocalizations {
   }
 
   @override
-  String playlistTagCount(Object count, Object tag) {
+  String playlistTagCount(Object tag, Object count) {
     return '「$tag」有 $count 首';
   }
 
@@ -1549,17 +1549,17 @@ class AppLocalizationsZh extends AppLocalizations {
   }
 
   @override
-  String dateYearMonth(Object month, Object year) {
+  String dateYearMonth(Object year, Object month) {
     return '$year 年 $month 月';
   }
 
   @override
-  String dateMonthDay(Object day, Object month) {
+  String dateMonthDay(Object month, Object day) {
     return '$month 月 $day 日';
   }
 
   @override
-  String dateYearMonthDay(Object day, Object month, Object year) {
+  String dateYearMonthDay(Object year, Object month, Object day) {
     return '$year 年 $month 月 $day 日';
   }
 
@@ -1691,7 +1691,7 @@ class AppLocalizationsZh extends AppLocalizations {
   }
 
   @override
-  String pluginErrMinAppVersion(Object current, Object required) {
+  String pluginErrMinAppVersion(Object required, Object current) {
     return '需要 YesPlayMusic $required 或更新的版本，当前是 $current';
   }
 
@@ -2638,7 +2638,7 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
   String get sourceNoFolders => '未新增資料夾';
 
   @override
-  String sourceFolderAlbums(Object albums, Object folders) {
+  String sourceFolderAlbums(Object folders, Object albums) {
     return '$folders 個資料夾，$albums 張專輯';
   }
 
@@ -2960,7 +2960,7 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
   }
 
   @override
-  String pluginCanAccessHostsMore(Object count, Object hosts) {
+  String pluginCanAccessHostsMore(Object hosts, Object count) {
     return '可存取 $hosts 等 $count 個';
   }
 
@@ -3132,7 +3132,7 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
   String get mcpStdioConfigLabel => 'Stdio 橋接設定';
 
   @override
-  String mcpPortStartFailed(Object error, Object port) {
+  String mcpPortStartFailed(Object port, Object error) {
     return '連接埠 $port 啟動失敗：$error';
   }
 
@@ -3229,7 +3229,7 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
   }
 
   @override
-  String albumTracksDuration(Object minutes, Object tracks) {
+  String albumTracksDuration(Object tracks, Object minutes) {
     return '$tracks 首 · $minutes 分鐘';
   }
 
@@ -3310,7 +3310,7 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
   }
 
   @override
-  String playlistTagCount(Object count, Object tag) {
+  String playlistTagCount(Object tag, Object count) {
     return '「$tag」有 $count 首';
   }
 
@@ -3557,17 +3557,17 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
   }
 
   @override
-  String dateYearMonth(Object month, Object year) {
+  String dateYearMonth(Object year, Object month) {
     return '$year 年 $month 月';
   }
 
   @override
-  String dateMonthDay(Object day, Object month) {
+  String dateMonthDay(Object month, Object day) {
     return '$month 月 $day 日';
   }
 
   @override
-  String dateYearMonthDay(Object day, Object month, Object year) {
+  String dateYearMonthDay(Object year, Object month, Object day) {
     return '$year 年 $month 月 $day 日';
   }
 
@@ -3699,7 +3699,7 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
   }
 
   @override
-  String pluginErrMinAppVersion(Object current, Object required) {
+  String pluginErrMinAppVersion(Object required, Object current) {
     return '需要 YesPlayMusic $required 或更新的版本，目前為 $current';
   }
 

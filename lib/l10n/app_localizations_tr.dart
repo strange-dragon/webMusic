@@ -624,7 +624,7 @@ class AppLocalizationsTr extends AppLocalizations {
   String get sourceNoFolders => 'Klasör eklenmedi';
 
   @override
-  String sourceFolderAlbums(Object albums, Object folders) {
+  String sourceFolderAlbums(Object folders, Object albums) {
     return '$folders klasör, $albums albüm';
   }
 
@@ -952,7 +952,7 @@ class AppLocalizationsTr extends AppLocalizations {
   }
 
   @override
-  String pluginCanAccessHostsMore(Object count, Object hosts) {
+  String pluginCanAccessHostsMore(Object hosts, Object count) {
     return '$hosts ve toplam $count adrese erişim';
   }
 
@@ -1124,7 +1124,7 @@ class AppLocalizationsTr extends AppLocalizations {
   String get mcpStdioConfigLabel => 'Stdio köprü yapılandırması';
 
   @override
-  String mcpPortStartFailed(Object error, Object port) {
+  String mcpPortStartFailed(Object port, Object error) {
     return '$port bağlantı noktasında başlatılamadı: $error';
   }
 
@@ -1221,7 +1221,7 @@ class AppLocalizationsTr extends AppLocalizations {
   }
 
   @override
-  String albumTracksDuration(Object minutes, Object tracks) {
+  String albumTracksDuration(Object tracks, Object minutes) {
     return '$tracks parça · $minutes dk';
   }
 
@@ -1302,7 +1302,7 @@ class AppLocalizationsTr extends AppLocalizations {
   }
 
   @override
-  String playlistTagCount(Object count, Object tag) {
+  String playlistTagCount(Object tag, Object count) {
     return '\"$tag\" etiketinde $count parça var';
   }
 
@@ -1549,17 +1549,17 @@ class AppLocalizationsTr extends AppLocalizations {
   }
 
   @override
-  String dateYearMonth(Object month, Object year) {
+  String dateYearMonth(Object year, Object month) {
     return '$month.$year';
   }
 
   @override
-  String dateMonthDay(Object day, Object month) {
+  String dateMonthDay(Object month, Object day) {
     return '$day.$month';
   }
 
   @override
-  String dateYearMonthDay(Object day, Object month, Object year) {
+  String dateYearMonthDay(Object year, Object month, Object day) {
     return '$day.$month.$year';
   }
 
@@ -1691,7 +1691,7 @@ class AppLocalizationsTr extends AppLocalizations {
   }
 
   @override
-  String pluginErrMinAppVersion(Object current, Object required) {
+  String pluginErrMinAppVersion(Object required, Object current) {
     return 'YesPlayMusic $required veya üzeri gerekir (mevcut: $current)';
   }
 

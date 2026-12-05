@@ -624,7 +624,7 @@ class AppLocalizationsId extends AppLocalizations {
   String get sourceNoFolders => 'Belum ada folder';
 
   @override
-  String sourceFolderAlbums(Object albums, Object folders) {
+  String sourceFolderAlbums(Object folders, Object albums) {
     return '$folders folder, $albums album';
   }
 
@@ -964,7 +964,7 @@ class AppLocalizationsId extends AppLocalizations {
   }
 
   @override
-  String pluginCanAccessHostsMore(Object count, Object hosts) {
+  String pluginCanAccessHostsMore(Object hosts, Object count) {
     return 'Mengakses $hosts dan total $count';
   }
 
@@ -1136,7 +1136,7 @@ class AppLocalizationsId extends AppLocalizations {
   String get mcpStdioConfigLabel => 'Konfigurasi jembatan Stdio';
 
   @override
-  String mcpPortStartFailed(Object error, Object port) {
+  String mcpPortStartFailed(Object port, Object error) {
     return 'Gagal memulai di port $port: $error';
   }
 
@@ -1233,7 +1233,7 @@ class AppLocalizationsId extends AppLocalizations {
   }
 
   @override
-  String albumTracksDuration(Object minutes, Object tracks) {
+  String albumTracksDuration(Object tracks, Object minutes) {
     return '$tracks trek · $minutes mnt';
   }
 
@@ -1314,7 +1314,7 @@ class AppLocalizationsId extends AppLocalizations {
   }
 
   @override
-  String playlistTagCount(Object count, Object tag) {
+  String playlistTagCount(Object tag, Object count) {
     return '\"$tag\" memiliki $count lagu';
   }
 
@@ -1561,17 +1561,17 @@ class AppLocalizationsId extends AppLocalizations {
   }
 
   @override
-  String dateYearMonth(Object month, Object year) {
+  String dateYearMonth(Object year, Object month) {
     return '$month/$year';
   }
 
   @override
-  String dateMonthDay(Object day, Object month) {
+  String dateMonthDay(Object month, Object day) {
     return '$day/$month';
   }
 
   @override
-  String dateYearMonthDay(Object day, Object month, Object year) {
+  String dateYearMonthDay(Object year, Object month, Object day) {
     return '$day/$month/$year';
   }
 
@@ -1703,7 +1703,7 @@ class AppLocalizationsId extends AppLocalizations {
   }
 
   @override
-  String pluginErrMinAppVersion(Object current, Object required) {
+  String pluginErrMinAppVersion(Object required, Object current) {
     return 'Memerlukan YesPlayMusic $required atau lebih baru (saat ini: $current)';
   }
 

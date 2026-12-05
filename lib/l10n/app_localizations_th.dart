@@ -624,7 +624,7 @@ class AppLocalizationsTh extends AppLocalizations {
   String get sourceNoFolders => 'ยังไม่ได้เพิ่มโฟลเดอร์';
 
   @override
-  String sourceFolderAlbums(Object albums, Object folders) {
+  String sourceFolderAlbums(Object folders, Object albums) {
     return '$folders โฟลเดอร์, $albums อัลบั้ม';
   }
 
@@ -952,7 +952,7 @@ class AppLocalizationsTh extends AppLocalizations {
   }
 
   @override
-  String pluginCanAccessHostsMore(Object count, Object hosts) {
+  String pluginCanAccessHostsMore(Object hosts, Object count) {
     return 'เข้าถึง $hosts รวมทั้งหมด $count รายการ';
   }
 
@@ -1124,7 +1124,7 @@ class AppLocalizationsTh extends AppLocalizations {
   String get mcpStdioConfigLabel => 'การตั้งค่าสะพาน Stdio';
 
   @override
-  String mcpPortStartFailed(Object error, Object port) {
+  String mcpPortStartFailed(Object port, Object error) {
     return 'เริ่มทำงานบนพอร์ต $port ไม่สำเร็จ: $error';
   }
 
@@ -1221,7 +1221,7 @@ class AppLocalizationsTh extends AppLocalizations {
   }
 
   @override
-  String albumTracksDuration(Object minutes, Object tracks) {
+  String albumTracksDuration(Object tracks, Object minutes) {
     return '$tracks เพลง · $minutes นาที';
   }
 
@@ -1302,7 +1302,7 @@ class AppLocalizationsTh extends AppLocalizations {
   }
 
   @override
-  String playlistTagCount(Object count, Object tag) {
+  String playlistTagCount(Object tag, Object count) {
     return '\"$tag\" มี $count เพลง';
   }
 
@@ -1549,17 +1549,17 @@ class AppLocalizationsTh extends AppLocalizations {
   }
 
   @override
-  String dateYearMonth(Object month, Object year) {
+  String dateYearMonth(Object year, Object month) {
     return '$month/$year';
   }
 
   @override
-  String dateMonthDay(Object day, Object month) {
+  String dateMonthDay(Object month, Object day) {
     return '$day/$month';
   }
 
   @override
-  String dateYearMonthDay(Object day, Object month, Object year) {
+  String dateYearMonthDay(Object year, Object month, Object day) {
     return '$day/$month/$year';
   }
 
@@ -1691,7 +1691,7 @@ class AppLocalizationsTh extends AppLocalizations {
   }
 
   @override
-  String pluginErrMinAppVersion(Object current, Object required) {
+  String pluginErrMinAppVersion(Object required, Object current) {
     return 'ต้องใช้ YesPlayMusic $required ขึ้นไป (ปัจจุบัน: $current)';
   }
 

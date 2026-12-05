@@ -1295,7 +1295,7 @@ abstract class AppLocalizations {
   ///
   /// In en, this message translates to:
   /// **'{folders} folders, {albums} albums'**
-  String sourceFolderAlbums(Object albums, Object folders);
+  String sourceFolderAlbums(Object folders, Object albums);
 
   /// No description provided for @sourceAddFolderEllipsis.
   ///
@@ -1859,7 +1859,7 @@ abstract class AppLocalizations {
   ///
   /// In en, this message translates to:
   /// **'Accesses {hosts} and {count} total'**
-  String pluginCanAccessHostsMore(Object count, Object hosts);
+  String pluginCanAccessHostsMore(Object hosts, Object count);
 
   /// No description provided for @pluginOnlyYourServer.
   ///
@@ -2171,7 +2171,7 @@ abstract class AppLocalizations {
   ///
   /// In en, this message translates to:
   /// **'Failed to start on port {port}: {error}'**
-  String mcpPortStartFailed(Object error, Object port);
+  String mcpPortStartFailed(Object port, Object error);
 
   /// No description provided for @tabSongs.
   ///
@@ -2333,7 +2333,7 @@ abstract class AppLocalizations {
   ///
   /// In en, this message translates to:
   /// **'{tracks} tracks · {minutes} min'**
-  String albumTracksDuration(Object minutes, Object tracks);
+  String albumTracksDuration(Object tracks, Object minutes);
 
   /// No description provided for @albumNotFound.
   ///
@@ -2471,7 +2471,7 @@ abstract class AppLocalizations {
   ///
   /// In en, this message translates to:
   /// **'\"{tag}\" has {count} tracks'**
-  String playlistTagCount(Object count, Object tag);
+  String playlistTagCount(Object tag, Object count);
 
   /// No description provided for @searchPlaceholder.
   ///
@@ -2885,19 +2885,19 @@ abstract class AppLocalizations {
   ///
   /// In en, this message translates to:
   /// **'{year}-{month}'**
-  String dateYearMonth(Object month, Object year);
+  String dateYearMonth(Object year, Object month);
 
   /// No description provided for @dateMonthDay.
   ///
   /// In en, this message translates to:
   /// **'{month}/{day}'**
-  String dateMonthDay(Object day, Object month);
+  String dateMonthDay(Object month, Object day);
 
   /// No description provided for @dateYearMonthDay.
   ///
   /// In en, this message translates to:
   /// **'{year}-{month}-{day}'**
-  String dateYearMonthDay(Object day, Object month, Object year);
+  String dateYearMonthDay(Object year, Object month, Object day);
 
   /// No description provided for @toastSignedInAs.
   ///
@@ -3101,7 +3101,7 @@ abstract class AppLocalizations {
   ///
   /// In en, this message translates to:
   /// **'Requires YesPlayMusic {required} or later (current: {current})'**
-  String pluginErrMinAppVersion(Object current, Object required);
+  String pluginErrMinAppVersion(Object required, Object current);
 
   /// No description provided for @pluginErrEmptyLink.
   ///

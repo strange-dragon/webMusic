@@ -624,7 +624,7 @@ class AppLocalizationsKo extends AppLocalizations {
   String get sourceNoFolders => '추가된 폴더 없음';
 
   @override
-  String sourceFolderAlbums(Object albums, Object folders) {
+  String sourceFolderAlbums(Object folders, Object albums) {
     return '폴더 $folders개, 앨범 $albums개';
   }
 
@@ -946,7 +946,7 @@ class AppLocalizationsKo extends AppLocalizations {
   }
 
   @override
-  String pluginCanAccessHostsMore(Object count, Object hosts) {
+  String pluginCanAccessHostsMore(Object hosts, Object count) {
     return '$hosts 외 총 $count개 접근 가능';
   }
 
@@ -1118,7 +1118,7 @@ class AppLocalizationsKo extends AppLocalizations {
   String get mcpStdioConfigLabel => 'Stdio 브리지 설정';
 
   @override
-  String mcpPortStartFailed(Object error, Object port) {
+  String mcpPortStartFailed(Object port, Object error) {
     return '포트 $port 시작 실패: $error';
   }
 
@@ -1215,7 +1215,7 @@ class AppLocalizationsKo extends AppLocalizations {
   }
 
   @override
-  String albumTracksDuration(Object minutes, Object tracks) {
+  String albumTracksDuration(Object tracks, Object minutes) {
     return '$tracks곡 · $minutes분';
   }
 
@@ -1296,7 +1296,7 @@ class AppLocalizationsKo extends AppLocalizations {
   }
 
   @override
-  String playlistTagCount(Object count, Object tag) {
+  String playlistTagCount(Object tag, Object count) {
     return '\"$tag\"에 $count곡이 있습니다';
   }
 
@@ -1543,17 +1543,17 @@ class AppLocalizationsKo extends AppLocalizations {
   }
 
   @override
-  String dateYearMonth(Object month, Object year) {
+  String dateYearMonth(Object year, Object month) {
     return '$year년 $month월';
   }
 
   @override
-  String dateMonthDay(Object day, Object month) {
+  String dateMonthDay(Object month, Object day) {
     return '$month월 $day일';
   }
 
   @override
-  String dateYearMonthDay(Object day, Object month, Object year) {
+  String dateYearMonthDay(Object year, Object month, Object day) {
     return '$year년 $month월 $day일';
   }
 
@@ -1685,7 +1685,7 @@ class AppLocalizationsKo extends AppLocalizations {
   }
 
   @override
-  String pluginErrMinAppVersion(Object current, Object required) {
+  String pluginErrMinAppVersion(Object required, Object current) {
     return 'YesPlayMusic $required 이상이 필요합니다 (현재: $current)';
   }
 
