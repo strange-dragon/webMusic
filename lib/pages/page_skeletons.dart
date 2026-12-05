@@ -1,4 +1,5 @@
 import 'package:flutter/widgets.dart';
+import 'dart:ui' show BlendMode;
 
 import '../state.dart';
 import '../theme.dart';

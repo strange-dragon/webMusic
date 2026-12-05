@@ -3,6 +3,7 @@
 // (dark/light theme, album cover color, frosted surfaces) without solid-color seams.
 
 import 'dart:math' as math;
+import 'dart:ui' show BlendMode;
 
 import 'package:flutter/scheduler.dart';
 import 'package:flutter/widgets.dart';
