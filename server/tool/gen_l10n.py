@@ -30,10 +30,11 @@ KEYS = [
     "pluginErrManifestIdLocal", "pluginErrManifestJson", "pluginErrManifestMain",
     "pluginErrManifestNoName", "pluginErrManifestObject", "pluginErrMinAppVersion",
     "pluginErrMinVersionSimple", "pluginErrMissingEntry", "pluginErrNoManifestDir",
-    "pluginErrNoManifestInLink", "pluginErrNoManifestInPath", "pluginErrNotArray",
-    "pluginErrNotFoundUrl", "pluginErrNotObject", "pluginErrOomDisabled",
-    "pluginErrOpTimeout", "pluginErrProcessExited", "pluginErrRepoNotFound",
-    "pluginErrStopped", "pluginErrTimeoutDisabled", "pluginErrTooLarge",
+    "pluginErrNoManifestInLink", "pluginErrNoManifestInPath", "pluginErrNonPublicUrl",
+    "pluginErrNotArray", "pluginErrNotFoundUrl", "pluginErrNotObject",
+    "pluginErrOomDisabled", "pluginErrOpTimeout", "pluginErrProcessExited",
+    "pluginErrRepoNotFound", "pluginErrStopped", "pluginErrTimeoutDisabled",
+    "pluginErrTooLarge",
 ]
 
 sig_re = re.compile(r"^\s*String (?:get )?([a-zA-Z0-9_]+)(?:\((.*)\))?;", re.M)

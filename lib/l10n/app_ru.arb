@@ -496,6 +496,7 @@
   "pluginErrNotFoundUrl": "Не найдено: {url}",
   "pluginErrGithubRateLimit": "GitHub временно отклонил запрос (превышен лимит). Попробуйте позже",
   "pluginErrDownloadHttp": "Ошибка загрузки: HTTP {code}",
+  "pluginErrNonPublicUrl": "Link must not point to localhost, private networks or reserved addresses",
   "pluginErrTooLarge": "Плагин слишком большой (более 50 МБ)",
   "pluginErrInvalidZip": "Скачанный файл не является корректным .zip",
   "pluginErrManifestJson": "plugin.json не является корректным JSON: {error}",

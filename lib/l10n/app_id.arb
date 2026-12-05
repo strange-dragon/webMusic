@@ -1318,6 +1318,7 @@
   },
   "pluginErrGithubRateLimit": "GitHub menolak permintaan sementara (batas laju). Coba lagi nanti",
   "pluginErrDownloadHttp": "Unduhan gagal: HTTP {code}",
+  "pluginErrNonPublicUrl": "Link must not point to localhost, private networks or reserved addresses",
   "@pluginErrDownloadHttp": {
     "placeholders": {
       "code": {

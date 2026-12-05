@@ -496,6 +496,7 @@
   "pluginErrNotFoundUrl": "{url}을(를) 찾을 수 없습니다",
   "pluginErrGithubRateLimit": "GitHub가 요청을 일시 거부했습니다(요청 한도 초과). 나중에 다시 시도하세요",
   "pluginErrDownloadHttp": "다운로드 실패: HTTP {code}",
+  "pluginErrNonPublicUrl": "Link must not point to localhost, private networks or reserved addresses",
   "pluginErrTooLarge": "플러그인이 너무 큽니다 (50 MB 초과)",
   "pluginErrInvalidZip": "다운로드한 파일이 유효한 .zip이 아닙니다",
   "pluginErrManifestJson": "plugin.json이 유효한 JSON이 아닙니다: {error}",

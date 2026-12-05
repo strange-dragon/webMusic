@@ -1318,6 +1318,7 @@
   },
   "pluginErrGithubRateLimit": "GitHub ha rifiutato temporaneamente la richiesta (limite di frequenza). Riprova più tardi",
   "pluginErrDownloadHttp": "Download non riuscito: HTTP {code}",
+  "pluginErrNonPublicUrl": "Link must not point to localhost, private networks or reserved addresses",
   "@pluginErrDownloadHttp": {
     "placeholders": {
       "code": {

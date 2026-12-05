@@ -34,6 +34,7 @@ class Messages {
       'pluginErrNotFoundUrl': '找不到 {url}',
       'pluginErrGithubRateLimit': 'GitHub 暂时拒绝了请求（可能是访问太频繁），请稍后再试',
       'pluginErrDownloadHttp': '下载失败：HTTP {code}',
+      'pluginErrNonPublicUrl': '链接不能指向本机、内网或保留地址',
       'pluginErrTooLarge': '插件太大了（超过 50 MB）',
       'pluginErrInvalidZip': '下载的文件不是有效的 .zip',
       'pluginErrManifestJson': 'plugin.json 不是合法 JSON：{error}',
@@ -80,6 +81,7 @@ class Messages {
       'pluginErrNotFoundUrl': '找不到 {url}',
       'pluginErrGithubRateLimit': 'GitHub 暫時拒絕了請求（可能存取過於頻繁），請稍後再試',
       'pluginErrDownloadHttp': '下載失敗：HTTP {code}',
+      'pluginErrNonPublicUrl': '連結不可指向本機、內網或保留地址',
       'pluginErrTooLarge': '外掛檔案過大（超過 50 MB）',
       'pluginErrInvalidZip': '下載的檔案不是有效的 .zip',
       'pluginErrManifestJson': 'plugin.json 不是有效的 JSON：{error}',
@@ -126,6 +128,7 @@ class Messages {
       'pluginErrNotFoundUrl': '{url} が見つかりません',
       'pluginErrGithubRateLimit': 'GitHub がリクエストを一時拒否しました（アクセス制限）。しばらくしてから再試行してください',
       'pluginErrDownloadHttp': 'ダウンロード失敗：HTTP {code}',
+      'pluginErrNonPublicUrl': 'Link must not point to localhost, private networks or reserved addresses',
       'pluginErrTooLarge': 'プラグインが大きすぎます（50 MB 超過）',
       'pluginErrInvalidZip': 'ダウンロードしたファイルは有効な .zip ではありません',
       'pluginErrManifestJson': 'plugin.json が正しい JSON ではありません：{error}',
@@ -172,6 +175,7 @@ class Messages {
       'pluginErrNotFoundUrl': '{url}을(를) 찾을 수 없습니다',
       'pluginErrGithubRateLimit': 'GitHub가 요청을 일시 거부했습니다(요청 한도 초과). 나중에 다시 시도하세요',
       'pluginErrDownloadHttp': '다운로드 실패: HTTP {code}',
+      'pluginErrNonPublicUrl': 'Link must not point to localhost, private networks or reserved addresses',
       'pluginErrTooLarge': '플러그인이 너무 큽니다 (50 MB 초과)',
       'pluginErrInvalidZip': '다운로드한 파일이 유효한 .zip이 아닙니다',
       'pluginErrManifestJson': 'plugin.json이 유효한 JSON이 아닙니다: {error}',
@@ -218,6 +222,7 @@ class Messages {
       'pluginErrNotFoundUrl': 'Introuvable : {url}',
       'pluginErrGithubRateLimit': 'GitHub a temporairement refusé la requête (limite atteinte). Réessayez plus tard',
       'pluginErrDownloadHttp': 'Échec du téléchargement : HTTP {code}',
+      'pluginErrNonPublicUrl': 'Link must not point to localhost, private networks or reserved addresses',
       'pluginErrTooLarge': 'Plugin trop volumineux (plus de 50 Mo)',
       'pluginErrInvalidZip': 'Le fichier téléchargé n\'est pas une archive .zip valide',
       'pluginErrManifestJson': 'plugin.json n\'est pas un JSON valide : {error}',
@@ -264,6 +269,7 @@ class Messages {
       'pluginErrNotFoundUrl': 'Nicht gefunden: {url}',
       'pluginErrGithubRateLimit': 'GitHub hat die Anfrage vorübergehend abgelehnt (Rate-Limit). Später erneut versuchen',
       'pluginErrDownloadHttp': 'Download fehlgeschlagen: HTTP {code}',
+      'pluginErrNonPublicUrl': 'Link must not point to localhost, private networks or reserved addresses',
       'pluginErrTooLarge': 'Plugin zu groß (über 50 MB)',
       'pluginErrInvalidZip': 'Heruntergeladene Datei ist kein gültiges .zip-Archiv',
       'pluginErrManifestJson': 'plugin.json ist kein gültiges JSON: {error}',
@@ -310,6 +316,7 @@ class Messages {
       'pluginErrNotFoundUrl': 'No encontrado: {url}',
       'pluginErrGithubRateLimit': 'GitHub rechazó temporalmente la solicitud (límite alcanzado). Inténtalo más tarde',
       'pluginErrDownloadHttp': 'Error de descarga: HTTP {code}',
+      'pluginErrNonPublicUrl': 'Link must not point to localhost, private networks or reserved addresses',
       'pluginErrTooLarge': 'Plugin demasiado grande (más de 50 MB)',
       'pluginErrInvalidZip': 'El archivo descargado no es un .zip válido',
       'pluginErrManifestJson': 'plugin.json no es un JSON válido: {error}',
@@ -356,6 +363,7 @@ class Messages {
       'pluginErrNotFoundUrl': 'Не найдено: {url}',
       'pluginErrGithubRateLimit': 'GitHub временно отклонил запрос (превышен лимит). Попробуйте позже',
       'pluginErrDownloadHttp': 'Ошибка загрузки: HTTP {code}',
+      'pluginErrNonPublicUrl': 'Link must not point to localhost, private networks or reserved addresses',
       'pluginErrTooLarge': 'Плагин слишком большой (более 50 МБ)',
       'pluginErrInvalidZip': 'Скачанный файл не является корректным .zip',
       'pluginErrManifestJson': 'plugin.json не является корректным JSON: {error}',
@@ -416,6 +424,7 @@ class Messages {
     'pluginErrNoManifestDir': '{dir}: missing plugin.json',
     'pluginErrNoManifestInLink': 'No plugin.json found at this link',
     'pluginErrNoManifestInPath': 'No plugin.json found in {path}',
+    'pluginErrNonPublicUrl': 'Link must not point to localhost, private networks or reserved addresses',
     'pluginErrNotArray': '{name}.{op} did not return an array',
     'pluginErrNotFoundUrl': 'Not found: {url}',
     'pluginErrNotObject': '{name}.{op} did not return an object',
@@ -449,47 +458,48 @@ class Messages {
   }
 
   String get albumNotFound => _fmt('albumNotFound', const {});
-  String countSongs(int count) => _fmt('countSongs', {'count': '$count'});
+  String countSongs(int count) => _fmt('countSongs', {'count': 'count'});
   String get localArtistNotFound => _fmt('localArtistNotFound', const {});
   String get localEmptyHint => _fmt('localEmptyHint', const {});
   String get localFileMovedOrDeleted => _fmt('localFileMovedOrDeleted', const {});
   String get localRecentlyAdded => _fmt('localRecentlyAdded', const {});
-  String mcpPortStartFailed(int port, String error) => _fmt('mcpPortStartFailed', {'port': '$port', 'error': '$error'});
-  String searchMcpQueueName(String query) => _fmt('searchMcpQueueName', {'query': '$query'});
+  String mcpPortStartFailed(int port, String error) => _fmt('mcpPortStartFailed', {'port': 'port', 'error': 'error'});
+  String searchMcpQueueName(String query) => _fmt('searchMcpQueueName', {'query': 'query'});
   String get sourceLocal => _fmt('sourceLocal', const {});
   String get tabAlbums => _fmt('tabAlbums', const {});
   String get tabArtists => _fmt('tabArtists', const {});
   String get pluginErrClosed => _fmt('pluginErrClosed', const {});
-  String pluginErrDownloadHttp(int code) => _fmt('pluginErrDownloadHttp', {'code': '$code'});
-  String pluginErrDownloadNetwork(String error) => _fmt('pluginErrDownloadNetwork', {'error': '$error'});
-  String pluginErrDuplicateId(String id) => _fmt('pluginErrDuplicateId', {'id': '$id'});
+  String pluginErrDownloadHttp(int code) => _fmt('pluginErrDownloadHttp', {'code': 'code'});
+  String pluginErrDownloadNetwork(String error) => _fmt('pluginErrDownloadNetwork', {'error': 'error'});
+  String pluginErrDuplicateId(String id) => _fmt('pluginErrDuplicateId', {'id': 'id'});
   String get pluginErrEmptyLink => _fmt('pluginErrEmptyLink', const {});
   String get pluginErrGithubRateLimit => _fmt('pluginErrGithubRateLimit', const {});
   String get pluginErrInvalidLink => _fmt('pluginErrInvalidLink', const {});
-  String pluginErrInvalidStreamUrl(String name) => _fmt('pluginErrInvalidStreamUrl', {'name': '$name'});
+  String pluginErrInvalidStreamUrl(String name) => _fmt('pluginErrInvalidStreamUrl', {'name': 'name'});
   String get pluginErrInvalidZip => _fmt('pluginErrInvalidZip', const {});
   String get pluginErrLoadTimeout => _fmt('pluginErrLoadTimeout', const {});
-  String pluginErrManifestIcon(String file) => _fmt('pluginErrManifestIcon', {'file': '$file'});
-  String pluginErrManifestIdChars(String id) => _fmt('pluginErrManifestIdChars', {'id': '$id'});
+  String pluginErrManifestIcon(String file) => _fmt('pluginErrManifestIcon', {'file': 'file'});
+  String pluginErrManifestIdChars(String id) => _fmt('pluginErrManifestIdChars', {'id': 'id'});
   String get pluginErrManifestIdLocal => _fmt('pluginErrManifestIdLocal', const {});
-  String pluginErrManifestJson(String error) => _fmt('pluginErrManifestJson', {'error': '$error'});
-  String pluginErrManifestMain(String file) => _fmt('pluginErrManifestMain', {'file': '$file'});
+  String pluginErrManifestJson(String error) => _fmt('pluginErrManifestJson', {'error': 'error'});
+  String pluginErrManifestMain(String file) => _fmt('pluginErrManifestMain', {'file': 'file'});
   String get pluginErrManifestNoName => _fmt('pluginErrManifestNoName', const {});
   String get pluginErrManifestObject => _fmt('pluginErrManifestObject', const {});
-  String pluginErrMinAppVersion(String required, String current) => _fmt('pluginErrMinAppVersion', {'required': '$required', 'current': '$current'});
-  String pluginErrMinVersionSimple(String name, String version) => _fmt('pluginErrMinVersionSimple', {'name': '$name', 'version': '$version'});
-  String pluginErrMissingEntry(String file) => _fmt('pluginErrMissingEntry', {'file': '$file'});
-  String pluginErrNoManifestDir(String dir) => _fmt('pluginErrNoManifestDir', {'dir': '$dir'});
+  String pluginErrMinAppVersion(String required, String current) => _fmt('pluginErrMinAppVersion', {'required': 'required', 'current': 'current'});
+  String pluginErrMinVersionSimple(String name, String version) => _fmt('pluginErrMinVersionSimple', {'name': 'name', 'version': 'version'});
+  String pluginErrMissingEntry(String file) => _fmt('pluginErrMissingEntry', {'file': 'file'});
+  String pluginErrNoManifestDir(String dir) => _fmt('pluginErrNoManifestDir', {'dir': 'dir'});
   String get pluginErrNoManifestInLink => _fmt('pluginErrNoManifestInLink', const {});
-  String pluginErrNoManifestInPath(String path) => _fmt('pluginErrNoManifestInPath', {'path': '$path'});
-  String pluginErrNotArray(String name, String op) => _fmt('pluginErrNotArray', {'name': '$name', 'op': '$op'});
-  String pluginErrNotFoundUrl(String url) => _fmt('pluginErrNotFoundUrl', {'url': '$url'});
-  String pluginErrNotObject(String name, String op) => _fmt('pluginErrNotObject', {'name': '$name', 'op': '$op'});
+  String pluginErrNoManifestInPath(String path) => _fmt('pluginErrNoManifestInPath', {'path': 'path'});
+  String get pluginErrNonPublicUrl => _fmt('pluginErrNonPublicUrl', const {});
+  String pluginErrNotArray(String name, String op) => _fmt('pluginErrNotArray', {'name': 'name', 'op': 'op'});
+  String pluginErrNotFoundUrl(String url) => _fmt('pluginErrNotFoundUrl', {'url': 'url'});
+  String pluginErrNotObject(String name, String op) => _fmt('pluginErrNotObject', {'name': 'name', 'op': 'op'});
   String get pluginErrOomDisabled => _fmt('pluginErrOomDisabled', const {});
-  String pluginErrOpTimeout(String op, int seconds) => _fmt('pluginErrOpTimeout', {'op': '$op', 'seconds': '$seconds'});
-  String pluginErrProcessExited(String name) => _fmt('pluginErrProcessExited', {'name': '$name'});
-  String pluginErrRepoNotFound(String slug) => _fmt('pluginErrRepoNotFound', {'slug': '$slug'});
-  String pluginErrStopped(String name) => _fmt('pluginErrStopped', {'name': '$name'});
-  String pluginErrTimeoutDisabled(int seconds) => _fmt('pluginErrTimeoutDisabled', {'seconds': '$seconds'});
+  String pluginErrOpTimeout(String op, int seconds) => _fmt('pluginErrOpTimeout', {'op': 'op', 'seconds': 'seconds'});
+  String pluginErrProcessExited(String name) => _fmt('pluginErrProcessExited', {'name': 'name'});
+  String pluginErrRepoNotFound(String slug) => _fmt('pluginErrRepoNotFound', {'slug': 'slug'});
+  String pluginErrStopped(String name) => _fmt('pluginErrStopped', {'name': 'name'});
+  String pluginErrTimeoutDisabled(int seconds) => _fmt('pluginErrTimeoutDisabled', {'seconds': 'seconds'});
   String get pluginErrTooLarge => _fmt('pluginErrTooLarge', const {});
 }

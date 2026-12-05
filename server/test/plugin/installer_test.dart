@@ -7,6 +7,7 @@ import 'package:test/test.dart';
 import 'package:path/path.dart' as p;
 import 'package:ypm_server/plugin/installer.dart';
 import 'package:ypm_server/plugin/manifest.dart';
+import 'package:ypm_server/net/public_url.dart';
 
 /// Local static file server: path → content. Records the paths requested.
 Future<({HttpServer server, List<String> hits})> _serve(
@@ -43,6 +44,7 @@ void main() {
   late String root;
 
   setUp(() async {
+    PublicUrlGuard.testAllowLoopback = true;
     tmp = await Directory.systemTemp.createTemp('ypm_installer_');
     root = p.join(tmp.path, 'a', 'b', 'plugins');
     await Directory(root).create(recursive: true);

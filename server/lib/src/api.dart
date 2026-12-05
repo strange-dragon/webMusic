@@ -63,6 +63,72 @@ class ApiRouter {
   final Db db;
   final UserStateService state;
 
+  /// Upper bound for a single document stored under /api/state, so a
+  /// signed-in user cannot grow the SQLite file without limit.
+  static const maxStateBytes = 256 * 1024;
+
+  /// Login throttling: after this many consecutive failures for one account,
+  /// further attempts are refused for a while — even with correct credentials —
+  /// so online password guessing cannot run at full speed.
+  static const loginMaxAttempts = 5;
+  static const loginLockoutSeconds = 60;
+
+  /// Millisecond timestamp of the most recent failure, keyed by account name.
+  /// Static so tests can reset it; in-memory only, which is fine: a restart
+  /// simply clears the lockout.
+  static final Map<String, ({int count, int lastAt})> _loginFailures = {};
+
+  /// Clears the login lockout state (used by tests and by restarts).
+  static void resetLoginLockout() {
+    _loginFailures.clear();
+  }
+
+  /// Millisecond timestamp of the last failed login, applied to every locked
+  /// account — a test hook for simulating time passing.
+  static set lastLoginFailureAt(int value) {
+    for (final name in _loginFailures.keys.toList()) {
+      _loginFailures[name] = (
+        count: _loginFailures[name]!.count,
+        lastAt: value,
+      );
+    }
+  }
+
+  bool _loginLocked(String name) {
+    final failure = _loginFailures[name];
+    if (failure == null) return false;
+    final now = DateTime.now().millisecondsSinceEpoch;
+    final windowMs = loginLockoutSeconds * 1000;
+    if (now - failure.lastAt > windowMs || failure.count < loginMaxAttempts) {
+      return false;
+    }
+    return true;
+  }
+
+  int _loginRetryAfterSeconds(String name) {
+    final failure = _loginFailures[name];
+    if (failure == null) return loginLockoutSeconds;
+    final elapsed = (DateTime.now().millisecondsSinceEpoch - failure.lastAt) / 1000;
+    final remain = loginLockoutSeconds - elapsed.ceil();
+    return remain < 1 ? 1 : remain;
+  }
+
+  void _recordLoginFailure(String name) {
+    final now = DateTime.now().millisecondsSinceEpoch;
+    final previous = _loginFailures[name];
+    final inWindow = previous != null &&
+        now - previous.lastAt <= loginLockoutSeconds * 1000;
+    _loginFailures[name] = (
+      count: inWindow ? previous.count + 1 : 1,
+      lastAt: now,
+    );
+  }
+
+  void _recordLoginSuccess(String name) {
+    _loginFailures.remove(name);
+  }
+
+
   /// Wraps a handler so it only runs for a signed-in user.
   Handler authed(
     Future<Response> Function(Request req, User user) handler,
@@ -121,8 +187,22 @@ class ApiRouter {
       if (name.isEmpty || password.isEmpty) {
         return jsonError(400, '请输入用户名和密码');
       }
+      if (_loginLocked(name)) {
+        return json(
+          {
+            'error': '失败次数过多，请稍后再试',
+            'code': 'rate_limited',
+            'retryAfterSeconds': _loginRetryAfterSeconds(name),
+          },
+          status: 429,
+        );
+      }
       final user = auth.verify(name, password);
-      if (user == null) return jsonError(401, '用户名或密码不正确');
+      if (user == null) {
+        _recordLoginFailure(name);
+        return jsonError(401, '用户名或密码不正确');
+      }
+      _recordLoginSuccess(name);
       final token = auth.createSession(
         user.id,
         device: req.headers['user-agent'] ?? '',
@@ -242,8 +322,16 @@ class ApiRouter {
     router.put(
       '/api/state/<key>',
       authed((req, user) async {
+        final key = req.params['key']!;
+        if (key.length > 128) {
+          return jsonError(400, '键名过长', code: 'bad_request');
+        }
         final body = await readJson(req);
-        state.write(user.id, req.params['key']!, body['value']);
+        final raw = jsonEncode(body['value']);
+        if (raw.length > maxStateBytes) {
+          return jsonError(413, '文档过大，超过 $maxStateBytes 字节上限');
+        }
+        state.write(user.id, key, body['value']);
         return json(const {'ok': true});
       }),
     );

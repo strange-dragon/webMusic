@@ -496,6 +496,7 @@
   "pluginErrNotFoundUrl": "找不到 {url}",
   "pluginErrGithubRateLimit": "GitHub 暫時拒絕了請求（可能存取過於頻繁），請稍後再試",
   "pluginErrDownloadHttp": "下載失敗：HTTP {code}",
+  "pluginErrNonPublicUrl": "連結不可指向本機、內網或保留地址",
   "pluginErrTooLarge": "外掛檔案過大（超過 50 MB）",
   "pluginErrInvalidZip": "下載的檔案不是有效的 .zip",
   "pluginErrManifestJson": "plugin.json 不是有效的 JSON：{error}",

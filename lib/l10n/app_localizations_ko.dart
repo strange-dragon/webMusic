@@ -1714,6 +1714,10 @@ class AppLocalizationsKo extends AppLocalizations {
   }
 
   @override
+  String get pluginErrNonPublicUrl =>
+      'Link must not point to localhost, private networks or reserved addresses';
+
+  @override
   String get pluginErrTooLarge => '플러그인이 너무 큽니다 (50 MB 초과)';
 
   @override

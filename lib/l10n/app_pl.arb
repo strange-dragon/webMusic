@@ -1318,6 +1318,7 @@
   },
   "pluginErrGithubRateLimit": "GitHub tymczasowo odrzucił żądanie (limit zapytań). Spróbuj ponownie później",
   "pluginErrDownloadHttp": "Pobieranie nie powiodło się: HTTP {code}",
+  "pluginErrNonPublicUrl": "Link must not point to localhost, private networks or reserved addresses",
   "@pluginErrDownloadHttp": {
     "placeholders": {
       "code": {

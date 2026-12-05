@@ -496,6 +496,7 @@
   "pluginErrNotFoundUrl": "No encontrado: {url}",
   "pluginErrGithubRateLimit": "GitHub rechazó temporalmente la solicitud (límite alcanzado). Inténtalo más tarde",
   "pluginErrDownloadHttp": "Error de descarga: HTTP {code}",
+  "pluginErrNonPublicUrl": "Link must not point to localhost, private networks or reserved addresses",
   "pluginErrTooLarge": "Plugin demasiado grande (más de 50 MB)",
   "pluginErrInvalidZip": "El archivo descargado no es un .zip válido",
   "pluginErrManifestJson": "plugin.json no es un JSON válido: {error}",

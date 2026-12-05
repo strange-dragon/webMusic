@@ -22,6 +22,7 @@ import 'package:path/path.dart' as p;
 
 import '../l10n/l10n.dart';
 import '../net/proxy.dart';
+import '../net/public_url.dart';
 import '../version.dart';
 import 'manifest.dart';
 import 'plugin_source.dart';
@@ -196,10 +197,13 @@ Future<PluginPackage> fetchPlugin(
     '.staging-${DateTime.now().microsecondsSinceEpoch}',
   );
   await Directory(stage).create(recursive: true);
-  final http = _client();
+
   try {
     final gh = parseGitHub(input);
-    if (gh != null) return await _fromGitHub(http, gh, stage);
+    if (gh != null) {
+      return await _fromGitHub(_guardedClient(Uri.parse('https://api.github.com'), skipGuard: true), gh, stage);
+    }
+
     final url = input.contains('://') ? input : 'https://$input';
     final u = Uri.tryParse(url);
     if (u == null ||
@@ -207,23 +211,33 @@ Future<PluginPackage> fetchPlugin(
         !(u.isScheme('https') || u.isScheme('http'))) {
       throw InstallError(L.pluginErrInvalidLink);
     }
-    if (u.path.toLowerCase().endsWith('.zip')) {
-      await _unzip(await _get(http, u), stage);
+
+    // SSRF guard for arbitrary URLs.
+    final validation = await _validatePublicUrl(u);
+    if (validation != null) throw validation;
+
+    final http = _guardedClient(u);
+    try {
+      if (u.path.toLowerCase().endsWith('.zip')) {
+        await _unzip(await _get(http, u), stage);
+        return await _package(
+          stage,
+          stage,
+          origin: u.toString(),
+          source: '${u.host}${u.path}',
+        );
+      }
+      final dir = p.join(stage, 'plugin');
+      await _fetchLoose(http, u, dir);
       return await _package(
         stage,
-        stage,
+        dir,
         origin: u.toString(),
         source: '${u.host}${u.path}',
       );
+    } finally {
+      http.close(force: true);
     }
-    final dir = p.join(stage, 'plugin');
-    await _fetchLoose(http, u, dir);
-    return await _package(
-      stage,
-      dir,
-      origin: u.toString(),
-      source: '${u.host}${u.path}',
-    );
   } catch (e) {
     try {
       await Directory(stage).delete(recursive: true);
@@ -235,9 +249,39 @@ Future<PluginPackage> fetchPlugin(
       );
     }
     throw InstallError('$e');
-  } finally {
-    http.close(force: true);
   }
+}
+
+/// Validates that [uri] points to a public address, preventing SSRF.
+/// Returns null if valid, or an InstallError if rejected.
+Future<InstallError?> _validatePublicUrl(Uri uri) async {
+  if (!PublicUrlGuard.isSchemeAllowed(uri.scheme)) {
+    return InstallError(L.pluginErrInvalidLink);
+  }
+  if (uri.userInfo.isNotEmpty || uri.hasFragment) {
+    return InstallError(L.pluginErrInvalidLink);
+  }
+  // Check DNS resolution — throws if any address is non-public.
+  // We do this before the actual request so the connectionFactory pinning
+  // also applies to the real fetch.
+  if (!await PublicUrlGuard.allows(uri)) {
+    return InstallError(L.pluginErrNonPublicUrl);
+  }
+  return null;
+}
+
+/// Wraps _client() but pins connections to validated public addresses.
+/// For GitHub API calls we skip the guard (known public host).
+HttpClient _guardedClient(Uri uri, {bool skipGuard = false}) {
+  final proxy = systemProxy();
+  final http = HttpClient()
+    ..connectionTimeout = const Duration(seconds: 15)
+    ..userAgent = 'YesPlayMusic/$appVersion';
+  if (proxy != null) http.findProxy = proxy.findProxy;
+  if (!skipGuard) {
+    PublicUrlGuard.configurePinnedConnections(http);
+  }
+  return http;
 }
 
 /// Installs from a local folder: copies to the staging directory and goes through the same confirmation as link installs.

@@ -340,7 +340,7 @@ class CoverColors extends ChangeNotifier {
     });
     _writing = _writing.then((_) async {
       try {
-        writeDoc(path, snapshot);
+        writeLocalDoc(path, snapshot);
       } catch (_) {
         // The palette cache is best-effort; never break the UI over it.
       }

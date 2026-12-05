@@ -4,7 +4,6 @@ import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
 import 'package:path/path.dart' as p;
 
-import '../analytics.dart';
 import '../backend/api.dart';
 import '../l10n/l10n.dart';
 import 'server_path.dart';
@@ -972,77 +971,66 @@ class _About extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final u = Updater.instance;
-    final a = Analytics.instance;
     final l = context.l10n;
     return Container(
       padding: const EdgeInsets.all(24),
       decoration: squircle(24, color: P.surface),
-      child: ListenableBuilder(
-        listenable: Listenable.merge([u, a]),
-        builder: (context, _) => Column(
-          children: [
-            _line(
-              l.aboutVersionPort(u.serverVersion),
-              u.latest != null
-                  ? Btn(
-                      label: l.aboutDownloadVersion(u.latest!),
-                      size: BtnSize.m,
-                      kind: BtnKind.primary,
-                      onTap: u.openDownload,
-                    )
-                  : Btn(
-                      label: u.checking ? l.aboutChecking : l.aboutCheckUpdate,
-                      size: BtnSize.m,
-                      kind: BtnKind.secondary,
-                      onTap: u.checking ? null : () => u.check(manual: true),
-                    ),
-              hint: u.statusText(l),
+      child: Column(
+        children: [
+          _line(
+            l.aboutVersionPort(u.serverVersion),
+            u.latest != null
+                ? Btn(
+                    label: l.aboutDownloadVersion(u.latest!),
+                    size: BtnSize.m,
+                    kind: BtnKind.primary,
+                    onTap: u.openDownload,
+                  )
+                : Btn(
+                    label: u.checking ? l.aboutChecking : l.aboutCheckUpdate,
+                    size: BtnSize.m,
+                    kind: BtnKind.secondary,
+                    onTap: u.checking ? null : () => u.check(manual: true),
+                  ),
+            hint: u.statusText(l),
+          ),
+          _gap,
+          _rule(),
+          _gap,
+          _line(
+            l.aboutAutoCheck,
+            Toggle(value: u.autoCheck, onChanged: u.setAutoCheck),
+          ),
+          _gap,
+          _rule(),
+          _gap,
+          _line(
+            'GitHub',
+            Btn(
+              label: l.aboutOpen,
+              size: BtnSize.m,
+              kind: BtnKind.secondary,
+              onTap: () => openExternal(u.repo),
             ),
-            _gap,
-            _rule(),
-            _gap,
+            hint: l.aboutSourcePort,
+          ),
+          _gap,
+          _rule(),
+          _gap,
+          // A browser has no log folder to open; the server's output is in the
+          // container log, which this page can't reach.
+          if (!kIsWeb)
             _line(
-              l.aboutAutoCheck,
-              Toggle(value: u.autoCheck, onChanged: u.setAutoCheck),
-            ),
-            _gap,
-            _rule(),
-            _gap,
-            _line(
-              l.aboutAnalytics,
-              Toggle(value: a.enabled, onChanged: a.setEnabled),
-            ),
-            _gap,
-            _rule(),
-            _gap,
-            _line(
-              'GitHub',
+              l.aboutLogs,
               Btn(
-                label: l.aboutOpen,
+                label: l.aboutOpenFolder,
                 size: BtnSize.m,
                 kind: BtnKind.secondary,
-                onTap: () => openExternal(u.repo),
+                onTap: AppLog.dir == null ? null : AppLog.openFolder,
               ),
-              hint: l.aboutSourcePort,
+              hint: l.aboutLogsHint,
             ),
-            _gap,
-            _rule(),
-            _gap,
-            // A browser has no log folder to open; the server's output is in the
-            // container log, which this page can't reach.
-            if (!kIsWeb)
-              _line(
-                l.aboutLogs,
-                Btn(
-                  label: l.aboutOpenFolder,
-                  size: BtnSize.m,
-                  kind: BtnKind.secondary,
-                  onTap: AppLog.dir == null ? null : AppLog.openFolder,
-                ),
-                hint: l.aboutLogsHint,
-              ),
-          ],
-        ),
+        ],
       ),
     );
   }

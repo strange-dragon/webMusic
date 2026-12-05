@@ -1318,6 +1318,7 @@
   },
   "pluginErrGithubRateLimit": "GitHub ปฏิเสธคำขอชั่วคราว (เกินขีดจำกัดคำขอ) โปรดลองใหม่ภายหลัง",
   "pluginErrDownloadHttp": "ดาวน์โหลดไม่สำเร็จ: HTTP {code}",
+  "pluginErrNonPublicUrl": "Link must not point to localhost, private networks or reserved addresses",
   "@pluginErrDownloadHttp": {
     "placeholders": {
       "code": {

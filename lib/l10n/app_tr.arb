@@ -1318,6 +1318,7 @@
   },
   "pluginErrGithubRateLimit": "GitHub isteği geçici olarak reddetti (hız sınırı). Lütfen daha sonra tekrar deneyin",
   "pluginErrDownloadHttp": "İndirme başarısız: HTTP {code}",
+  "pluginErrNonPublicUrl": "Link must not point to localhost, private networks or reserved addresses",
   "@pluginErrDownloadHttp": {
     "placeholders": {
       "code": {

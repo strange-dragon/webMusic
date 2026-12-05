@@ -41,7 +41,7 @@ For the original desktop player, use the [upstream Releases](https://github.com/
 - **Browser media integration**: supported browsers publish track metadata and playback state through the Media Session API and can receive media-key actions; support depends on the browser and OS.
 - **Keyboard control**: common actions have shortcuts, which won't fire while you're typing.
 
-The mini player uses the [Document Picture-in-Picture API](https://developer.mozilla.org/en-US/docs/Web/API/Document_Picture-in-Picture_API) when the browser exposes it (full support in Chromium 116+; Firefox 151 currently lists preview support, depending on browser channel and configuration). Safari does not support Document PiP; its video-only PiP API cannot host this custom lyrics interface. Browsers without Document PiP use a regular popup/window fallback; popup policies may block it, and it is not guaranteed to stay above other windows. This fallback is not native OS-level picture-in-picture. NAS library scans show progress and can be canceled.
+The mini player uses the [Document Picture-in-Picture API](https://developer.mozilla.org/en-US/docs/Web/API/Document_Picture-in-Picture_API) when available (Chromium 116+, Firefox 151+ preview); Safari falls back to a regular window. See [SECURITY.md](SECURITY.md) for sandbox details.
 
 ### Screenshots
 

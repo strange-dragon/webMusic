@@ -222,9 +222,7 @@ class PluginSource extends Source {
       );
     } on ApiException catch (e) {
       throw SourceError(
-        e.status == 404
-            ? SourceErrorKind.failed
-            : SourceErrorKind.failed,
+        SourceErrorKind.failed,
         e.status == 404 ? L.pluginErrStopped(info.name) : e.message,
       );
     } finally {

@@ -1318,6 +1318,7 @@
   },
   "pluginErrGithubRateLimit": "GitHub heeft het verzoek tijdelijk geweigerd (limiet bereikt). Probeer het later opnieuw",
   "pluginErrDownloadHttp": "Download mislukt: HTTP {code}",
+  "pluginErrNonPublicUrl": "Link must not point to localhost, private networks or reserved addresses",
   "@pluginErrDownloadHttp": {
     "placeholders": {
       "code": {

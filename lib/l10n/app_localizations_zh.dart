@@ -1709,6 +1709,9 @@ class AppLocalizationsZh extends AppLocalizations {
   }
 
   @override
+  String get pluginErrNonPublicUrl => '链接不能指向本机、内网或保留地址';
+
+  @override
   String get pluginErrTooLarge => '插件太大了（超过 50 MB）';
 
   @override
@@ -3724,6 +3727,9 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
   String pluginErrDownloadHttp(int code) {
     return '下載失敗：HTTP $code';
   }
+
+  @override
+  String get pluginErrNonPublicUrl => '連結不可指向本機、內網或保留地址';
 
   @override
   String get pluginErrTooLarge => '外掛檔案過大（超過 50 MB）';

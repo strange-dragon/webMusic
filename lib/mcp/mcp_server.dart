@@ -4,7 +4,6 @@ import 'dart:async';
 import 'dart:math';
 
 import 'package:ypm_core/ypm_core.dart' show McpConfig;
-import '../analytics.dart';
 import '../backend/api.dart';
 import '../state.dart';
 import 'json_rpc.dart';
@@ -204,10 +203,7 @@ class McpServer {
       config,
       session,
     );
-    Analytics.instance.event('mcp_tool_call', {
-      'tool_name': name,
-      'success': '${result['isError'] != true}',
-    });
+    // Analytics removed; no-op.
     return result;
   }
 

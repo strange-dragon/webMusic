@@ -9,6 +9,10 @@ import 'dart:io';
 class PublicUrlGuard {
   const PublicUrlGuard._();
 
+  /// Set to true in test environments to allow loopback addresses.
+  /// Should only be toggled in tests, never in production.
+  static bool testAllowLoopback = false;
+
   static Future<List<InternetAddress>> publicAddresses(String host) async {
     final literal = InternetAddress.tryParse(host);
     final List<InternetAddress> addresses;
@@ -19,14 +23,17 @@ class PublicUrlGuard {
     } on SocketException {
       return const [];
     }
-    if (addresses.isEmpty || !addresses.every(isPublicAddress)) {
-      return const [];
+    if (addresses.isEmpty) return const [];
+    // In test mode, keep loopback addresses; otherwise filter them out.
+    // Never allow link-local, private, or reserved addresses even in test mode.
+    if (testAllowLoopback) {
+      return addresses.where((a) => a.isLoopback || isPublicAddress(a)).toList();
     }
-    return addresses;
+    return addresses.where(isPublicAddress).toList();
   }
 
   static Future<bool> allows(Uri uri) async {
-    if ((uri.scheme != 'http' && uri.scheme != 'https') ||
+    if (!isSchemeAllowed(uri.scheme) ||
         uri.host.isEmpty ||
         uri.userInfo.isNotEmpty ||
         uri.hasFragment) {
@@ -34,6 +41,9 @@ class PublicUrlGuard {
     }
     return (await publicAddresses(uri.host)).isNotEmpty;
   }
+
+  static bool isSchemeAllowed(String scheme) =>
+      scheme == 'http' || scheme == 'https';
 
   /// Makes all HttpClient connections direct and pins each one to a validated
   /// DNS answer. The URI hostname is retained by HttpClient for the HTTP Host

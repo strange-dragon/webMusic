@@ -496,6 +496,7 @@
   "pluginErrNotFoundUrl": "{url} が見つかりません",
   "pluginErrGithubRateLimit": "GitHub がリクエストを一時拒否しました（アクセス制限）。しばらくしてから再試行してください",
   "pluginErrDownloadHttp": "ダウンロード失敗：HTTP {code}",
+  "pluginErrNonPublicUrl": "Link must not point to localhost, private networks or reserved addresses",
   "pluginErrTooLarge": "プラグインが大きすぎます（50 MB 超過）",
   "pluginErrInvalidZip": "ダウンロードしたファイルは有効な .zip ではありません",
   "pluginErrManifestJson": "plugin.json が正しい JSON ではありません：{error}",

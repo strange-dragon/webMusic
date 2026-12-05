@@ -1318,6 +1318,7 @@
   },
   "pluginErrGithubRateLimit": "GitHub tạm thời từ chối yêu cầu (giới hạn tần suất). Vui lòng thử lại sau",
   "pluginErrDownloadHttp": "Tải xuống thất bại: HTTP {code}",
+  "pluginErrNonPublicUrl": "Link must not point to localhost, private networks or reserved addresses",
   "@pluginErrDownloadHttp": {
     "placeholders": {
       "code": {

@@ -7,7 +7,6 @@ import 'package:flutter/services.dart' show Clipboard, ClipboardData;
 import 'package:flutter/widgets.dart';
 import 'package:path/path.dart' as p;
 
-import 'analytics.dart';
 import 'backend/api.dart';
 import 'backend/playback_sync.dart';
 import 'backend/vfs.dart';
@@ -34,7 +33,6 @@ import 'plugin/plugin_source.dart';
 import 'shortcut_config.dart';
 import 'theme.dart';
 import 'ui.dart' show showToast;
-import 'web_sign_in.dart';
 
 enum NpTab { lyrics, queue, similar, comments }
 
@@ -79,7 +77,7 @@ class AppState extends ChangeNotifier {
     final page = npOpen ? '/now-playing/${npTab.name}' : pageKind(path);
     if (page == _trackedPage) return;
     _trackedPage = page;
-    Analytics.instance.event('page_open', {'app_page': page});
+    // Analytics removed; no-op.
   }
 
   /// `/album/@source/id` → `/album`; `/library/albums` keeps the second segment.
@@ -91,42 +89,8 @@ class AppState extends ChangeNotifier {
         : '/${s.first}';
   }
 
-  /// Sent once a day with app_active: preferences and installed plugins.
-  List<AnalyticsEvent> analyticsSnapshot() => [
-    (
-      'settings_state',
-      {
-        'ui_language': lang,
-        'music_source': sourceId,
-        'theme_mode': isDark ? 'dark' : 'light',
-        'accent_swatch': swatchKeys[swatch.clamp(0, swatchKeys.length - 1)],
-        'local_library_size': Analytics.librarySizeBucket(
-          local?.trackCount ?? 0,
-        ),
-        'mini_lyric': '$miniLyric',
-        'mcp_enabled': '${mcpConfig.enabled}',
-        'plugin_count': plugins.length + disabledPlugins.length,
-      },
-    ),
-    for (final s in plugins)
-      (
-        'plugin_state',
-        {
-          'plugin_id': s.id,
-          'plugin_version': s.info.version,
-          'plugin_enabled': 'true',
-        },
-      ),
-    for (final m in disabledPlugins.values)
-      (
-        'plugin_state',
-        {
-          'plugin_id': m.id,
-          'plugin_version': m.info.version,
-          'plugin_enabled': 'false',
-        },
-      ),
-  ];
+  // Analytics removed; no-op.
+  List analyticsSnapshot() => [];
 
   // ───── Routing ─────
   // For debugging: --dart-define=ROUTE=/search opens a page directly, NP=lyrics|queue|similar opens Now Playing, TRACK=n selects the nth song in the queue
@@ -594,7 +558,6 @@ class AppState extends ChangeNotifier {
     PluginSource.onUiToast = showToast;
     PluginSource.onPlayerRequest = _playerRequestSnapshot;
     PluginSource.onAsk ??= (plugin, op, args) => switch (op) {
-      'webSignIn' => webSignIn(args),
       'signInPrompt' => _signInPrompted(plugin, args),
       _ => throw StateError('$op is not available'),
     };
@@ -778,9 +741,7 @@ class AppState extends ChangeNotifier {
     final s = _disabledIds;
     on ? s.remove(id) : s.add(id);
     _savePrefs({'disabledPlugins': s.toList()..sort()});
-    Analytics.instance.event(on ? 'plugin_enable' : 'plugin_disable', {
-      'plugin_id': id,
-    });
+    // Analytics removed; no-op.
     if (!on && _sourceId == id) setSource('local');
     await loadPlugins();
   }
@@ -967,12 +928,7 @@ class AppState extends ChangeNotifier {
       _dropCache(id);
     }
     await installPlugin(pkg, pluginsRoot: pluginsDir(), replace: old);
-    Analytics.instance.event('plugin_install', {
-      'plugin_id': id,
-      'plugin_version': pkg.manifest.info.version,
-      'is_update': '${old != null && !replace}',
-      'is_replace': '$replace',
-    });
+    // Analytics removed; no-op.
     final origins = pluginOrigins;
     pkg.origin.isEmpty ? origins.remove(id) : origins[id] = pkg.origin;
     _savePrefs({'pluginOrigins': origins});
@@ -986,7 +942,7 @@ class AppState extends ChangeNotifier {
     await Api.instance.uninstallPlugin(id, dir);
     if (_sourceId == id) setSource('local');
     if (id.isNotEmpty) {
-      Analytics.instance.event('plugin_uninstall', {'plugin_id': id});
+      // Analytics removed; no-op.
     }
     _savePrefs({
       'disabledPlugins': (_disabledIds..remove(id)).toList()..sort(),
@@ -1201,7 +1157,7 @@ class AppState extends ChangeNotifier {
     if (id == sourceId && id == _sourceId) return;
     _sourceId = id;
     _savePrefs({'source': id});
-    Analytics.instance.event('source_change', {'music_source': id});
+    // Analytics removed; no-op.
     // Songs from the previous source don't stay in the queue
     npOpen = false;
     clearQueue();
@@ -1750,7 +1706,7 @@ class AppState extends ChangeNotifier {
 
     await Future.wait([for (var i = 0; i < 6; i++) worker()]);
     try {
-      writeDoc(_releasedPath, jsonEncode(cache));
+      writeLocalDoc(_releasedPath, jsonEncode(cache));
     } catch (_) {}
     if (stale()) return;
     lib.albums = List.unmodifiable([
@@ -2777,10 +2733,7 @@ class AppState extends ChangeNotifier {
     if (!_applyCachedLyrics(t)) _loadLyrics(t);
     final ref = t.ref;
     if (ref != null) {
-      Analytics.instance.event('play', {
-        'music_source': ref.source,
-        'from_cache': '${ref.source != 'local'}',
-      });
+      // Analytics removed; no-op.
     }
     notifyListeners();
     _schedulePreloadNext();
@@ -3056,10 +3009,7 @@ class AppState extends ChangeNotifier {
         _playbackSoon(force: true);
         // Record only which source, not which song; restoring the queue at launch (without playing) doesn't count
         if (playing) {
-          Analytics.instance.event('play', {
-            'music_source': ref.source,
-            'from_cache': '${cached != null}',
-          });
+          // Analytics removed; no-op.
         }
         if (cached == null &&
             audioKey != null &&
