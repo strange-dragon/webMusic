@@ -30,7 +30,7 @@ class ServerConfig {
     ];
     return ServerConfig(
       host: env['YPM_HOST'] ?? '0.0.0.0',
-      port: int.tryParse(env['YPM_PORT'] ?? '') ?? 8080,
+      port: int.tryParse(env['YPM_PORT'] ?? '') ?? 7654,
       dataDir: dir('YPM_DATA_DIR', 'data'),
       musicDir: musicDirs.isEmpty ? '/music' : musicDirs.first,
       musicDirs: musicDirs,

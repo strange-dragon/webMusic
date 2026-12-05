@@ -18,7 +18,7 @@ services:
     pull_policy: always
     user: "10001:10001"
     ports:
-      - "7654:8080"
+      - "7654:7654"
     volumes:
       # Music to index. Read-only is enough: covers extracted from tags are
       # written under /data.

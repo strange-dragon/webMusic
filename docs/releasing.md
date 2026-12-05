@@ -41,7 +41,7 @@ flutter pub get
 flutter build web --release
 docker build --tag webmusic:local .
 docker run --detach --name webmusic \
-  --publish 8080:8080 \
+  --publish 7654:7654 \
   --env YPM_DATA_DIR=/data \
   --env YPM_MUSIC_DIR=/music \
   webmusic:local

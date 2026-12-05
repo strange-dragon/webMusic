@@ -2,7 +2,7 @@
 // plugin host, the local library index and the audio/image gates.
 //
 // Configuration is by environment variable (see server/README.md):
-//   YPM_PORT      listen port, default 8080
+//   YPM_PORT      listen port, default 7654
 //   YPM_DATA_DIR  data directory (SQLite, plugin data, caches), default ./data
 //   YPM_MUSIC_DIR music directory mounted read-only, default /music
 //   YPM_WEB_DIR   directory holding the built web client, default ./build/web

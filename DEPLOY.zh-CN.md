@@ -17,7 +17,7 @@ services:
     pull_policy: always
     user: "10001:10001"
     ports:
-      - "7654:8080"
+      - "7654:7654"
     volumes:
       # Music to index. Read-only is enough: covers extracted from tags are
       # written under /data.
@@ -35,7 +35,7 @@ services:
 
 ### 常用修改
 
-- 端口：把 `"7654:8080"` 左侧改为你想要的宿主机端口，例如 `"8080:8080"` 或 `"8090:8080"`。
+- 端口：把 `"7654:7654"` 左侧改为你想要的宿主机端口（例如 `"8080:7654"` 或 `"8090:7654"`），右侧 `7654` 为容器内监听端口，服务端代码已默认监听 7654，如需改动请同时修改 `YPM_PORT` 环境变量或 docker-compose.yml 中的端口映射右侧值。
 - 用户：把 `user: "10001:10001"` 改为拥有 `data` 目录的 NAS 用户 UID:GID（例如 `"1026:100"`）。不要用 root 绕开权限问题。
 - 音乐目录：把 `./music:/music:ro` 左侧改为 NAS 上的实际音乐路径（只读挂载）。
 - 数据目录：把 `./data:/data` 左侧改为 NAS 上的实际数据路径，**务必持久化并定期备份**。
