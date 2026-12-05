@@ -127,5 +127,38 @@ class LibraryRoutes {
         }
       }),
     );
+
+    router.post(
+      '/api/library/cover/fetch',
+      api.authed((req, user) async {
+        try {
+          final albumId = req.url.queryParameters['albumId'] ?? '';
+          if (albumId.isEmpty) {
+            return jsonError(400, '缺少 albumId');
+          }
+          final coverPath = await service.fetchAlbumCover(albumId);
+          return json({'ok': true, 'coverPath': coverPath});
+        } on LibraryServiceException catch (error) {
+          return jsonError(error.statusCode, error.message);
+        }
+      }),
+    );
+
+    router.post(
+      '/api/library/cover/set',
+      api.authed((req, user) async {
+        try {
+          final albumId = req.url.queryParameters['albumId'] ?? '';
+          final coverPath = req.url.queryParameters['coverPath'] ?? '';
+          if (albumId.isEmpty || coverPath.isEmpty) {
+            return jsonError(400, '缺少 albumId 或 coverPath');
+          }
+          final ok = await service.setAlbumCover(albumId, coverPath);
+          return json({'ok': ok});
+        } on LibraryServiceException catch (error) {
+          return jsonError(error.statusCode, error.message);
+        }
+      }),
+    );
   }
 }

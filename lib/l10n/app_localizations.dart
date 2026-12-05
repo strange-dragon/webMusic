@@ -3067,6 +3067,24 @@ abstract class AppLocalizations {
   /// **'Removed from library'**
   String get toastAlbumUnsaved;
 
+  /// No description provided for @toastCoverFetched.
+  ///
+  /// In en, this message translates to:
+  /// **'Cover updated'**
+  String get toastCoverFetched;
+
+  /// No description provided for @toastCoverNotFound.
+  ///
+  /// In en, this message translates to:
+  /// **'No matching cover found'**
+  String get toastCoverNotFound;
+
+  /// No description provided for @toastCoverPickNeeded.
+  ///
+  /// In en, this message translates to:
+  /// **'Please select image on server filesystem, then call API to set'**
+  String get toastCoverPickNeeded;
+
   /// No description provided for @toastSavePlaylistFailed.
   ///
   /// In en, this message translates to:

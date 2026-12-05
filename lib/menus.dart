@@ -222,6 +222,7 @@ MenuSpec albumMenu(BuildContext context, Album al) {
       ? app.sources[al.id.substring(1, i)]
       : null;
   final saved = app.savedAlbums.contains(al.id);
+  final isLocal = al.id.startsWith('@local/') || al.id == '@local';
   return MenuSpec(
     title: al.title,
     subtitle: al.artist,
@@ -251,6 +252,19 @@ MenuSpec albumMenu(BuildContext context, Album al) {
             l.npViewArtist,
             onTap: () => app.open(al.artistRoute),
           ),
+        // Manual cover actions for local albums
+        if (isLocal) ...[
+          MenuItem(
+            'refresh',
+            '从网络获取封面',
+            onTap: () => app.fetchAlbumCover(al.id),
+          ),
+          MenuItem(
+            'image',
+            '手动指定封面',
+            onTap: () => app.pickAndSetAlbumCover(al.id),
+          ),
+        ],
       ],
     ],
   );

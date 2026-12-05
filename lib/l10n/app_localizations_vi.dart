@@ -1672,6 +1672,15 @@ class AppLocalizationsVi extends AppLocalizations {
   String get toastAlbumUnsaved => 'Đã xóa khỏi thư viện';
 
   @override
+  String get toastCoverFetched => 'Cover updated';
+
+  @override
+  String get toastCoverNotFound => 'No matching cover found';
+
+  @override
+  String get toastCoverPickNeeded => 'Please select image on server filesystem, then call API to set';
+
+  @override
   String get toastSavePlaylistFailed => 'Không thể lưu danh sách phát này';
 
   @override

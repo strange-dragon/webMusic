@@ -206,6 +206,31 @@ class LibraryService {
     return (file, type);
   }
 
+  /// Manually triggers online cover lookup for a specific album.
+  /// [albumId] is the internal album ID (e.g., 'al:artist\x01album').
+  /// Returns the local cover file path if found and cached, null otherwise.
+  Future<String?> fetchAlbumCover(String albumId) async {
+    return await source.fetchCoverForAlbum(albumId);
+  }
+
+  /// Manually sets a cover for an album from a local file path.
+  /// [albumId] is the internal album ID. [coverPath] must be within allowed music roots.
+  /// Returns true on success. Caller should persist the index if needed.
+  Future<bool> setAlbumCover(String albumId, String coverPath) async {
+    if (!await config.allowsPath(coverPath)) {
+      throw const LibraryServiceException(403, '封面路径不在音乐目录内');
+    }
+    final ok = await source.setCoverForAlbum(albumId, coverPath);
+    if (ok) {
+      try {
+        saveLocalIndex(config.indexPath, source.entries);
+      } catch (_) {
+        // Index save failed but in-memory update succeeded
+      }
+    }
+    return ok;
+  }
+
   /// Searches the server-side index and returns a transport-neutral JSON shape.
   Future<Map<String, Object?>> search(
     String query,

@@ -1666,6 +1666,15 @@ class AppLocalizationsKo extends AppLocalizations {
   String get toastAlbumUnsaved => '저장 취소됨';
 
   @override
+  String get toastCoverFetched => 'Cover updated';
+
+  @override
+  String get toastCoverNotFound => 'No matching cover found';
+
+  @override
+  String get toastCoverPickNeeded => 'Please select image on server filesystem, then call API to set';
+
+  @override
   String get toastSavePlaylistFailed => '플레이리스트를 저장할 수 없습니다';
 
   @override

@@ -1672,6 +1672,15 @@ class AppLocalizationsZh extends AppLocalizations {
   String get toastAlbumUnsaved => '已取消收藏';
 
   @override
+  String get toastCoverFetched => '封面已更新';
+
+  @override
+  String get toastCoverNotFound => '未找到匹配封面';
+
+  @override
+  String get toastCoverPickNeeded => '请在服务端文件系统选择图片，然后通过 API 调用设置';
+
+  @override
   String get toastSavePlaylistFailed => '没能收藏这个歌单';
 
   @override

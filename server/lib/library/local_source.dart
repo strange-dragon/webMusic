@@ -312,6 +312,65 @@ class LocalSource extends Source {
     _rebuildIndexes();
   }
 
+  /// Manually triggers cover lookup for a specific album by its albumId.
+  /// Returns the local cover file path if found and cached, null otherwise.
+  Future<String?> fetchCoverForAlbum(String albumId) async {
+    final albumEntries = _byAlbum[albumId];
+    if (albumEntries == null || albumEntries.isEmpty) return null;
+
+    final first = albumEntries.first;
+    if (first.album.isEmpty) return null;
+
+    final artist = first.albumArtist.isNotEmpty ? first.albumArtist : first.artists.firstOrNull ?? '';
+    if (artist.isEmpty) return null;
+
+    _coverArtService ??= CoverArtService(cacheDirectory: cacheDir);
+    try {
+      final coverPath = await _coverArtService!.fetchAndCacheCover(artist, first.album);
+      if (coverPath != null) {
+        // Update all entries for this album
+        for (final e in albumEntries) {
+          if (e.cover.isEmpty) {
+            final idx = _entries.indexWhere((x) => x.path == e.path);
+            if (idx >= 0) {
+              _entries[idx] = _cloneEntry(e, cover: coverPath);
+            }
+          }
+        }
+        _rebuildIndexes();
+      }
+      return coverPath;
+    } catch (_) {
+      return null;
+    }
+  }
+
+  /// Manually sets a cover for an album (from an already-cached file path or external URL).
+  /// The provided coverPath must be accessible by the server (within cacheDir or music roots).
+  /// Returns true on success.
+  Future<bool> setCoverForAlbum(String albumId, String coverPath) async {
+    final albumEntries = _byAlbum[albumId];
+    if (albumEntries == null || albumEntries.isEmpty) return false;
+
+    if (coverPath.isEmpty) return false;
+
+    // Verify the cover file exists and is readable
+    final file = File(coverPath);
+    if (!await file.exists()) return false;
+
+    for (final e in albumEntries) {
+      final idx = _entries.indexWhere((x) => x.path == e.path);
+      if (idx >= 0) {
+        _entries[idx] = _cloneEntry(e, cover: coverPath);
+      }
+    }
+    _rebuildIndexes();
+
+    // Persist the updated index so the manual cover survives restart
+    // Note: the caller (LibraryService) should call saveLocalIndex after this
+    return true;
+  }
+
   static String albumId(LocalEntry e) =>
       'al:${fold(e.albumArtist)}\x01${fold(e.album)}';
   static String artistId(String name) => 'ar:${fold(name)}';

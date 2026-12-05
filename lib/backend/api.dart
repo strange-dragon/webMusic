@@ -620,6 +620,30 @@ class Api {
   String localCoverUrl(String path) =>
       uri('/api/library/cover', {'p': path}).toString();
 
+  /// Manually triggers online cover lookup for a specific album.
+  /// Returns the local cover file path if found and cached, null otherwise.
+  Future<String?> fetchAlbumCover(String albumId) async {
+    final res = await _client.post(
+      uri('/api/library/cover/fetch', {'albumId': albumId}),
+      headers: _jsonHeaders,
+    );
+    if (res.statusCode != 200) return null;
+    final data = jsonDecode(res.body);
+    return data['coverPath'] as String?;
+  }
+
+  /// Manually sets a cover for an album from a local file path.
+  /// Returns true on success.
+  Future<bool> setAlbumCover(String albumId, String coverPath) async {
+    final res = await _client.post(
+      uri('/api/library/cover/set', {'albumId': albumId, 'coverPath': coverPath}),
+      headers: _jsonHeaders,
+    );
+    if (res.statusCode != 200) return false;
+    final data = jsonDecode(res.body);
+    return data['ok'] as bool? ?? false;
+  }
+
   /// Local library track by id, or a plugin track by source+id. The server
   /// resolves the real URL and attaches the headers the browser cannot send.
   String streamUrl(String source, String id, {String quality = ''}) {

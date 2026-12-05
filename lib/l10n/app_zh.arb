@@ -1244,6 +1244,9 @@
     }
   },
   "toastAlbumUnsaved": "已取消收藏",
+  "toastCoverFetched": "封面已更新",
+  "toastCoverNotFound": "未找到匹配封面",
+  "toastCoverPickNeeded": "请在服务端文件系统选择图片，然后通过 API 调用设置",
   "toastSavePlaylistFailed": "没能收藏这个歌单",
   "@toastSavePlaylistFailed": {
     "description": "Toast when saving a playlist fails"

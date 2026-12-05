@@ -1678,6 +1678,15 @@ class AppLocalizationsFr extends AppLocalizations {
   String get toastAlbumUnsaved => 'Retiré de la bibliothèque';
 
   @override
+  String get toastCoverFetched => 'Cover updated';
+
+  @override
+  String get toastCoverNotFound => 'No matching cover found';
+
+  @override
+  String get toastCoverPickNeeded => 'Please select image on server filesystem, then call API to set';
+
+  @override
   String get toastSavePlaylistFailed => 'Impossible d\'enregistrer cette playlist';
 
   @override

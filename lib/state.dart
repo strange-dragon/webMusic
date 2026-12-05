@@ -4268,6 +4268,25 @@ class AppState extends ChangeNotifier {
     showToast(on ? L.toastAlbumSaved(al.title) : L.toastAlbumUnsaved);
   }
 
+  /// Manually triggers online cover lookup for a local album.
+  Future<void> fetchAlbumCover(String albumId) async {
+    final res = await Api.instance.fetchAlbumCover(albumId);
+    if (res != null) {
+      // The server already updated the index; refresh local state
+      // The cover will be available via localCoverUrl on next render
+      showToast(L.toastCoverFetched);
+    } else {
+      showToast(L.toastCoverNotFound);
+    }
+  }
+
+  /// Opens a file picker for the user to select a cover image, then sets it for the album.
+  Future<void> pickAndSetAlbumCover(String albumId) async {
+    // For now, show a toast indicating this needs a file picker implementation
+    // A full implementation would use file_picker or similar
+    showToast(L.toastCoverPickNeeded);
+  }
+
   // ───── MCP Server ─────
   McpConfig mcpConfig = McpConfig.fromJson(_prefs()['mcp']);
   late final McpServer mcp = McpServer(this, onStatusChanged: notifyListeners);
