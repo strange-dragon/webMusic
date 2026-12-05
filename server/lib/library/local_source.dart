@@ -87,6 +87,12 @@ class LocalSource extends Source {
   List<LocalEntry> get entries => _entries;
   int get trackCount => _entries.length;
 
+  /// Internal album index, exposed for LibraryService to apply scraped metadata.
+  Map<String, List<LocalEntry>> get byAlbum => _byAlbum;
+
+  /// Rebuilds internal indexes after metadata updates.
+  void rebuildIndexes() => _rebuildIndexes();
+
   /// How long a folder may go without progress before its scan is abandoned. Calls like listing a
   /// directory or reading a file are synchronous, so on a stuck network drive they can block forever.
   static const stallTimeout = Duration(seconds: 30);

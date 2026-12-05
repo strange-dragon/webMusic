@@ -33,6 +33,7 @@ import 'plugin/plugin_source.dart';
 import 'shortcut_config.dart';
 import 'theme.dart';
 import 'ui.dart' show showToast;
+import 'widgets/scrape_dialog.dart';
 
 enum NpTab { lyrics, queue, similar, comments }
 
@@ -4285,6 +4286,48 @@ class AppState extends ChangeNotifier {
     // For now, show a toast indicating this needs a file picker implementation
     // A full implementation would use file_picker or similar
     showToast(L.toastCoverPickNeeded);
+  }
+
+  /// Opens the scrape dialog for a local track.
+  Future<void> scrapeTrack(BuildContext context, Track t) async {
+    if (t.ref == null || t.ref!.source != 'local') return;
+    final filePath = t.ref!.id; // For local tracks, the ref id is the file path
+    await showScrapeTrackDialog(
+      context,
+      initialArtist: t.artist,
+      initialTitle: t.title,
+      filePath: filePath,
+      onApplied: (metadata) async {
+        final ok = await Api.instance.applyScrapedTrack(filePath, metadata);
+        if (ok) {
+          showToast(L.toastScrapeApplied);
+          // Refresh the library to pick up the updated metadata
+          await loadLibrary();
+        } else {
+          showToast(L.toastScrapeFailed);
+        }
+      },
+    );
+  }
+
+  /// Opens the scrape dialog for a local album.
+  Future<void> scrapeAlbum(BuildContext context, Album al) async {
+    final albumId = al.id;
+    await showScrapeAlbumDialog(
+      context,
+      initialArtist: al.artist,
+      initialAlbum: al.title,
+      albumId: albumId,
+      onApplied: (metadata) async {
+        final count = await Api.instance.applyScrapedAlbum(albumId, metadata);
+        if (count > 0) {
+          showToast(L.toastScrapeApplied);
+          await loadLibrary();
+        } else {
+          showToast(L.toastScrapeFailed);
+        }
+      },
+    );
   }
 
   // ───── MCP Server ─────

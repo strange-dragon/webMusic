@@ -3,12 +3,15 @@
 // Business rules and filesystem operations live in LibraryService. This file
 // translates HTTP requests into service calls and maps service errors to HTTP.
 
+import 'dart:convert';
+
 import 'package:path/path.dart' as p;
 import 'package:shelf_router/shelf_router.dart';
 import 'package:ypm_core/ypm_core.dart';
 
 import '../library/local_source.dart';
 import '../library/library_service.dart';
+import '../services/musicbrainz_service.dart';
 import 'api.dart';
 import 'config.dart';
 import 'db.dart';
@@ -157,6 +160,106 @@ class LibraryRoutes {
           return json({'ok': ok});
         } on LibraryServiceException catch (error) {
           return jsonError(error.statusCode, error.message);
+        }
+      }),
+    );
+
+    // MusicBrainz scrape search endpoints
+    router.post(
+      '/api/library/scrape/search-track',
+      api.authed((req, user) async {
+        try {
+          final artist = req.url.queryParameters['artist'] ?? '';
+          final title = req.url.queryParameters['title'] ?? '';
+          if (artist.isEmpty && title.isEmpty) {
+            return jsonError(400, '缺少 artist 或 title');
+          }
+          final results = await service.searchMusicBrainzTrack(artist, title);
+          return json({'results': [for (final r in results) r.toJson()]});
+        } on LibraryServiceException catch (error) {
+          return jsonError(error.statusCode, error.message);
+        }
+      }),
+    );
+
+    router.post(
+      '/api/library/scrape/search-album',
+      api.authed((req, user) async {
+        try {
+          final artist = req.url.queryParameters['artist'] ?? '';
+          final album = req.url.queryParameters['album'] ?? '';
+          if (artist.isEmpty && album.isEmpty) {
+            return jsonError(400, '缺少 artist 或 album');
+          }
+          final results = await service.searchMusicBrainzAlbum(artist, album);
+          return json({'results': [for (final r in results) r.toJson()]});
+        } on LibraryServiceException catch (error) {
+          return jsonError(error.statusCode, error.message);
+        }
+      }),
+    );
+
+    router.post(
+      '/api/library/scrape/apply-track',
+      api.authed((req, user) async {
+        try {
+          final body = await req.readAsString();
+          final data = jsonDecode(body) as Map<String, dynamic>;
+          final filePath = data['filePath'] as String?;
+          final metadata = data['metadata'] as Map<String, dynamic>?;
+          if (filePath == null || filePath.isEmpty || metadata == null) {
+            return jsonError(400, '缺少 filePath 或 metadata');
+          }
+          final scraped = ScrapedTrack(
+            id: metadata['id'] as String? ?? '',
+            title: metadata['title'] as String? ?? '',
+            artist: metadata['artist'] as String? ?? '',
+            artistId: metadata['artistId'] as String?,
+            album: metadata['album'] as String?,
+            albumId: metadata['albumId'] as String?,
+            year: metadata['year'] as int?,
+            trackNumber: metadata['trackNumber'] as int?,
+            discNumber: metadata['discNumber'] as int?,
+            coverUrl: metadata['coverUrl'] as String?,
+            musicBrainzId: metadata['musicBrainzId'] as String?,
+          );
+          final ok = await service.applyScrapedTrack(filePath, scraped);
+          return json({'ok': ok});
+        } on LibraryServiceException catch (error) {
+          return jsonError(error.statusCode, error.message);
+        } on FormatException {
+          return jsonError(400, '请求格式错误');
+        }
+      }),
+    );
+
+    router.post(
+      '/api/library/scrape/apply-album',
+      api.authed((req, user) async {
+        try {
+          final body = await req.readAsString();
+          final data = jsonDecode(body) as Map<String, dynamic>;
+          final albumId = data['albumId'] as String?;
+          final metadata = data['metadata'] as Map<String, dynamic>?;
+          if (albumId == null || albumId.isEmpty || metadata == null) {
+            return jsonError(400, '缺少 albumId 或 metadata');
+          }
+          final scraped = ScrapedAlbum(
+            id: metadata['id'] as String? ?? '',
+            title: metadata['title'] as String? ?? '',
+            artist: metadata['artist'] as String? ?? '',
+            artistId: metadata['artistId'] as String?,
+            year: metadata['year'] as int?,
+            coverUrl: metadata['coverUrl'] as String?,
+            musicBrainzId: metadata['musicBrainzId'] as String?,
+            trackCount: metadata['trackCount'] as int?,
+          );
+          final count = await service.applyScrapedAlbum(albumId, scraped);
+          return json({'ok': true, 'updated': count});
+        } on LibraryServiceException catch (error) {
+          return jsonError(error.statusCode, error.message);
+        } on FormatException {
+          return jsonError(400, '请求格式错误');
         }
       }),
     );

@@ -50,6 +50,108 @@ class ApiUser {
   static const anonymous = ApiUser(id: 0, name: '', isAdmin: false);
 }
 
+/// Simplified track result from MusicBrainz search.
+class ScrapedTrack {
+  ScrapedTrack({
+    required this.id,
+    required this.title,
+    required this.artist,
+    this.artistId,
+    this.album,
+    this.albumId,
+    this.year,
+    this.trackNumber,
+    this.discNumber,
+    this.coverUrl,
+    this.musicBrainzId,
+  });
+
+  final String id;
+  final String title;
+  final String artist;
+  final String? artistId;
+  final String? album;
+  final String? albumId;
+  final int? year;
+  final int? trackNumber;
+  final int? discNumber;
+  final String? coverUrl;
+  final String? musicBrainzId;
+
+  factory ScrapedTrack.fromJson(Map<String, dynamic> json) => ScrapedTrack(
+    id: json['id'] as String? ?? '',
+    title: json['title'] as String? ?? '',
+    artist: json['artist'] as String? ?? '',
+    artistId: json['artistId'] as String?,
+    album: json['album'] as String?,
+    albumId: json['albumId'] as String?,
+    year: json['year'] as int?,
+    trackNumber: json['trackNumber'] as int?,
+    discNumber: json['discNumber'] as int?,
+    coverUrl: json['coverUrl'] as String?,
+    musicBrainzId: json['musicBrainzId'] as String?,
+  );
+
+  Map<String, Object?> toJson() => {
+    'id': id,
+    'title': title,
+    'artist': artist,
+    'artistId': artistId,
+    'album': album,
+    'albumId': albumId,
+    'year': year,
+    'trackNumber': trackNumber,
+    'discNumber': discNumber,
+    'coverUrl': coverUrl,
+    'musicBrainzId': musicBrainzId,
+  };
+}
+
+/// Simplified album result from MusicBrainz search.
+class ScrapedAlbum {
+  ScrapedAlbum({
+    required this.id,
+    required this.title,
+    required this.artist,
+    this.artistId,
+    this.year,
+    this.coverUrl,
+    this.musicBrainzId,
+    this.trackCount,
+  });
+
+  final String id;
+  final String title;
+  final String artist;
+  final String? artistId;
+  final int? year;
+  final String? coverUrl;
+  final String? musicBrainzId;
+  final int? trackCount;
+
+  factory ScrapedAlbum.fromJson(Map<String, dynamic> json) => ScrapedAlbum(
+    id: json['id'] as String? ?? '',
+    title: json['title'] as String? ?? '',
+    artist: json['artist'] as String? ?? '',
+    artistId: json['artistId'] as String?,
+    year: json['year'] as int?,
+    coverUrl: json['coverUrl'] as String?,
+    musicBrainzId: json['musicBrainzId'] as String?,
+    trackCount: json['trackCount'] as int?,
+  );
+
+  Map<String, Object?> toJson() => {
+    'id': id,
+    'title': title,
+    'artist': artist,
+    'artistId': artistId,
+    'year': year,
+    'coverUrl': coverUrl,
+    'musicBrainzId': musicBrainzId,
+    'trackCount': trackCount,
+  };
+}
+
 class Api {
   Api._();
   static final Api instance = Api._();
@@ -642,6 +744,62 @@ class Api {
     if (res.statusCode != 200) return false;
     final data = jsonDecode(res.body);
     return data['ok'] as bool? ?? false;
+  }
+
+  /// Searches MusicBrainz for tracks matching the given artist and title.
+  Future<List<ScrapedTrack>> searchMusicBrainzTrack(String artist, String title) async {
+    final res = await _client.post(
+      uri('/api/library/scrape/search-track', {'artist': artist, 'title': title}),
+      headers: _jsonHeaders,
+    );
+    if (res.statusCode != 200) return [];
+    final data = jsonDecode(res.body);
+    final results = data['results'] as List<dynamic>?;
+    if (results == null) return [];
+    return results.map((r) => ScrapedTrack.fromJson(r as Map<String, dynamic>)).toList();
+  }
+
+  /// Searches MusicBrainz for albums matching the given artist and album title.
+  Future<List<ScrapedAlbum>> searchMusicBrainzAlbum(String artist, String album) async {
+    final res = await _client.post(
+      uri('/api/library/scrape/search-album', {'artist': artist, 'album': album}),
+      headers: _jsonHeaders,
+    );
+    if (res.statusCode != 200) return [];
+    final data = jsonDecode(res.body);
+    final results = data['results'] as List<dynamic>?;
+    if (results == null) return [];
+    return results.map((r) => ScrapedAlbum.fromJson(r as Map<String, dynamic>)).toList();
+  }
+
+  /// Applies scraped track metadata to a local file.
+  Future<bool> applyScrapedTrack(String filePath, ScrapedTrack metadata) async {
+    final res = await _client.post(
+      uri('/api/library/scrape/apply-track'),
+      headers: _jsonHeaders,
+      body: jsonEncode({
+        'filePath': filePath,
+        'metadata': metadata.toJson(),
+      }),
+    );
+    if (res.statusCode != 200) return false;
+    final data = jsonDecode(res.body);
+    return data['ok'] as bool? ?? false;
+  }
+
+  /// Applies scraped album metadata to all tracks in the album.
+  Future<int> applyScrapedAlbum(String albumId, ScrapedAlbum metadata) async {
+    final res = await _client.post(
+      uri('/api/library/scrape/apply-album'),
+      headers: _jsonHeaders,
+      body: jsonEncode({
+        'albumId': albumId,
+        'metadata': metadata.toJson(),
+      }),
+    );
+    if (res.statusCode != 200) return 0;
+    final data = jsonDecode(res.body);
+    return data['updated'] as int? ?? 0;
   }
 
   /// Local library track by id, or a plugin track by source+id. The server

@@ -12,6 +12,8 @@ import 'package:ypm_core/ypm_core.dart';
 
 import '../library/local_index.dart';
 import '../library/local_source.dart';
+import '../services/cover_art_service.dart';
+import '../services/musicbrainz_service.dart';
 import '../src/config.dart';
 import '../src/db.dart';
 
@@ -229,6 +231,116 @@ class LibraryService {
       }
     }
     return ok;
+  }
+
+  /// Searches MusicBrainz for tracks matching the given artist and title.
+  Future<List<ScrapedTrack>> searchMusicBrainzTrack(String artist, String title) async {
+    final service = MusicBrainzService();
+    try {
+      return await service.searchRecordings(artist, title);
+    } finally {
+      service.dispose();
+    }
+  }
+
+  /// Searches MusicBrainz for release groups matching the given artist and album.
+  Future<List<ScrapedAlbum>> searchMusicBrainzAlbum(String artist, String album) async {
+    final service = MusicBrainzService();
+    try {
+      return await service.searchReleaseGroups(artist, album);
+    } finally {
+      service.dispose();
+    }
+  }
+
+  /// Applies scraped track metadata to a local file.
+  /// Updates the LocalEntry and persists the index.
+  Future<bool> applyScrapedTrack(String filePath, ScrapedTrack metadata) async {
+    if (!await config.allowsPath(filePath)) {
+      throw const LibraryServiceException(403, '文件路径不在音乐目录内');
+    }
+    final entry = source.entries.where((e) => e.path == filePath).firstOrNull;
+    if (entry == null) {
+      throw const LibraryServiceException(404, '找不到对应的本地曲目');
+    }
+    // Download cover if available
+    String? coverPath = entry.cover;
+    if (metadata.coverUrl != null && metadata.coverUrl!.isNotEmpty) {
+      final coverService = CoverArtService(cacheDirectory: config.cacheDir);
+      coverPath = await coverService.fetchAndCacheCover(metadata.artist, metadata.title);
+      coverService.dispose();
+    }
+    // Update entry with scraped metadata
+    final updatedEntry = LocalEntry(
+      path: entry.path,
+      title: metadata.title,
+      artists: metadata.artist.isNotEmpty ? [metadata.artist] : entry.artists,
+      album: metadata.album ?? entry.album,
+      albumArtist: metadata.album ?? entry.albumArtist,
+      tagAlbumArtist: metadata.album ?? entry.tagAlbumArtist,
+      year: metadata.year ?? entry.year,
+      disc: metadata.discNumber ?? entry.disc,
+      number: metadata.trackNumber ?? entry.number,
+      durationMs: entry.durationMs,
+      cover: coverPath ?? entry.cover,
+      modified: entry.modified,
+      size: entry.size,
+    );
+    final idx = source.entries.indexWhere((e) => e.path == filePath);
+    if (idx >= 0) {
+      source.entries[idx] = updatedEntry;
+      source.rebuildIndexes();
+      try {
+        saveLocalIndex(config.indexPath, source.entries);
+      } catch (_) {}
+      return true;
+    }
+    return false;
+  }
+
+  /// Applies scraped album metadata to all tracks in the album.
+  Future<int> applyScrapedAlbum(String albumId, ScrapedAlbum metadata) async {
+    final albumEntries = source.byAlbum[albumId];
+    if (albumEntries == null || albumEntries.isEmpty) {
+      throw const LibraryServiceException(404, '找不到对应的专辑');
+    }
+    // Download cover if available
+    String? coverPath;
+    if (metadata.coverUrl != null && metadata.coverUrl!.isNotEmpty) {
+      final coverService = CoverArtService(cacheDirectory: config.cacheDir);
+      coverPath = await coverService.fetchAndCacheCover(metadata.artist, metadata.title);
+      coverService.dispose();
+    }
+    int updated = 0;
+    for (final entry in albumEntries) {
+      final updatedEntry = LocalEntry(
+        path: entry.path,
+        title: entry.title, // Keep original track title
+        artists: entry.artists,
+        album: metadata.title,
+        albumArtist: metadata.artist,
+        tagAlbumArtist: metadata.artist,
+        year: metadata.year ?? entry.year,
+        disc: entry.disc,
+        number: entry.number,
+        durationMs: entry.durationMs,
+        cover: coverPath ?? entry.cover,
+        modified: entry.modified,
+        size: entry.size,
+      );
+      final idx = source.entries.indexWhere((e) => e.path == entry.path);
+      if (idx >= 0) {
+        source.entries[idx] = updatedEntry;
+        updated++;
+      }
+    }
+    if (updated > 0) {
+      source.rebuildIndexes();
+      try {
+        saveLocalIndex(config.indexPath, source.entries);
+      } catch (_) {}
+    }
+    return updated;
   }
 
   /// Searches the server-side index and returns a transport-neutral JSON shape.

@@ -184,6 +184,14 @@ MenuSpec trackMenu(
               if (await app.removeFromPlaylist(t, playlist)) onRemoved?.call();
             },
           ),
+        // Scrape track (local source only)
+        if (r.source == 'local')
+          MenuItem(
+            'search',
+            l.actionScrapeTrack,
+            id: 'scrapeTrack',
+            onTap: () => app.scrapeTrack(context, t),
+          ),
       ],
     ],
   );
@@ -213,7 +221,7 @@ const _icons = {
   'settings', 'shuffle', 'thumbs-down', 'trending', 'user', 'volume',
 };
 
-/// Album menu: play, shuffle, save (when the source supports it), view artist.
+/// Album menu: play, shuffle, save (when the source supports it), view artist, scrape.
 MenuSpec albumMenu(BuildContext context, Album al) {
   final app = context.appRead;
   final l = context.l10n;
@@ -252,19 +260,14 @@ MenuSpec albumMenu(BuildContext context, Album al) {
             l.npViewArtist,
             onTap: () => app.open(al.artistRoute),
           ),
-        // Manual cover actions for local albums
-        if (isLocal) ...[
+        // Scrape album (local source only)
+        if (isLocal)
           MenuItem(
-            'refresh',
-            '从网络获取封面',
-            onTap: () => app.fetchAlbumCover(al.id),
+            'search',
+            l.actionScrapeAlbum,
+            id: 'scrapeAlbum',
+            onTap: () => app.scrapeAlbum(context, al),
           ),
-          MenuItem(
-            'image',
-            '手动指定封面',
-            onTap: () => app.pickAndSetAlbumCover(al.id),
-          ),
-        ],
       ],
     ],
   );

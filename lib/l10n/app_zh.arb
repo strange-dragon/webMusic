@@ -1268,6 +1268,19 @@
   "@toastPlaylistUnsaved": {
     "description": "Toast when a playlist is unsaved"
   },
+  "actionScrapeTrack": "刮削歌曲",
+  "actionScrapeAlbum": "刮削专辑",
+  "scrapeFieldArtist": "歌手",
+  "scrapeFieldTitle": "曲目 / 专辑",
+  "scrapeHintArtist": "输入歌手名",
+  "scrapeHintTitle": "输入曲目或专辑标题",
+  "scrapeSearch": "搜索",
+  "scrapeSearching": "搜索中…",
+  "scrapeNoResults": "未找到结果",
+  "scrapeSearchFailed": "搜索失败：{error}",
+  "scrapeApply": "应用",
+  "toastScrapeApplied": "元数据已更新",
+  "toastScrapeFailed": "应用元数据失败",
   "pluginErrIdTaken": "id {id} 已被占用",
   "@pluginErrIdTaken": {
     "placeholders": {
