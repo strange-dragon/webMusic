@@ -309,6 +309,18 @@ class ApiRouter {
       }),
     );
 
+    // Self password change (any signed-in user)
+    router.post(
+      '/api/users/me/password',
+      authed((req, user) async {
+        final body = await readJson(req);
+        final password = '${body['password'] ?? ''}';
+        if (password.length < 12) return jsonError(400, '密码至少 12 位');
+        await auth.setPassword(user.id, password);
+        return json(const {'ok': true});
+      }),
+    );
+
     // ── per-user key/value state ──
     router.get(
       '/api/state/<key>',

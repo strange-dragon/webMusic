@@ -206,6 +206,17 @@ class Api {
     }
   }
 
+  Future<void> changePassword(String password) async {
+    await _send(
+      () => _client.post(
+        uri('/api/users/me/password'),
+        headers: _jsonHeaders,
+        body: jsonEncode({'password': password}),
+      ),
+      '修改密码',
+    );
+  }
+
   Future<ApiUser> createUser(
     String name,
     String password, {

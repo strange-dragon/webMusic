@@ -69,6 +69,7 @@ class _SettingsPageState extends State<SettingsPage> {
       ('gear', l.settingsGeneral),
       ('keyboard', l.settingsShortcuts),
       ('plugin', l.settingsPlugins),
+      ('user', l.settingsAccount),
       ('info', l.settingsAbout),
     ];
     final currentNav = _nav.clamp(0, nav.length - 1);
@@ -165,6 +166,7 @@ class _SettingsPageState extends State<SettingsPage> {
                         MediaSession.supportsMediaKeys,
                   ),
                   2 => const _PluginsTab(key: ValueKey('plugins')),
+                  3 => const _AccountTab(key: ValueKey('account')),
                   _ => const _AboutTab(key: ValueKey('about')),
                 },
               ),
@@ -918,6 +920,219 @@ class _TrackpadPanRecognizer extends OneSequenceGestureRecognizer {
 
   @override
   String get debugDescription => 'trackpad pan';
+}
+
+class _AccountTab extends StatelessWidget {
+  const _AccountTab({super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    final l = context.l10n;
+    final app = context.appRead;
+    final user = app.user;
+    return SizedBox(
+      width: double.infinity,
+      child: FadeIn(
+        child: Column(
+          children: [
+            Image.asset('assets/icons/logo.svg', width: 96, height: 96, color: P.ink),
+            const SizedBox(height: 12),
+            tx('NAS 音乐服务', 24, w: w800, f: F.wide),
+            const SizedBox(height: 40),
+            const SizedBox(width: 512, child: _AccountCard()),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+/// Account settings: change password, display current user info.
+class _AccountCard extends StatefulWidget {
+  const _AccountCard();
+
+  @override
+  State<_AccountCard> createState() => _AccountCardState();
+}
+
+class _AccountCardState extends State<_AccountCard> {
+  final passwordController = TextEditingController();
+  final confirmController = TextEditingController();
+  final passwordFocus = FocusNode();
+  final confirmFocus = FocusNode();
+  bool showPassword = false;
+  bool busy = false;
+  String error = '';
+
+  @override
+  void dispose() {
+    passwordController.dispose();
+    confirmController.dispose();
+    passwordFocus.dispose();
+    confirmFocus.dispose();
+    super.dispose();
+  }
+
+  Future<void> _save() async {
+    final l = context.l10n;
+    if (busy) return;
+    final newPass = passwordController.text;
+    final confirm = confirmController.text;
+    if (newPass.length < 12) {
+      setState(() => error = l.accountPasswordTooShort);
+      return;
+    }
+    if (newPass != confirm) {
+      setState(() => error = l.accountPasswordMismatch);
+      return;
+    }
+    setState(() {
+      busy = true;
+      error = '';
+    });
+    try {
+      await Api.instance.changePassword(newPass);
+      setState(() {
+        busy = false;
+        passwordController.clear();
+        confirmController.clear();
+      });
+      if (mounted) showToast(l.accountPasswordChanged);
+    } on ApiException catch (e) {
+      if (mounted) setState(() {
+        busy = false;
+        error = e.message;
+      });
+    } catch (e) {
+      if (mounted) setState(() {
+        busy = false;
+        error = '$e';
+      });
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final l = context.l10n;
+    final app = context.appRead;
+    final user = app.user;
+    final isAdmin = user?.isAdmin ?? false;
+    final currentName = user?.name ?? l.toastNotSignedIn;
+    final currentId = user?.id ?? 0;
+
+    if (!isAdmin) {
+      return Tap(
+        onTap: () => showToast(l.pluginAccountAdminOnly),
+        builder: (_, h, _) => Container(
+          padding: const EdgeInsets.all(24),
+          decoration: squircle(
+            16,
+            color: h ? P.raised : P.surface,
+            side: BorderSide(color: P.line),
+          ),
+          child: Column(
+            children: [
+              tx(l.accountAdminRequired, 15, w: w500),
+              const SizedBox(height: 8),
+              tx(l.accountAdminRequiredHint, 12, c: P.faint),
+            ],
+          ),
+        ),
+      );
+    }
+
+    return Container(
+      padding: const EdgeInsets.all(24),
+      decoration: squircle(
+        16,
+        color: P.surface,
+        side: BorderSide(color: P.line),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          tx(l.accountCurrentUser, 15, w: w700),
+          const SizedBox(height: 4),
+          tx(currentName, 14, w: w500),
+          const SizedBox(height: 4),
+          tx(l.accountUserId(currentId), 12, c: P.faint),
+          const SizedBox(height: 24),
+          tx(l.accountChangePassword, 15, w: w700),
+          const SizedBox(height: 12),
+          FieldShell(
+            focus: passwordFocus,
+            child: EditableText(
+              controller: passwordController,
+              focusNode: passwordFocus,
+              obscureText: !showPassword,
+              autocorrect: false,
+              enableSuggestions: false,
+              style: ts(14, w: w500, c: P.ink),
+              cursorColor: accent,
+              backgroundCursorColor: P.muted,
+              selectionColor: accent.withValues(alpha: 0.35),
+              cursorWidth: 2,
+              cursorRadius: const Radius.circular(1),
+              onSubmitted: (_) => confirmFocus.requestFocus(),
+            ),
+          ),
+          const SizedBox(height: 6),
+          tx(l.accountNewPasswordHint, 12, c: P.faint),
+          const SizedBox(height: 12),
+          FieldShell(
+            focus: confirmFocus,
+            child: EditableText(
+              controller: confirmController,
+              focusNode: confirmFocus,
+              obscureText: !showPassword,
+              autocorrect: false,
+              enableSuggestions: false,
+              style: ts(14, w: w500, c: P.ink),
+              cursorColor: accent,
+              backgroundCursorColor: P.muted,
+              selectionColor: accent.withValues(alpha: 0.35),
+              cursorWidth: 2,
+              cursorRadius: const Radius.circular(1),
+              onSubmitted: (_) => _save(),
+            ),
+          ),
+          const SizedBox(height: 6),
+          tx(l.accountConfirmPasswordHint, 12, c: P.faint),
+          const SizedBox(height: 8),
+          Row(
+            children: [
+              Tap(
+                onTap: () => setState(() => showPassword = !showPassword),
+                builder: (_, h, _) => Row(
+                  children: [
+                    Ico(showPassword ? 'eye-off' : 'eye', size: 16, color: h ? P.ink : P.muted),
+                    const SizedBox(width: 8),
+                    tx(showPassword ? l.actionHide : l.actionShow, 13, w: w500, c: h ? P.ink : P.muted),
+                  ],
+                ),
+              ),
+            ],
+          ),
+          if (error.isNotEmpty) ...[
+            const SizedBox(height: 12),
+            tx(error, 12, c: const Color(0xFFE5484D), w: FontWeight.w500),
+          ],
+          const SizedBox(height: 16),
+          Row(
+            mainAxisAlignment: MainAxisAlignment.end,
+            children: [
+              Btn(
+                label: busy ? l.actionSaving : l.actionSave,
+                size: BtnSize.m,
+                kind: BtnKind.primary,
+                onTap: busy ? null : _save,
+              ),
+            ],
+          ),
+        ],
+      ),
+    );
+  }
 }
 
 class _AboutTab extends StatelessWidget {

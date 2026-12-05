@@ -233,7 +233,7 @@
     var theme = state && state.theme ? state.theme : null;
     doc.head.innerHTML =
       '<meta charset="utf-8"><base href="' + base + '">' +
-      '<title>YesPlayMusic</title><style>' + CSS + '</style>';
+      '<title>ypm</title><style>' + CSS + '</style>';
     doc.body.innerHTML = BODY;
     els = {
       body: doc.body,
@@ -498,7 +498,7 @@
     if (s.theme) applyTheme(s.theme);
     if (doc.body) {
       doc.body.classList.toggle('empty', !!s.empty);
-      doc.title = s.title ? s.title : 'YesPlayMusic';
+      doc.title = s.title ? s.title : 'ypm';
     }
     setText(els.title, s.empty ? '\u2014' : s.title);
     setText(els.artist, s.empty ? '' : (s.artist || ''));

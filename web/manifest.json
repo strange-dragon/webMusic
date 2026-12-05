@@ -1,11 +1,11 @@
 {
-    "name": "yesplaymusic",
-    "short_name": "yesplaymusic",
+    "name": "ypm",
+    "short_name": "ypm",
     "start_url": ".",
     "display": "standalone",
     "background_color": "#0175C2",
     "theme_color": "#0175C2",
-    "description": "A new Flutter project.",
+    "description": "Self-hosted music server web client.",
     "orientation": "portrait-primary",
     "prefer_related_applications": false,
     "icons": [
