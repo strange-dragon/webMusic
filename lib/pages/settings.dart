@@ -2,6 +2,7 @@ import 'package:flutter/foundation.dart' show kIsWeb;
 import 'package:flutter/gestures.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
+import 'package:flutter_svg/flutter_svg.dart';
 import 'package:path/path.dart' as p;
 
 import '../backend/api.dart';
@@ -935,7 +936,7 @@ class _AccountTab extends StatelessWidget {
       child: FadeIn(
         child: Column(
           children: [
-            Image.asset('assets/icons/logo.svg', width: 96, height: 96, color: P.ink),
+            SvgPicture.asset('assets/icons/logo.svg', width: 96, height: 96, colorFilter: ColorFilter.mode(P.ink, BlendMode.srcIn)),
             const SizedBox(height: 12),
             tx('NAS 音乐服务', 24, w: w800, f: F.wide),
             const SizedBox(height: 40),

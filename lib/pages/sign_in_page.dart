@@ -6,6 +6,7 @@
 // keeps you signed in.
 
 import 'package:flutter/widgets.dart';
+import 'package:flutter_svg/flutter_svg.dart';
 
 import '../backend/api.dart';
 import '../theme.dart';
@@ -101,7 +102,7 @@ class _SignInPageState extends State<SignInPage> {
           mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            Center(child: Image.asset('assets/icons/logo.svg', width: 48, height: 48, color: P.ink)),
+            Center(child: SvgPicture.asset('assets/icons/logo.svg', width: 48, height: 48, colorFilter: ColorFilter.mode(P.ink, BlendMode.srcIn))),
             const SizedBox(height: 6),
             Center(child: tx('NAS 音乐服务', 12, c: P.faint, w: FontWeight.w500)),
             const SizedBox(height: 26),
