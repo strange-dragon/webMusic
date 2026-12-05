@@ -41,7 +41,7 @@ services:
 - `${WEBMUSIC_PORT:-8080}:8080`：把 NAS 的 8080 端口映射到容器。若端口已被占用，把左侧默认值改为其他端口，例如 `8090:8080`。
 - `user: "${PUID:-10001}:${PGID:-10001}"`：容器默认使用 UID/GID 10001。建议改成拥有 `data/` 目录的 NAS 用户，例如 `1026:100`。不要让容器以 root 运行来绕开权限问题。
 
-上面的 `${变量:-默认值}` 写法可以直接粘贴使用；在 Dockge 的环境变量区域填写对应变量即可覆盖默认值。若工具不解析这类变量，就按实际值写死，例如 `image: ${YPM_IMAGE:-ghcr.io/strange-dragon/webmusic:latest}`、`8090:8080`、`1026:100`。`YPM_PUBLIC_URL` 和 `YPM_REPO_URL` 的说明见下文。
+上面的 `${变量:-默认值}` 写法可以直接粘贴使用；在 Dockge 的环境变量区域填写对应变量即可覆盖默认值。若工具不解析这类变量，就按实际值写死，例如 `image: ghcr.io/strange-dragon/webmusic:latest`、`8090:8080`、`1026:100`。`YPM_PUBLIC_URL` 和 `YPM_REPO_URL` 的说明见下文。
 
 ### 首次启动
 
