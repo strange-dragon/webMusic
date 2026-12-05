@@ -191,7 +191,7 @@ void syncGlobalL10n(BuildContext context) {
   final loc = Localizations.localeOf(context);
   final changed = loc != currentLocale;
   currentLocale = loc;
-  L = AppLocalizations.of(context);
+  L = AppLocalizations.of(context)!;
   if (changed) onGlobalLocaleChanged?.call(loc);
 }
 
@@ -216,7 +216,7 @@ AppLocalizations l10nForTag(String tag) {
 }
 
 extension L10nX on BuildContext {
-  AppLocalizations get l10n => AppLocalizations.of(this);
+  AppLocalizations get l10n => AppLocalizations.of(this)!;
 }
 
 /// Date line above the home page's large title (formatted for the current language).

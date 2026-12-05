@@ -1,6 +1,5 @@
 // ignore: unused_import
 import 'package:intl/intl.dart' as intl;
-
 import 'app_localizations.dart';
 
 // ignore_for_file: type=lint
@@ -223,7 +222,7 @@ class AppLocalizationsKo extends AppLocalizations {
   String get stateSaved => '저장됨';
 
   @override
-  String stateSaveFailed(String error) {
+  String stateSaveFailed(Object error) {
     return '저장 실패: $error';
   }
 
@@ -264,7 +263,7 @@ class AppLocalizationsKo extends AppLocalizations {
   String get npSimilar => '비슷한 곡';
 
   @override
-  String npSimilarTo(String title) {
+  String npSimilarTo(Object title) {
     return '$title과(와) 비슷한 곡';
   }
 
@@ -419,7 +418,42 @@ class AppLocalizationsKo extends AppLocalizations {
   String get settingsAbout => '정보';
 
   @override
+  String get settingsAccount => 'Account';
+
+  @override
   String get settingsAppearance => '외관';
+
+  @override
+  String get accountCurrentUser => 'Current User';
+
+  @override
+  String accountUserId(Object id) {
+    return 'User ID: $id';
+  }
+
+  @override
+  String get accountChangePassword => 'Change Password';
+
+  @override
+  String get accountNewPasswordHint => 'New password (min 12 characters)';
+
+  @override
+  String get accountConfirmPasswordHint => 'Confirm new password';
+
+  @override
+  String get accountPasswordTooShort => 'Password must be at least 12 characters';
+
+  @override
+  String get accountPasswordMismatch => 'Passwords do not match';
+
+  @override
+  String get accountPasswordChanged => 'Password changed successfully';
+
+  @override
+  String get accountAdminRequired => 'Admin account required';
+
+  @override
+  String get accountAdminRequiredHint => 'Only administrators can change passwords.';
 
   @override
   String get settingsLyrics => '가사';
@@ -461,11 +495,10 @@ class AppLocalizationsKo extends AppLocalizations {
   String get settingsDynamicIsland => '다이내믹 아일랜드';
 
   @override
-  String get settingsDynamicIslandHint =>
-      '화면 상단 노치 주변에 재생 중인 곡을 표시하고, 마우스를 올리면 컨트롤이 펼쳐집니다';
+  String get settingsDynamicIslandHint => '화면 상단 노치 주변에 재생 중인 곡을 표시하고, 마우스를 올리면 컨트롤이 펼쳐집니다';
 
   @override
-  String aboutDownloadVersion(String version) {
+  String aboutDownloadVersion(Object version) {
     return '$version 다운로드';
   }
 
@@ -476,7 +509,7 @@ class AppLocalizationsKo extends AppLocalizations {
   String get aboutCheckUpdate => '업데이트 확인';
 
   @override
-  String aboutVersionPort(String version) {
+  String aboutVersionPort(Object version) {
     return '버전 $version (웹/NAS 포트)';
   }
 
@@ -493,7 +526,7 @@ class AppLocalizationsKo extends AppLocalizations {
   String get aboutSourceAndFeedback => '소스 코드 및 피드백';
 
   @override
-  String aboutVersion(String version) {
+  String aboutVersion(Object version) {
     return '버전 $version';
   }
 
@@ -510,7 +543,7 @@ class AppLocalizationsKo extends AppLocalizations {
   String get aboutOpen => '열기';
 
   @override
-  String updaterNewVersion(String version) {
+  String updaterNewVersion(Object version) {
     return '새 버전 $version 사용 가능';
   }
 
@@ -521,7 +554,7 @@ class AppLocalizationsKo extends AppLocalizations {
   String get updaterCheckFailed => '업데이트 확인 실패';
 
   @override
-  String storageClearTitle(String size) {
+  String storageClearTitle(Object size) {
     return '캐시 $size를 지울까요?';
   }
 
@@ -529,37 +562,37 @@ class AppLocalizationsKo extends AppLocalizations {
   String get storageClearMessage => '캐시가 모두 삭제되고\n필요할 때 다시 받아옵니다.';
 
   @override
-  String storageCleared(String size) {
+  String storageCleared(Object size) {
     return '캐시 $size를 지웠습니다';
   }
 
   @override
-  String storageDiskTotal(String total) {
+  String storageDiskTotal(Object total) {
     return '/ 전체 $total';
   }
 
   @override
-  String storageFree(String free) {
+  String storageFree(Object free) {
     return '여유 $free';
   }
 
   @override
-  String storageOther(String size) {
+  String storageOther(Object size) {
     return '기타 $size';
   }
 
   @override
-  String storageLibrary(int count, String size) {
+  String storageLibrary(Object count, Object size) {
     return '라이브러리 $count곡 · $size';
   }
 
   @override
-  String storageAudio(String size) {
+  String storageAudio(Object size) {
     return '오디오 $size';
   }
 
   @override
-  String storageImage(String size) {
+  String storageImage(Object size) {
     return '이미지 $size';
   }
 
@@ -591,7 +624,7 @@ class AppLocalizationsKo extends AppLocalizations {
   String get sourceNoFolders => '추가된 폴더 없음';
 
   @override
-  String sourceFolderAlbums(int folders, int albums) {
+  String sourceFolderAlbums(Object albums, Object folders) {
     return '폴더 $folders개, 앨범 $albums개';
   }
 
@@ -623,7 +656,7 @@ class AppLocalizationsKo extends AppLocalizations {
   String get sourceStopScanningFolder => '이 폴더 스캔 중지';
 
   @override
-  String sourceSwitchedTo(String name) {
+  String sourceSwitchedTo(Object name) {
     return '\"$name\"(으)로 전환됨';
   }
 
@@ -634,21 +667,13 @@ class AppLocalizationsKo extends AppLocalizations {
   String get sourceNoMusicFound => '음악을 찾지 못했습니다';
 
   @override
-  String sourceScanningCount(int count) {
-    final intl.NumberFormat countNumberFormat =
-        intl.NumberFormat.decimalPattern(localeName);
-    final String countString = countNumberFormat.format(count);
-
-    return '스캔 중… $countString곡';
+  String sourceScanningCount(num count) {
+    return '스캔 중… $count곡';
   }
 
   @override
-  String sourceFoldersUnreadable(int count) {
-    final intl.NumberFormat countNumberFormat =
-        intl.NumberFormat.decimalPattern(localeName);
-    final String countString = countNumberFormat.format(count);
-
-    return '폴더 $countString개를 읽을 수 없어 건너뛰었습니다';
+  String sourceFoldersUnreadable(num count) {
+    return '폴더 $count개를 읽을 수 없어 건너뛰었습니다';
   }
 
   @override
@@ -661,7 +686,7 @@ class AppLocalizationsKo extends AppLocalizations {
   String get sourceNotFound => '음악 소스를 찾을 수 없습니다';
 
   @override
-  String pluginsLoadedToast(int count) {
+  String pluginsLoadedToast(Object count) {
     return '플러그인 $count개 불러옴';
   }
 
@@ -696,7 +721,7 @@ class AppLocalizationsKo extends AppLocalizations {
   String get pluginInstallFromLinkHint => 'GitHub 저장소, Release 또는 .zip';
 
   @override
-  String pluginUninstallTitle(String name) {
+  String pluginUninstallTitle(Object name) {
     return '\"$name\"을(를) 제거할까요?';
   }
 
@@ -704,32 +729,32 @@ class AppLocalizationsKo extends AppLocalizations {
   String get pluginUninstallMessage => '플러그인 설정과 로그인 정보도 함께 삭제됩니다';
 
   @override
-  String pluginUninstalled(String name) {
+  String pluginUninstalled(Object name) {
     return '\"$name\" 제거됨';
   }
 
   @override
-  String pluginUpdateAvailable(String version) {
+  String pluginUpdateAvailable(Object version) {
     return '$version(으)로 업데이트 가능';
   }
 
   @override
-  String pluginNeedSetting(String field) {
+  String pluginNeedSetting(Object field) {
     return '$field 입력 필요';
   }
 
   @override
-  String pluginSignedInAs(String name) {
+  String pluginSignedInAs(Object name) {
     return '$name(으)로 로그인됨';
   }
 
   @override
-  String pluginDisabledToast(String name) {
+  String pluginDisabledToast(Object name) {
     return '\"$name\" 비활성화됨';
   }
 
   @override
-  String pluginEnabledToast(String name) {
+  String pluginEnabledToast(Object name) {
     return '\"$name\" 활성화됨';
   }
 
@@ -803,17 +828,17 @@ class AppLocalizationsKo extends AppLocalizations {
   String get pluginGetIt => '받기 ›';
 
   @override
-  String pluginUpdatedToast(String name) {
+  String pluginUpdatedToast(Object name) {
     return '\"$name\" 업데이트됨';
   }
 
   @override
-  String pluginInstalledToast(String name) {
+  String pluginInstalledToast(Object name) {
     return '\"$name\" 설치됨';
   }
 
   @override
-  String pluginInstallFailed(String error) {
+  String pluginInstallFailed(Object error) {
     return '설치 실패: $error';
   }
 
@@ -824,8 +849,7 @@ class AppLocalizationsKo extends AppLocalizations {
   String get pluginInstallPlaceholder => 'github.com/owner/repo';
 
   @override
-  String get pluginInstallSupportHint =>
-      'GitHub 저장소, Release, plugin.json 및 .zip 링크 지원';
+  String get pluginInstallSupportHint => 'GitHub 저장소, Release, plugin.json 및 .zip 링크 지원';
 
   @override
   String get pluginReading => '읽는 중…';
@@ -837,7 +861,7 @@ class AppLocalizationsKo extends AppLocalizations {
   String get pluginInstallFromLocal => '서버 폴더에서 설치…';
 
   @override
-  String pluginPublishedAgo(String ago) {
+  String pluginPublishedAgo(Object ago) {
     return ', $ago 게시됨';
   }
 
@@ -848,7 +872,7 @@ class AppLocalizationsKo extends AppLocalizations {
   String get pluginLatestCode => '최신 코드';
 
   @override
-  String pluginInstalledVersion(String version) {
+  String pluginInstalledVersion(Object version) {
     return '설치됨 $version';
   }
 
@@ -883,7 +907,7 @@ class AppLocalizationsKo extends AppLocalizations {
   String get pluginPermProcessBadge => '별도 허용 필요';
 
   @override
-  String pluginPermProcessDetail(String programs) {
+  String pluginPermProcessDetail(Object programs) {
     return '$programs. 기본 꺼짐, 플러그인 설정에서 켤 수 있음';
   }
 
@@ -891,7 +915,7 @@ class AppLocalizationsKo extends AppLocalizations {
   String get pluginPermIpc => '로컬 앱에 연결';
 
   @override
-  String pluginPermIpcDetail(String names) {
+  String pluginPermIpcDetail(Object names) {
     return '이 컴퓨터의 다른 앱과 통신: $names';
   }
 
@@ -917,12 +941,12 @@ class AppLocalizationsKo extends AppLocalizations {
   String get pluginYourServer => '설정한 서버';
 
   @override
-  String pluginCanAccessHosts(String hosts) {
+  String pluginCanAccessHosts(Object hosts) {
     return '$hosts 접근 가능';
   }
 
   @override
-  String pluginCanAccessHostsMore(String hosts, int count) {
+  String pluginCanAccessHostsMore(Object count, Object hosts) {
     return '$hosts 외 총 $count개 접근 가능';
   }
 
@@ -930,7 +954,7 @@ class AppLocalizationsKo extends AppLocalizations {
   String get pluginOnlyYourServer => '설정에서 지정한 서버에만 접근';
 
   @override
-  String pluginAndYourServer(String hosts) {
+  String pluginAndYourServer(Object hosts) {
     return '$hosts 및 설정에서 지정한 서버';
   }
 
@@ -959,8 +983,7 @@ class AppLocalizationsKo extends AppLocalizations {
   String get officialDiscordDesc => '듣고 있는 곡을 Discord에 표시';
 
   @override
-  String get officialWebdavDesc =>
-      'NAS, Nextcloud, OpenList 등 WebDAV 서버의 음악 재생';
+  String get officialWebdavDesc => 'NAS, Nextcloud, OpenList 등 WebDAV 서버의 음악 재생';
 
   @override
   String get capSuggest => '검색 제안';
@@ -1008,17 +1031,17 @@ class AppLocalizationsKo extends AppLocalizations {
   String get mcpPortRangeError => '포트 번호는 1024 ~ 65535 사이여야 합니다';
 
   @override
-  String mcpPortUpdated(int port) {
+  String mcpPortUpdated(Object port) {
     return '포트가 $port(으)로 업데이트되었습니다';
   }
 
   @override
-  String mcpCopiedLabel(String label) {
+  String mcpCopiedLabel(Object label) {
     return '$label 복사됨';
   }
 
   @override
-  String mcpRunning(String url) {
+  String mcpRunning(Object url) {
     return '실행 중 · $url';
   }
 
@@ -1032,7 +1055,7 @@ class AppLocalizationsKo extends AppLocalizations {
   String get mcpEnableHint => '127.0.0.1에서만 수신하며 외부 AI 클라이언트가 재생과 검색을 제어합니다';
 
   @override
-  String mcpSessions(int count) {
+  String mcpSessions(Object count) {
     return '$count개 세션';
   }
 
@@ -1046,12 +1069,12 @@ class AppLocalizationsKo extends AppLocalizations {
   String get mcpLazyMode => 'MCP 지연 로딩 모드';
 
   @override
-  String mcpLazyHintOn(int core, int lazy) {
+  String mcpLazyHintOn(Object core, Object lazy) {
     return '초기에 핵심 도구 $core개만 노출 + 필요 시 확장 도구 $lazy개 탐색';
   }
 
   @override
-  String mcpLazyHintOff(int total) {
+  String mcpLazyHintOff(Object total) {
     return '현재 음악 소스가 지원하는 전체 $total개 도구를 모두 노출';
   }
 
@@ -1068,15 +1091,13 @@ class AppLocalizationsKo extends AppLocalizations {
   String get mcpRequireToken => 'Bearer Token 요구';
 
   @override
-  String get mcpRequireTokenHint =>
-      '활성화 시 클라이언트는 Authorization: Bearer <token> 헤더를 포함해야 합니다';
+  String get mcpRequireTokenHint => '활성화 시 클라이언트는 Authorization: Bearer <token> 헤더를 포함해야 합니다';
 
   @override
   String get mcpHttpConfigTitle => '클라이언트 설정 (Streamable HTTP)';
 
   @override
-  String get mcpHttpConfigDesc =>
-      'Antigravity, Cursor, Claude 등 HTTP MCP 지원 클라이언트용:';
+  String get mcpHttpConfigDesc => 'Antigravity, Cursor, Claude 등 HTTP MCP 지원 클라이언트용:';
 
   @override
   String get mcpCopyHttpConfig => 'HTTP 설정 복사';
@@ -1088,8 +1109,7 @@ class AppLocalizationsKo extends AppLocalizations {
   String get mcpStdioConfigTitle => 'Stdio 브리지 설정 (자동 실행 지원)';
 
   @override
-  String get mcpStdioConfigDesc =>
-      'stdio 전용 클라이언트용. 앱이 꺼져 있을 때 요청이 오면 자동으로 백그라운드에서 실행됩니다:';
+  String get mcpStdioConfigDesc => 'stdio 전용 클라이언트용. 앱이 꺼져 있을 때 요청이 오면 자동으로 백그라운드에서 실행됩니다:';
 
   @override
   String get mcpCopyStdioConfig => 'Stdio 브리지 설정 복사';
@@ -1098,7 +1118,7 @@ class AppLocalizationsKo extends AppLocalizations {
   String get mcpStdioConfigLabel => 'Stdio 브리지 설정';
 
   @override
-  String mcpPortStartFailed(int port, String error) {
+  String mcpPortStartFailed(Object error, Object port) {
     return '포트 $port 시작 실패: $error';
   }
 
@@ -1160,42 +1180,42 @@ class AppLocalizationsKo extends AppLocalizations {
   String get libraryCollected => '저장한 항목';
 
   @override
-  String countTracks(int count) {
+  String countTracks(Object count) {
     return '$count곡';
   }
 
   @override
-  String countSongs(int count) {
+  String countSongs(Object count) {
     return '$count곡';
   }
 
   @override
-  String countAlbums(int count) {
+  String countAlbums(Object count) {
     return '앨범 $count개';
   }
 
   @override
-  String countPlays(String count) {
+  String countPlays(Object count) {
     return '$count회';
   }
 
   @override
-  String countComments(String count) {
+  String countComments(Object count) {
     return '댓글 $count개';
   }
 
   @override
-  String durationHours(int count) {
+  String durationHours(Object count) {
     return '$count시간';
   }
 
   @override
-  String durationMinutes(int count) {
+  String durationMinutes(Object count) {
     return '$count분';
   }
 
   @override
-  String albumTracksDuration(int tracks, int minutes) {
+  String albumTracksDuration(Object minutes, Object tracks) {
     return '$tracks곡 · $minutes분';
   }
 
@@ -1215,17 +1235,17 @@ class AppLocalizationsKo extends AppLocalizations {
   String get albumTracksTitle => '트랙';
 
   @override
-  String albumReleasedIn(int year) {
+  String albumReleasedIn(Object year) {
     return '$year년 발매';
   }
 
   @override
-  String albumReleasedOn(String date) {
+  String albumReleasedOn(Object date) {
     return '$date 발매';
   }
 
   @override
-  String artistFollowed(String name) {
+  String artistFollowed(Object name) {
     return '$name을(를) 팔로우했습니다';
   }
 
@@ -1242,7 +1262,7 @@ class AppLocalizationsKo extends AppLocalizations {
   String get artistSimilar => '비슷한 아티스트';
 
   @override
-  String artistHotTracksOf(String name) {
+  String artistHotTracksOf(Object name) {
     return '$name의 인기곡';
   }
 
@@ -1271,12 +1291,12 @@ class AppLocalizationsKo extends AppLocalizations {
   String get playlistEmpty => '플레이리스트에 노래가 없습니다';
 
   @override
-  String playlistNoMatch(String query) {
+  String playlistNoMatch(Object query) {
     return '\"$query\"에 대한 결과가 없습니다';
   }
 
   @override
-  String playlistTagCount(String tag, int count) {
+  String playlistTagCount(Object count, Object tag) {
     return '\"$tag\"에 $count곡이 있습니다';
   }
 
@@ -1311,32 +1331,32 @@ class AppLocalizationsKo extends AppLocalizations {
   String get searchNoPlaylists => '플레이리스트를 찾을 수 없습니다';
 
   @override
-  String searchNoResults(String query) {
+  String searchNoResults(Object query) {
     return '\"$query\"에 대한 검색 결과가 없습니다';
   }
 
   @override
-  String searchViewAllSongs(int count) {
+  String searchViewAllSongs(Object count) {
     return '노래 $count곡 모두 보기';
   }
 
   @override
-  String searchViewAllAlbums(int count) {
+  String searchViewAllAlbums(Object count) {
     return '앨범 $count개 모두 보기';
   }
 
   @override
-  String searchAllCount(int count) {
+  String searchAllCount(Object count) {
     return '전체 $count';
   }
 
   @override
-  String searchQueueName(String query) {
+  String searchQueueName(Object query) {
     return '검색 \"$query\"';
   }
 
   @override
-  String searchMcpQueueName(String query) {
+  String searchMcpQueueName(Object query) {
     return '검색: $query';
   }
 
@@ -1386,7 +1406,7 @@ class AppLocalizationsKo extends AppLocalizations {
   String get commentPlaceholder => '댓글을 입력하세요…';
 
   @override
-  String commentReplyPlaceholder(String name) {
+  String commentReplyPlaceholder(Object name) {
     return '$name님에게 답글…';
   }
 
@@ -1394,12 +1414,12 @@ class AppLocalizationsKo extends AppLocalizations {
   String get profileLocalUnsupported => '로컬 음악에는 프로필 페이지가 없습니다.';
 
   @override
-  String profileSourceUnsupported(String name) {
+  String profileSourceUnsupported(Object name) {
     return '\"$name\"에는 프로필 페이지가 없습니다.';
   }
 
   @override
-  String profileSignInHint(String name) {
+  String profileSignInHint(Object name) {
     return '\"$name\"에 로그인하면 프로필을 볼 수 있습니다.';
   }
 
@@ -1413,16 +1433,15 @@ class AppLocalizationsKo extends AppLocalizations {
   String get profileMyPlaylists => '내가 만든 플레이리스트';
 
   @override
-  String signOutConfirmTitle(String name) {
+  String signOutConfirmTitle(Object name) {
     return '\"$name\"에서 로그아웃할까요?';
   }
 
   @override
-  String get signOutConfirmMessage =>
-      '로그아웃하면 이 소스의 보관함, 플레이리스트 및 추천 항목이 숨겨집니다.\n다시 로그인하면 복원됩니다.';
+  String get signOutConfirmMessage => '로그아웃하면 이 소스의 보관함, 플레이리스트 및 추천 항목이 숨겨집니다.\n다시 로그인하면 복원됩니다.';
 
   @override
-  String signInDialogTitle(String name) {
+  String signInDialogTitle(Object name) {
     return '$name 로그인';
   }
 
@@ -1433,12 +1452,12 @@ class AppLocalizationsKo extends AppLocalizations {
   String get remoteNeedSignIn => '로그인이 필요합니다';
 
   @override
-  String remoteErrorKind(String kind) {
+  String remoteErrorKind(Object kind) {
     return '오류 ($kind)';
   }
 
   @override
-  String remotePluginMissing(String id) {
+  String remotePluginMissing(Object id) {
     return '플러그인 $id이(가) 로드되지 않았습니다. 설정에서 다시 불러올 수 있습니다.';
   }
 
@@ -1488,27 +1507,27 @@ class AppLocalizationsKo extends AppLocalizations {
   String get timeJustNow => '방금 전';
 
   @override
-  String timeMinutesAgo(int count) {
+  String timeMinutesAgo(Object count) {
     return '$count분 전';
   }
 
   @override
-  String timeHoursAgo(int count) {
+  String timeHoursAgo(Object count) {
     return '$count시간 전';
   }
 
   @override
-  String timeDaysAgo(int count) {
+  String timeDaysAgo(Object count) {
     return '$count일 전';
   }
 
   @override
-  String timeMonthsAgo(int count) {
+  String timeMonthsAgo(Object count) {
     return '$count개월 전';
   }
 
   @override
-  String timeYearsAgo(int count) {
+  String timeYearsAgo(Object count) {
     return '$count년 전';
   }
 
@@ -1519,27 +1538,27 @@ class AppLocalizationsKo extends AppLocalizations {
   String get timeYesterday => '어제';
 
   @override
-  String dateYear(int year) {
+  String dateYear(Object year) {
     return '$year년';
   }
 
   @override
-  String dateYearMonth(int year, int month) {
+  String dateYearMonth(Object month, Object year) {
     return '$year년 $month월';
   }
 
   @override
-  String dateMonthDay(int month, int day) {
+  String dateMonthDay(Object day, Object month) {
     return '$month월 $day일';
   }
 
   @override
-  String dateYearMonthDay(int year, int month, int day) {
+  String dateYearMonthDay(Object day, Object month, Object year) {
     return '$year년 $month월 $day일';
   }
 
   @override
-  String toastSignedInAs(String name) {
+  String toastSignedInAs(Object name) {
     return '로그인됨: $name';
   }
 
@@ -1559,37 +1578,37 @@ class AppLocalizationsKo extends AppLocalizations {
   String get toastPlayPlaylistFailed => '이 플레이리스트를 재생할 수 없습니다';
 
   @override
-  String toastPlaybackError(String error) {
+  String toastPlaybackError(Object error) {
     return '재생 오류: $error';
   }
 
   @override
-  String toastCannotPlayTrack(String title) {
+  String toastCannotPlayTrack(Object title) {
     return '\"$title\"을(를) 재생할 수 없습니다';
   }
 
   @override
-  String toastStationEmpty(String name) {
+  String toastStationEmpty(Object name) {
     return '$name에 노래가 없습니다';
   }
 
   @override
-  String toastStationOpenFailed(String name) {
+  String toastStationOpenFailed(Object name) {
     return '$name을(를) 열 수 없습니다';
   }
 
   @override
-  String toastAddedToPlaylist(String name) {
+  String toastAddedToPlaylist(Object name) {
     return '\"$name\"에 추가됨';
   }
 
   @override
-  String toastAddToPlaylistFailed(String name) {
+  String toastAddToPlaylistFailed(Object name) {
     return '\"$name\"에 추가할 수 없습니다';
   }
 
   @override
-  String toastPlaylistCreated(String name) {
+  String toastPlaylistCreated(Object name) {
     return '플레이리스트 \"$name\" 생성됨';
   }
 
@@ -1606,7 +1625,7 @@ class AppLocalizationsKo extends AppLocalizations {
   String get toastNoSimilarFound => '비슷한 곡을 찾지 못했습니다';
 
   @override
-  String toastSimilarQueueName(String title) {
+  String toastSimilarQueueName(Object title) {
     return '\"$title\"과(와) 비슷한 곡';
   }
 
@@ -1614,7 +1633,7 @@ class AppLocalizationsKo extends AppLocalizations {
   String get toastFindSimilarFailed => '비슷한 곡을 찾을 수 없습니다';
 
   @override
-  String toastActionFailed(String title) {
+  String toastActionFailed(Object title) {
     return '\"$title\" 실패';
   }
 
@@ -1622,7 +1641,7 @@ class AppLocalizationsKo extends AppLocalizations {
   String get toastDisliked => '앞으로 이런 곡을 덜 추천합니다';
 
   @override
-  String toastDislikeFailed(String name) {
+  String toastDislikeFailed(Object name) {
     return '$name에 알릴 수 없습니다';
   }
 
@@ -1639,7 +1658,7 @@ class AppLocalizationsKo extends AppLocalizations {
   String get toastUnsaveAlbumFailed => '저장을 취소할 수 없습니다';
 
   @override
-  String toastAlbumSaved(String title) {
+  String toastAlbumSaved(Object title) {
     return '\"$title\" 저장됨';
   }
 
@@ -1653,7 +1672,7 @@ class AppLocalizationsKo extends AppLocalizations {
   String get toastUnsavePlaylistFailed => '저장을 취소할 수 없습니다';
 
   @override
-  String toastPlaylistSaved(String title) {
+  String toastPlaylistSaved(Object title) {
     return '\"$title\" 저장됨';
   }
 
@@ -1661,12 +1680,12 @@ class AppLocalizationsKo extends AppLocalizations {
   String get toastPlaylistUnsaved => '저장 취소됨';
 
   @override
-  String pluginErrIdTaken(String id) {
+  String pluginErrIdTaken(Object id) {
     return 'id $id이(가) 이미 사용 중입니다';
   }
 
   @override
-  String pluginErrMinAppVersion(String required, String current) {
+  String pluginErrMinAppVersion(Object current, Object required) {
     return 'YesPlayMusic $required 이상이 필요합니다 (현재: $current)';
   }
 
@@ -1677,17 +1696,17 @@ class AppLocalizationsKo extends AppLocalizations {
   String get pluginErrInvalidLink => '인식할 수 없는 링크입니다';
 
   @override
-  String pluginErrDownloadNetwork(String error) {
+  String pluginErrDownloadNetwork(Object error) {
     return '다운로드 실패, 네트워크를 확인하세요: $error';
   }
 
   @override
-  String pluginErrRepoNotFound(String slug) {
+  String pluginErrRepoNotFound(Object slug) {
     return 'GitHub 저장소 $slug을(를) 찾을 수 없습니다';
   }
 
   @override
-  String pluginErrNoManifestInPath(String path) {
+  String pluginErrNoManifestInPath(Object path) {
     return '$path에 plugin.json이 없습니다';
   }
 
@@ -1695,27 +1714,25 @@ class AppLocalizationsKo extends AppLocalizations {
   String get pluginErrNoManifestInLink => '이 링크에서 plugin.json을 찾을 수 없습니다';
 
   @override
-  String pluginErrMissingEntry(String file) {
+  String pluginErrMissingEntry(Object file) {
     return '진입 파일 $file이(가) 없습니다';
   }
 
   @override
-  String pluginErrNotFoundUrl(String url) {
+  String pluginErrNotFoundUrl(Object url) {
     return '$url을(를) 찾을 수 없습니다';
   }
 
   @override
-  String get pluginErrGithubRateLimit =>
-      'GitHub가 요청을 일시 거부했습니다(요청 한도 초과). 나중에 다시 시도하세요';
+  String get pluginErrGithubRateLimit => 'GitHub가 요청을 일시 거부했습니다(요청 한도 초과). 나중에 다시 시도하세요';
 
   @override
-  String pluginErrDownloadHttp(int code) {
+  String pluginErrDownloadHttp(Object code) {
     return '다운로드 실패: HTTP $code';
   }
 
   @override
-  String get pluginErrNonPublicUrl =>
-      'Link must not point to localhost, private networks or reserved addresses';
+  String get pluginErrNonPublicUrl => 'Link must not point to localhost, private networks or reserved addresses';
 
   @override
   String get pluginErrTooLarge => '플러그인이 너무 큽니다 (50 MB 초과)';
@@ -1724,7 +1741,7 @@ class AppLocalizationsKo extends AppLocalizations {
   String get pluginErrInvalidZip => '다운로드한 파일이 유효한 .zip이 아닙니다';
 
   @override
-  String pluginErrManifestJson(String error) {
+  String pluginErrManifestJson(Object error) {
     return 'plugin.json이 유효한 JSON이 아닙니다: $error';
   }
 
@@ -1732,7 +1749,7 @@ class AppLocalizationsKo extends AppLocalizations {
   String get pluginErrManifestObject => 'plugin.json은 객체여야 합니다';
 
   @override
-  String pluginErrManifestIdChars(String id) {
+  String pluginErrManifestIdChars(Object id) {
     return 'id \"$id\"에는 소문자, 숫자 및 . _ -만 사용할 수 있습니다';
   }
 
@@ -1743,57 +1760,57 @@ class AppLocalizationsKo extends AppLocalizations {
   String get pluginErrManifestNoName => 'name이 없습니다';
 
   @override
-  String pluginErrManifestMain(String file) {
+  String pluginErrManifestMain(Object file) {
     return 'main \"$file\"은(는) 플러그인 폴더 내의 .js 파일이어야 합니다';
   }
 
   @override
-  String pluginErrManifestIcon(String file) {
+  String pluginErrManifestIcon(Object file) {
     return 'icon \"$file\"은(는) 플러그인 폴더 내의 png, jpg 또는 webp 파일이어야 합니다';
   }
 
   @override
-  String pluginErrStopped(String name) {
+  String pluginErrStopped(Object name) {
     return '$name이(가) 중지되었습니다';
   }
 
   @override
-  String pluginErrNoManifestDir(String dir) {
+  String pluginErrNoManifestDir(Object dir) {
     return '$dir: plugin.json이 없습니다';
   }
 
   @override
-  String pluginErrMinVersionSimple(String name, String version) {
+  String pluginErrMinVersionSimple(Object name, Object version) {
     return '$name에는 YesPlayMusic $version 이상이 필요합니다';
   }
 
   @override
-  String pluginErrProcessExited(String name) {
+  String pluginErrProcessExited(Object name) {
     return '$name: 플러그인 프로세스가 예기치 않게 종료되었습니다';
   }
 
   @override
-  String pluginErrNotObject(String name, String op) {
+  String pluginErrNotObject(Object name, Object op) {
     return '$name.$op이(가) 객체를 반환하지 않았습니다';
   }
 
   @override
-  String pluginErrNotArray(String name, String op) {
+  String pluginErrNotArray(Object name, Object op) {
     return '$name.$op이(가) 배열을 반환하지 않았습니다';
   }
 
   @override
-  String pluginErrInvalidStreamUrl(String name) {
+  String pluginErrInvalidStreamUrl(Object name) {
     return '$name이(가) 잘못된 재생 URL을 반환했습니다';
   }
 
   @override
-  String pluginErrDuplicateId(String id) {
+  String pluginErrDuplicateId(Object id) {
     return '다른 플러그인과 id가 중복됩니다: $id';
   }
 
   @override
-  String pluginErrTimeoutDisabled(int seconds) {
+  String pluginErrTimeoutDisabled(Object seconds) {
     return '플러그인이 $seconds초 이상 응답하지 않아 비활성화되었습니다';
   }
 
@@ -1804,7 +1821,7 @@ class AppLocalizationsKo extends AppLocalizations {
   String get pluginErrLoadTimeout => '불러오기 시간 초과';
 
   @override
-  String pluginErrOpTimeout(String op, int seconds) {
+  String pluginErrOpTimeout(Object op, Object seconds) {
     return '$op 시간 초과 ($seconds초)';
   }
 
@@ -1812,12 +1829,12 @@ class AppLocalizationsKo extends AppLocalizations {
   String get pluginErrClosed => '플러그인이 종료되었습니다';
 
   @override
-  String sourceErrUnsupported(String name, String op) {
+  String sourceErrUnsupported(Object name, Object op) {
     return '$name에서 $op을(를) 지원하지 않습니다';
   }
 
   @override
-  String sourceErrNotFound(String source) {
+  String sourceErrNotFound(Object source) {
     return '소스를 찾을 수 없습니다: $source';
   }
 
@@ -1825,12 +1842,12 @@ class AppLocalizationsKo extends AppLocalizations {
   String get actionReplace => '교체';
 
   @override
-  String pluginIdConflict(String name, String source) {
+  String pluginIdConflict(Object name, Object source) {
     return '「$name」이(가) $source에서 이미 설치되어 있습니다. id는 같지만 출처가 다릅니다. 교체하면 해당 플러그인의 설정, 로그인 상태, 허용한 권한이 삭제됩니다.';
   }
 
   @override
-  String pluginIdConflictUnknown(String name) {
+  String pluginIdConflictUnknown(Object name) {
     return '「$name」이(가) 같은 id로 이미 설치되어 있지만 같은 출처인지 확인할 수 없습니다. 교체하면 해당 플러그인의 설정, 로그인 상태, 허용한 권한이 삭제됩니다.';
   }
 
@@ -1838,17 +1855,17 @@ class AppLocalizationsKo extends AppLocalizations {
   String get pluginCheckUpdate => '업데이트 확인';
 
   @override
-  String pluginUpToDate(String name) {
+  String pluginUpToDate(Object name) {
     return '「$name」은(는) 최신 버전입니다';
   }
 
   @override
-  String pluginUpdateFoundToast(String name, String version) {
+  String pluginUpdateFoundToast(Object name, Object version) {
     return '「$name」을(를) $version(으)로 업데이트할 수 있습니다';
   }
 
   @override
-  String pluginUpdateCheckFailed(String error) {
+  String pluginUpdateCheckFailed(Object error) {
     return '업데이트를 확인하지 못했습니다: $error';
   }
 
@@ -1859,15 +1876,13 @@ class AppLocalizationsKo extends AppLocalizations {
   String get pluginAutoUpdate => '자동 업데이트';
 
   @override
-  String get pluginAutoUpdateDetail =>
-      '새 버전을 백그라운드에서 설치합니다. 새 권한을 요청하는 버전은 직접 확인해야 합니다.';
+  String get pluginAutoUpdateDetail => '새 버전을 백그라운드에서 설치합니다. 새 권한을 요청하는 버전은 직접 확인해야 합니다.';
 
   @override
-  String get pluginAutoUpdateUnsupported =>
-      'GitHub에서 설치했거나 plugin.json에 GitHub 저장소가 지정된 플러그인만 지원합니다.';
+  String get pluginAutoUpdateUnsupported => 'GitHub에서 설치했거나 plugin.json에 GitHub 저장소가 지정된 플러그인만 지원합니다.';
 
   @override
-  String pluginAutoUpdatedToast(String name, String version) {
+  String pluginAutoUpdatedToast(Object name, Object version) {
     return '「$name」을(를) $version(으)로 업데이트했습니다';
   }
 
@@ -1893,20 +1908,16 @@ class AppLocalizationsKo extends AppLocalizations {
   String get gainModeOffInfo => '곡을 원래 음량 그대로 재생합니다.';
 
   @override
-  String get gainModeTrackInfo =>
-      '곡마다 비슷한 크기로 맞춥니다. 셔플 재생이나 여러 앨범의 곡이 섞인 플레이리스트에 알맞습니다.';
+  String get gainModeTrackInfo => '곡마다 비슷한 크기로 맞춥니다. 셔플 재생이나 여러 앨범의 곡이 섞인 플레이리스트에 알맞습니다.';
 
   @override
-  String get gainModeAlbumInfo =>
-      '앨범 전체를 함께 조정해 곡 사이의 음량 차이가 그대로 유지됩니다. 앨범을 처음부터 끝까지 들을 때 알맞습니다.';
+  String get gainModeAlbumInfo => '앨범 전체를 함께 조정해 곡 사이의 음량 차이가 그대로 유지됩니다. 앨범을 처음부터 끝까지 들을 때 알맞습니다.';
 
   @override
-  String get gainModeSmartInfo =>
-      '앨범을 순서대로 재생할 때는 \'앨범별\', 그 밖에는(셔플, 플레이리스트, 라디오) \'곡별\'을 사용합니다.';
+  String get gainModeSmartInfo => '앨범을 순서대로 재생할 때는 \'앨범별\', 그 밖에는(셔플, 플레이리스트, 라디오) \'곡별\'을 사용합니다.';
 
   @override
-  String get gainModeNote =>
-      '파일에 ReplayGain 태그가 있거나 플러그인이 음량 정보를 제공해야 합니다. 둘 다 없는 곡은 조정하지 않습니다.';
+  String get gainModeNote => '파일에 ReplayGain 태그가 있거나 플러그인이 음량 정보를 제공해야 합니다. 둘 다 없는 곡은 조정하지 않습니다.';
 
   @override
   String get settingsEqualizer => '이퀄라이저';
@@ -1945,7 +1956,7 @@ class AppLocalizationsKo extends AppLocalizations {
   String get sleepTimer => '취침 타이머';
 
   @override
-  String sleepMinutes(int n) {
+  String sleepMinutes(Object n) {
     return '$n분';
   }
 
@@ -1959,7 +1970,7 @@ class AppLocalizationsKo extends AppLocalizations {
   String get sleepOff => '타이머 끄기';
 
   @override
-  String sleepLeft(String time) {
+  String sleepLeft(Object time) {
     return '$time 남음';
   }
 
@@ -1973,7 +1984,7 @@ class AppLocalizationsKo extends AppLocalizations {
   String get sleepCustomAction => '시작';
 
   @override
-  String toastSleepIn(int n) {
+  String toastSleepIn(Object n) {
     return '$n분 후 재생을 멈춥니다';
   }
 
@@ -2023,7 +2034,7 @@ class AppLocalizationsKo extends AppLocalizations {
   String get shortcutReplace => '교체';
 
   @override
-  String shortcutConflictUsedBy(String action) {
+  String shortcutConflictUsedBy(Object action) {
     return '「$action」에서 사용 중';
   }
 

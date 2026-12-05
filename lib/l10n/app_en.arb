@@ -72,6 +72,13 @@
   "stateCopied": "Copied",
   "stateSaved": "Saved",
   "stateSaveFailed": "Failed to save: {error}",
+  "@stateSaveFailed": {
+    "placeholders": {
+      "error": {
+        "type": "Object"
+      }
+    }
+  },
   "miniShuffleOn": "Shuffle: On",
   "miniRepeatOn": "Repeat All",
   "miniRepeatOne": "Repeat One",

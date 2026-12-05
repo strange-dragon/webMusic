@@ -1,6 +1,5 @@
 // ignore: unused_import
 import 'package:intl/intl.dart' as intl;
-
 import 'app_localizations.dart';
 
 // ignore_for_file: type=lint
@@ -223,7 +222,7 @@ class AppLocalizationsNl extends AppLocalizations {
   String get stateSaved => 'Opgeslagen';
 
   @override
-  String stateSaveFailed(String error) {
+  String stateSaveFailed(Object error) {
     return 'Opslaan mislukt: $error';
   }
 
@@ -264,7 +263,7 @@ class AppLocalizationsNl extends AppLocalizations {
   String get npSimilar => 'Vergelijkbaar';
 
   @override
-  String npSimilarTo(String title) {
+  String npSimilarTo(Object title) {
     return 'Vergelijkbaar met $title';
   }
 
@@ -371,16 +370,13 @@ class AppLocalizationsNl extends AppLocalizations {
   String get shortcutKeyRangeTo => 't/m';
 
   @override
-  String get shortcutMediaKeysLabel =>
-      'Toetsenbord-mediatoetsen en koptelefoonknoppen';
+  String get shortcutMediaKeysLabel => 'Toetsenbord-mediatoetsen en koptelefoonknoppen';
 
   @override
-  String get shortcutTypingHintMac =>
-      'Tijdens het typen zijn alleen ⌘F en Esc actief';
+  String get shortcutTypingHintMac => 'Tijdens het typen zijn alleen ⌘F en Esc actief';
 
   @override
-  String get shortcutTypingHintOther =>
-      'Tijdens het typen zijn alleen Ctrl+F en Esc actief';
+  String get shortcutTypingHintOther => 'Tijdens het typen zijn alleen Ctrl+F en Esc actief';
 
   @override
   String get menuBarSettings => 'Instellingen…';
@@ -422,7 +418,42 @@ class AppLocalizationsNl extends AppLocalizations {
   String get settingsAbout => 'Over';
 
   @override
+  String get settingsAccount => 'Account';
+
+  @override
   String get settingsAppearance => 'Weergave';
+
+  @override
+  String get accountCurrentUser => 'Current User';
+
+  @override
+  String accountUserId(Object id) {
+    return 'User ID: $id';
+  }
+
+  @override
+  String get accountChangePassword => 'Change Password';
+
+  @override
+  String get accountNewPasswordHint => 'New password (min 12 characters)';
+
+  @override
+  String get accountConfirmPasswordHint => 'Confirm new password';
+
+  @override
+  String get accountPasswordTooShort => 'Password must be at least 12 characters';
+
+  @override
+  String get accountPasswordMismatch => 'Passwords do not match';
+
+  @override
+  String get accountPasswordChanged => 'Password changed successfully';
+
+  @override
+  String get accountAdminRequired => 'Admin account required';
+
+  @override
+  String get accountAdminRequiredHint => 'Only administrators can change passwords.';
 
   @override
   String get settingsLyrics => 'Songteksten';
@@ -449,12 +480,10 @@ class AppLocalizationsNl extends AppLocalizations {
   String get settingsMiniLyric => 'Songtekst altijd tonen in minispeler';
 
   @override
-  String get settingsKeepRunning =>
-      'Op de achtergrond blijven draaien na sluiten';
+  String get settingsKeepRunning => 'Op de achtergrond blijven draaien na sluiten';
 
   @override
-  String get settingsTrackChangeNotification =>
-      'Melding bij wisselen van nummer';
+  String get settingsTrackChangeNotification => 'Melding bij wisselen van nummer';
 
   @override
   String get trayShowWindow => 'Venster tonen';
@@ -466,11 +495,10 @@ class AppLocalizationsNl extends AppLocalizations {
   String get settingsDynamicIsland => 'Dynamic Island';
 
   @override
-  String get settingsDynamicIslandHint =>
-      'Toont wat er speelt rond de inkeping bovenaan; beweeg de muis erover voor bediening';
+  String get settingsDynamicIslandHint => 'Toont wat er speelt rond de inkeping bovenaan; beweeg de muis erover voor bediening';
 
   @override
-  String aboutDownloadVersion(String version) {
+  String aboutDownloadVersion(Object version) {
     return '$version downloaden';
   }
 
@@ -481,13 +509,12 @@ class AppLocalizationsNl extends AppLocalizations {
   String get aboutCheckUpdate => 'Controleren op updates';
 
   @override
-  String aboutVersionPort(String version) {
+  String aboutVersionPort(Object version) {
     return 'Version $version (web/NAS port)';
   }
 
   @override
-  String get aboutSourcePort =>
-      'Source code (web port) · based on upstream YesPlayMusic';
+  String get aboutSourcePort => 'Source code (web port) · based on upstream YesPlayMusic';
 
   @override
   String get aboutAutoCheck => 'Automatisch controleren op updates';
@@ -499,7 +526,7 @@ class AppLocalizationsNl extends AppLocalizations {
   String get aboutSourceAndFeedback => 'Broncode en feedback';
 
   @override
-  String aboutVersion(String version) {
+  String aboutVersion(Object version) {
     return 'Versie $version';
   }
 
@@ -516,7 +543,7 @@ class AppLocalizationsNl extends AppLocalizations {
   String get aboutOpen => 'Openen';
 
   @override
-  String updaterNewVersion(String version) {
+  String updaterNewVersion(Object version) {
     return 'Nieuwe versie $version beschikbaar';
   }
 
@@ -527,46 +554,45 @@ class AppLocalizationsNl extends AppLocalizations {
   String get updaterCheckFailed => 'Controleren op updates mislukt';
 
   @override
-  String storageClearTitle(String size) {
+  String storageClearTitle(Object size) {
     return '$size cache wissen?';
   }
 
   @override
-  String get storageClearMessage =>
-      'API-, audio- en afbeeldingscaches worden gewist\nen opnieuw opgehaald wanneer nodig.';
+  String get storageClearMessage => 'API-, audio- en afbeeldingscaches worden gewist\nen opnieuw opgehaald wanneer nodig.';
 
   @override
-  String storageCleared(String size) {
+  String storageCleared(Object size) {
     return '$size cache gewist';
   }
 
   @override
-  String storageDiskTotal(String total) {
+  String storageDiskTotal(Object total) {
     return '/ $total total';
   }
 
   @override
-  String storageFree(String free) {
+  String storageFree(Object free) {
     return 'Free $free';
   }
 
   @override
-  String storageOther(String size) {
+  String storageOther(Object size) {
     return 'Other $size';
   }
 
   @override
-  String storageLibrary(int count, String size) {
+  String storageLibrary(Object count, Object size) {
     return 'Library $count tracks · $size';
   }
 
   @override
-  String storageAudio(String size) {
+  String storageAudio(Object size) {
     return 'Audio $size';
   }
 
   @override
-  String storageImage(String size) {
+  String storageImage(Object size) {
     return 'Afbeeldingen $size';
   }
 
@@ -598,7 +624,7 @@ class AppLocalizationsNl extends AppLocalizations {
   String get sourceNoFolders => 'Geen mappen toegevoegd';
 
   @override
-  String sourceFolderAlbums(int folders, int albums) {
+  String sourceFolderAlbums(Object albums, Object folders) {
     return '$folders mappen, $albums albums';
   }
 
@@ -630,7 +656,7 @@ class AppLocalizationsNl extends AppLocalizations {
   String get sourceStopScanningFolder => 'Stoppen met scannen van deze map';
 
   @override
-  String sourceSwitchedTo(String name) {
+  String sourceSwitchedTo(Object name) {
     return 'Overgeschakeld naar \"$name\"';
   }
 
@@ -641,9 +667,8 @@ class AppLocalizationsNl extends AppLocalizations {
   String get sourceNoMusicFound => 'Geen muziek gevonden';
 
   @override
-  String sourceScanningCount(int count) {
-    final intl.NumberFormat countNumberFormat =
-        intl.NumberFormat.decimalPattern(localeName);
+  String sourceScanningCount(num count) {
+    final intl.NumberFormat countNumberFormat = intl.NumberFormat.decimalPattern(localeName);
     final String countString = countNumberFormat.format(count);
 
     String _temp0 = intl.Intl.pluralLogic(
@@ -656,16 +681,14 @@ class AppLocalizationsNl extends AppLocalizations {
   }
 
   @override
-  String sourceFoldersUnreadable(int count) {
-    final intl.NumberFormat countNumberFormat =
-        intl.NumberFormat.decimalPattern(localeName);
+  String sourceFoldersUnreadable(num count) {
+    final intl.NumberFormat countNumberFormat = intl.NumberFormat.decimalPattern(localeName);
     final String countString = countNumberFormat.format(count);
 
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other:
-          '$countString mappen konden niet worden gelezen en zijn overgeslagen',
+      other: '$countString mappen konden niet worden gelezen en zijn overgeslagen',
       one: '1 map kon niet worden gelezen en is overgeslagen',
     );
     return '$_temp0';
@@ -681,7 +704,7 @@ class AppLocalizationsNl extends AppLocalizations {
   String get sourceNotFound => 'Muziekbron niet gevonden';
 
   @override
-  String pluginsLoadedToast(int count) {
+  String pluginsLoadedToast(Object count) {
     return '$count plug-ins geladen';
   }
 
@@ -701,8 +724,7 @@ class AppLocalizationsNl extends AppLocalizations {
   String get pluginOpenDir => 'Plug-inmap openen';
 
   @override
-  String get pluginThirdPartyHint =>
-      'Plug-ins van derden worden onderhouden door hun eigen makers';
+  String get pluginThirdPartyHint => 'Plug-ins van derden worden onderhouden door hun eigen makers';
 
   @override
   String get pluginDevDocs => 'Plug-indocumentatie ›';
@@ -717,41 +739,40 @@ class AppLocalizationsNl extends AppLocalizations {
   String get pluginInstallFromLinkHint => 'GitHub-repository, Release of .zip';
 
   @override
-  String pluginUninstallTitle(String name) {
+  String pluginUninstallTitle(Object name) {
     return '\"$name\" verwijderen?';
   }
 
   @override
-  String get pluginUninstallMessage =>
-      'Instellingen en inloggegevens van de plug-in worden ook verwijderd';
+  String get pluginUninstallMessage => 'Instellingen en inloggegevens van de plug-in worden ook verwijderd';
 
   @override
-  String pluginUninstalled(String name) {
+  String pluginUninstalled(Object name) {
     return '\"$name\" verwijderd';
   }
 
   @override
-  String pluginUpdateAvailable(String version) {
+  String pluginUpdateAvailable(Object version) {
     return 'Update beschikbaar: $version';
   }
 
   @override
-  String pluginNeedSetting(String field) {
+  String pluginNeedSetting(Object field) {
     return 'Vereist $field';
   }
 
   @override
-  String pluginSignedInAs(String name) {
+  String pluginSignedInAs(Object name) {
     return 'Ingelogd als $name';
   }
 
   @override
-  String pluginDisabledToast(String name) {
+  String pluginDisabledToast(Object name) {
     return '\"$name\" uitgeschakeld';
   }
 
   @override
-  String pluginEnabledToast(String name) {
+  String pluginEnabledToast(Object name) {
     return '\"$name\" ingeschakeld';
   }
 
@@ -813,44 +834,40 @@ class AppLocalizationsNl extends AppLocalizations {
   String get pluginSectionPermissions => 'Machtigingen';
 
   @override
-  String get pluginDisabledHint =>
-      'Plug-in is uitgeschakeld. Schakel in om te gebruiken';
+  String get pluginDisabledHint => 'Plug-in is uitgeschakeld. Schakel in om te gebruiken';
 
   @override
   String get pluginUninstallBtn => 'Plug-in verwijderen';
 
   @override
-  String get pluginSignInSyncHint =>
-      'Log in om favorieten en afspeellijsten te synchroniseren';
+  String get pluginSignInSyncHint => 'Log in om favorieten en afspeellijsten te synchroniseren';
 
   @override
   String get pluginGetIt => 'Ophalen ›';
 
   @override
-  String pluginUpdatedToast(String name) {
+  String pluginUpdatedToast(Object name) {
     return '\"$name\" bijgewerkt';
   }
 
   @override
-  String pluginInstalledToast(String name) {
+  String pluginInstalledToast(Object name) {
     return '\"$name\" geïnstalleerd';
   }
 
   @override
-  String pluginInstallFailed(String error) {
+  String pluginInstallFailed(Object error) {
     return 'Installatie mislukt: $error';
   }
 
   @override
-  String get pluginInstallPrompt =>
-      'Plak een GitHub-repository-URL\nof een downloadlink van een plug-in';
+  String get pluginInstallPrompt => 'Plak een GitHub-repository-URL\nof een downloadlink van een plug-in';
 
   @override
   String get pluginInstallPlaceholder => 'github.com/eigenaar/repo';
 
   @override
-  String get pluginInstallSupportHint =>
-      'Ondersteunt GitHub-repositories, Releases, plugin.json en .zip-links';
+  String get pluginInstallSupportHint => 'Ondersteunt GitHub-repositories, Releases, plugin.json en .zip-links';
 
   @override
   String get pluginReading => 'Lezen…';
@@ -862,7 +879,7 @@ class AppLocalizationsNl extends AppLocalizations {
   String get pluginInstallFromLocal => 'Installeren uit lokale map…';
 
   @override
-  String pluginPublishedAgo(String ago) {
+  String pluginPublishedAgo(Object ago) {
     return ', uitgebracht $ago';
   }
 
@@ -873,7 +890,7 @@ class AppLocalizationsNl extends AppLocalizations {
   String get pluginLatestCode => 'Nieuwste code';
 
   @override
-  String pluginInstalledVersion(String version) {
+  String pluginInstalledVersion(Object version) {
     return 'Geïnstalleerd $version';
   }
 
@@ -890,8 +907,7 @@ class AppLocalizationsNl extends AppLocalizations {
   String get pluginPermAnyWebsite => 'Elke website';
 
   @override
-  String get pluginPermAnyWebsiteDetail =>
-      'Kan verbinding maken met elke website';
+  String get pluginPermAnyWebsiteDetail => 'Kan verbinding maken met elke website';
 
   @override
   String get pluginPermAnyWebsiteFull => 'Heeft toegang tot elke website';
@@ -900,8 +916,7 @@ class AppLocalizationsNl extends AppLocalizations {
   String get pluginPermNetwork => 'Netwerktoegang';
 
   @override
-  String get pluginPermSignInDetail =>
-      'Opent een inlogpagina en leest cookies na het inloggen';
+  String get pluginPermSignInDetail => 'Opent een inlogpagina en leest cookies na het inloggen';
 
   @override
   String get pluginPermProcess => 'Lokale programma\'s starten';
@@ -910,7 +925,7 @@ class AppLocalizationsNl extends AppLocalizations {
   String get pluginPermProcessBadge => 'Toestemming vereist';
 
   @override
-  String pluginPermProcessDetail(String programs) {
+  String pluginPermProcessDetail(Object programs) {
     return '$programs. Standaard uit; in te schakelen in de plug-ininstellingen';
   }
 
@@ -918,7 +933,7 @@ class AppLocalizationsNl extends AppLocalizations {
   String get pluginPermIpc => 'Verbinden met lokale apps';
 
   @override
-  String pluginPermIpcDetail(String names) {
+  String pluginPermIpcDetail(Object names) {
     return 'Communiceert met andere apps op deze computer: $names';
   }
 
@@ -926,19 +941,16 @@ class AppLocalizationsNl extends AppLocalizations {
   String get pluginPermStorage => 'Lokale opslag';
 
   @override
-  String get pluginPermStorageDetail =>
-      'Slaat instellingen, inlogstatus en cache op';
+  String get pluginPermStorageDetail => 'Slaat instellingen, inlogstatus en cache op';
 
   @override
   String get pluginCapabilitiesProvided => 'Geboden mogelijkheden';
 
   @override
-  String get pluginNavIconHint =>
-      'Items met een icoon worden aan de zijbalk toegevoegd';
+  String get pluginNavIconHint => 'Items met een icoon worden aan de zijbalk toegevoegd';
 
   @override
-  String get pluginTrustHint =>
-      'Installeer alleen plug-ins uit vertrouwde bronnen';
+  String get pluginTrustHint => 'Installeer alleen plug-ins uit vertrouwde bronnen';
 
   @override
   String get pluginInstalling => 'Installeren…';
@@ -947,21 +959,20 @@ class AppLocalizationsNl extends AppLocalizations {
   String get pluginYourServer => 'je ingestelde server';
 
   @override
-  String pluginCanAccessHosts(String hosts) {
+  String pluginCanAccessHosts(Object hosts) {
     return 'Toegang tot $hosts';
   }
 
   @override
-  String pluginCanAccessHostsMore(String hosts, int count) {
+  String pluginCanAccessHostsMore(Object count, Object hosts) {
     return 'Toegang tot $hosts en $count in totaal';
   }
 
   @override
-  String get pluginOnlyYourServer =>
-      'Alleen toegang tot de server uit de instellingen';
+  String get pluginOnlyYourServer => 'Alleen toegang tot de server uit de instellingen';
 
   @override
-  String pluginAndYourServer(String hosts) {
+  String pluginAndYourServer(Object hosts) {
     return '$hosts en de server uit de instellingen';
   }
 
@@ -975,8 +986,7 @@ class AppLocalizationsNl extends AppLocalizations {
   String get officialPlexDesc => 'Verbind met Plex Media Server';
 
   @override
-  String get officialSubsonicDesc =>
-      'Verbind met Navidrome en andere Subsonic-servers';
+  String get officialSubsonicDesc => 'Verbind met Navidrome en andere Subsonic-servers';
 
   @override
   String get officialEmbyDesc => 'Verbind met een Emby-server';
@@ -985,15 +995,13 @@ class AppLocalizationsNl extends AppLocalizations {
   String get officialLastfmDesc => 'Scrobble wat je luistert naar Last.fm';
 
   @override
-  String get officialListenbrainzDesc =>
-      'Scrobble naar ListenBrainz of een eigen server';
+  String get officialListenbrainzDesc => 'Scrobble naar ListenBrainz of een eigen server';
 
   @override
   String get officialDiscordDesc => 'Laat op Discord zien wat je luistert';
 
   @override
-  String get officialWebdavDesc =>
-      'Speel muziek af van WebDAV-servers zoals een NAS, Nextcloud of OpenList';
+  String get officialWebdavDesc => 'Speel muziek af van WebDAV-servers zoals een NAS, Nextcloud of OpenList';
 
   @override
   String get capSuggest => 'Suggesties';
@@ -1041,17 +1049,17 @@ class AppLocalizationsNl extends AppLocalizations {
   String get mcpPortRangeError => 'Poort moet tussen 1024 en 65535 liggen';
 
   @override
-  String mcpPortUpdated(int port) {
+  String mcpPortUpdated(Object port) {
     return 'Poort bijgewerkt naar $port';
   }
 
   @override
-  String mcpCopiedLabel(String label) {
+  String mcpCopiedLabel(Object label) {
     return '$label gekopieerd';
   }
 
   @override
-  String mcpRunning(String url) {
+  String mcpRunning(Object url) {
     return 'Actief · $url';
   }
 
@@ -1062,11 +1070,10 @@ class AppLocalizationsNl extends AppLocalizations {
   String get mcpEnableLocal => 'Lokale MCP-server inschakelen';
 
   @override
-  String get mcpEnableHint =>
-      'Luistert alleen op 127.0.0.1 zodat externe AI-clients afspelen en zoeken kunnen bedienen';
+  String get mcpEnableHint => 'Luistert alleen op 127.0.0.1 zodat externe AI-clients afspelen en zoeken kunnen bedienen';
 
   @override
-  String mcpSessions(int count) {
+  String mcpSessions(Object count) {
     return '$count sessies';
   }
 
@@ -1080,12 +1087,12 @@ class AppLocalizationsNl extends AppLocalizations {
   String get mcpLazyMode => 'MCP-modus voor laden op aanvraag';
 
   @override
-  String mcpLazyHintOn(int core, int lazy) {
+  String mcpLazyHintOn(Object core, Object lazy) {
     return 'Stelt eerst $core kerntools beschikbaar + $lazy extra tools op aanvraag';
   }
 
   @override
-  String mcpLazyHintOff(int total) {
+  String mcpLazyHintOff(Object total) {
     return 'Stelt alle $total tools beschikbaar die door de huidige bron worden ondersteund';
   }
 
@@ -1093,8 +1100,7 @@ class AppLocalizationsNl extends AppLocalizations {
   String get mcpReadOnly => 'Veilige alleen-lezenmodus';
 
   @override
-  String get mcpReadOnlyHint =>
-      'Blokkeert schrijfacties zoals afspeellijsten bewerken, reageren en liken';
+  String get mcpReadOnlyHint => 'Blokkeert schrijfacties zoals afspeellijsten bewerken, reageren en liken';
 
   @override
   String get mcpAuthSection => 'Authenticatie';
@@ -1103,15 +1109,13 @@ class AppLocalizationsNl extends AppLocalizations {
   String get mcpRequireToken => 'Bearer Token vereisen';
 
   @override
-  String get mcpRequireTokenHint =>
-      'Clients moeten de header Authorization: Bearer <token> meesturen';
+  String get mcpRequireTokenHint => 'Clients moeten de header Authorization: Bearer <token> meesturen';
 
   @override
   String get mcpHttpConfigTitle => 'Clientconfiguratie (Streamable HTTP)';
 
   @override
-  String get mcpHttpConfigDesc =>
-      'Voor HTTP MCP-clients zoals Antigravity, Cursor en Claude:';
+  String get mcpHttpConfigDesc => 'Voor HTTP MCP-clients zoals Antigravity, Cursor en Claude:';
 
   @override
   String get mcpCopyHttpConfig => 'HTTP-configuratie kopiëren';
@@ -1120,12 +1124,10 @@ class AppLocalizationsNl extends AppLocalizations {
   String get mcpHttpConfigLabel => 'Streamable HTTP-configuratie';
 
   @override
-  String get mcpStdioConfigTitle =>
-      'Stdio-bridgeconfiguratie (automatisch wekken)';
+  String get mcpStdioConfigTitle => 'Stdio-bridgeconfiguratie (automatisch wekken)';
 
   @override
-  String get mcpStdioConfigDesc =>
-      'Voor clients die alleen stdio ondersteunen; start de app automatisch op de achtergrond als deze niet draait:';
+  String get mcpStdioConfigDesc => 'Voor clients die alleen stdio ondersteunen; start de app automatisch op de achtergrond als deze niet draait:';
 
   @override
   String get mcpCopyStdioConfig => 'Stdio-configuratie kopiëren';
@@ -1134,7 +1136,7 @@ class AppLocalizationsNl extends AppLocalizations {
   String get mcpStdioConfigLabel => 'Stdio-bridgeconfiguratie';
 
   @override
-  String mcpPortStartFailed(int port, String error) {
+  String mcpPortStartFailed(Object error, Object port) {
     return 'Starten op poort $port mislukt: $error';
   }
 
@@ -1196,42 +1198,42 @@ class AppLocalizationsNl extends AppLocalizations {
   String get libraryCollected => 'Opgeslagen';
 
   @override
-  String countTracks(int count) {
+  String countTracks(Object count) {
     return '$count nummers';
   }
 
   @override
-  String countSongs(int count) {
+  String countSongs(Object count) {
     return '$count nummers';
   }
 
   @override
-  String countAlbums(int count) {
+  String countAlbums(Object count) {
     return '$count albums';
   }
 
   @override
-  String countPlays(String count) {
+  String countPlays(Object count) {
     return '$count keer afgespeeld';
   }
 
   @override
-  String countComments(String count) {
+  String countComments(Object count) {
     return '$count reacties';
   }
 
   @override
-  String durationHours(int count) {
+  String durationHours(Object count) {
     return '$count uur';
   }
 
   @override
-  String durationMinutes(int count) {
+  String durationMinutes(Object count) {
     return '$count min';
   }
 
   @override
-  String albumTracksDuration(int tracks, int minutes) {
+  String albumTracksDuration(Object minutes, Object tracks) {
     return '$tracks nummers · $minutes min';
   }
 
@@ -1251,17 +1253,17 @@ class AppLocalizationsNl extends AppLocalizations {
   String get albumTracksTitle => 'Nummers';
 
   @override
-  String albumReleasedIn(int year) {
+  String albumReleasedIn(Object year) {
     return 'Uitgebracht in $year';
   }
 
   @override
-  String albumReleasedOn(String date) {
+  String albumReleasedOn(Object date) {
     return 'Uitgebracht op $date';
   }
 
   @override
-  String artistFollowed(String name) {
+  String artistFollowed(Object name) {
     return '$name gevolgd';
   }
 
@@ -1272,14 +1274,13 @@ class AppLocalizationsNl extends AppLocalizations {
   String get artistFollowFailed => 'Kon niet volgen, probeer het later opnieuw';
 
   @override
-  String get artistUnfollowFailed =>
-      'Kon niet ontvolgen, probeer het later opnieuw';
+  String get artistUnfollowFailed => 'Kon niet ontvolgen, probeer het later opnieuw';
 
   @override
   String get artistSimilar => 'Vergelijkbare artiesten';
 
   @override
-  String artistHotTracksOf(String name) {
+  String artistHotTracksOf(Object name) {
     return 'Populaire nummers van $name';
   }
 
@@ -1308,18 +1309,17 @@ class AppLocalizationsNl extends AppLocalizations {
   String get playlistEmpty => 'Nog geen nummers in deze afspeellijst';
 
   @override
-  String playlistNoMatch(String query) {
+  String playlistNoMatch(Object query) {
     return 'Geen resultaten voor \"$query\"';
   }
 
   @override
-  String playlistTagCount(String tag, int count) {
+  String playlistTagCount(Object count, Object tag) {
     return '\"$tag\" bevat $count nummers';
   }
 
   @override
-  String get searchPlaceholder =>
-      'Zoek nummers, albums, artiesten en afspeellijsten';
+  String get searchPlaceholder => 'Zoek nummers, albums, artiesten en afspeellijsten';
 
   @override
   String get searchUnsupported => 'Deze plug-in ondersteunt geen zoeken.';
@@ -1349,32 +1349,32 @@ class AppLocalizationsNl extends AppLocalizations {
   String get searchNoPlaylists => 'Geen afspeellijsten gevonden';
 
   @override
-  String searchNoResults(String query) {
+  String searchNoResults(Object query) {
     return 'Geen resultaten voor \"$query\"';
   }
 
   @override
-  String searchViewAllSongs(int count) {
+  String searchViewAllSongs(Object count) {
     return 'Alle $count nummers bekijken';
   }
 
   @override
-  String searchViewAllAlbums(int count) {
+  String searchViewAllAlbums(Object count) {
     return 'Alle $count albums bekijken';
   }
 
   @override
-  String searchAllCount(int count) {
+  String searchAllCount(Object count) {
     return 'Alles ($count)';
   }
 
   @override
-  String searchQueueName(String query) {
+  String searchQueueName(Object query) {
     return 'Zoeken \"$query\"';
   }
 
   @override
-  String searchMcpQueueName(String query) {
+  String searchMcpQueueName(Object query) {
     return 'Zoeken: $query';
   }
 
@@ -1424,21 +1424,20 @@ class AppLocalizationsNl extends AppLocalizations {
   String get commentPlaceholder => 'Schrijf een reactie…';
 
   @override
-  String commentReplyPlaceholder(String name) {
+  String commentReplyPlaceholder(Object name) {
     return 'Antwoorden op $name…';
   }
 
   @override
-  String get profileLocalUnsupported =>
-      'Lokale muziek heeft geen profielpagina.';
+  String get profileLocalUnsupported => 'Lokale muziek heeft geen profielpagina.';
 
   @override
-  String profileSourceUnsupported(String name) {
+  String profileSourceUnsupported(Object name) {
     return '\"$name\" heeft geen profielpagina.';
   }
 
   @override
-  String profileSignInHint(String name) {
+  String profileSignInHint(Object name) {
     return 'Log in bij \"$name\" om je profiel te bekijken.';
   }
 
@@ -1452,16 +1451,15 @@ class AppLocalizationsNl extends AppLocalizations {
   String get profileMyPlaylists => 'Mijn afspeellijsten';
 
   @override
-  String signOutConfirmTitle(String name) {
+  String signOutConfirmTitle(Object name) {
     return 'Uitloggen bij \"$name\"?';
   }
 
   @override
-  String get signOutConfirmMessage =>
-      'Je bibliotheek, afspeellijsten en aanbevelingen van deze bron worden verborgen\ntotdat je opnieuw inlogt.';
+  String get signOutConfirmMessage => 'Je bibliotheek, afspeellijsten en aanbevelingen van deze bron worden verborgen\ntotdat je opnieuw inlogt.';
 
   @override
-  String signInDialogTitle(String name) {
+  String signInDialogTitle(Object name) {
     return 'Inloggen bij $name';
   }
 
@@ -1472,33 +1470,29 @@ class AppLocalizationsNl extends AppLocalizations {
   String get remoteNeedSignIn => 'Inloggen vereist';
 
   @override
-  String remoteErrorKind(String kind) {
+  String remoteErrorKind(Object kind) {
     return 'Fout ($kind)';
   }
 
   @override
-  String remotePluginMissing(String id) {
+  String remotePluginMissing(Object id) {
     return 'Plug-in $id is niet geladen. Je kunt plug-ins herladen in Instellingen.';
   }
 
   @override
-  String get remoteSwitchToLocalHint =>
-      'Je kunt terugschakelen naar Lokale muziek in Instellingen';
+  String get remoteSwitchToLocalHint => 'Je kunt terugschakelen naar Lokale muziek in Instellingen';
 
   @override
-  String get remoteNoDiscover =>
-      'Deze plug-in heeft geen Ontdekken-pagina. Probeer Zoeken.';
+  String get remoteNoDiscover => 'Deze plug-in heeft geen Ontdekken-pagina. Probeer Zoeken.';
 
   @override
-  String get remoteNoHome =>
-      'Deze plug-in heeft geen Home-pagina. Probeer Zoeken.';
+  String get remoteNoHome => 'Deze plug-in heeft geen Home-pagina. Probeer Zoeken.';
 
   @override
   String get remoteNoContent => 'Hier staat nog niets.';
 
   @override
-  String get remotePlayAlbumFailed =>
-      'Kon dit album niet afspelen, probeer het later opnieuw';
+  String get remotePlayAlbumFailed => 'Kon dit album niet afspelen, probeer het later opnieuw';
 
   @override
   String get greetingLateNight => 'Goedenacht';
@@ -1519,8 +1513,7 @@ class AppLocalizationsNl extends AppLocalizations {
   String get localRecentlyAdded => 'Recent toegevoegd';
 
   @override
-  String get localEmptyHint =>
-      'Nog geen nummers. Voeg een muziekmap toe in Instellingen';
+  String get localEmptyHint => 'Nog geen nummers. Voeg een muziekmap toe in Instellingen';
 
   @override
   String get localArtistNotFound => 'Artiest niet gevonden';
@@ -1532,27 +1525,27 @@ class AppLocalizationsNl extends AppLocalizations {
   String get timeJustNow => 'Zojuist';
 
   @override
-  String timeMinutesAgo(int count) {
+  String timeMinutesAgo(Object count) {
     return '$count min geleden';
   }
 
   @override
-  String timeHoursAgo(int count) {
+  String timeHoursAgo(Object count) {
     return '$count uur geleden';
   }
 
   @override
-  String timeDaysAgo(int count) {
+  String timeDaysAgo(Object count) {
     return '$count d geleden';
   }
 
   @override
-  String timeMonthsAgo(int count) {
+  String timeMonthsAgo(Object count) {
     return '$count mnd geleden';
   }
 
   @override
-  String timeYearsAgo(int count) {
+  String timeYearsAgo(Object count) {
     return '$count jr geleden';
   }
 
@@ -1563,33 +1556,32 @@ class AppLocalizationsNl extends AppLocalizations {
   String get timeYesterday => 'Gisteren';
 
   @override
-  String dateYear(int year) {
+  String dateYear(Object year) {
     return '$year';
   }
 
   @override
-  String dateYearMonth(int year, int month) {
+  String dateYearMonth(Object month, Object year) {
     return '$month-$year';
   }
 
   @override
-  String dateMonthDay(int month, int day) {
+  String dateMonthDay(Object day, Object month) {
     return '$day-$month';
   }
 
   @override
-  String dateYearMonthDay(int year, int month, int day) {
+  String dateYearMonthDay(Object day, Object month, Object year) {
     return '$day-$month-$year';
   }
 
   @override
-  String toastSignedInAs(String name) {
+  String toastSignedInAs(Object name) {
     return 'Ingelogd: $name';
   }
 
   @override
-  String get toastPipBlocked =>
-      'Could not open the mini window — allow pop-ups for this site and try again';
+  String get toastPipBlocked => 'Could not open the mini window — allow pop-ups for this site and try again';
 
   @override
   String get toastNotSignedIn => 'Niet ingelogd';
@@ -1604,37 +1596,37 @@ class AppLocalizationsNl extends AppLocalizations {
   String get toastPlayPlaylistFailed => 'Kan deze afspeellijst niet afspelen';
 
   @override
-  String toastPlaybackError(String error) {
+  String toastPlaybackError(Object error) {
     return 'Afspeelfout: $error';
   }
 
   @override
-  String toastCannotPlayTrack(String title) {
+  String toastCannotPlayTrack(Object title) {
     return 'Kan \"$title\" niet afspelen';
   }
 
   @override
-  String toastStationEmpty(String name) {
+  String toastStationEmpty(Object name) {
     return 'Geen nummers in $name';
   }
 
   @override
-  String toastStationOpenFailed(String name) {
+  String toastStationOpenFailed(Object name) {
     return 'Kan $name niet openen';
   }
 
   @override
-  String toastAddedToPlaylist(String name) {
+  String toastAddedToPlaylist(Object name) {
     return 'Toegevoegd aan \"$name\"';
   }
 
   @override
-  String toastAddToPlaylistFailed(String name) {
+  String toastAddToPlaylistFailed(Object name) {
     return 'Kon niet toevoegen aan \"$name\"';
   }
 
   @override
-  String toastPlaylistCreated(String name) {
+  String toastPlaylistCreated(Object name) {
     return 'Afspeellijst \"$name\" gemaakt';
   }
 
@@ -1645,14 +1637,13 @@ class AppLocalizationsNl extends AppLocalizations {
   String get toastRemovedFromPlaylist => 'Verwijderd uit afspeellijst';
 
   @override
-  String get toastRemoveFromPlaylistFailed =>
-      'Kon niet uit afspeellijst verwijderen';
+  String get toastRemoveFromPlaylistFailed => 'Kon niet uit afspeellijst verwijderen';
 
   @override
   String get toastNoSimilarFound => 'Geen vergelijkbare nummers gevonden';
 
   @override
-  String toastSimilarQueueName(String title) {
+  String toastSimilarQueueName(Object title) {
     return 'Vergelijkbaar met \"$title\"';
   }
 
@@ -1660,7 +1651,7 @@ class AppLocalizationsNl extends AppLocalizations {
   String get toastFindSimilarFailed => 'Kon geen vergelijkbare nummers vinden';
 
   @override
-  String toastActionFailed(String title) {
+  String toastActionFailed(Object title) {
     return '\"$title\" mislukt';
   }
 
@@ -1668,7 +1659,7 @@ class AppLocalizationsNl extends AppLocalizations {
   String get toastDisliked => 'We bevelen minder van dit soort nummers aan';
 
   @override
-  String toastDislikeFailed(String name) {
+  String toastDislikeFailed(Object name) {
     return 'Kon $name niet op de hoogte stellen';
   }
 
@@ -1685,7 +1676,7 @@ class AppLocalizationsNl extends AppLocalizations {
   String get toastUnsaveAlbumFailed => 'Kon dit album niet verwijderen';
 
   @override
-  String toastAlbumSaved(String title) {
+  String toastAlbumSaved(Object title) {
     return '\"$title\" opgeslagen';
   }
 
@@ -1696,11 +1687,10 @@ class AppLocalizationsNl extends AppLocalizations {
   String get toastSavePlaylistFailed => 'Kon deze afspeellijst niet opslaan';
 
   @override
-  String get toastUnsavePlaylistFailed =>
-      'Kon deze afspeellijst niet verwijderen';
+  String get toastUnsavePlaylistFailed => 'Kon deze afspeellijst niet verwijderen';
 
   @override
-  String toastPlaylistSaved(String title) {
+  String toastPlaylistSaved(Object title) {
     return '\"$title\" opgeslagen';
   }
 
@@ -1708,12 +1698,12 @@ class AppLocalizationsNl extends AppLocalizations {
   String get toastPlaylistUnsaved => 'Verwijderd uit bibliotheek';
 
   @override
-  String pluginErrIdTaken(String id) {
+  String pluginErrIdTaken(Object id) {
     return 'id $id is al in gebruik';
   }
 
   @override
-  String pluginErrMinAppVersion(String required, String current) {
+  String pluginErrMinAppVersion(Object current, Object required) {
     return 'Vereist YesPlayMusic $required of nieuwer (huidig: $current)';
   }
 
@@ -1724,56 +1714,52 @@ class AppLocalizationsNl extends AppLocalizations {
   String get pluginErrInvalidLink => 'Niet-herkende link';
 
   @override
-  String pluginErrDownloadNetwork(String error) {
+  String pluginErrDownloadNetwork(Object error) {
     return 'Download mislukt, controleer je netwerk: $error';
   }
 
   @override
-  String pluginErrRepoNotFound(String slug) {
+  String pluginErrRepoNotFound(Object slug) {
     return 'GitHub-repository $slug niet gevonden';
   }
 
   @override
-  String pluginErrNoManifestInPath(String path) {
+  String pluginErrNoManifestInPath(Object path) {
     return 'Geen plugin.json gevonden in $path';
   }
 
   @override
-  String get pluginErrNoManifestInLink =>
-      'Geen plugin.json gevonden op deze link';
+  String get pluginErrNoManifestInLink => 'Geen plugin.json gevonden op deze link';
 
   @override
-  String pluginErrMissingEntry(String file) {
+  String pluginErrMissingEntry(Object file) {
     return 'Plug-in mist startbestand $file';
   }
 
   @override
-  String pluginErrNotFoundUrl(String url) {
+  String pluginErrNotFoundUrl(Object url) {
     return 'Niet gevonden: $url';
   }
 
   @override
-  String get pluginErrGithubRateLimit =>
-      'GitHub heeft het verzoek tijdelijk geweigerd (limiet bereikt). Probeer het later opnieuw';
+  String get pluginErrGithubRateLimit => 'GitHub heeft het verzoek tijdelijk geweigerd (limiet bereikt). Probeer het later opnieuw';
 
   @override
-  String pluginErrDownloadHttp(int code) {
+  String pluginErrDownloadHttp(Object code) {
     return 'Download mislukt: HTTP $code';
   }
 
   @override
-  String get pluginErrNonPublicUrl =>
-      'Link must not point to localhost, private networks or reserved addresses';
+  String get pluginErrNonPublicUrl => 'Link must not point to localhost, private networks or reserved addresses';
 
   @override
   String get pluginErrTooLarge => 'Plug-in is te groot (meer dan 50 MB)';
 
   @override
-  String get pluginErrInvalidZip =>
-      'Het gedownloade bestand is geen geldig .zip-archief';
+  String get pluginErrInvalidZip => 'Het gedownloade bestand is geen geldig .zip-archief';
 
   @override
-  String pluginErrManifestJson(String error) {
+  String pluginErrManifestJson(Object error) {
     return 'plugin.json is geen geldige JSON: $error';
   }
 
@@ -1781,7 +1767,7 @@ class AppLocalizationsNl extends AppLocalizations {
   String get pluginErrManifestObject => 'plugin.json moet een JSON-object zijn';
 
   @override
-  String pluginErrManifestIdChars(String id) {
+  String pluginErrManifestIdChars(Object id) {
     return 'id \"$id\" mag alleen kleine letters, cijfers en . _ - bevatten';
   }
 
@@ -1792,69 +1778,68 @@ class AppLocalizationsNl extends AppLocalizations {
   String get pluginErrManifestNoName => 'Veld name ontbreekt';
 
   @override
-  String pluginErrManifestMain(String file) {
+  String pluginErrManifestMain(Object file) {
     return 'main \"$file\" moet een .js-bestand in de plug-inmap zijn';
   }
 
   @override
-  String pluginErrManifestIcon(String file) {
+  String pluginErrManifestIcon(Object file) {
     return 'icon \"$file\" moet een png-, jpg- of webp-bestand in de plug-inmap zijn';
   }
 
   @override
-  String pluginErrStopped(String name) {
+  String pluginErrStopped(Object name) {
     return '$name is gestopt';
   }
 
   @override
-  String pluginErrNoManifestDir(String dir) {
+  String pluginErrNoManifestDir(Object dir) {
     return '$dir: plugin.json ontbreekt';
   }
 
   @override
-  String pluginErrMinVersionSimple(String name, String version) {
+  String pluginErrMinVersionSimple(Object name, Object version) {
     return '$name vereist YesPlayMusic $version of nieuwer';
   }
 
   @override
-  String pluginErrProcessExited(String name) {
+  String pluginErrProcessExited(Object name) {
     return '$name: plug-inproces onverwacht gestopt';
   }
 
   @override
-  String pluginErrNotObject(String name, String op) {
+  String pluginErrNotObject(Object name, Object op) {
     return '$name.$op gaf geen object terug';
   }
 
   @override
-  String pluginErrNotArray(String name, String op) {
+  String pluginErrNotArray(Object name, Object op) {
     return '$name.$op gaf geen array terug';
   }
 
   @override
-  String pluginErrInvalidStreamUrl(String name) {
+  String pluginErrInvalidStreamUrl(Object name) {
     return '$name gaf een ongeldige stream-URL terug';
   }
 
   @override
-  String pluginErrDuplicateId(String id) {
+  String pluginErrDuplicateId(Object id) {
     return 'Dubbele plug-in-id: $id';
   }
 
   @override
-  String pluginErrTimeoutDisabled(int seconds) {
+  String pluginErrTimeoutDisabled(Object seconds) {
     return 'Plug-in reageerde niet binnen $seconds sec en is uitgeschakeld';
   }
 
   @override
-  String get pluginErrOomDisabled =>
-      'Plug-in had te weinig geheugen en is uitgeschakeld';
+  String get pluginErrOomDisabled => 'Plug-in had te weinig geheugen en is uitgeschakeld';
 
   @override
   String get pluginErrLoadTimeout => 'Time-out bij laden';
 
   @override
-  String pluginErrOpTimeout(String op, int seconds) {
+  String pluginErrOpTimeout(Object op, Object seconds) {
     return 'Time-out voor $op ($seconds sec)';
   }
 
@@ -1862,12 +1847,12 @@ class AppLocalizationsNl extends AppLocalizations {
   String get pluginErrClosed => 'Plug-in is gesloten';
 
   @override
-  String sourceErrUnsupported(String name, String op) {
+  String sourceErrUnsupported(Object name, Object op) {
     return '$name ondersteunt $op niet';
   }
 
   @override
-  String sourceErrNotFound(String source) {
+  String sourceErrNotFound(Object source) {
     return 'Bron niet gevonden: $source';
   }
 
@@ -1875,12 +1860,12 @@ class AppLocalizationsNl extends AppLocalizations {
   String get actionReplace => 'Vervangen';
 
   @override
-  String pluginIdConflict(String name, String source) {
+  String pluginIdConflict(Object name, Object source) {
     return '\"$name\" is al geïnstalleerd vanaf $source, een andere bron met dezelfde id. Vervangen wist de instellingen, inloggegevens en toegekende machtigingen.';
   }
 
   @override
-  String pluginIdConflictUnknown(String name) {
+  String pluginIdConflictUnknown(Object name) {
     return '\"$name\" is al geïnstalleerd met dezelfde id, maar dezelfde bron kan niet worden bevestigd. Vervangen wist de instellingen, inloggegevens en toegekende machtigingen.';
   }
 
@@ -1888,17 +1873,17 @@ class AppLocalizationsNl extends AppLocalizations {
   String get pluginCheckUpdate => 'Controleren op updates';
 
   @override
-  String pluginUpToDate(String name) {
+  String pluginUpToDate(Object name) {
     return '\"$name\" is up-to-date';
   }
 
   @override
-  String pluginUpdateFoundToast(String name, String version) {
+  String pluginUpdateFoundToast(Object name, Object version) {
     return '\"$name\" kan worden bijgewerkt naar $version';
   }
 
   @override
-  String pluginUpdateCheckFailed(String error) {
+  String pluginUpdateCheckFailed(Object error) {
     return 'Controleren op updates mislukt: $error';
   }
 
@@ -1909,15 +1894,13 @@ class AppLocalizationsNl extends AppLocalizations {
   String get pluginAutoUpdate => 'Automatisch bijwerken';
 
   @override
-  String get pluginAutoUpdateDetail =>
-      'Installeert nieuwe versies op de achtergrond. Versies die nieuwe machtigingen vragen vereisen nog steeds jouw bevestiging.';
+  String get pluginAutoUpdateDetail => 'Installeert nieuwe versies op de achtergrond. Versies die nieuwe machtigingen vragen vereisen nog steeds jouw bevestiging.';
 
   @override
-  String get pluginAutoUpdateUnsupported =>
-      'Alleen beschikbaar voor plug-ins geïnstalleerd via GitHub of met een GitHub-repository in plugin.json.';
+  String get pluginAutoUpdateUnsupported => 'Alleen beschikbaar voor plug-ins geïnstalleerd via GitHub of met een GitHub-repository in plugin.json.';
 
   @override
-  String pluginAutoUpdatedToast(String name, String version) {
+  String pluginAutoUpdatedToast(Object name, Object version) {
     return '\"$name\" bijgewerkt naar $version';
   }
 
@@ -1925,8 +1908,7 @@ class AppLocalizationsNl extends AppLocalizations {
   String get settingsReplayGain => 'Volumenormalisatie';
 
   @override
-  String get settingsReplayGainHint =>
-      'Speelt alle nummers op hetzelfde volume af';
+  String get settingsReplayGainHint => 'Speelt alle nummers op hetzelfde volume af';
 
   @override
   String get gainModeOff => 'Uit';
@@ -1941,24 +1923,19 @@ class AppLocalizationsNl extends AppLocalizations {
   String get gainModeSmart => 'Slim';
 
   @override
-  String get gainModeOffInfo =>
-      'Nummers worden op hun oorspronkelijke volume afgespeeld.';
+  String get gainModeOffInfo => 'Nummers worden op hun oorspronkelijke volume afgespeeld.';
 
   @override
-  String get gainModeTrackInfo =>
-      'Elk nummer wordt op vergelijkbare luidheid ingesteld. Ideaal voor shuffle of afspeellijsten met verschillende albums.';
+  String get gainModeTrackInfo => 'Elk nummer wordt op vergelijkbare luidheid ingesteld. Ideaal voor shuffle of afspeellijsten met verschillende albums.';
 
   @override
-  String get gainModeAlbumInfo =>
-      'Het hele album wordt samen aangepast, zodat volumeverschillen tussen nummers behouden blijven. Ideaal voor volledige albums.';
+  String get gainModeAlbumInfo => 'Het hele album wordt samen aangepast, zodat volumeverschillen tussen nummers behouden blijven. Ideaal voor volledige albums.';
 
   @override
-  String get gainModeSmartInfo =>
-      'Gebruikt Per album wanneer je een album op volgorde afspeelt, en Per nummer in andere gevallen (shuffle, afspeellijsten, radio).';
+  String get gainModeSmartInfo => 'Gebruikt Per album wanneer je een album op volgorde afspeelt, en Per nummer in andere gevallen (shuffle, afspeellijsten, radio).';
 
   @override
-  String get gainModeNote =>
-      'Vereist ReplayGain-tags in het bestand of luidheidsgegevens van de plug-in. Nummers zonder beide worden niet aangepast.';
+  String get gainModeNote => 'Vereist ReplayGain-tags in het bestand of luidheidsgegevens van de plug-in. Nummers zonder beide worden niet aangepast.';
 
   @override
   String get settingsEqualizer => 'Equalizer';
@@ -1997,7 +1974,7 @@ class AppLocalizationsNl extends AppLocalizations {
   String get sleepTimer => 'Slaaptimer';
 
   @override
-  String sleepMinutes(int n) {
+  String sleepMinutes(Object n) {
     return '$n min';
   }
 
@@ -2011,7 +1988,7 @@ class AppLocalizationsNl extends AppLocalizations {
   String get sleepOff => 'Timer uitschakelen';
 
   @override
-  String sleepLeft(String time) {
+  String sleepLeft(Object time) {
     return 'Nog $time';
   }
 
@@ -2025,7 +2002,7 @@ class AppLocalizationsNl extends AppLocalizations {
   String get sleepCustomAction => 'Starten';
 
   @override
-  String toastSleepIn(int n) {
+  String toastSleepIn(Object n) {
     return 'Afspelen stopt over $n min';
   }
 
@@ -2075,7 +2052,7 @@ class AppLocalizationsNl extends AppLocalizations {
   String get shortcutReplace => 'Vervangen';
 
   @override
-  String shortcutConflictUsedBy(String action) {
+  String shortcutConflictUsedBy(Object action) {
     return 'Gebruikt door \"$action\"';
   }
 
@@ -2085,6 +2062,5 @@ class AppLocalizationsNl extends AppLocalizations {
   }
 
   @override
-  String get pluginAccountAdminOnly =>
-      'Plugin accounts are managed by the NAS administrator.';
+  String get pluginAccountAdminOnly => 'Plugin accounts are managed by the NAS administrator.';
 }

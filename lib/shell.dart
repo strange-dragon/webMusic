@@ -1,4 +1,4 @@
-import 'dart:ui' as ui show BlendMode;
+import 'dart:ui' as ui show RSuperellipse, Image, ImageShader, PictureRecorder, Shader;
 
 import 'package:flutter/foundation.dart' show kIsWeb;
 import 'package:flutter/gestures.dart';

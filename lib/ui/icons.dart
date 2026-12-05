@@ -2,7 +2,6 @@
 
 import 'package:flutter/widgets.dart';
 import 'package:flutter_svg/flutter_svg.dart';
-import 'dart:ui' show ColorFilter, BlendMode;
 
 import '../data.dart';
 import '../theme.dart';

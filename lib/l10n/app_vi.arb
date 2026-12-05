@@ -87,7 +87,7 @@
   "@stateSaveFailed": {
     "placeholders": {
       "error": {
-        "type": "String"
+        "type": "Object"
       }
     }
   },
@@ -116,7 +116,7 @@
   "@npSimilarTo": {
     "placeholders": {
       "title": {
-        "type": "String"
+        "type": "Object"
       }
     }
   },
@@ -207,7 +207,7 @@
   "@aboutDownloadVersion": {
     "placeholders": {
       "version": {
-        "type": "String"
+        "type": "Object"
       }
     }
   },
@@ -217,7 +217,7 @@
   "@aboutVersionPort": {
     "placeholders": {
       "version": {
-        "type": "String"
+        "type": "Object"
       }
     }
   },
@@ -229,7 +229,7 @@
   "@aboutVersion": {
     "placeholders": {
       "version": {
-        "type": "String"
+        "type": "Object"
       }
     }
   },
@@ -241,7 +241,7 @@
   "@updaterNewVersion": {
     "placeholders": {
       "version": {
-        "type": "String"
+        "type": "Object"
       }
     }
   },
@@ -251,7 +251,7 @@
   "@storageClearTitle": {
     "placeholders": {
       "size": {
-        "type": "String"
+        "type": "Object"
       }
     }
   },
@@ -260,7 +260,7 @@
   "@storageCleared": {
     "placeholders": {
       "size": {
-        "type": "String"
+        "type": "Object"
       }
     }
   },
@@ -268,7 +268,7 @@
   "@storageDiskTotal": {
     "placeholders": {
       "total": {
-        "type": "String"
+        "type": "Object"
       }
     }
   },
@@ -276,7 +276,7 @@
   "@storageFree": {
     "placeholders": {
       "free": {
-        "type": "String"
+        "type": "Object"
       }
     }
   },
@@ -284,7 +284,7 @@
   "@storageOther": {
     "placeholders": {
       "size": {
-        "type": "String"
+        "type": "Object"
       }
     }
   },
@@ -292,10 +292,10 @@
   "@storageLibrary": {
     "placeholders": {
       "count": {
-        "type": "int"
+        "type": "Object"
       },
       "size": {
-        "type": "String"
+        "type": "Object"
       }
     }
   },
@@ -303,7 +303,7 @@
   "@storageAudio": {
     "placeholders": {
       "size": {
-        "type": "String"
+        "type": "Object"
       }
     }
   },
@@ -311,7 +311,7 @@
   "@storageImage": {
     "placeholders": {
       "size": {
-        "type": "String"
+        "type": "Object"
       }
     }
   },
@@ -328,10 +328,10 @@
   "@sourceFolderAlbums": {
     "placeholders": {
       "folders": {
-        "type": "int"
+        "type": "Object"
       },
       "albums": {
-        "type": "int"
+        "type": "Object"
       }
     }
   },
@@ -348,7 +348,7 @@
   "@sourceSwitchedTo": {
     "placeholders": {
       "name": {
-        "type": "String"
+        "type": "Object"
       }
     }
   },
@@ -359,7 +359,7 @@
     "description": "Scan progress: number of audio files read so far",
     "placeholders": {
       "count": {
-        "type": "int",
+        "type": "num",
         "format": "decimalPattern"
       }
     }
@@ -369,7 +369,7 @@
     "description": "Toast after a scan: music folders that failed or stopped responding were skipped",
     "placeholders": {
       "count": {
-        "type": "int",
+        "type": "num",
         "format": "decimalPattern"
       }
     }
@@ -387,7 +387,7 @@
   "@pluginsLoadedToast": {
     "placeholders": {
       "count": {
-        "type": "int"
+        "type": "Object"
       }
     }
   },
@@ -405,7 +405,7 @@
   "@pluginUninstallTitle": {
     "placeholders": {
       "name": {
-        "type": "String"
+        "type": "Object"
       }
     }
   },
@@ -414,7 +414,7 @@
   "@pluginUninstalled": {
     "placeholders": {
       "name": {
-        "type": "String"
+        "type": "Object"
       }
     }
   },
@@ -422,7 +422,7 @@
   "@pluginUpdateAvailable": {
     "placeholders": {
       "version": {
-        "type": "String"
+        "type": "Object"
       }
     }
   },
@@ -430,7 +430,7 @@
   "@pluginNeedSetting": {
     "placeholders": {
       "field": {
-        "type": "String"
+        "type": "Object"
       }
     }
   },
@@ -438,7 +438,7 @@
   "@pluginSignedInAs": {
     "placeholders": {
       "name": {
-        "type": "String"
+        "type": "Object"
       }
     }
   },
@@ -446,7 +446,7 @@
   "@pluginDisabledToast": {
     "placeholders": {
       "name": {
-        "type": "String"
+        "type": "Object"
       }
     }
   },
@@ -454,7 +454,7 @@
   "@pluginEnabledToast": {
     "placeholders": {
       "name": {
-        "type": "String"
+        "type": "Object"
       }
     }
   },
@@ -494,7 +494,7 @@
   "@pluginUpdatedToast": {
     "placeholders": {
       "name": {
-        "type": "String"
+        "type": "Object"
       }
     }
   },
@@ -502,7 +502,7 @@
   "@pluginInstalledToast": {
     "placeholders": {
       "name": {
-        "type": "String"
+        "type": "Object"
       }
     }
   },
@@ -510,7 +510,7 @@
   "@pluginInstallFailed": {
     "placeholders": {
       "error": {
-        "type": "String"
+        "type": "Object"
       }
     }
   },
@@ -524,7 +524,7 @@
   "@pluginPublishedAgo": {
     "placeholders": {
       "ago": {
-        "type": "String"
+        "type": "Object"
       }
     }
   },
@@ -534,7 +534,7 @@
   "@pluginInstalledVersion": {
     "placeholders": {
       "version": {
-        "type": "String"
+        "type": "Object"
       }
     }
   },
@@ -552,7 +552,7 @@
   "@pluginPermProcessDetail": {
     "placeholders": {
       "programs": {
-        "type": "String"
+        "type": "Object"
       }
     }
   },
@@ -565,7 +565,7 @@
     "description": "Install dialog permission detail; names are the IPC channel names the plugin may use",
     "placeholders": {
       "names": {
-        "type": "String"
+        "type": "Object"
       }
     }
   },
@@ -580,7 +580,7 @@
   "@pluginCanAccessHosts": {
     "placeholders": {
       "hosts": {
-        "type": "String"
+        "type": "Object"
       }
     }
   },
@@ -588,10 +588,10 @@
   "@pluginCanAccessHostsMore": {
     "placeholders": {
       "hosts": {
-        "type": "String"
+        "type": "Object"
       },
       "count": {
-        "type": "int"
+        "type": "Object"
       }
     }
   },
@@ -600,7 +600,7 @@
   "@pluginAndYourServer": {
     "placeholders": {
       "hosts": {
-        "type": "String"
+        "type": "Object"
       }
     }
   },
@@ -650,7 +650,7 @@
   "@mcpPortUpdated": {
     "placeholders": {
       "port": {
-        "type": "int"
+        "type": "Object"
       }
     }
   },
@@ -658,7 +658,7 @@
   "@mcpCopiedLabel": {
     "placeholders": {
       "label": {
-        "type": "String"
+        "type": "Object"
       }
     }
   },
@@ -666,7 +666,7 @@
   "@mcpRunning": {
     "placeholders": {
       "url": {
-        "type": "String"
+        "type": "Object"
       }
     }
   },
@@ -677,7 +677,7 @@
   "@mcpSessions": {
     "placeholders": {
       "count": {
-        "type": "int"
+        "type": "Object"
       }
     }
   },
@@ -688,10 +688,10 @@
   "@mcpLazyHintOn": {
     "placeholders": {
       "core": {
-        "type": "int"
+        "type": "Object"
       },
       "lazy": {
-        "type": "int"
+        "type": "Object"
       }
     }
   },
@@ -699,7 +699,7 @@
   "@mcpLazyHintOff": {
     "placeholders": {
       "total": {
-        "type": "int"
+        "type": "Object"
       }
     }
   },
@@ -720,10 +720,10 @@
   "@mcpPortStartFailed": {
     "placeholders": {
       "port": {
-        "type": "int"
+        "type": "Object"
       },
       "error": {
-        "type": "String"
+        "type": "Object"
       }
     }
   },
@@ -750,7 +750,7 @@
   "@countTracks": {
     "placeholders": {
       "count": {
-        "type": "int"
+        "type": "Object"
       }
     }
   },
@@ -758,7 +758,7 @@
   "@countSongs": {
     "placeholders": {
       "count": {
-        "type": "int"
+        "type": "Object"
       }
     }
   },
@@ -766,7 +766,7 @@
   "@countAlbums": {
     "placeholders": {
       "count": {
-        "type": "int"
+        "type": "Object"
       }
     }
   },
@@ -774,7 +774,7 @@
   "@countPlays": {
     "placeholders": {
       "count": {
-        "type": "String"
+        "type": "Object"
       }
     }
   },
@@ -782,7 +782,7 @@
   "@countComments": {
     "placeholders": {
       "count": {
-        "type": "String"
+        "type": "Object"
       }
     }
   },
@@ -790,7 +790,7 @@
   "@durationHours": {
     "placeholders": {
       "count": {
-        "type": "int"
+        "type": "Object"
       }
     }
   },
@@ -798,7 +798,7 @@
   "@durationMinutes": {
     "placeholders": {
       "count": {
-        "type": "int"
+        "type": "Object"
       }
     }
   },
@@ -806,10 +806,10 @@
   "@albumTracksDuration": {
     "placeholders": {
       "tracks": {
-        "type": "int"
+        "type": "Object"
       },
       "minutes": {
-        "type": "int"
+        "type": "Object"
       }
     }
   },
@@ -822,7 +822,7 @@
   "@albumReleasedIn": {
     "placeholders": {
       "year": {
-        "type": "int"
+        "type": "Object"
       }
     }
   },
@@ -830,7 +830,7 @@
   "@albumReleasedOn": {
     "placeholders": {
       "date": {
-        "type": "String"
+        "type": "Object"
       }
     }
   },
@@ -838,7 +838,7 @@
   "@artistFollowed": {
     "placeholders": {
       "name": {
-        "type": "String"
+        "type": "Object"
       }
     }
   },
@@ -850,7 +850,7 @@
   "@artistHotTracksOf": {
     "placeholders": {
       "name": {
-        "type": "String"
+        "type": "Object"
       }
     }
   },
@@ -866,7 +866,7 @@
   "@playlistNoMatch": {
     "placeholders": {
       "query": {
-        "type": "String"
+        "type": "Object"
       }
     }
   },
@@ -874,10 +874,10 @@
   "@playlistTagCount": {
     "placeholders": {
       "tag": {
-        "type": "String"
+        "type": "Object"
       },
       "count": {
-        "type": "int"
+        "type": "Object"
       }
     }
   },
@@ -895,7 +895,7 @@
   "@searchNoResults": {
     "placeholders": {
       "query": {
-        "type": "String"
+        "type": "Object"
       }
     }
   },
@@ -903,7 +903,7 @@
   "@searchViewAllSongs": {
     "placeholders": {
       "count": {
-        "type": "int"
+        "type": "Object"
       }
     }
   },
@@ -911,7 +911,7 @@
   "@searchViewAllAlbums": {
     "placeholders": {
       "count": {
-        "type": "int"
+        "type": "Object"
       }
     }
   },
@@ -919,7 +919,7 @@
   "@searchAllCount": {
     "placeholders": {
       "count": {
-        "type": "int"
+        "type": "Object"
       }
     }
   },
@@ -927,7 +927,7 @@
   "@searchQueueName": {
     "placeholders": {
       "query": {
-        "type": "String"
+        "type": "Object"
       }
     }
   },
@@ -935,7 +935,7 @@
   "@searchMcpQueueName": {
     "placeholders": {
       "query": {
-        "type": "String"
+        "type": "Object"
       }
     }
   },
@@ -958,7 +958,7 @@
   "@commentReplyPlaceholder": {
     "placeholders": {
       "name": {
-        "type": "String"
+        "type": "Object"
       }
     }
   },
@@ -967,7 +967,7 @@
   "@profileSourceUnsupported": {
     "placeholders": {
       "name": {
-        "type": "String"
+        "type": "Object"
       }
     }
   },
@@ -975,7 +975,7 @@
   "@profileSignInHint": {
     "placeholders": {
       "name": {
-        "type": "String"
+        "type": "Object"
       }
     }
   },
@@ -986,7 +986,7 @@
   "@signOutConfirmTitle": {
     "placeholders": {
       "name": {
-        "type": "String"
+        "type": "Object"
       }
     }
   },
@@ -995,7 +995,7 @@
   "@signInDialogTitle": {
     "placeholders": {
       "name": {
-        "type": "String"
+        "type": "Object"
       }
     }
   },
@@ -1005,7 +1005,7 @@
   "@remoteErrorKind": {
     "placeholders": {
       "kind": {
-        "type": "String"
+        "type": "Object"
       }
     }
   },
@@ -1013,7 +1013,7 @@
   "@remotePluginMissing": {
     "placeholders": {
       "id": {
-        "type": "String"
+        "type": "Object"
       }
     }
   },
@@ -1036,7 +1036,7 @@
   "@timeMinutesAgo": {
     "placeholders": {
       "count": {
-        "type": "int"
+        "type": "Object"
       }
     }
   },
@@ -1044,7 +1044,7 @@
   "@timeHoursAgo": {
     "placeholders": {
       "count": {
-        "type": "int"
+        "type": "Object"
       }
     }
   },
@@ -1052,7 +1052,7 @@
   "@timeDaysAgo": {
     "placeholders": {
       "count": {
-        "type": "int"
+        "type": "Object"
       }
     }
   },
@@ -1060,7 +1060,7 @@
   "@timeMonthsAgo": {
     "placeholders": {
       "count": {
-        "type": "int"
+        "type": "Object"
       }
     }
   },
@@ -1068,7 +1068,7 @@
   "@timeYearsAgo": {
     "placeholders": {
       "count": {
-        "type": "int"
+        "type": "Object"
       }
     }
   },
@@ -1078,7 +1078,7 @@
   "@dateYear": {
     "placeholders": {
       "year": {
-        "type": "int"
+        "type": "Object"
       }
     }
   },
@@ -1086,10 +1086,10 @@
   "@dateYearMonth": {
     "placeholders": {
       "year": {
-        "type": "int"
+        "type": "Object"
       },
       "month": {
-        "type": "int"
+        "type": "Object"
       }
     }
   },
@@ -1097,10 +1097,10 @@
   "@dateMonthDay": {
     "placeholders": {
       "month": {
-        "type": "int"
+        "type": "Object"
       },
       "day": {
-        "type": "int"
+        "type": "Object"
       }
     }
   },
@@ -1108,13 +1108,13 @@
   "@dateYearMonthDay": {
     "placeholders": {
       "year": {
-        "type": "int"
+        "type": "Object"
       },
       "month": {
-        "type": "int"
+        "type": "Object"
       },
       "day": {
-        "type": "int"
+        "type": "Object"
       }
     }
   },
@@ -1122,7 +1122,7 @@
   "@toastSignedInAs": {
     "placeholders": {
       "name": {
-        "type": "String"
+        "type": "Object"
       }
     }
   },
@@ -1138,7 +1138,7 @@
   "@toastPlaybackError": {
     "placeholders": {
       "error": {
-        "type": "String"
+        "type": "Object"
       }
     }
   },
@@ -1146,7 +1146,7 @@
   "@toastCannotPlayTrack": {
     "placeholders": {
       "title": {
-        "type": "String"
+        "type": "Object"
       }
     }
   },
@@ -1154,7 +1154,7 @@
   "@toastStationEmpty": {
     "placeholders": {
       "name": {
-        "type": "String"
+        "type": "Object"
       }
     }
   },
@@ -1162,7 +1162,7 @@
   "@toastStationOpenFailed": {
     "placeholders": {
       "name": {
-        "type": "String"
+        "type": "Object"
       }
     }
   },
@@ -1170,7 +1170,7 @@
   "@toastAddedToPlaylist": {
     "placeholders": {
       "name": {
-        "type": "String"
+        "type": "Object"
       }
     }
   },
@@ -1178,7 +1178,7 @@
   "@toastAddToPlaylistFailed": {
     "placeholders": {
       "name": {
-        "type": "String"
+        "type": "Object"
       }
     }
   },
@@ -1186,7 +1186,7 @@
   "@toastPlaylistCreated": {
     "placeholders": {
       "name": {
-        "type": "String"
+        "type": "Object"
       }
     }
   },
@@ -1198,7 +1198,7 @@
   "@toastSimilarQueueName": {
     "placeholders": {
       "title": {
-        "type": "String"
+        "type": "Object"
       }
     }
   },
@@ -1207,7 +1207,7 @@
   "@toastActionFailed": {
     "placeholders": {
       "title": {
-        "type": "String"
+        "type": "Object"
       }
     }
   },
@@ -1216,7 +1216,7 @@
   "@toastDislikeFailed": {
     "placeholders": {
       "name": {
-        "type": "String"
+        "type": "Object"
       }
     }
   },
@@ -1228,7 +1228,7 @@
   "@toastAlbumSaved": {
     "placeholders": {
       "title": {
-        "type": "String"
+        "type": "Object"
       }
     }
   },
@@ -1246,7 +1246,7 @@
     "description": "Toast when a playlist is saved",
     "placeholders": {
       "title": {
-        "type": "String"
+        "type": "Object"
       }
     }
   },
@@ -1258,7 +1258,7 @@
   "@pluginErrIdTaken": {
     "placeholders": {
       "id": {
-        "type": "String"
+        "type": "Object"
       }
     }
   },
@@ -1266,10 +1266,10 @@
   "@pluginErrMinAppVersion": {
     "placeholders": {
       "required": {
-        "type": "String"
+        "type": "Object"
       },
       "current": {
-        "type": "String"
+        "type": "Object"
       }
     }
   },
@@ -1279,7 +1279,7 @@
   "@pluginErrDownloadNetwork": {
     "placeholders": {
       "error": {
-        "type": "String"
+        "type": "Object"
       }
     }
   },
@@ -1287,7 +1287,7 @@
   "@pluginErrRepoNotFound": {
     "placeholders": {
       "slug": {
-        "type": "String"
+        "type": "Object"
       }
     }
   },
@@ -1295,7 +1295,7 @@
   "@pluginErrNoManifestInPath": {
     "placeholders": {
       "path": {
-        "type": "String"
+        "type": "Object"
       }
     }
   },
@@ -1304,7 +1304,7 @@
   "@pluginErrMissingEntry": {
     "placeholders": {
       "file": {
-        "type": "String"
+        "type": "Object"
       }
     }
   },
@@ -1312,7 +1312,7 @@
   "@pluginErrNotFoundUrl": {
     "placeholders": {
       "url": {
-        "type": "String"
+        "type": "Object"
       }
     }
   },
@@ -1322,7 +1322,7 @@
   "@pluginErrDownloadHttp": {
     "placeholders": {
       "code": {
-        "type": "int"
+        "type": "Object"
       }
     }
   },
@@ -1332,7 +1332,7 @@
   "@pluginErrManifestJson": {
     "placeholders": {
       "error": {
-        "type": "String"
+        "type": "Object"
       }
     }
   },
@@ -1341,7 +1341,7 @@
   "@pluginErrManifestIdChars": {
     "placeholders": {
       "id": {
-        "type": "String"
+        "type": "Object"
       }
     }
   },
@@ -1351,7 +1351,7 @@
   "@pluginErrManifestMain": {
     "placeholders": {
       "file": {
-        "type": "String"
+        "type": "Object"
       }
     }
   },
@@ -1359,7 +1359,7 @@
   "@pluginErrManifestIcon": {
     "placeholders": {
       "file": {
-        "type": "String"
+        "type": "Object"
       }
     }
   },
@@ -1367,7 +1367,7 @@
   "@pluginErrStopped": {
     "placeholders": {
       "name": {
-        "type": "String"
+        "type": "Object"
       }
     }
   },
@@ -1375,7 +1375,7 @@
   "@pluginErrNoManifestDir": {
     "placeholders": {
       "dir": {
-        "type": "String"
+        "type": "Object"
       }
     }
   },
@@ -1383,10 +1383,10 @@
   "@pluginErrMinVersionSimple": {
     "placeholders": {
       "name": {
-        "type": "String"
+        "type": "Object"
       },
       "version": {
-        "type": "String"
+        "type": "Object"
       }
     }
   },
@@ -1394,7 +1394,7 @@
   "@pluginErrProcessExited": {
     "placeholders": {
       "name": {
-        "type": "String"
+        "type": "Object"
       }
     }
   },
@@ -1402,10 +1402,10 @@
   "@pluginErrNotObject": {
     "placeholders": {
       "name": {
-        "type": "String"
+        "type": "Object"
       },
       "op": {
-        "type": "String"
+        "type": "Object"
       }
     }
   },
@@ -1413,10 +1413,10 @@
   "@pluginErrNotArray": {
     "placeholders": {
       "name": {
-        "type": "String"
+        "type": "Object"
       },
       "op": {
-        "type": "String"
+        "type": "Object"
       }
     }
   },
@@ -1424,7 +1424,7 @@
   "@pluginErrInvalidStreamUrl": {
     "placeholders": {
       "name": {
-        "type": "String"
+        "type": "Object"
       }
     }
   },
@@ -1432,7 +1432,7 @@
   "@pluginErrDuplicateId": {
     "placeholders": {
       "id": {
-        "type": "String"
+        "type": "Object"
       }
     }
   },
@@ -1440,7 +1440,7 @@
   "@pluginErrTimeoutDisabled": {
     "placeholders": {
       "seconds": {
-        "type": "int"
+        "type": "Object"
       }
     }
   },
@@ -1450,10 +1450,10 @@
   "@pluginErrOpTimeout": {
     "placeholders": {
       "op": {
-        "type": "String"
+        "type": "Object"
       },
       "seconds": {
-        "type": "int"
+        "type": "Object"
       }
     }
   },
@@ -1462,10 +1462,10 @@
   "@sourceErrUnsupported": {
     "placeholders": {
       "name": {
-        "type": "String"
+        "type": "Object"
       },
       "op": {
-        "type": "String"
+        "type": "Object"
       }
     }
   },
@@ -1473,7 +1473,7 @@
   "@sourceErrNotFound": {
     "placeholders": {
       "source": {
-        "type": "String"
+        "type": "Object"
       }
     }
   },
@@ -1486,10 +1486,10 @@
     "description": "Install dialog warning: a plugin with the same id from a different source is installed",
     "placeholders": {
       "name": {
-        "type": "String"
+        "type": "Object"
       },
       "source": {
-        "type": "String"
+        "type": "Object"
       }
     }
   },
@@ -1498,7 +1498,7 @@
     "description": "Install dialog warning: a plugin with the same id is installed and its source is unknown (local folder or placed manually)",
     "placeholders": {
       "name": {
-        "type": "String"
+        "type": "Object"
       }
     }
   },
@@ -1511,7 +1511,7 @@
     "description": "Toast after checking: the plugin is already the latest version",
     "placeholders": {
       "name": {
-        "type": "String"
+        "type": "Object"
       }
     }
   },
@@ -1520,10 +1520,10 @@
     "description": "Toast after checking: a new version of the plugin is available",
     "placeholders": {
       "name": {
-        "type": "String"
+        "type": "Object"
       },
       "version": {
-        "type": "String"
+        "type": "Object"
       }
     }
   },
@@ -1532,7 +1532,7 @@
     "description": "Toast when the update check could not reach GitHub",
     "placeholders": {
       "error": {
-        "type": "String"
+        "type": "Object"
       }
     }
   },
@@ -1557,10 +1557,10 @@
     "description": "Toast after a plugin was updated in the background",
     "placeholders": {
       "name": {
-        "type": "String"
+        "type": "Object"
       },
       "version": {
-        "type": "String"
+        "type": "Object"
       }
     }
   },
@@ -1661,7 +1661,7 @@
     "description": "Sleep timer menu item: stop playback after n minutes (abbreviated unit, no plural)",
     "placeholders": {
       "n": {
-        "type": "int"
+        "type": "Object"
       }
     }
   },
@@ -1682,7 +1682,7 @@
     "description": "Appended to the cancel item: time left, e.g. 23:41",
     "placeholders": {
       "time": {
-        "type": "String"
+        "type": "Object"
       }
     }
   },
@@ -1703,7 +1703,7 @@
     "description": "Toast after starting the sleep timer",
     "placeholders": {
       "n": {
-        "type": "int"
+        "type": "Object"
       }
     }
   },
@@ -1772,7 +1772,7 @@
     "description": "Inline conflict notice in shortcut editor showing which action already uses the key",
     "placeholders": {
       "action": {
-        "type": "String"
+        "type": "Object"
       }
     }
   },

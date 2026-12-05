@@ -4,7 +4,6 @@
 // matching the Sketch final pages "首页与发现 · 组件（v1）" and "插件源 · 首页".
 
 import 'dart:math' as math;
-import 'dart:ui' show BlendMode;
 
 import 'package:flutter/widgets.dart';
 

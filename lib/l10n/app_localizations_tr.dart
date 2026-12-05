@@ -1,6 +1,5 @@
 // ignore: unused_import
 import 'package:intl/intl.dart' as intl;
-
 import 'app_localizations.dart';
 
 // ignore_for_file: type=lint
@@ -223,7 +222,7 @@ class AppLocalizationsTr extends AppLocalizations {
   String get stateSaved => 'Kaydedildi';
 
   @override
-  String stateSaveFailed(String error) {
+  String stateSaveFailed(Object error) {
     return 'Kaydedilemedi: $error';
   }
 
@@ -264,7 +263,7 @@ class AppLocalizationsTr extends AppLocalizations {
   String get npSimilar => 'Benzer';
 
   @override
-  String npSimilarTo(String title) {
+  String npSimilarTo(Object title) {
     return '$title benzeri';
   }
 
@@ -371,15 +370,13 @@ class AppLocalizationsTr extends AppLocalizations {
   String get shortcutKeyRangeTo => '-';
 
   @override
-  String get shortcutMediaKeysLabel =>
-      'Klavye medya tuşları ve kulaklık düğmeleri';
+  String get shortcutMediaKeysLabel => 'Klavye medya tuşları ve kulaklık düğmeleri';
 
   @override
   String get shortcutTypingHintMac => 'Yazarken yalnızca ⌘F ve Esc etkindir';
 
   @override
-  String get shortcutTypingHintOther =>
-      'Yazarken yalnızca Ctrl+F ve Esc etkindir';
+  String get shortcutTypingHintOther => 'Yazarken yalnızca Ctrl+F ve Esc etkindir';
 
   @override
   String get menuBarSettings => 'Ayarlar…';
@@ -421,7 +418,42 @@ class AppLocalizationsTr extends AppLocalizations {
   String get settingsAbout => 'Hakkında';
 
   @override
+  String get settingsAccount => 'Account';
+
+  @override
   String get settingsAppearance => 'Görünüm';
+
+  @override
+  String get accountCurrentUser => 'Current User';
+
+  @override
+  String accountUserId(Object id) {
+    return 'User ID: $id';
+  }
+
+  @override
+  String get accountChangePassword => 'Change Password';
+
+  @override
+  String get accountNewPasswordHint => 'New password (min 12 characters)';
+
+  @override
+  String get accountConfirmPasswordHint => 'Confirm new password';
+
+  @override
+  String get accountPasswordTooShort => 'Password must be at least 12 characters';
+
+  @override
+  String get accountPasswordMismatch => 'Passwords do not match';
+
+  @override
+  String get accountPasswordChanged => 'Password changed successfully';
+
+  @override
+  String get accountAdminRequired => 'Admin account required';
+
+  @override
+  String get accountAdminRequiredHint => 'Only administrators can change passwords.';
 
   @override
   String get settingsLyrics => 'Şarkı Sözleri';
@@ -445,16 +477,13 @@ class AppLocalizationsTr extends AppLocalizations {
   String get langSystem => 'Sistemi İzle';
 
   @override
-  String get settingsMiniLyric =>
-      'Mini oynatıcıda şarkı sözlerini her zaman göster';
+  String get settingsMiniLyric => 'Mini oynatıcıda şarkı sözlerini her zaman göster';
 
   @override
-  String get settingsKeepRunning =>
-      'Pencere kapatıldığında arka planda çalışmaya devam et';
+  String get settingsKeepRunning => 'Pencere kapatıldığında arka planda çalışmaya devam et';
 
   @override
-  String get settingsTrackChangeNotification =>
-      'Parça değiştiğinde bildirim gönder';
+  String get settingsTrackChangeNotification => 'Parça değiştiğinde bildirim gönder';
 
   @override
   String get trayShowWindow => 'Pencereyi göster';
@@ -466,11 +495,10 @@ class AppLocalizationsTr extends AppLocalizations {
   String get settingsDynamicIsland => 'Dynamic Island';
 
   @override
-  String get settingsDynamicIslandHint =>
-      'Üst çentik çevresinde çalan parçayı gösterir; kontrolleri açmak için üzerine gelin';
+  String get settingsDynamicIslandHint => 'Üst çentik çevresinde çalan parçayı gösterir; kontrolleri açmak için üzerine gelin';
 
   @override
-  String aboutDownloadVersion(String version) {
+  String aboutDownloadVersion(Object version) {
     return '$version İndir';
   }
 
@@ -481,13 +509,12 @@ class AppLocalizationsTr extends AppLocalizations {
   String get aboutCheckUpdate => 'Güncellemeleri Denetle';
 
   @override
-  String aboutVersionPort(String version) {
+  String aboutVersionPort(Object version) {
     return 'Version $version (web/NAS port)';
   }
 
   @override
-  String get aboutSourcePort =>
-      'Source code (web port) · based on upstream YesPlayMusic';
+  String get aboutSourcePort => 'Source code (web port) · based on upstream YesPlayMusic';
 
   @override
   String get aboutAutoCheck => 'Güncellemeleri otomatik denetle';
@@ -499,7 +526,7 @@ class AppLocalizationsTr extends AppLocalizations {
   String get aboutSourceAndFeedback => 'Kaynak Kodu ve Geri Bildirim';
 
   @override
-  String aboutVersion(String version) {
+  String aboutVersion(Object version) {
     return 'Sürüm $version';
   }
 
@@ -516,7 +543,7 @@ class AppLocalizationsTr extends AppLocalizations {
   String get aboutOpen => 'Aç';
 
   @override
-  String updaterNewVersion(String version) {
+  String updaterNewVersion(Object version) {
     return 'Yeni sürüm $version mevcut';
   }
 
@@ -527,46 +554,45 @@ class AppLocalizationsTr extends AppLocalizations {
   String get updaterCheckFailed => 'Güncellemeler denetlenemedi';
 
   @override
-  String storageClearTitle(String size) {
+  String storageClearTitle(Object size) {
     return '$size önbellek temizlensin mi?';
   }
 
   @override
-  String get storageClearMessage =>
-      'API, ses ve görsel önbellekleri temizlenecek\nve gerektiğinde yeniden indirilecektir.';
+  String get storageClearMessage => 'API, ses ve görsel önbellekleri temizlenecek\nve gerektiğinde yeniden indirilecektir.';
 
   @override
-  String storageCleared(String size) {
+  String storageCleared(Object size) {
     return '$size önbellek temizlendi';
   }
 
   @override
-  String storageDiskTotal(String total) {
+  String storageDiskTotal(Object total) {
     return '/ $total total';
   }
 
   @override
-  String storageFree(String free) {
+  String storageFree(Object free) {
     return 'Free $free';
   }
 
   @override
-  String storageOther(String size) {
+  String storageOther(Object size) {
     return 'Other $size';
   }
 
   @override
-  String storageLibrary(int count, String size) {
+  String storageLibrary(Object count, Object size) {
     return 'Library $count tracks · $size';
   }
 
   @override
-  String storageAudio(String size) {
+  String storageAudio(Object size) {
     return 'Ses $size';
   }
 
   @override
-  String storageImage(String size) {
+  String storageImage(Object size) {
     return 'Görsel $size';
   }
 
@@ -598,7 +624,7 @@ class AppLocalizationsTr extends AppLocalizations {
   String get sourceNoFolders => 'Klasör eklenmedi';
 
   @override
-  String sourceFolderAlbums(int folders, int albums) {
+  String sourceFolderAlbums(Object albums, Object folders) {
     return '$folders klasör, $albums albüm';
   }
 
@@ -630,7 +656,7 @@ class AppLocalizationsTr extends AppLocalizations {
   String get sourceStopScanningFolder => 'Bu klasörü taramayı durdur';
 
   @override
-  String sourceSwitchedTo(String name) {
+  String sourceSwitchedTo(Object name) {
     return '\"$name\" kaynağına geçildi';
   }
 
@@ -641,18 +667,16 @@ class AppLocalizationsTr extends AppLocalizations {
   String get sourceNoMusicFound => 'Müzik bulunamadı';
 
   @override
-  String sourceScanningCount(int count) {
-    final intl.NumberFormat countNumberFormat =
-        intl.NumberFormat.decimalPattern(localeName);
+  String sourceScanningCount(num count) {
+    final intl.NumberFormat countNumberFormat = intl.NumberFormat.decimalPattern(localeName);
     final String countString = countNumberFormat.format(count);
 
     return 'Taranıyor… $countString şarkı okundu';
   }
 
   @override
-  String sourceFoldersUnreadable(int count) {
-    final intl.NumberFormat countNumberFormat =
-        intl.NumberFormat.decimalPattern(localeName);
+  String sourceFoldersUnreadable(num count) {
+    final intl.NumberFormat countNumberFormat = intl.NumberFormat.decimalPattern(localeName);
     final String countString = countNumberFormat.format(count);
 
     return '$countString klasör okunamadı ve atlandı';
@@ -668,7 +692,7 @@ class AppLocalizationsTr extends AppLocalizations {
   String get sourceNotFound => 'Müzik kaynağı bulunamadı';
 
   @override
-  String pluginsLoadedToast(int count) {
+  String pluginsLoadedToast(Object count) {
     return '$count eklenti yüklendi';
   }
 
@@ -688,8 +712,7 @@ class AppLocalizationsTr extends AppLocalizations {
   String get pluginOpenDir => 'Eklenti Klasörünü Aç';
 
   @override
-  String get pluginThirdPartyHint =>
-      'Üçüncü taraf eklentiler kendi geliştiricileri tarafından sürdürülür';
+  String get pluginThirdPartyHint => 'Üçüncü taraf eklentiler kendi geliştiricileri tarafından sürdürülür';
 
   @override
   String get pluginDevDocs => 'Eklenti Geliştirme Belgeleri ›';
@@ -704,41 +727,40 @@ class AppLocalizationsTr extends AppLocalizations {
   String get pluginInstallFromLinkHint => 'GitHub deposu, Release veya .zip';
 
   @override
-  String pluginUninstallTitle(String name) {
+  String pluginUninstallTitle(Object name) {
     return '\"$name\" kaldırılsın mı?';
   }
 
   @override
-  String get pluginUninstallMessage =>
-      'Eklenti ayarları ve giriş verileri de silinecektir';
+  String get pluginUninstallMessage => 'Eklenti ayarları ve giriş verileri de silinecektir';
 
   @override
-  String pluginUninstalled(String name) {
+  String pluginUninstalled(Object name) {
     return '\"$name\" kaldırıldı';
   }
 
   @override
-  String pluginUpdateAvailable(String version) {
+  String pluginUpdateAvailable(Object version) {
     return 'Güncelleme mevcut: $version';
   }
 
   @override
-  String pluginNeedSetting(String field) {
+  String pluginNeedSetting(Object field) {
     return '$field gerekli';
   }
 
   @override
-  String pluginSignedInAs(String name) {
+  String pluginSignedInAs(Object name) {
     return '$name olarak giriş yapıldı';
   }
 
   @override
-  String pluginDisabledToast(String name) {
+  String pluginDisabledToast(Object name) {
     return '\"$name\" devre dışı bırakıldı';
   }
 
   @override
-  String pluginEnabledToast(String name) {
+  String pluginEnabledToast(Object name) {
     return '\"$name\" etkinleştirildi';
   }
 
@@ -800,44 +822,40 @@ class AppLocalizationsTr extends AppLocalizations {
   String get pluginSectionPermissions => 'İzinler';
 
   @override
-  String get pluginDisabledHint =>
-      'Eklenti devre dışı. Kullanmak için etkinleştirin';
+  String get pluginDisabledHint => 'Eklenti devre dışı. Kullanmak için etkinleştirin';
 
   @override
   String get pluginUninstallBtn => 'Eklentiyi Kaldır';
 
   @override
-  String get pluginSignInSyncHint =>
-      'Favorileri ve çalma listelerini eşitlemek için giriş yapın';
+  String get pluginSignInSyncHint => 'Favorileri ve çalma listelerini eşitlemek için giriş yapın';
 
   @override
   String get pluginGetIt => 'Al ›';
 
   @override
-  String pluginUpdatedToast(String name) {
+  String pluginUpdatedToast(Object name) {
     return '\"$name\" güncellendi';
   }
 
   @override
-  String pluginInstalledToast(String name) {
+  String pluginInstalledToast(Object name) {
     return '\"$name\" yüklendi';
   }
 
   @override
-  String pluginInstallFailed(String error) {
+  String pluginInstallFailed(Object error) {
     return 'Yükleme başarısız: $error';
   }
 
   @override
-  String get pluginInstallPrompt =>
-      'Bir GitHub deposu adresi\nveya eklenti indirme bağlantısı yapıştırın';
+  String get pluginInstallPrompt => 'Bir GitHub deposu adresi\nveya eklenti indirme bağlantısı yapıştırın';
 
   @override
   String get pluginInstallPlaceholder => 'github.com/sahip/depo';
 
   @override
-  String get pluginInstallSupportHint =>
-      'GitHub depoları, Release, plugin.json ve .zip bağlantıları desteklenir';
+  String get pluginInstallSupportHint => 'GitHub depoları, Release, plugin.json ve .zip bağlantıları desteklenir';
 
   @override
   String get pluginReading => 'Okunuyor…';
@@ -849,7 +867,7 @@ class AppLocalizationsTr extends AppLocalizations {
   String get pluginInstallFromLocal => 'Yerel klasörden yükle…';
 
   @override
-  String pluginPublishedAgo(String ago) {
+  String pluginPublishedAgo(Object ago) {
     return ', $ago yayımlandı';
   }
 
@@ -860,7 +878,7 @@ class AppLocalizationsTr extends AppLocalizations {
   String get pluginLatestCode => 'En son kod';
 
   @override
-  String pluginInstalledVersion(String version) {
+  String pluginInstalledVersion(Object version) {
     return 'Yüklü $version';
   }
 
@@ -877,8 +895,7 @@ class AppLocalizationsTr extends AppLocalizations {
   String get pluginPermAnyWebsite => 'Herhangi bir web sitesi';
 
   @override
-  String get pluginPermAnyWebsiteDetail =>
-      'Herhangi bir web sitesine bağlanabilir';
+  String get pluginPermAnyWebsiteDetail => 'Herhangi bir web sitesine bağlanabilir';
 
   @override
   String get pluginPermAnyWebsiteFull => 'Herhangi bir web sitesine erişebilir';
@@ -887,8 +904,7 @@ class AppLocalizationsTr extends AppLocalizations {
   String get pluginPermNetwork => 'Ağ erişimi';
 
   @override
-  String get pluginPermSignInDetail =>
-      'Giriş sayfası açar ve giriş sonrası çerezleri okur';
+  String get pluginPermSignInDetail => 'Giriş sayfası açar ve giriş sonrası çerezleri okur';
 
   @override
   String get pluginPermProcess => 'Yerel programları çalıştır';
@@ -897,7 +913,7 @@ class AppLocalizationsTr extends AppLocalizations {
   String get pluginPermProcessBadge => 'Ayrı izin gerekir';
 
   @override
-  String pluginPermProcessDetail(String programs) {
+  String pluginPermProcessDetail(Object programs) {
     return '$programs. Varsayılan olarak kapalıdır; eklenti ayarlarından açılabilir';
   }
 
@@ -905,7 +921,7 @@ class AppLocalizationsTr extends AppLocalizations {
   String get pluginPermIpc => 'Yerel uygulamalara bağlan';
 
   @override
-  String pluginPermIpcDetail(String names) {
+  String pluginPermIpcDetail(Object names) {
     return 'Bu bilgisayardaki diğer uygulamalarla iletişim kurar: $names';
   }
 
@@ -913,8 +929,7 @@ class AppLocalizationsTr extends AppLocalizations {
   String get pluginPermStorage => 'Yerel depolama';
 
   @override
-  String get pluginPermStorageDetail =>
-      'Ayarları, giriş durumunu ve önbelleği saklar';
+  String get pluginPermStorageDetail => 'Ayarları, giriş durumunu ve önbelleği saklar';
 
   @override
   String get pluginCapabilitiesProvided => 'Sağlanan Özellikler';
@@ -923,8 +938,7 @@ class AppLocalizationsTr extends AppLocalizations {
   String get pluginNavIconHint => 'Simgeli öğeler kenar çubuğuna eklenir';
 
   @override
-  String get pluginTrustHint =>
-      'Yalnızca güvendiğiniz kaynaklardan eklenti yükleyin';
+  String get pluginTrustHint => 'Yalnızca güvendiğiniz kaynaklardan eklenti yükleyin';
 
   @override
   String get pluginInstalling => 'Yükleniyor…';
@@ -933,21 +947,20 @@ class AppLocalizationsTr extends AppLocalizations {
   String get pluginYourServer => 'yapılandırdığınız sunucu';
 
   @override
-  String pluginCanAccessHosts(String hosts) {
+  String pluginCanAccessHosts(Object hosts) {
     return '$hosts erişimi';
   }
 
   @override
-  String pluginCanAccessHostsMore(String hosts, int count) {
+  String pluginCanAccessHostsMore(Object count, Object hosts) {
     return '$hosts ve toplam $count adrese erişim';
   }
 
   @override
-  String get pluginOnlyYourServer =>
-      'Yalnızca ayarlarda belirtilen sunucuya erişir';
+  String get pluginOnlyYourServer => 'Yalnızca ayarlarda belirtilen sunucuya erişir';
 
   @override
-  String pluginAndYourServer(String hosts) {
+  String pluginAndYourServer(Object hosts) {
     return '$hosts ve ayarlarda belirtilen sunucu';
   }
 
@@ -961,8 +974,7 @@ class AppLocalizationsTr extends AppLocalizations {
   String get officialPlexDesc => 'Plex Media Server\'a bağlanın';
 
   @override
-  String get officialSubsonicDesc =>
-      'Navidrome ve diğer Subsonic sunucularına bağlanın';
+  String get officialSubsonicDesc => 'Navidrome ve diğer Subsonic sunucularına bağlanın';
 
   @override
   String get officialEmbyDesc => 'Bir Emby sunucusuna bağlanın';
@@ -971,15 +983,13 @@ class AppLocalizationsTr extends AppLocalizations {
   String get officialLastfmDesc => 'Dinlediklerinizi Last.fm\'e kaydedin';
 
   @override
-  String get officialListenbrainzDesc =>
-      'ListenBrainz veya kendi sunucunuza scrobble gönderin';
+  String get officialListenbrainzDesc => 'ListenBrainz veya kendi sunucunuza scrobble gönderin';
 
   @override
   String get officialDiscordDesc => 'Dinlediğiniz şarkıyı Discord\'da gösterin';
 
   @override
-  String get officialWebdavDesc =>
-      'NAS, Nextcloud veya OpenList gibi WebDAV sunucularından müzik çalın';
+  String get officialWebdavDesc => 'NAS, Nextcloud veya OpenList gibi WebDAV sunucularından müzik çalın';
 
   @override
   String get capSuggest => 'Öneriler';
@@ -1024,21 +1034,20 @@ class AppLocalizationsTr extends AppLocalizations {
   String get capTrackMenu => 'Parça Menüsü';
 
   @override
-  String get mcpPortRangeError =>
-      'Bağlantı noktası 1024 ile 65535 arasında olmalıdır';
+  String get mcpPortRangeError => 'Bağlantı noktası 1024 ile 65535 arasında olmalıdır';
 
   @override
-  String mcpPortUpdated(int port) {
+  String mcpPortUpdated(Object port) {
     return 'Bağlantı noktası $port olarak güncellendi';
   }
 
   @override
-  String mcpCopiedLabel(String label) {
+  String mcpCopiedLabel(Object label) {
     return '$label kopyalandı';
   }
 
   @override
-  String mcpRunning(String url) {
+  String mcpRunning(Object url) {
     return 'Çalışıyor · $url';
   }
 
@@ -1049,11 +1058,10 @@ class AppLocalizationsTr extends AppLocalizations {
   String get mcpEnableLocal => 'Yerel MCP Sunucusunu Etkinleştir';
 
   @override
-  String get mcpEnableHint =>
-      'Harici yapay zeka istemcilerinin oynatma ve arama yapması için yalnızca 127.0.0.1 adresini dinler';
+  String get mcpEnableHint => 'Harici yapay zeka istemcilerinin oynatma ve arama yapması için yalnızca 127.0.0.1 adresini dinler';
 
   @override
-  String mcpSessions(int count) {
+  String mcpSessions(Object count) {
     return '$count oturum';
   }
 
@@ -1067,12 +1075,12 @@ class AppLocalizationsTr extends AppLocalizations {
   String get mcpLazyMode => 'MCP Gecikmeli Yükleme Modu';
 
   @override
-  String mcpLazyHintOn(int core, int lazy) {
+  String mcpLazyHintOn(Object core, Object lazy) {
     return 'Başlangıçta $core temel araç + istek üzerine $lazy genişletilmiş araç sunar';
   }
 
   @override
-  String mcpLazyHintOff(int total) {
+  String mcpLazyHintOff(Object total) {
     return 'Geçerli kaynağın desteklediği tüm $total aracı sunar';
   }
 
@@ -1080,8 +1088,7 @@ class AppLocalizationsTr extends AppLocalizations {
   String get mcpReadOnly => 'Salt Okunur Güvenli Mod';
 
   @override
-  String get mcpReadOnlyHint =>
-      'Çalma listesi düzenleme, yorum yapma ve beğenme gibi yazma işlemlerini engeller';
+  String get mcpReadOnlyHint => 'Çalma listesi düzenleme, yorum yapma ve beğenme gibi yazma işlemlerini engeller';
 
   @override
   String get mcpAuthSection => 'Kimlik Doğrulama';
@@ -1090,15 +1097,13 @@ class AppLocalizationsTr extends AppLocalizations {
   String get mcpRequireToken => 'Bearer Token Gerektir';
 
   @override
-  String get mcpRequireTokenHint =>
-      'İstemciler Authorization: Bearer <token> üstbilgisini göndermelidir';
+  String get mcpRequireTokenHint => 'İstemciler Authorization: Bearer <token> üstbilgisini göndermelidir';
 
   @override
   String get mcpHttpConfigTitle => 'İstemci Yapılandırması (Streamable HTTP)';
 
   @override
-  String get mcpHttpConfigDesc =>
-      'Antigravity, Cursor ve Claude gibi HTTP MCP istemcileri için:';
+  String get mcpHttpConfigDesc => 'Antigravity, Cursor ve Claude gibi HTTP MCP istemcileri için:';
 
   @override
   String get mcpCopyHttpConfig => 'HTTP Yapılandırmasını Kopyala';
@@ -1107,12 +1112,10 @@ class AppLocalizationsTr extends AppLocalizations {
   String get mcpHttpConfigLabel => 'Streamable HTTP yapılandırması';
 
   @override
-  String get mcpStdioConfigTitle =>
-      'Stdio Köprü Yapılandırması (Otomatik Uyandırma)';
+  String get mcpStdioConfigTitle => 'Stdio Köprü Yapılandırması (Otomatik Uyandırma)';
 
   @override
-  String get mcpStdioConfigDesc =>
-      'Yalnızca stdio destekleyen istemciler için; uygulama kapalıysa arka planda otomatik başlatır:';
+  String get mcpStdioConfigDesc => 'Yalnızca stdio destekleyen istemciler için; uygulama kapalıysa arka planda otomatik başlatır:';
 
   @override
   String get mcpCopyStdioConfig => 'Stdio Yapılandırmasını Kopyala';
@@ -1121,7 +1124,7 @@ class AppLocalizationsTr extends AppLocalizations {
   String get mcpStdioConfigLabel => 'Stdio köprü yapılandırması';
 
   @override
-  String mcpPortStartFailed(int port, String error) {
+  String mcpPortStartFailed(Object error, Object port) {
     return '$port bağlantı noktasında başlatılamadı: $error';
   }
 
@@ -1183,42 +1186,42 @@ class AppLocalizationsTr extends AppLocalizations {
   String get libraryCollected => 'Kaydedilenler';
 
   @override
-  String countTracks(int count) {
+  String countTracks(Object count) {
     return '$count parça';
   }
 
   @override
-  String countSongs(int count) {
+  String countSongs(Object count) {
     return '$count şarkı';
   }
 
   @override
-  String countAlbums(int count) {
+  String countAlbums(Object count) {
     return '$count albüm';
   }
 
   @override
-  String countPlays(String count) {
+  String countPlays(Object count) {
     return '$count çalma';
   }
 
   @override
-  String countComments(String count) {
+  String countComments(Object count) {
     return '$count yorum';
   }
 
   @override
-  String durationHours(int count) {
+  String durationHours(Object count) {
     return '$count sa';
   }
 
   @override
-  String durationMinutes(int count) {
+  String durationMinutes(Object count) {
     return '$count dk';
   }
 
   @override
-  String albumTracksDuration(int tracks, int minutes) {
+  String albumTracksDuration(Object minutes, Object tracks) {
     return '$tracks parça · $minutes dk';
   }
 
@@ -1238,17 +1241,17 @@ class AppLocalizationsTr extends AppLocalizations {
   String get albumTracksTitle => 'Parçalar';
 
   @override
-  String albumReleasedIn(int year) {
+  String albumReleasedIn(Object year) {
     return '$year yılında yayınlandı';
   }
 
   @override
-  String albumReleasedOn(String date) {
+  String albumReleasedOn(Object date) {
     return 'Yayın tarihi: $date';
   }
 
   @override
-  String artistFollowed(String name) {
+  String artistFollowed(Object name) {
     return '$name takip edildi';
   }
 
@@ -1259,14 +1262,13 @@ class AppLocalizationsTr extends AppLocalizations {
   String get artistFollowFailed => 'Takip edilemedi, daha sonra tekrar deneyin';
 
   @override
-  String get artistUnfollowFailed =>
-      'Takip bırakılamadı, daha sonra tekrar deneyin';
+  String get artistUnfollowFailed => 'Takip bırakılamadı, daha sonra tekrar deneyin';
 
   @override
   String get artistSimilar => 'Benzer Sanatçılar';
 
   @override
-  String artistHotTracksOf(String name) {
+  String artistHotTracksOf(Object name) {
     return '$name Popüler Parçaları';
   }
 
@@ -1295,12 +1297,12 @@ class AppLocalizationsTr extends AppLocalizations {
   String get playlistEmpty => 'Bu çalma listesinde henüz parça yok';
 
   @override
-  String playlistNoMatch(String query) {
+  String playlistNoMatch(Object query) {
     return '\"$query\" için sonuç bulunamadı';
   }
 
   @override
-  String playlistTagCount(String tag, int count) {
+  String playlistTagCount(Object count, Object tag) {
     return '\"$tag\" etiketinde $count parça var';
   }
 
@@ -1335,32 +1337,32 @@ class AppLocalizationsTr extends AppLocalizations {
   String get searchNoPlaylists => 'Çalma listesi bulunamadı';
 
   @override
-  String searchNoResults(String query) {
+  String searchNoResults(Object query) {
     return '\"$query\" için sonuç bulunamadı';
   }
 
   @override
-  String searchViewAllSongs(int count) {
+  String searchViewAllSongs(Object count) {
     return 'Tüm $count şarkıyı gör';
   }
 
   @override
-  String searchViewAllAlbums(int count) {
+  String searchViewAllAlbums(Object count) {
     return 'Tüm $count albümü gör';
   }
 
   @override
-  String searchAllCount(int count) {
+  String searchAllCount(Object count) {
     return 'Tümü ($count)';
   }
 
   @override
-  String searchQueueName(String query) {
+  String searchQueueName(Object query) {
     return 'Ara \"$query\"';
   }
 
   @override
-  String searchMcpQueueName(String query) {
+  String searchMcpQueueName(Object query) {
     return 'Arama: $query';
   }
 
@@ -1410,21 +1412,20 @@ class AppLocalizationsTr extends AppLocalizations {
   String get commentPlaceholder => 'Bir yorum yazın…';
 
   @override
-  String commentReplyPlaceholder(String name) {
+  String commentReplyPlaceholder(Object name) {
     return '$name kişisine yanıt ver…';
   }
 
   @override
-  String get profileLocalUnsupported =>
-      'Yerel Müzik için profil sayfası yoktur.';
+  String get profileLocalUnsupported => 'Yerel Müzik için profil sayfası yoktur.';
 
   @override
-  String profileSourceUnsupported(String name) {
+  String profileSourceUnsupported(Object name) {
     return '\"$name\" için profil sayfası yoktur.';
   }
 
   @override
-  String profileSignInHint(String name) {
+  String profileSignInHint(Object name) {
     return 'Profilinizi görmek için \"$name\" hesabınıza giriş yapın.';
   }
 
@@ -1438,16 +1439,15 @@ class AppLocalizationsTr extends AppLocalizations {
   String get profileMyPlaylists => 'Çalma Listelerim';
 
   @override
-  String signOutConfirmTitle(String name) {
+  String signOutConfirmTitle(Object name) {
     return '\"$name\" hesabından çıkılsın mı?';
   }
 
   @override
-  String get signOutConfirmMessage =>
-      'Bu kaynağa ait kitaplık, çalma listeleri ve öneriler\ntekrar giriş yapana kadar gizlenecektir.';
+  String get signOutConfirmMessage => 'Bu kaynağa ait kitaplık, çalma listeleri ve öneriler\ntekrar giriş yapana kadar gizlenecektir.';
 
   @override
-  String signInDialogTitle(String name) {
+  String signInDialogTitle(Object name) {
     return '$name Giriş';
   }
 
@@ -1458,33 +1458,29 @@ class AppLocalizationsTr extends AppLocalizations {
   String get remoteNeedSignIn => 'Giriş yapmanız gerekiyor';
 
   @override
-  String remoteErrorKind(String kind) {
+  String remoteErrorKind(Object kind) {
     return 'Hata ($kind)';
   }
 
   @override
-  String remotePluginMissing(String id) {
+  String remotePluginMissing(Object id) {
     return '$id eklentisi yüklü değil. Ayarlar\'dan eklentileri yeniden yükleyebilirsiniz.';
   }
 
   @override
-  String get remoteSwitchToLocalHint =>
-      'Ayarlar\'dan Yerel Müzik\'e dönebilirsiniz';
+  String get remoteSwitchToLocalHint => 'Ayarlar\'dan Yerel Müzik\'e dönebilirsiniz';
 
   @override
-  String get remoteNoDiscover =>
-      'Bu eklentinin Keşfet sayfası yok. Arama\'yı deneyin.';
+  String get remoteNoDiscover => 'Bu eklentinin Keşfet sayfası yok. Arama\'yı deneyin.';
 
   @override
-  String get remoteNoHome =>
-      'Bu eklentinin Ana Sayfası yok. Arama\'yı deneyin.';
+  String get remoteNoHome => 'Bu eklentinin Ana Sayfası yok. Arama\'yı deneyin.';
 
   @override
   String get remoteNoContent => 'Burada henüz içerik yok.';
 
   @override
-  String get remotePlayAlbumFailed =>
-      'Bu albüm çalınamadı, daha sonra tekrar deneyin';
+  String get remotePlayAlbumFailed => 'Bu albüm çalınamadı, daha sonra tekrar deneyin';
 
   @override
   String get greetingLateNight => 'İyi geceler';
@@ -1505,8 +1501,7 @@ class AppLocalizationsTr extends AppLocalizations {
   String get localRecentlyAdded => 'Son Eklenenler';
 
   @override
-  String get localEmptyHint =>
-      'Henüz şarkı yok. Ayarlar\'dan müzik klasörü ekleyin';
+  String get localEmptyHint => 'Henüz şarkı yok. Ayarlar\'dan müzik klasörü ekleyin';
 
   @override
   String get localArtistNotFound => 'Sanatçı bulunamadı';
@@ -1518,27 +1513,27 @@ class AppLocalizationsTr extends AppLocalizations {
   String get timeJustNow => 'Az önce';
 
   @override
-  String timeMinutesAgo(int count) {
+  String timeMinutesAgo(Object count) {
     return '$count dk önce';
   }
 
   @override
-  String timeHoursAgo(int count) {
+  String timeHoursAgo(Object count) {
     return '$count sa önce';
   }
 
   @override
-  String timeDaysAgo(int count) {
+  String timeDaysAgo(Object count) {
     return '$count gün önce';
   }
 
   @override
-  String timeMonthsAgo(int count) {
+  String timeMonthsAgo(Object count) {
     return '$count ay önce';
   }
 
   @override
-  String timeYearsAgo(int count) {
+  String timeYearsAgo(Object count) {
     return '$count yıl önce';
   }
 
@@ -1549,33 +1544,32 @@ class AppLocalizationsTr extends AppLocalizations {
   String get timeYesterday => 'Dün';
 
   @override
-  String dateYear(int year) {
+  String dateYear(Object year) {
     return '$year';
   }
 
   @override
-  String dateYearMonth(int year, int month) {
+  String dateYearMonth(Object month, Object year) {
     return '$month.$year';
   }
 
   @override
-  String dateMonthDay(int month, int day) {
+  String dateMonthDay(Object day, Object month) {
     return '$day.$month';
   }
 
   @override
-  String dateYearMonthDay(int year, int month, int day) {
+  String dateYearMonthDay(Object day, Object month, Object year) {
     return '$day.$month.$year';
   }
 
   @override
-  String toastSignedInAs(String name) {
+  String toastSignedInAs(Object name) {
     return 'Giriş yapıldı: $name';
   }
 
   @override
-  String get toastPipBlocked =>
-      'Could not open the mini window — allow pop-ups for this site and try again';
+  String get toastPipBlocked => 'Could not open the mini window — allow pop-ups for this site and try again';
 
   @override
   String get toastNotSignedIn => 'Giriş yapılmadı';
@@ -1590,37 +1584,37 @@ class AppLocalizationsTr extends AppLocalizations {
   String get toastPlayPlaylistFailed => 'Bu çalma listesi çalınamadı';
 
   @override
-  String toastPlaybackError(String error) {
+  String toastPlaybackError(Object error) {
     return 'Oynatma hatası: $error';
   }
 
   @override
-  String toastCannotPlayTrack(String title) {
+  String toastCannotPlayTrack(Object title) {
     return '\"$title\" çalınamıyor';
   }
 
   @override
-  String toastStationEmpty(String name) {
+  String toastStationEmpty(Object name) {
     return '$name içinde parça yok';
   }
 
   @override
-  String toastStationOpenFailed(String name) {
+  String toastStationOpenFailed(Object name) {
     return '$name açılamadı';
   }
 
   @override
-  String toastAddedToPlaylist(String name) {
+  String toastAddedToPlaylist(Object name) {
     return '\"$name\" listesine eklendi';
   }
 
   @override
-  String toastAddToPlaylistFailed(String name) {
+  String toastAddToPlaylistFailed(Object name) {
     return '\"$name\" listesine eklenemedi';
   }
 
   @override
-  String toastPlaylistCreated(String name) {
+  String toastPlaylistCreated(Object name) {
     return '\"$name\" çalma listesi oluşturuldu';
   }
 
@@ -1637,7 +1631,7 @@ class AppLocalizationsTr extends AppLocalizations {
   String get toastNoSimilarFound => 'Benzer parça bulunamadı';
 
   @override
-  String toastSimilarQueueName(String title) {
+  String toastSimilarQueueName(Object title) {
     return '\"$title\" benzeri parçalar';
   }
 
@@ -1645,7 +1639,7 @@ class AppLocalizationsTr extends AppLocalizations {
   String get toastFindSimilarFailed => 'Benzer parçalar bulunamadı';
 
   @override
-  String toastActionFailed(String title) {
+  String toastActionFailed(Object title) {
     return '\"$title\" başarısız oldu';
   }
 
@@ -1653,7 +1647,7 @@ class AppLocalizationsTr extends AppLocalizations {
   String get toastDisliked => 'Buna benzer daha az parça önereceğiz';
 
   @override
-  String toastDislikeFailed(String name) {
+  String toastDislikeFailed(Object name) {
     return '$name bilgilendirilemedi';
   }
 
@@ -1670,7 +1664,7 @@ class AppLocalizationsTr extends AppLocalizations {
   String get toastUnsaveAlbumFailed => 'Bu albüm kaldırılamadı';
 
   @override
-  String toastAlbumSaved(String title) {
+  String toastAlbumSaved(Object title) {
     return '\"$title\" kaydedildi';
   }
 
@@ -1684,7 +1678,7 @@ class AppLocalizationsTr extends AppLocalizations {
   String get toastUnsavePlaylistFailed => 'Bu çalma listesi kaldırılamadı';
 
   @override
-  String toastPlaylistSaved(String title) {
+  String toastPlaylistSaved(Object title) {
     return '\"$title\" kaydedildi';
   }
 
@@ -1692,12 +1686,12 @@ class AppLocalizationsTr extends AppLocalizations {
   String get toastPlaylistUnsaved => 'Kitaplıktan kaldırıldı';
 
   @override
-  String pluginErrIdTaken(String id) {
+  String pluginErrIdTaken(Object id) {
     return '$id kimliği zaten kullanımda';
   }
 
   @override
-  String pluginErrMinAppVersion(String required, String current) {
+  String pluginErrMinAppVersion(Object current, Object required) {
     return 'YesPlayMusic $required veya üzeri gerekir (mevcut: $current)';
   }
 
@@ -1708,65 +1702,60 @@ class AppLocalizationsTr extends AppLocalizations {
   String get pluginErrInvalidLink => 'Geçersiz bağlantı';
 
   @override
-  String pluginErrDownloadNetwork(String error) {
+  String pluginErrDownloadNetwork(Object error) {
     return 'İndirme başarısız, ağınızı kontrol edin: $error';
   }
 
   @override
-  String pluginErrRepoNotFound(String slug) {
+  String pluginErrRepoNotFound(Object slug) {
     return '$slug GitHub deposu bulunamadı';
   }
 
   @override
-  String pluginErrNoManifestInPath(String path) {
+  String pluginErrNoManifestInPath(Object path) {
     return '$path içinde plugin.json bulunamadı';
   }
 
   @override
-  String get pluginErrNoManifestInLink =>
-      'Bu bağlantıda plugin.json bulunamadı';
+  String get pluginErrNoManifestInLink => 'Bu bağlantıda plugin.json bulunamadı';
 
   @override
-  String pluginErrMissingEntry(String file) {
+  String pluginErrMissingEntry(Object file) {
     return 'Eklentide $file giriş dosyası eksik';
   }
 
   @override
-  String pluginErrNotFoundUrl(String url) {
+  String pluginErrNotFoundUrl(Object url) {
     return 'Bulunamadı: $url';
   }
 
   @override
-  String get pluginErrGithubRateLimit =>
-      'GitHub isteği geçici olarak reddetti (hız sınırı). Lütfen daha sonra tekrar deneyin';
+  String get pluginErrGithubRateLimit => 'GitHub isteği geçici olarak reddetti (hız sınırı). Lütfen daha sonra tekrar deneyin';
 
   @override
-  String pluginErrDownloadHttp(int code) {
+  String pluginErrDownloadHttp(Object code) {
     return 'İndirme başarısız: HTTP $code';
   }
 
   @override
-  String get pluginErrNonPublicUrl =>
-      'Link must not point to localhost, private networks or reserved addresses';
+  String get pluginErrNonPublicUrl => 'Link must not point to localhost, private networks or reserved addresses';
 
   @override
   String get pluginErrTooLarge => 'Eklenti çok büyük (50 MB sınırını aşıyor)';
 
   @override
-  String get pluginErrInvalidZip =>
-      'İndirilen dosya geçerli bir .zip arşivi değil';
+  String get pluginErrInvalidZip => 'İndirilen dosya geçerli bir .zip arşivi değil';
 
   @override
-  String pluginErrManifestJson(String error) {
+  String pluginErrManifestJson(Object error) {
     return 'plugin.json geçerli bir JSON değil: $error';
   }
 
   @override
-  String get pluginErrManifestObject =>
-      'plugin.json bir JSON nesnesi olmalıdır';
+  String get pluginErrManifestObject => 'plugin.json bir JSON nesnesi olmalıdır';
 
   @override
-  String pluginErrManifestIdChars(String id) {
+  String pluginErrManifestIdChars(Object id) {
     return 'id \"$id\" yalnızca küçük harf, rakam ve . _ - içerebilir';
   }
 
@@ -1777,69 +1766,68 @@ class AppLocalizationsTr extends AppLocalizations {
   String get pluginErrManifestNoName => 'name alanı eksik';
 
   @override
-  String pluginErrManifestMain(String file) {
+  String pluginErrManifestMain(Object file) {
     return 'main \"$file\" eklenti klasörü içinde bir .js dosyası olmalıdır';
   }
 
   @override
-  String pluginErrManifestIcon(String file) {
+  String pluginErrManifestIcon(Object file) {
     return 'icon \"$file\" eklenti klasörü içinde png, jpg veya webp dosyası olmalıdır';
   }
 
   @override
-  String pluginErrStopped(String name) {
+  String pluginErrStopped(Object name) {
     return '$name durduruldu';
   }
 
   @override
-  String pluginErrNoManifestDir(String dir) {
+  String pluginErrNoManifestDir(Object dir) {
     return '$dir: plugin.json eksik';
   }
 
   @override
-  String pluginErrMinVersionSimple(String name, String version) {
+  String pluginErrMinVersionSimple(Object name, Object version) {
     return '$name, YesPlayMusic $version veya üzerini gerektirir';
   }
 
   @override
-  String pluginErrProcessExited(String name) {
+  String pluginErrProcessExited(Object name) {
     return '$name: eklenti işlemi beklenmedik şekilde sonlandı';
   }
 
   @override
-  String pluginErrNotObject(String name, String op) {
+  String pluginErrNotObject(Object name, Object op) {
     return '$name.$op bir nesne döndürmedi';
   }
 
   @override
-  String pluginErrNotArray(String name, String op) {
+  String pluginErrNotArray(Object name, Object op) {
     return '$name.$op bir dizi döndürmedi';
   }
 
   @override
-  String pluginErrInvalidStreamUrl(String name) {
+  String pluginErrInvalidStreamUrl(Object name) {
     return '$name geçersiz bir akış URL\'si döndürdü';
   }
 
   @override
-  String pluginErrDuplicateId(String id) {
+  String pluginErrDuplicateId(Object id) {
     return 'Yinelenen eklenti kimliği: $id';
   }
 
   @override
-  String pluginErrTimeoutDisabled(int seconds) {
+  String pluginErrTimeoutDisabled(Object seconds) {
     return 'Eklenti $seconds sn içinde yanıt vermedi ve devre dışı bırakıldı';
   }
 
   @override
-  String get pluginErrOomDisabled =>
-      'Eklenti belleği tükendi ve devre dışı bırakıldı';
+  String get pluginErrOomDisabled => 'Eklenti belleği tükendi ve devre dışı bırakıldı';
 
   @override
   String get pluginErrLoadTimeout => 'Yükleme zaman aşımına uğradı';
 
   @override
-  String pluginErrOpTimeout(String op, int seconds) {
+  String pluginErrOpTimeout(Object op, Object seconds) {
     return '$op zaman aşımına uğradı ($seconds sn)';
   }
 
@@ -1847,12 +1835,12 @@ class AppLocalizationsTr extends AppLocalizations {
   String get pluginErrClosed => 'Eklenti kapatıldı';
 
   @override
-  String sourceErrUnsupported(String name, String op) {
+  String sourceErrUnsupported(Object name, Object op) {
     return '$name, $op işlemini desteklemiyor';
   }
 
   @override
-  String sourceErrNotFound(String source) {
+  String sourceErrNotFound(Object source) {
     return 'Kaynak bulunamadı: $source';
   }
 
@@ -1860,12 +1848,12 @@ class AppLocalizationsTr extends AppLocalizations {
   String get actionReplace => 'Değiştir';
 
   @override
-  String pluginIdConflict(String name, String source) {
+  String pluginIdConflict(Object name, Object source) {
     return '\"$name\" aynı kimlikle farklı bir kaynaktan ($source) zaten yüklü. Değiştirmek ayarlarını, giriş durumunu ve verilen izinleri temizler.';
   }
 
   @override
-  String pluginIdConflictUnknown(String name) {
+  String pluginIdConflictUnknown(Object name) {
     return '\"$name\" aynı kimlikle zaten yüklü ancak aynı kaynaktan geldiği doğrulanamıyor. Değiştirmek ayarlarını, giriş durumunu ve verilen izinleri temizler.';
   }
 
@@ -1873,17 +1861,17 @@ class AppLocalizationsTr extends AppLocalizations {
   String get pluginCheckUpdate => 'Güncellemeleri Denetle';
 
   @override
-  String pluginUpToDate(String name) {
+  String pluginUpToDate(Object name) {
     return '\"$name\" güncel';
   }
 
   @override
-  String pluginUpdateFoundToast(String name, String version) {
+  String pluginUpdateFoundToast(Object name, Object version) {
     return '\"$name\", $version sürümüne güncellenebilir';
   }
 
   @override
-  String pluginUpdateCheckFailed(String error) {
+  String pluginUpdateCheckFailed(Object error) {
     return 'Güncellemeler denetlenemedi: $error';
   }
 
@@ -1894,15 +1882,13 @@ class AppLocalizationsTr extends AppLocalizations {
   String get pluginAutoUpdate => 'Otomatik Güncelle';
 
   @override
-  String get pluginAutoUpdateDetail =>
-      'Yeni sürümleri arka planda yükler. Yeni izin isteyen sürümler yine onayınızı gerektirir.';
+  String get pluginAutoUpdateDetail => 'Yeni sürümleri arka planda yükler. Yeni izin isteyen sürümler yine onayınızı gerektirir.';
 
   @override
-  String get pluginAutoUpdateUnsupported =>
-      'Yalnızca GitHub\'dan yüklenen veya plugin.json içinde GitHub deposu belirtilen eklentiler için geçerlidir.';
+  String get pluginAutoUpdateUnsupported => 'Yalnızca GitHub\'dan yüklenen veya plugin.json içinde GitHub deposu belirtilen eklentiler için geçerlidir.';
 
   @override
-  String pluginAutoUpdatedToast(String name, String version) {
+  String pluginAutoUpdatedToast(Object name, Object version) {
     return '\"$name\", $version sürümüne güncellendi';
   }
 
@@ -1910,8 +1896,7 @@ class AppLocalizationsTr extends AppLocalizations {
   String get settingsReplayGain => 'Ses Düzeyi Normalleştirme';
 
   @override
-  String get settingsReplayGainHint =>
-      'Tüm parçaları benzer ses yüksekliğinde çalar';
+  String get settingsReplayGainHint => 'Tüm parçaları benzer ses yüksekliğinde çalar';
 
   @override
   String get gainModeOff => 'Kapalı';
@@ -1929,20 +1914,16 @@ class AppLocalizationsTr extends AppLocalizations {
   String get gainModeOffInfo => 'Parçalar orijinal ses düzeyinde çalınır.';
 
   @override
-  String get gainModeTrackInfo =>
-      'Her parça benzer ses yüksekliğine ayarlanır. Karışık çalma veya farklı albümlerden oluşan listeler için uygundur.';
+  String get gainModeTrackInfo => 'Her parça benzer ses yüksekliğine ayarlanır. Karışık çalma veya farklı albümlerden oluşan listeler için uygundur.';
 
   @override
-  String get gainModeAlbumInfo =>
-      'Tüm albüm birlikte ayarlanır, parçalar arasındaki dinamik farklar korunur. Albümleri baştan sona dinlemek için idealdir.';
+  String get gainModeAlbumInfo => 'Tüm albüm birlikte ayarlanır, parçalar arasındaki dinamik farklar korunur. Albümleri baştan sona dinlemek için idealdir.';
 
   @override
-  String get gainModeSmartInfo =>
-      'Bir albümü sırayla çalarken Albüm Bazlı, diğer durumlarda (karışık, çalma listesi, radyo) Parça Bazlı kullanılır.';
+  String get gainModeSmartInfo => 'Bir albümü sırayla çalarken Albüm Bazlı, diğer durumlarda (karışık, çalma listesi, radyo) Parça Bazlı kullanılır.';
 
   @override
-  String get gainModeNote =>
-      'Dosyada ReplayGain etiketleri veya eklentiden ses yüksekliği bilgisi gerekir. İkisi de olmayan parçalar ayarlanmaz.';
+  String get gainModeNote => 'Dosyada ReplayGain etiketleri veya eklentiden ses yüksekliği bilgisi gerekir. İkisi de olmayan parçalar ayarlanmaz.';
 
   @override
   String get settingsEqualizer => 'Ekolayzer';
@@ -1981,7 +1962,7 @@ class AppLocalizationsTr extends AppLocalizations {
   String get sleepTimer => 'Uyku Zamanlayıcısı';
 
   @override
-  String sleepMinutes(int n) {
+  String sleepMinutes(Object n) {
     return '$n dk';
   }
 
@@ -1995,7 +1976,7 @@ class AppLocalizationsTr extends AppLocalizations {
   String get sleepOff => 'Zamanlayıcıyı Kapat';
 
   @override
-  String sleepLeft(String time) {
+  String sleepLeft(Object time) {
     return '$time kaldı';
   }
 
@@ -2009,7 +1990,7 @@ class AppLocalizationsTr extends AppLocalizations {
   String get sleepCustomAction => 'Başlat';
 
   @override
-  String toastSleepIn(int n) {
+  String toastSleepIn(Object n) {
     return 'Oynatma $n dk sonra duracak';
   }
 
@@ -2059,7 +2040,7 @@ class AppLocalizationsTr extends AppLocalizations {
   String get shortcutReplace => 'Değiştir';
 
   @override
-  String shortcutConflictUsedBy(String action) {
+  String shortcutConflictUsedBy(Object action) {
     return '\"$action\" tarafından kullanılıyor';
   }
 
@@ -2069,6 +2050,5 @@ class AppLocalizationsTr extends AppLocalizations {
   }
 
   @override
-  String get pluginAccountAdminOnly =>
-      'Plugin accounts are managed by the NAS administrator.';
+  String get pluginAccountAdminOnly => 'Plugin accounts are managed by the NAS administrator.';
 }

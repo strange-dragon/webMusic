@@ -928,9 +928,6 @@ class _AccountTab extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final l = context.l10n;
-    final app = context.appRead;
-    final user = app.user;
     return SizedBox(
       width: double.infinity,
       child: FadeIn(
@@ -1000,23 +997,26 @@ class _AccountCardState extends State<_AccountCard> {
       });
       if (mounted) showToast(l.accountPasswordChanged);
     } on ApiException catch (e) {
-      if (mounted) setState(() {
-        busy = false;
-        error = e.message;
-      });
+      if (mounted) {
+        setState(() {
+          busy = false;
+          error = e.message;
+        });
+      }
     } catch (e) {
-      if (mounted) setState(() {
-        busy = false;
-        error = '$e';
-      });
+      if (mounted) {
+        setState(() {
+          busy = false;
+          error = '$e';
+        });
+      }
     }
   }
 
   @override
   Widget build(BuildContext context) {
     final l = context.l10n;
-    final app = context.appRead;
-    final user = app.user;
+    final user = Api.instance.user;
     final isAdmin = user?.isAdmin ?? false;
     final currentName = user?.name ?? l.toastNotSignedIn;
     final currentId = user?.id ?? 0;

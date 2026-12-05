@@ -1,6 +1,5 @@
 // ignore: unused_import
 import 'package:intl/intl.dart' as intl;
-
 import 'app_localizations.dart';
 
 // ignore_for_file: type=lint
@@ -223,7 +222,7 @@ class AppLocalizationsTh extends AppLocalizations {
   String get stateSaved => 'บันทึกแล้ว';
 
   @override
-  String stateSaveFailed(String error) {
+  String stateSaveFailed(Object error) {
     return 'บันทึกไม่สำเร็จ: $error';
   }
 
@@ -264,7 +263,7 @@ class AppLocalizationsTh extends AppLocalizations {
   String get npSimilar => 'เพลงที่คล้ายกัน';
 
   @override
-  String npSimilarTo(String title) {
+  String npSimilarTo(Object title) {
     return 'คล้ายกับ $title';
   }
 
@@ -374,12 +373,10 @@ class AppLocalizationsTh extends AppLocalizations {
   String get shortcutMediaKeysLabel => 'ปุ่มสื่อบนแป้นพิมพ์และปุ่มหูฟัง';
 
   @override
-  String get shortcutTypingHintMac =>
-      'ขณะพิมพ์ข้อความ จะใช้ได้เฉพาะ ⌘F และ Esc';
+  String get shortcutTypingHintMac => 'ขณะพิมพ์ข้อความ จะใช้ได้เฉพาะ ⌘F และ Esc';
 
   @override
-  String get shortcutTypingHintOther =>
-      'ขณะพิมพ์ข้อความ จะใช้ได้เฉพาะ Ctrl+F และ Esc';
+  String get shortcutTypingHintOther => 'ขณะพิมพ์ข้อความ จะใช้ได้เฉพาะ Ctrl+F และ Esc';
 
   @override
   String get menuBarSettings => 'การตั้งค่า…';
@@ -421,7 +418,42 @@ class AppLocalizationsTh extends AppLocalizations {
   String get settingsAbout => 'เกี่ยวกับ';
 
   @override
+  String get settingsAccount => 'Account';
+
+  @override
   String get settingsAppearance => 'หน้าตาแอป';
+
+  @override
+  String get accountCurrentUser => 'Current User';
+
+  @override
+  String accountUserId(Object id) {
+    return 'User ID: $id';
+  }
+
+  @override
+  String get accountChangePassword => 'Change Password';
+
+  @override
+  String get accountNewPasswordHint => 'New password (min 12 characters)';
+
+  @override
+  String get accountConfirmPasswordHint => 'Confirm new password';
+
+  @override
+  String get accountPasswordTooShort => 'Password must be at least 12 characters';
+
+  @override
+  String get accountPasswordMismatch => 'Passwords do not match';
+
+  @override
+  String get accountPasswordChanged => 'Password changed successfully';
+
+  @override
+  String get accountAdminRequired => 'Admin account required';
+
+  @override
+  String get accountAdminRequiredHint => 'Only administrators can change passwords.';
 
   @override
   String get settingsLyrics => 'เนื้อเพลง';
@@ -463,11 +495,10 @@ class AppLocalizationsTh extends AppLocalizations {
   String get settingsDynamicIsland => 'Dynamic Island';
 
   @override
-  String get settingsDynamicIslandHint =>
-      'แสดงเพลงที่กำลังเล่นรอบรอยบากด้านบนหน้าจอ ชี้เมาส์เพื่อขยายปุ่มควบคุม';
+  String get settingsDynamicIslandHint => 'แสดงเพลงที่กำลังเล่นรอบรอยบากด้านบนหน้าจอ ชี้เมาส์เพื่อขยายปุ่มควบคุม';
 
   @override
-  String aboutDownloadVersion(String version) {
+  String aboutDownloadVersion(Object version) {
     return 'ดาวน์โหลด $version';
   }
 
@@ -478,13 +509,12 @@ class AppLocalizationsTh extends AppLocalizations {
   String get aboutCheckUpdate => 'ตรวจหาอัปเดต';
 
   @override
-  String aboutVersionPort(String version) {
+  String aboutVersionPort(Object version) {
     return 'Version $version (web/NAS port)';
   }
 
   @override
-  String get aboutSourcePort =>
-      'Source code (web port) · based on upstream YesPlayMusic';
+  String get aboutSourcePort => 'Source code (web port) · based on upstream YesPlayMusic';
 
   @override
   String get aboutAutoCheck => 'ตรวจหาอัปเดตอัตโนมัติ';
@@ -496,7 +526,7 @@ class AppLocalizationsTh extends AppLocalizations {
   String get aboutSourceAndFeedback => 'ซอร์สโค้ดและแจ้งปัญหา';
 
   @override
-  String aboutVersion(String version) {
+  String aboutVersion(Object version) {
     return 'เวอร์ชัน $version';
   }
 
@@ -513,7 +543,7 @@ class AppLocalizationsTh extends AppLocalizations {
   String get aboutOpen => 'เปิด';
 
   @override
-  String updaterNewVersion(String version) {
+  String updaterNewVersion(Object version) {
     return 'พบเวอร์ชันใหม่ $version';
   }
 
@@ -524,46 +554,45 @@ class AppLocalizationsTh extends AppLocalizations {
   String get updaterCheckFailed => 'ตรวจหาอัปเดตไม่สำเร็จ';
 
   @override
-  String storageClearTitle(String size) {
+  String storageClearTitle(Object size) {
     return 'ล้างแคช $size หรือไม่?';
   }
 
   @override
-  String get storageClearMessage =>
-      'แคช API เสียง และรูปภาพจะถูกล้างออก\nและโหลดใหม่เมื่อจำเป็น';
+  String get storageClearMessage => 'แคช API เสียง และรูปภาพจะถูกล้างออก\nและโหลดใหม่เมื่อจำเป็น';
 
   @override
-  String storageCleared(String size) {
+  String storageCleared(Object size) {
     return 'ล้างแคชแล้ว $size';
   }
 
   @override
-  String storageDiskTotal(String total) {
+  String storageDiskTotal(Object total) {
     return '/ $total total';
   }
 
   @override
-  String storageFree(String free) {
+  String storageFree(Object free) {
     return 'Free $free';
   }
 
   @override
-  String storageOther(String size) {
+  String storageOther(Object size) {
     return 'Other $size';
   }
 
   @override
-  String storageLibrary(int count, String size) {
+  String storageLibrary(Object count, Object size) {
     return 'Library $count tracks · $size';
   }
 
   @override
-  String storageAudio(String size) {
+  String storageAudio(Object size) {
     return 'เสียง $size';
   }
 
   @override
-  String storageImage(String size) {
+  String storageImage(Object size) {
     return 'รูปภาพ $size';
   }
 
@@ -595,7 +624,7 @@ class AppLocalizationsTh extends AppLocalizations {
   String get sourceNoFolders => 'ยังไม่ได้เพิ่มโฟลเดอร์';
 
   @override
-  String sourceFolderAlbums(int folders, int albums) {
+  String sourceFolderAlbums(Object albums, Object folders) {
     return '$folders โฟลเดอร์, $albums อัลบั้ม';
   }
 
@@ -627,7 +656,7 @@ class AppLocalizationsTh extends AppLocalizations {
   String get sourceStopScanningFolder => 'หยุดสแกนโฟลเดอร์นี้';
 
   @override
-  String sourceSwitchedTo(String name) {
+  String sourceSwitchedTo(Object name) {
     return 'สลับไปยัง \"$name\" แล้ว';
   }
 
@@ -638,18 +667,16 @@ class AppLocalizationsTh extends AppLocalizations {
   String get sourceNoMusicFound => 'ไม่พบไฟล์เพลง';
 
   @override
-  String sourceScanningCount(int count) {
-    final intl.NumberFormat countNumberFormat =
-        intl.NumberFormat.decimalPattern(localeName);
+  String sourceScanningCount(num count) {
+    final intl.NumberFormat countNumberFormat = intl.NumberFormat.decimalPattern(localeName);
     final String countString = countNumberFormat.format(count);
 
     return 'กำลังสแกน… อ่านแล้ว $countString เพลง';
   }
 
   @override
-  String sourceFoldersUnreadable(int count) {
-    final intl.NumberFormat countNumberFormat =
-        intl.NumberFormat.decimalPattern(localeName);
+  String sourceFoldersUnreadable(num count) {
+    final intl.NumberFormat countNumberFormat = intl.NumberFormat.decimalPattern(localeName);
     final String countString = countNumberFormat.format(count);
 
     return 'ไม่สามารถอ่านได้ $countString โฟลเดอร์ ข้ามไปแล้ว';
@@ -665,7 +692,7 @@ class AppLocalizationsTh extends AppLocalizations {
   String get sourceNotFound => 'ไม่พบแหล่งเพลงนี้';
 
   @override
-  String pluginsLoadedToast(int count) {
+  String pluginsLoadedToast(Object count) {
     return 'โหลดปลั๊กอินแล้ว $count รายการ';
   }
 
@@ -685,8 +712,7 @@ class AppLocalizationsTh extends AppLocalizations {
   String get pluginOpenDir => 'เปิดโฟลเดอร์ปลั๊กอิน';
 
   @override
-  String get pluginThirdPartyHint =>
-      'ปลั๊กอินภายนอกดูแลโดยผู้พัฒนาของแต่ละรายการ';
+  String get pluginThirdPartyHint => 'ปลั๊กอินภายนอกดูแลโดยผู้พัฒนาของแต่ละรายการ';
 
   @override
   String get pluginDevDocs => 'คู่มือพัฒนาปลั๊กอิน ›';
@@ -701,41 +727,40 @@ class AppLocalizationsTh extends AppLocalizations {
   String get pluginInstallFromLinkHint => 'คลัง GitHub, Release หรือไฟล์ .zip';
 
   @override
-  String pluginUninstallTitle(String name) {
+  String pluginUninstallTitle(Object name) {
     return 'ถอนการติดตั้ง \"$name\" หรือไม่?';
   }
 
   @override
-  String get pluginUninstallMessage =>
-      'การตั้งค่าและข้อมูลการเข้าสู่ระบบของปลั๊กอินจะถูกลบไปด้วย';
+  String get pluginUninstallMessage => 'การตั้งค่าและข้อมูลการเข้าสู่ระบบของปลั๊กอินจะถูกลบไปด้วย';
 
   @override
-  String pluginUninstalled(String name) {
+  String pluginUninstalled(Object name) {
     return 'ถอนการติดตั้ง \"$name\" แล้ว';
   }
 
   @override
-  String pluginUpdateAvailable(String version) {
+  String pluginUpdateAvailable(Object version) {
     return 'มีอัปเดตเป็น $version';
   }
 
   @override
-  String pluginNeedSetting(String field) {
+  String pluginNeedSetting(Object field) {
     return 'ต้องระบุ $field';
   }
 
   @override
-  String pluginSignedInAs(String name) {
+  String pluginSignedInAs(Object name) {
     return 'เข้าสู่ระบบในชื่อ $name';
   }
 
   @override
-  String pluginDisabledToast(String name) {
+  String pluginDisabledToast(Object name) {
     return 'ปิดใช้งาน \"$name\" แล้ว';
   }
 
   @override
-  String pluginEnabledToast(String name) {
+  String pluginEnabledToast(Object name) {
     return 'เปิดใช้งาน \"$name\" แล้ว';
   }
 
@@ -803,37 +828,34 @@ class AppLocalizationsTh extends AppLocalizations {
   String get pluginUninstallBtn => 'ถอนการติดตั้งปลั๊กอิน';
 
   @override
-  String get pluginSignInSyncHint =>
-      'เข้าสู่ระบบเพื่อซิงก์รายการโปรดและเพลย์ลิสต์';
+  String get pluginSignInSyncHint => 'เข้าสู่ระบบเพื่อซิงก์รายการโปรดและเพลย์ลิสต์';
 
   @override
   String get pluginGetIt => 'รับเลย ›';
 
   @override
-  String pluginUpdatedToast(String name) {
+  String pluginUpdatedToast(Object name) {
     return 'อัปเดต \"$name\" แล้ว';
   }
 
   @override
-  String pluginInstalledToast(String name) {
+  String pluginInstalledToast(Object name) {
     return 'ติดตั้ง \"$name\" แล้ว';
   }
 
   @override
-  String pluginInstallFailed(String error) {
+  String pluginInstallFailed(Object error) {
     return 'ติดตั้งไม่สำเร็จ: $error';
   }
 
   @override
-  String get pluginInstallPrompt =>
-      'วางลิงก์คลัง GitHub\nหรือลิงก์ดาวน์โหลดปลั๊กอิน';
+  String get pluginInstallPrompt => 'วางลิงก์คลัง GitHub\nหรือลิงก์ดาวน์โหลดปลั๊กอิน';
 
   @override
   String get pluginInstallPlaceholder => 'github.com/owner/repo';
 
   @override
-  String get pluginInstallSupportHint =>
-      'รองรับคลัง GitHub, Release, plugin.json และลิงก์ .zip';
+  String get pluginInstallSupportHint => 'รองรับคลัง GitHub, Release, plugin.json และลิงก์ .zip';
 
   @override
   String get pluginReading => 'กำลังอ่าน…';
@@ -845,7 +867,7 @@ class AppLocalizationsTh extends AppLocalizations {
   String get pluginInstallFromLocal => 'ติดตั้งจากโฟลเดอร์ในเครื่อง…';
 
   @override
-  String pluginPublishedAgo(String ago) {
+  String pluginPublishedAgo(Object ago) {
     return ', เผยแพร่เมื่อ $ago';
   }
 
@@ -856,7 +878,7 @@ class AppLocalizationsTh extends AppLocalizations {
   String get pluginLatestCode => 'โค้ดล่าสุด';
 
   @override
-  String pluginInstalledVersion(String version) {
+  String pluginInstalledVersion(Object version) {
     return 'ติดตั้งแล้ว $version';
   }
 
@@ -882,8 +904,7 @@ class AppLocalizationsTh extends AppLocalizations {
   String get pluginPermNetwork => 'การเข้าถึงเครือข่าย';
 
   @override
-  String get pluginPermSignInDetail =>
-      'เปิดหน้าเข้าสู่ระบบและอ่านคุกกี้หลังเข้าสู่ระบบ';
+  String get pluginPermSignInDetail => 'เปิดหน้าเข้าสู่ระบบและอ่านคุกกี้หลังเข้าสู่ระบบ';
 
   @override
   String get pluginPermProcess => 'เรียกใช้โปรแกรมในเครื่อง';
@@ -892,7 +913,7 @@ class AppLocalizationsTh extends AppLocalizations {
   String get pluginPermProcessBadge => 'ต้องอนุญาตแยกต่างหาก';
 
   @override
-  String pluginPermProcessDetail(String programs) {
+  String pluginPermProcessDetail(Object programs) {
     return '$programs ปิดไว้โดยค่าเริ่มต้น สามารถเปิดได้ในการตั้งค่าปลั๊กอิน';
   }
 
@@ -900,7 +921,7 @@ class AppLocalizationsTh extends AppLocalizations {
   String get pluginPermIpc => 'เชื่อมต่อกับแอปในเครื่อง';
 
   @override
-  String pluginPermIpcDetail(String names) {
+  String pluginPermIpcDetail(Object names) {
     return 'สื่อสารกับแอปอื่นบนเครื่องนี้: $names';
   }
 
@@ -908,8 +929,7 @@ class AppLocalizationsTh extends AppLocalizations {
   String get pluginPermStorage => 'พื้นที่จัดเก็บในเครื่อง';
 
   @override
-  String get pluginPermStorageDetail =>
-      'บันทึกการตั้งค่า สถานะเข้าสู่ระบบ และแคช';
+  String get pluginPermStorageDetail => 'บันทึกการตั้งค่า สถานะเข้าสู่ระบบ และแคช';
 
   @override
   String get pluginCapabilitiesProvided => 'ความสามารถที่มีให้';
@@ -918,8 +938,7 @@ class AppLocalizationsTh extends AppLocalizations {
   String get pluginNavIconHint => 'รายการที่มีไอคอนจะถูกเพิ่มในแถบด้านข้าง';
 
   @override
-  String get pluginTrustHint =>
-      'โปรดติดตั้งปลั๊กอินจากแหล่งที่เชื่อถือได้เท่านั้น';
+  String get pluginTrustHint => 'โปรดติดตั้งปลั๊กอินจากแหล่งที่เชื่อถือได้เท่านั้น';
 
   @override
   String get pluginInstalling => 'กำลังติดตั้ง…';
@@ -928,21 +947,20 @@ class AppLocalizationsTh extends AppLocalizations {
   String get pluginYourServer => 'เซิร์ฟเวอร์ที่คุณตั้งค่าไว้';
 
   @override
-  String pluginCanAccessHosts(String hosts) {
+  String pluginCanAccessHosts(Object hosts) {
     return 'เข้าถึง $hosts';
   }
 
   @override
-  String pluginCanAccessHostsMore(String hosts, int count) {
+  String pluginCanAccessHostsMore(Object count, Object hosts) {
     return 'เข้าถึง $hosts รวมทั้งหมด $count รายการ';
   }
 
   @override
-  String get pluginOnlyYourServer =>
-      'เข้าถึงเฉพาะเซิร์ฟเวอร์ที่ตั้งค่าไว้เท่านั้น';
+  String get pluginOnlyYourServer => 'เข้าถึงเฉพาะเซิร์ฟเวอร์ที่ตั้งค่าไว้เท่านั้น';
 
   @override
-  String pluginAndYourServer(String hosts) {
+  String pluginAndYourServer(Object hosts) {
     return '$hosts และเซิร์ฟเวอร์ที่ตั้งค่าไว้';
   }
 
@@ -956,8 +974,7 @@ class AppLocalizationsTh extends AppLocalizations {
   String get officialPlexDesc => 'เชื่อมต่อกับ Plex Media Server';
 
   @override
-  String get officialSubsonicDesc =>
-      'เชื่อมต่อกับ Navidrome และเซิร์ฟเวอร์ Subsonic อื่นๆ';
+  String get officialSubsonicDesc => 'เชื่อมต่อกับ Navidrome และเซิร์ฟเวอร์ Subsonic อื่นๆ';
 
   @override
   String get officialEmbyDesc => 'เชื่อมต่อกับเซิร์ฟเวอร์ Emby';
@@ -966,15 +983,13 @@ class AppLocalizationsTh extends AppLocalizations {
   String get officialLastfmDesc => 'บันทึกเพลงที่ฟังไปยัง Last.fm';
 
   @override
-  String get officialListenbrainzDesc =>
-      'ส่งข้อมูลการฟังไปยัง ListenBrainz หรือเซิร์ฟเวอร์ที่โฮสต์เอง';
+  String get officialListenbrainzDesc => 'ส่งข้อมูลการฟังไปยัง ListenBrainz หรือเซิร์ฟเวอร์ที่โฮสต์เอง';
 
   @override
   String get officialDiscordDesc => 'แสดงเพลงที่กำลังฟังบน Discord';
 
   @override
-  String get officialWebdavDesc =>
-      'เล่นเพลงจากเซิร์ฟเวอร์ WebDAV เช่น NAS, Nextcloud หรือ OpenList';
+  String get officialWebdavDesc => 'เล่นเพลงจากเซิร์ฟเวอร์ WebDAV เช่น NAS, Nextcloud หรือ OpenList';
 
   @override
   String get capSuggest => 'คำแนะนำการค้นหา';
@@ -1022,17 +1037,17 @@ class AppLocalizationsTh extends AppLocalizations {
   String get mcpPortRangeError => 'หมายเลขพอร์ตต้องอยู่ระหว่าง 1024 ถึง 65535';
 
   @override
-  String mcpPortUpdated(int port) {
+  String mcpPortUpdated(Object port) {
     return 'อัปเดตพอร์ตเป็น $port แล้ว';
   }
 
   @override
-  String mcpCopiedLabel(String label) {
+  String mcpCopiedLabel(Object label) {
     return 'คัดลอก $label แล้ว';
   }
 
   @override
-  String mcpRunning(String url) {
+  String mcpRunning(Object url) {
     return 'กำลังทำงาน · $url';
   }
 
@@ -1043,11 +1058,10 @@ class AppLocalizationsTh extends AppLocalizations {
   String get mcpEnableLocal => 'เปิดใช้เซิร์ฟเวอร์ MCP ในเครื่อง';
 
   @override
-  String get mcpEnableHint =>
-      'รับการเชื่อมต่อเฉพาะ 127.0.0.1 เพื่อให้ไคลเอนต์ AI ภายนอกควบคุมการเล่นและค้นหา';
+  String get mcpEnableHint => 'รับการเชื่อมต่อเฉพาะ 127.0.0.1 เพื่อให้ไคลเอนต์ AI ภายนอกควบคุมการเล่นและค้นหา';
 
   @override
-  String mcpSessions(int count) {
+  String mcpSessions(Object count) {
     return '$count เซสชัน';
   }
 
@@ -1061,12 +1075,12 @@ class AppLocalizationsTh extends AppLocalizations {
   String get mcpLazyMode => 'โหมดโหลดตามต้องการของ MCP';
 
   @override
-  String mcpLazyHintOn(int core, int lazy) {
+  String mcpLazyHintOn(Object core, Object lazy) {
     return 'เปิดเผยเริ่มต้น $core เครื่องมือหลัก + $lazy เครื่องมือเสริมเมื่อเรียกใช้';
   }
 
   @override
-  String mcpLazyHintOff(int total) {
+  String mcpLazyHintOff(Object total) {
     return 'เปิดเผยทั้งหมด $total เครื่องมือที่แหล่งเพลงปัจจุบันรองรับ';
   }
 
@@ -1074,8 +1088,7 @@ class AppLocalizationsTh extends AppLocalizations {
   String get mcpReadOnly => 'โหมดปลอดภัยแบบอ่านอย่างเดียว';
 
   @override
-  String get mcpReadOnlyHint =>
-      'บล็อกการแก้ไข เช่น แก้เพลย์ลิสต์ แสดงความคิดเห็น และกดถูกใจ';
+  String get mcpReadOnlyHint => 'บล็อกการแก้ไข เช่น แก้เพลย์ลิสต์ แสดงความคิดเห็น และกดถูกใจ';
 
   @override
   String get mcpAuthSection => 'การยืนยันตัวตน';
@@ -1084,15 +1097,13 @@ class AppLocalizationsTh extends AppLocalizations {
   String get mcpRequireToken => 'ต้องใช้ Bearer Token';
 
   @override
-  String get mcpRequireTokenHint =>
-      'ไคลเอนต์ต้องส่งส่วนหัว Authorization: Bearer <token>';
+  String get mcpRequireTokenHint => 'ไคลเอนต์ต้องส่งส่วนหัว Authorization: Bearer <token>';
 
   @override
   String get mcpHttpConfigTitle => 'การตั้งค่าไคลเอนต์ (Streamable HTTP)';
 
   @override
-  String get mcpHttpConfigDesc =>
-      'สำหรับไคลเอนต์ HTTP MCP เช่น Antigravity, Cursor และ Claude:';
+  String get mcpHttpConfigDesc => 'สำหรับไคลเอนต์ HTTP MCP เช่น Antigravity, Cursor และ Claude:';
 
   @override
   String get mcpCopyHttpConfig => 'คัดลอกการตั้งค่า HTTP';
@@ -1104,8 +1115,7 @@ class AppLocalizationsTh extends AppLocalizations {
   String get mcpStdioConfigTitle => 'การตั้งค่าสะพาน Stdio (ปลุกอัตโนมัติ)';
 
   @override
-  String get mcpStdioConfigDesc =>
-      'สำหรับไคลเอนต์ที่รองรับเฉพาะ stdio จะเปิดแอปในพื้นหลังอัตโนมัติหากยังไม่ได้เปิด:';
+  String get mcpStdioConfigDesc => 'สำหรับไคลเอนต์ที่รองรับเฉพาะ stdio จะเปิดแอปในพื้นหลังอัตโนมัติหากยังไม่ได้เปิด:';
 
   @override
   String get mcpCopyStdioConfig => 'คัดลอกการตั้งค่า Stdio';
@@ -1114,7 +1124,7 @@ class AppLocalizationsTh extends AppLocalizations {
   String get mcpStdioConfigLabel => 'การตั้งค่าสะพาน Stdio';
 
   @override
-  String mcpPortStartFailed(int port, String error) {
+  String mcpPortStartFailed(Object error, Object port) {
     return 'เริ่มทำงานบนพอร์ต $port ไม่สำเร็จ: $error';
   }
 
@@ -1176,42 +1186,42 @@ class AppLocalizationsTh extends AppLocalizations {
   String get libraryCollected => 'ที่บันทึกไว้';
 
   @override
-  String countTracks(int count) {
+  String countTracks(Object count) {
     return '$count เพลง';
   }
 
   @override
-  String countSongs(int count) {
+  String countSongs(Object count) {
     return '$count เพลง';
   }
 
   @override
-  String countAlbums(int count) {
+  String countAlbums(Object count) {
     return '$count อัลบั้ม';
   }
 
   @override
-  String countPlays(String count) {
+  String countPlays(Object count) {
     return '$count ครั้ง';
   }
 
   @override
-  String countComments(String count) {
+  String countComments(Object count) {
     return '$count ความคิดเห็น';
   }
 
   @override
-  String durationHours(int count) {
+  String durationHours(Object count) {
     return '$count ชม.';
   }
 
   @override
-  String durationMinutes(int count) {
+  String durationMinutes(Object count) {
     return '$count นาที';
   }
 
   @override
-  String albumTracksDuration(int tracks, int minutes) {
+  String albumTracksDuration(Object minutes, Object tracks) {
     return '$tracks เพลง · $minutes นาที';
   }
 
@@ -1231,17 +1241,17 @@ class AppLocalizationsTh extends AppLocalizations {
   String get albumTracksTitle => 'รายชื่อเพลง';
 
   @override
-  String albumReleasedIn(int year) {
+  String albumReleasedIn(Object year) {
     return 'วางจำหน่ายปี $year';
   }
 
   @override
-  String albumReleasedOn(String date) {
+  String albumReleasedOn(Object date) {
     return 'วางจำหน่าย $date';
   }
 
   @override
-  String artistFollowed(String name) {
+  String artistFollowed(Object name) {
     return 'ติดตาม $name แล้ว';
   }
 
@@ -1258,7 +1268,7 @@ class AppLocalizationsTh extends AppLocalizations {
   String get artistSimilar => 'ศิลปินที่คล้ายกัน';
 
   @override
-  String artistHotTracksOf(String name) {
+  String artistHotTracksOf(Object name) {
     return 'เพลงยอดนิยมของ $name';
   }
 
@@ -1287,12 +1297,12 @@ class AppLocalizationsTh extends AppLocalizations {
   String get playlistEmpty => 'ยังไม่มีเพลงในเพลย์ลิสต์นี้';
 
   @override
-  String playlistNoMatch(String query) {
+  String playlistNoMatch(Object query) {
     return 'ไม่พบ \"$query\"';
   }
 
   @override
-  String playlistTagCount(String tag, int count) {
+  String playlistTagCount(Object count, Object tag) {
     return '\"$tag\" มี $count เพลง';
   }
 
@@ -1327,32 +1337,32 @@ class AppLocalizationsTh extends AppLocalizations {
   String get searchNoPlaylists => 'ไม่พบเพลย์ลิสต์';
 
   @override
-  String searchNoResults(String query) {
+  String searchNoResults(Object query) {
     return 'ไม่พบผลลัพธ์สำหรับ \"$query\"';
   }
 
   @override
-  String searchViewAllSongs(int count) {
+  String searchViewAllSongs(Object count) {
     return 'ดูเพลงทั้งหมด $count เพลง';
   }
 
   @override
-  String searchViewAllAlbums(int count) {
+  String searchViewAllAlbums(Object count) {
     return 'ดูอัลบั้มทั้งหมด $count อัลบั้ม';
   }
 
   @override
-  String searchAllCount(int count) {
+  String searchAllCount(Object count) {
     return 'ทั้งหมด $count';
   }
 
   @override
-  String searchQueueName(String query) {
+  String searchQueueName(Object query) {
     return 'ค้นหา \"$query\"';
   }
 
   @override
-  String searchMcpQueueName(String query) {
+  String searchMcpQueueName(Object query) {
     return 'ค้นหา: $query';
   }
 
@@ -1402,7 +1412,7 @@ class AppLocalizationsTh extends AppLocalizations {
   String get commentPlaceholder => 'เขียนความคิดเห็น…';
 
   @override
-  String commentReplyPlaceholder(String name) {
+  String commentReplyPlaceholder(Object name) {
     return 'ตอบกลับ $name…';
   }
 
@@ -1410,12 +1420,12 @@ class AppLocalizationsTh extends AppLocalizations {
   String get profileLocalUnsupported => 'เพลงในเครื่องไม่มีหน้าโปรไฟล์';
 
   @override
-  String profileSourceUnsupported(String name) {
+  String profileSourceUnsupported(Object name) {
     return '\"$name\" ไม่มีหน้าโปรไฟล์';
   }
 
   @override
-  String profileSignInHint(String name) {
+  String profileSignInHint(Object name) {
     return 'เข้าสู่ระบบ \"$name\" เพื่อดูโปรไฟล์ของคุณ';
   }
 
@@ -1429,16 +1439,15 @@ class AppLocalizationsTh extends AppLocalizations {
   String get profileMyPlaylists => 'เพลย์ลิสต์ของฉัน';
 
   @override
-  String signOutConfirmTitle(String name) {
+  String signOutConfirmTitle(Object name) {
     return 'ออกจากระบบ \"$name\" หรือไม่?';
   }
 
   @override
-  String get signOutConfirmMessage =>
-      'คลังเพลง เพลย์ลิสต์ และคำแนะนำจากแหล่งนี้จะถูกซ่อนไว้\nจนกว่าคุณจะเข้าสู่ระบบอีกครั้ง';
+  String get signOutConfirmMessage => 'คลังเพลง เพลย์ลิสต์ และคำแนะนำจากแหล่งนี้จะถูกซ่อนไว้\nจนกว่าคุณจะเข้าสู่ระบบอีกครั้ง';
 
   @override
-  String signInDialogTitle(String name) {
+  String signInDialogTitle(Object name) {
     return 'เข้าสู่ระบบ $name';
   }
 
@@ -1449,18 +1458,17 @@ class AppLocalizationsTh extends AppLocalizations {
   String get remoteNeedSignIn => 'ต้องเข้าสู่ระบบก่อน';
 
   @override
-  String remoteErrorKind(String kind) {
+  String remoteErrorKind(Object kind) {
     return 'เกิดข้อผิดพลาด ($kind)';
   }
 
   @override
-  String remotePluginMissing(String id) {
+  String remotePluginMissing(Object id) {
     return 'ไม่ได้โหลดปลั๊กอิน $id คุณสามารถโหลดปลั๊กอินใหม่ได้ในการตั้งค่า';
   }
 
   @override
-  String get remoteSwitchToLocalHint =>
-      'คุณสามารถสลับกลับไปใช้เพลงในเครื่องได้ในการตั้งค่า';
+  String get remoteSwitchToLocalHint => 'คุณสามารถสลับกลับไปใช้เพลงในเครื่องได้ในการตั้งค่า';
 
   @override
   String get remoteNoDiscover => 'ปลั๊กอินนี้ไม่มีหน้าสำรวจ ลองใช้การค้นหาแทน';
@@ -1472,8 +1480,7 @@ class AppLocalizationsTh extends AppLocalizations {
   String get remoteNoContent => 'ยังไม่มีเนื้อหาที่นี่';
 
   @override
-  String get remotePlayAlbumFailed =>
-      'ไม่สามารถเล่นอัลบั้มนี้ได้ โปรดลองใหม่ภายหลัง';
+  String get remotePlayAlbumFailed => 'ไม่สามารถเล่นอัลบั้มนี้ได้ โปรดลองใหม่ภายหลัง';
 
   @override
   String get greetingLateNight => 'ดึกแล้ว';
@@ -1506,27 +1513,27 @@ class AppLocalizationsTh extends AppLocalizations {
   String get timeJustNow => 'เมื่อสักครู่';
 
   @override
-  String timeMinutesAgo(int count) {
+  String timeMinutesAgo(Object count) {
     return '$count นาทีที่แล้ว';
   }
 
   @override
-  String timeHoursAgo(int count) {
+  String timeHoursAgo(Object count) {
     return '$count ชม. ที่แล้ว';
   }
 
   @override
-  String timeDaysAgo(int count) {
+  String timeDaysAgo(Object count) {
     return '$count วันที่แล้ว';
   }
 
   @override
-  String timeMonthsAgo(int count) {
+  String timeMonthsAgo(Object count) {
     return '$count เดือนที่แล้ว';
   }
 
   @override
-  String timeYearsAgo(int count) {
+  String timeYearsAgo(Object count) {
     return '$count ปีที่แล้ว';
   }
 
@@ -1537,33 +1544,32 @@ class AppLocalizationsTh extends AppLocalizations {
   String get timeYesterday => 'เมื่อวาน';
 
   @override
-  String dateYear(int year) {
+  String dateYear(Object year) {
     return '$year';
   }
 
   @override
-  String dateYearMonth(int year, int month) {
+  String dateYearMonth(Object month, Object year) {
     return '$month/$year';
   }
 
   @override
-  String dateMonthDay(int month, int day) {
+  String dateMonthDay(Object day, Object month) {
     return '$day/$month';
   }
 
   @override
-  String dateYearMonthDay(int year, int month, int day) {
+  String dateYearMonthDay(Object day, Object month, Object year) {
     return '$day/$month/$year';
   }
 
   @override
-  String toastSignedInAs(String name) {
+  String toastSignedInAs(Object name) {
     return 'เข้าสู่ระบบแล้ว: $name';
   }
 
   @override
-  String get toastPipBlocked =>
-      'Could not open the mini window — allow pop-ups for this site and try again';
+  String get toastPipBlocked => 'Could not open the mini window — allow pop-ups for this site and try again';
 
   @override
   String get toastNotSignedIn => 'ยังไม่ได้เข้าสู่ระบบ';
@@ -1578,37 +1584,37 @@ class AppLocalizationsTh extends AppLocalizations {
   String get toastPlayPlaylistFailed => 'ไม่สามารถเล่นเพลย์ลิสต์นี้ได้';
 
   @override
-  String toastPlaybackError(String error) {
+  String toastPlaybackError(Object error) {
     return 'ข้อผิดพลาดในการเล่น: $error';
   }
 
   @override
-  String toastCannotPlayTrack(String title) {
+  String toastCannotPlayTrack(Object title) {
     return 'ไม่สามารถเล่น \"$title\" ได้';
   }
 
   @override
-  String toastStationEmpty(String name) {
+  String toastStationEmpty(Object name) {
     return 'ยังไม่มีเพลงใน $name';
   }
 
   @override
-  String toastStationOpenFailed(String name) {
+  String toastStationOpenFailed(Object name) {
     return 'ไม่สามารถเปิด $name ได้';
   }
 
   @override
-  String toastAddedToPlaylist(String name) {
+  String toastAddedToPlaylist(Object name) {
     return 'เพิ่มไปยัง \"$name\" แล้ว';
   }
 
   @override
-  String toastAddToPlaylistFailed(String name) {
+  String toastAddToPlaylistFailed(Object name) {
     return 'เพิ่มไปยัง \"$name\" ไม่สำเร็จ';
   }
 
   @override
-  String toastPlaylistCreated(String name) {
+  String toastPlaylistCreated(Object name) {
     return 'สร้างเพลย์ลิสต์ \"$name\" แล้ว';
   }
 
@@ -1625,7 +1631,7 @@ class AppLocalizationsTh extends AppLocalizations {
   String get toastNoSimilarFound => 'ไม่พบเพลงที่คล้ายกัน';
 
   @override
-  String toastSimilarQueueName(String title) {
+  String toastSimilarQueueName(Object title) {
     return 'เพลงคล้ายกับ \"$title\"';
   }
 
@@ -1633,7 +1639,7 @@ class AppLocalizationsTh extends AppLocalizations {
   String get toastFindSimilarFailed => 'ค้นหาเพลงที่คล้ายกันไม่สำเร็จ';
 
   @override
-  String toastActionFailed(String title) {
+  String toastActionFailed(Object title) {
     return '\"$title\" ไม่สำเร็จ';
   }
 
@@ -1641,7 +1647,7 @@ class AppLocalizationsTh extends AppLocalizations {
   String get toastDisliked => 'เราจะแนะนำเพลงแนวนี้น้อยลง';
 
   @override
-  String toastDislikeFailed(String name) {
+  String toastDislikeFailed(Object name) {
     return 'ไม่สามารถแจ้งไปยัง $name ได้';
   }
 
@@ -1658,7 +1664,7 @@ class AppLocalizationsTh extends AppLocalizations {
   String get toastUnsaveAlbumFailed => 'ลบอัลบั้มนี้ไม่สำเร็จ';
 
   @override
-  String toastAlbumSaved(String title) {
+  String toastAlbumSaved(Object title) {
     return 'บันทึก \"$title\" แล้ว';
   }
 
@@ -1672,7 +1678,7 @@ class AppLocalizationsTh extends AppLocalizations {
   String get toastUnsavePlaylistFailed => 'ลบเพลย์ลิสต์นี้ไม่สำเร็จ';
 
   @override
-  String toastPlaylistSaved(String title) {
+  String toastPlaylistSaved(Object title) {
     return 'บันทึก \"$title\" แล้ว';
   }
 
@@ -1680,12 +1686,12 @@ class AppLocalizationsTh extends AppLocalizations {
   String get toastPlaylistUnsaved => 'ลบออกจากคลังเพลงแล้ว';
 
   @override
-  String pluginErrIdTaken(String id) {
+  String pluginErrIdTaken(Object id) {
     return 'id $id ถูกใช้งานแล้ว';
   }
 
   @override
-  String pluginErrMinAppVersion(String required, String current) {
+  String pluginErrMinAppVersion(Object current, Object required) {
     return 'ต้องใช้ YesPlayMusic $required ขึ้นไป (ปัจจุบัน: $current)';
   }
 
@@ -1696,17 +1702,17 @@ class AppLocalizationsTh extends AppLocalizations {
   String get pluginErrInvalidLink => 'ไม่รู้จักลิงก์นี้';
 
   @override
-  String pluginErrDownloadNetwork(String error) {
+  String pluginErrDownloadNetwork(Object error) {
     return 'ดาวน์โหลดไม่สำเร็จ โปรดตรวจสอบเครือข่าย: $error';
   }
 
   @override
-  String pluginErrRepoNotFound(String slug) {
+  String pluginErrRepoNotFound(Object slug) {
     return 'ไม่พบคลัง GitHub $slug';
   }
 
   @override
-  String pluginErrNoManifestInPath(String path) {
+  String pluginErrNoManifestInPath(Object path) {
     return 'ไม่พบ plugin.json ใน $path';
   }
 
@@ -1714,37 +1720,34 @@ class AppLocalizationsTh extends AppLocalizations {
   String get pluginErrNoManifestInLink => 'ไม่พบ plugin.json ในลิงก์นี้';
 
   @override
-  String pluginErrMissingEntry(String file) {
+  String pluginErrMissingEntry(Object file) {
     return 'ปลั๊กอินขาดไฟล์เริ่มต้น $file';
   }
 
   @override
-  String pluginErrNotFoundUrl(String url) {
+  String pluginErrNotFoundUrl(Object url) {
     return 'ไม่พบ: $url';
   }
 
   @override
-  String get pluginErrGithubRateLimit =>
-      'GitHub ปฏิเสธคำขอชั่วคราว (เกินขีดจำกัดคำขอ) โปรดลองใหม่ภายหลัง';
+  String get pluginErrGithubRateLimit => 'GitHub ปฏิเสธคำขอชั่วคราว (เกินขีดจำกัดคำขอ) โปรดลองใหม่ภายหลัง';
 
   @override
-  String pluginErrDownloadHttp(int code) {
+  String pluginErrDownloadHttp(Object code) {
     return 'ดาวน์โหลดไม่สำเร็จ: HTTP $code';
   }
 
   @override
-  String get pluginErrNonPublicUrl =>
-      'Link must not point to localhost, private networks or reserved addresses';
+  String get pluginErrNonPublicUrl => 'Link must not point to localhost, private networks or reserved addresses';
 
   @override
   String get pluginErrTooLarge => 'ปลั๊กอินมีขนาดใหญ่เกินไป (เกิน 50 MB)';
 
   @override
-  String get pluginErrInvalidZip =>
-      'ไฟล์ที่ดาวน์โหลดไม่ใช่ไฟล์ .zip ที่ถูกต้อง';
+  String get pluginErrInvalidZip => 'ไฟล์ที่ดาวน์โหลดไม่ใช่ไฟล์ .zip ที่ถูกต้อง';
 
   @override
-  String pluginErrManifestJson(String error) {
+  String pluginErrManifestJson(Object error) {
     return 'plugin.json ไม่ใช่ JSON ที่ถูกต้อง: $error';
   }
 
@@ -1752,7 +1755,7 @@ class AppLocalizationsTh extends AppLocalizations {
   String get pluginErrManifestObject => 'plugin.json ต้องเป็นอ็อบเจกต์ JSON';
 
   @override
-  String pluginErrManifestIdChars(String id) {
+  String pluginErrManifestIdChars(Object id) {
     return 'id \"$id\" ใช้ได้เฉพาะตัวพิมพ์เล็ก ตัวเลข และ . _ - เท่านั้น';
   }
 
@@ -1763,69 +1766,68 @@ class AppLocalizationsTh extends AppLocalizations {
   String get pluginErrManifestNoName => 'ไม่มีฟิลด์ name';
 
   @override
-  String pluginErrManifestMain(String file) {
+  String pluginErrManifestMain(Object file) {
     return 'main \"$file\" ต้องเป็นไฟล์ .js ในโฟลเดอร์ปลั๊กอิน';
   }
 
   @override
-  String pluginErrManifestIcon(String file) {
+  String pluginErrManifestIcon(Object file) {
     return 'icon \"$file\" ต้องเป็นไฟล์ png, jpg หรือ webp ในโฟลเดอร์ปลั๊กอิน';
   }
 
   @override
-  String pluginErrStopped(String name) {
+  String pluginErrStopped(Object name) {
     return '$name หยุดทำงานแล้ว';
   }
 
   @override
-  String pluginErrNoManifestDir(String dir) {
+  String pluginErrNoManifestDir(Object dir) {
     return '$dir: ไม่พบ plugin.json';
   }
 
   @override
-  String pluginErrMinVersionSimple(String name, String version) {
+  String pluginErrMinVersionSimple(Object name, Object version) {
     return '$name ต้องใช้ YesPlayMusic $version ขึ้นไป';
   }
 
   @override
-  String pluginErrProcessExited(String name) {
+  String pluginErrProcessExited(Object name) {
     return '$name: โปรเซสของปลั๊กอินปิดตัวลงโดยไม่คาดคิด';
   }
 
   @override
-  String pluginErrNotObject(String name, String op) {
+  String pluginErrNotObject(Object name, Object op) {
     return '$name.$op ไม่ได้ส่งคืนอ็อบเจกต์';
   }
 
   @override
-  String pluginErrNotArray(String name, String op) {
+  String pluginErrNotArray(Object name, Object op) {
     return '$name.$op ไม่ได้ส่งคืนอาร์เรย์';
   }
 
   @override
-  String pluginErrInvalidStreamUrl(String name) {
+  String pluginErrInvalidStreamUrl(Object name) {
     return '$name ส่งคืนลิงก์สตรีมที่ไม่ถูกต้อง';
   }
 
   @override
-  String pluginErrDuplicateId(String id) {
+  String pluginErrDuplicateId(Object id) {
     return 'id ซ้ำกับปลั๊กอินอื่น: $id';
   }
 
   @override
-  String pluginErrTimeoutDisabled(int seconds) {
+  String pluginErrTimeoutDisabled(Object seconds) {
     return 'ปลั๊กอินไม่ตอบสนองภายใน $seconds วินาที จึงถูกปิดใช้งาน';
   }
 
   @override
-  String get pluginErrOomDisabled =>
-      'ปลั๊กอินใช้หน่วยความจำหมด จึงถูกปิดใช้งาน';
+  String get pluginErrOomDisabled => 'ปลั๊กอินใช้หน่วยความจำหมด จึงถูกปิดใช้งาน';
 
   @override
   String get pluginErrLoadTimeout => 'หมดเวลาการโหลด';
 
   @override
-  String pluginErrOpTimeout(String op, int seconds) {
+  String pluginErrOpTimeout(Object op, Object seconds) {
     return '$op หมดเวลา ($seconds วินาที)';
   }
 
@@ -1833,12 +1835,12 @@ class AppLocalizationsTh extends AppLocalizations {
   String get pluginErrClosed => 'ปลั๊กอินปิดอยู่';
 
   @override
-  String sourceErrUnsupported(String name, String op) {
+  String sourceErrUnsupported(Object name, Object op) {
     return '$name ไม่รองรับ $op';
   }
 
   @override
-  String sourceErrNotFound(String source) {
+  String sourceErrNotFound(Object source) {
     return 'ไม่พบแหล่งเพลง: $source';
   }
 
@@ -1846,12 +1848,12 @@ class AppLocalizationsTh extends AppLocalizations {
   String get actionReplace => 'แทนที่';
 
   @override
-  String pluginIdConflict(String name, String source) {
+  String pluginIdConflict(Object name, Object source) {
     return 'ติดตั้ง \"$name\" จาก $source ไว้แล้ว ซึ่งเป็นคนละแหล่งแต่มี id เดียวกัน การแทนที่จะล้างการตั้งค่า การเข้าสู่ระบบ และสิทธิ์ที่เคยอนุญาตไว้';
   }
 
   @override
-  String pluginIdConflictUnknown(String name) {
+  String pluginIdConflictUnknown(Object name) {
     return 'ติดตั้ง \"$name\" ที่มี id เดียวกันไว้แล้ว แต่ไม่สามารถยืนยันได้ว่ามาจากแหล่งเดียวกัน การแทนที่จะล้างการตั้งค่า การเข้าสู่ระบบ และสิทธิ์ที่เคยอนุญาตไว้';
   }
 
@@ -1859,17 +1861,17 @@ class AppLocalizationsTh extends AppLocalizations {
   String get pluginCheckUpdate => 'ตรวจหาอัปเดต';
 
   @override
-  String pluginUpToDate(String name) {
+  String pluginUpToDate(Object name) {
     return '\"$name\" เป็นเวอร์ชันล่าสุดแล้ว';
   }
 
   @override
-  String pluginUpdateFoundToast(String name, String version) {
+  String pluginUpdateFoundToast(Object name, Object version) {
     return 'อัปเดต \"$name\" เป็น $version ได้แล้ว';
   }
 
   @override
-  String pluginUpdateCheckFailed(String error) {
+  String pluginUpdateCheckFailed(Object error) {
     return 'ตรวจหาอัปเดตไม่สำเร็จ: $error';
   }
 
@@ -1880,15 +1882,13 @@ class AppLocalizationsTh extends AppLocalizations {
   String get pluginAutoUpdate => 'อัปเดตอัตโนมัติ';
 
   @override
-  String get pluginAutoUpdateDetail =>
-      'ติดตั้งเวอร์ชันใหม่ในพื้นหลัง เวอร์ชันที่ขอสิทธิ์เพิ่มจะยังคงต้องให้คุณยืนยัน';
+  String get pluginAutoUpdateDetail => 'ติดตั้งเวอร์ชันใหม่ในพื้นหลัง เวอร์ชันที่ขอสิทธิ์เพิ่มจะยังคงต้องให้คุณยืนยัน';
 
   @override
-  String get pluginAutoUpdateUnsupported =>
-      'ใช้ได้เฉพาะปลั๊กอินที่ติดตั้งจาก GitHub หรือระบุคลัง GitHub ใน plugin.json';
+  String get pluginAutoUpdateUnsupported => 'ใช้ได้เฉพาะปลั๊กอินที่ติดตั้งจาก GitHub หรือระบุคลัง GitHub ใน plugin.json';
 
   @override
-  String pluginAutoUpdatedToast(String name, String version) {
+  String pluginAutoUpdatedToast(Object name, Object version) {
     return 'อัปเดต \"$name\" เป็น $version แล้ว';
   }
 
@@ -1914,20 +1914,16 @@ class AppLocalizationsTh extends AppLocalizations {
   String get gainModeOffInfo => 'เล่นเพลงตามระดับเสียงเดิมโดยไม่ปรับแต่ง';
 
   @override
-  String get gainModeTrackInfo =>
-      'ปรับความดังแต่ละเพลงให้ใกล้เคียงกัน เหมาะกับการสุ่มเล่นหรือเพลย์ลิสต์ที่รวมหลายอัลบั้ม';
+  String get gainModeTrackInfo => 'ปรับความดังแต่ละเพลงให้ใกล้เคียงกัน เหมาะกับการสุ่มเล่นหรือเพลย์ลิสต์ที่รวมหลายอัลบั้ม';
 
   @override
-  String get gainModeAlbumInfo =>
-      'ปรับทั้งอัลบั้มพร้อมกันเพื่อคงความต่างของเสียงดัง-เบาระหว่างเพลง เหมาะกับการฟังเต็มอัลบั้ม';
+  String get gainModeAlbumInfo => 'ปรับทั้งอัลบั้มพร้อมกันเพื่อคงความต่างของเสียงดัง-เบาระหว่างเพลง เหมาะกับการฟังเต็มอัลบั้ม';
 
   @override
-  String get gainModeSmartInfo =>
-      'ใช้โหมดตามอัลบั้มเมื่อเล่นอัลบั้มตามลำดับ และใช้ตามเพลงในกรณีอื่น (สุ่มเล่น เพลย์ลิสต์ วิทยุ)';
+  String get gainModeSmartInfo => 'ใช้โหมดตามอัลบั้มเมื่อเล่นอัลบั้มตามลำดับ และใช้ตามเพลงในกรณีอื่น (สุ่มเล่น เพลย์ลิสต์ วิทยุ)';
 
   @override
-  String get gainModeNote =>
-      'ต้องมีแท็ก ReplayGain ในไฟล์เพลงหรือข้อมูลความดังจากปลั๊กอิน เพลงที่ไม่มีจะไม่ถูกปรับ';
+  String get gainModeNote => 'ต้องมีแท็ก ReplayGain ในไฟล์เพลงหรือข้อมูลความดังจากปลั๊กอิน เพลงที่ไม่มีจะไม่ถูกปรับ';
 
   @override
   String get settingsEqualizer => 'อีควอไลเซอร์';
@@ -1966,7 +1962,7 @@ class AppLocalizationsTh extends AppLocalizations {
   String get sleepTimer => 'ตั้งเวลาปิดเพลง';
 
   @override
-  String sleepMinutes(int n) {
+  String sleepMinutes(Object n) {
     return '$n นาที';
   }
 
@@ -1980,7 +1976,7 @@ class AppLocalizationsTh extends AppLocalizations {
   String get sleepOff => 'ปิดตัวตั้งเวลา';
 
   @override
-  String sleepLeft(String time) {
+  String sleepLeft(Object time) {
     return 'เหลือ $time';
   }
 
@@ -1994,7 +1990,7 @@ class AppLocalizationsTh extends AppLocalizations {
   String get sleepCustomAction => 'เริ่ม';
 
   @override
-  String toastSleepIn(int n) {
+  String toastSleepIn(Object n) {
     return 'จะหยุดเล่นเพลงในอีก $n นาที';
   }
 
@@ -2044,7 +2040,7 @@ class AppLocalizationsTh extends AppLocalizations {
   String get shortcutReplace => 'แทนที่';
 
   @override
-  String shortcutConflictUsedBy(String action) {
+  String shortcutConflictUsedBy(Object action) {
     return 'ถูกใช้โดย \"$action\"';
   }
 
@@ -2054,6 +2050,5 @@ class AppLocalizationsTh extends AppLocalizations {
   }
 
   @override
-  String get pluginAccountAdminOnly =>
-      'Plugin accounts are managed by the NAS administrator.';
+  String get pluginAccountAdminOnly => 'Plugin accounts are managed by the NAS administrator.';
 }

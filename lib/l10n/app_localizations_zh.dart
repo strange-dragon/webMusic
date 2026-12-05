@@ -1,6 +1,5 @@
 // ignore: unused_import
 import 'package:intl/intl.dart' as intl;
-
 import 'app_localizations.dart';
 
 // ignore_for_file: type=lint
@@ -223,7 +222,7 @@ class AppLocalizationsZh extends AppLocalizations {
   String get stateSaved => '已保存';
 
   @override
-  String stateSaveFailed(String error) {
+  String stateSaveFailed(Object error) {
     return '保存失败：$error';
   }
 
@@ -264,7 +263,7 @@ class AppLocalizationsZh extends AppLocalizations {
   String get npSimilar => '相似歌曲';
 
   @override
-  String npSimilarTo(String title) {
+  String npSimilarTo(Object title) {
     return '和 $title 相似';
   }
 
@@ -419,7 +418,42 @@ class AppLocalizationsZh extends AppLocalizations {
   String get settingsAbout => '关于';
 
   @override
+  String get settingsAccount => '账号';
+
+  @override
   String get settingsAppearance => '外观';
+
+  @override
+  String get accountCurrentUser => '当前用户';
+
+  @override
+  String accountUserId(Object id) {
+    return '用户 ID：$id';
+  }
+
+  @override
+  String get accountChangePassword => '修改密码';
+
+  @override
+  String get accountNewPasswordHint => '新密码（至少 12 位）';
+
+  @override
+  String get accountConfirmPasswordHint => '确认新密码';
+
+  @override
+  String get accountPasswordTooShort => '密码至少 12 位';
+
+  @override
+  String get accountPasswordMismatch => '两次输入的密码不一致';
+
+  @override
+  String get accountPasswordChanged => '密码已修改';
+
+  @override
+  String get accountAdminRequired => '需要管理员账号';
+
+  @override
+  String get accountAdminRequiredHint => '只有管理员可以修改密码。';
 
   @override
   String get settingsLyrics => '歌词';
@@ -464,7 +498,7 @@ class AppLocalizationsZh extends AppLocalizations {
   String get settingsDynamicIslandHint => '在屏幕顶部的刘海处显示正在播放，鼠标移上去展开控制';
 
   @override
-  String aboutDownloadVersion(String version) {
+  String aboutDownloadVersion(Object version) {
     return '下载 $version';
   }
 
@@ -475,7 +509,7 @@ class AppLocalizationsZh extends AppLocalizations {
   String get aboutCheckUpdate => '检查更新';
 
   @override
-  String aboutVersionPort(String version) {
+  String aboutVersionPort(Object version) {
     return '版本 $version（Web/NAS 改造版）';
   }
 
@@ -492,7 +526,7 @@ class AppLocalizationsZh extends AppLocalizations {
   String get aboutSourceAndFeedback => '源代码与问题反馈';
 
   @override
-  String aboutVersion(String version) {
+  String aboutVersion(Object version) {
     return '版本 $version';
   }
 
@@ -509,7 +543,7 @@ class AppLocalizationsZh extends AppLocalizations {
   String get aboutOpen => '打开';
 
   @override
-  String updaterNewVersion(String version) {
+  String updaterNewVersion(Object version) {
     return '发现新版本 $version';
   }
 
@@ -520,7 +554,7 @@ class AppLocalizationsZh extends AppLocalizations {
   String get updaterCheckFailed => '检查更新失败';
 
   @override
-  String storageClearTitle(String size) {
+  String storageClearTitle(Object size) {
     return '清除 $size 缓存？';
   }
 
@@ -528,37 +562,37 @@ class AppLocalizationsZh extends AppLocalizations {
   String get storageClearMessage => '缓存都会被清除，\n之后用到时再重新获取。';
 
   @override
-  String storageCleared(String size) {
+  String storageCleared(Object size) {
     return '已清除 $size 缓存';
   }
 
   @override
-  String storageDiskTotal(String total) {
+  String storageDiskTotal(Object total) {
     return '/ 共 $total';
   }
 
   @override
-  String storageFree(String free) {
+  String storageFree(Object free) {
     return '剩余 $free';
   }
 
   @override
-  String storageOther(String size) {
+  String storageOther(Object size) {
     return '其他 $size';
   }
 
   @override
-  String storageLibrary(int count, String size) {
+  String storageLibrary(Object count, Object size) {
     return '曲库 $count 首 · $size';
   }
 
   @override
-  String storageAudio(String size) {
+  String storageAudio(Object size) {
     return '音频 $size';
   }
 
   @override
-  String storageImage(String size) {
+  String storageImage(Object size) {
     return '图片 $size';
   }
 
@@ -590,7 +624,7 @@ class AppLocalizationsZh extends AppLocalizations {
   String get sourceNoFolders => '未添加文件夹';
 
   @override
-  String sourceFolderAlbums(int folders, int albums) {
+  String sourceFolderAlbums(Object albums, Object folders) {
     return '$folders 个文件夹，$albums 张专辑';
   }
 
@@ -622,7 +656,7 @@ class AppLocalizationsZh extends AppLocalizations {
   String get sourceStopScanningFolder => '不再扫描这个文件夹';
 
   @override
-  String sourceSwitchedTo(String name) {
+  String sourceSwitchedTo(Object name) {
     return '已切换到「$name」';
   }
 
@@ -633,18 +667,16 @@ class AppLocalizationsZh extends AppLocalizations {
   String get sourceNoMusicFound => '没有找到音乐';
 
   @override
-  String sourceScanningCount(int count) {
-    final intl.NumberFormat countNumberFormat =
-        intl.NumberFormat.decimalPattern(localeName);
+  String sourceScanningCount(num count) {
+    final intl.NumberFormat countNumberFormat = intl.NumberFormat.decimalPattern(localeName);
     final String countString = countNumberFormat.format(count);
 
     return '正在扫描… 已读取 $countString 首';
   }
 
   @override
-  String sourceFoldersUnreadable(int count) {
-    final intl.NumberFormat countNumberFormat =
-        intl.NumberFormat.decimalPattern(localeName);
+  String sourceFoldersUnreadable(num count) {
+    final intl.NumberFormat countNumberFormat = intl.NumberFormat.decimalPattern(localeName);
     final String countString = countNumberFormat.format(count);
 
     return '$countString 个文件夹无法读取，已跳过';
@@ -660,7 +692,7 @@ class AppLocalizationsZh extends AppLocalizations {
   String get sourceNotFound => '没有找到这个音乐源';
 
   @override
-  String pluginsLoadedToast(int count) {
+  String pluginsLoadedToast(Object count) {
     return '已加载 $count 个插件';
   }
 
@@ -695,7 +727,7 @@ class AppLocalizationsZh extends AppLocalizations {
   String get pluginInstallFromLinkHint => 'GitHub 仓库、Release 或 .zip';
 
   @override
-  String pluginUninstallTitle(String name) {
+  String pluginUninstallTitle(Object name) {
     return '卸载「$name」？';
   }
 
@@ -703,32 +735,32 @@ class AppLocalizationsZh extends AppLocalizations {
   String get pluginUninstallMessage => '插件的设置和登录状态会一起删除';
 
   @override
-  String pluginUninstalled(String name) {
+  String pluginUninstalled(Object name) {
     return '已卸载「$name」';
   }
 
   @override
-  String pluginUpdateAvailable(String version) {
+  String pluginUpdateAvailable(Object version) {
     return '可更新到 $version';
   }
 
   @override
-  String pluginNeedSetting(String field) {
+  String pluginNeedSetting(Object field) {
     return '需要填写$field';
   }
 
   @override
-  String pluginSignedInAs(String name) {
+  String pluginSignedInAs(Object name) {
     return '已登录 $name';
   }
 
   @override
-  String pluginDisabledToast(String name) {
+  String pluginDisabledToast(Object name) {
     return '已停用「$name」';
   }
 
   @override
-  String pluginEnabledToast(String name) {
+  String pluginEnabledToast(Object name) {
     return '已启用「$name」';
   }
 
@@ -802,17 +834,17 @@ class AppLocalizationsZh extends AppLocalizations {
   String get pluginGetIt => '去获取 ›';
 
   @override
-  String pluginUpdatedToast(String name) {
+  String pluginUpdatedToast(Object name) {
     return '已更新「$name」';
   }
 
   @override
-  String pluginInstalledToast(String name) {
+  String pluginInstalledToast(Object name) {
     return '已安装「$name」';
   }
 
   @override
-  String pluginInstallFailed(String error) {
+  String pluginInstallFailed(Object error) {
     return '安装失败：$error';
   }
 
@@ -823,8 +855,7 @@ class AppLocalizationsZh extends AppLocalizations {
   String get pluginInstallPlaceholder => 'github.com/作者/仓库';
 
   @override
-  String get pluginInstallSupportHint =>
-      '支持 GitHub 仓库、Release，以及 plugin.json 和 .zip 链接';
+  String get pluginInstallSupportHint => '支持 GitHub 仓库、Release，以及 plugin.json 和 .zip 链接';
 
   @override
   String get pluginReading => '读取中…';
@@ -836,7 +867,7 @@ class AppLocalizationsZh extends AppLocalizations {
   String get pluginInstallFromLocal => '从服务器目录安装…';
 
   @override
-  String pluginPublishedAgo(String ago) {
+  String pluginPublishedAgo(Object ago) {
     return '，$ago发布';
   }
 
@@ -847,7 +878,7 @@ class AppLocalizationsZh extends AppLocalizations {
   String get pluginLatestCode => '最新代码';
 
   @override
-  String pluginInstalledVersion(String version) {
+  String pluginInstalledVersion(Object version) {
     return '已安装 $version';
   }
 
@@ -882,7 +913,7 @@ class AppLocalizationsZh extends AppLocalizations {
   String get pluginPermProcessBadge => '需要单独允许';
 
   @override
-  String pluginPermProcessDetail(String programs) {
+  String pluginPermProcessDetail(Object programs) {
     return '$programs，默认关闭，可在插件设置中开启';
   }
 
@@ -890,7 +921,7 @@ class AppLocalizationsZh extends AppLocalizations {
   String get pluginPermIpc => '连接本机应用';
 
   @override
-  String pluginPermIpcDetail(String names) {
+  String pluginPermIpcDetail(Object names) {
     return '和本机其他应用通信：$names';
   }
 
@@ -916,12 +947,12 @@ class AppLocalizationsZh extends AppLocalizations {
   String get pluginYourServer => '你填写的服务器';
 
   @override
-  String pluginCanAccessHosts(String hosts) {
+  String pluginCanAccessHosts(Object hosts) {
     return '可访问 $hosts';
   }
 
   @override
-  String pluginCanAccessHostsMore(String hosts, int count) {
+  String pluginCanAccessHostsMore(Object count, Object hosts) {
     return '可访问 $hosts 等 $count 个';
   }
 
@@ -929,7 +960,7 @@ class AppLocalizationsZh extends AppLocalizations {
   String get pluginOnlyYourServer => '只访问你在设置里填写的服务器';
 
   @override
-  String pluginAndYourServer(String hosts) {
+  String pluginAndYourServer(Object hosts) {
     return '$hosts，以及你在设置里填写的服务器';
   }
 
@@ -1006,17 +1037,17 @@ class AppLocalizationsZh extends AppLocalizations {
   String get mcpPortRangeError => '端口号需在 1024 ~ 65535 之间';
 
   @override
-  String mcpPortUpdated(int port) {
+  String mcpPortUpdated(Object port) {
     return '已更新端口为 $port';
   }
 
   @override
-  String mcpCopiedLabel(String label) {
+  String mcpCopiedLabel(Object label) {
     return '已复制 $label';
   }
 
   @override
-  String mcpRunning(String url) {
+  String mcpRunning(Object url) {
     return '运行中 · $url';
   }
 
@@ -1030,7 +1061,7 @@ class AppLocalizationsZh extends AppLocalizations {
   String get mcpEnableHint => '仅监听 127.0.0.1，供外部 AI 客户端控制播放与搜索';
 
   @override
-  String mcpSessions(int count) {
+  String mcpSessions(Object count) {
     return '$count 会话';
   }
 
@@ -1044,12 +1075,12 @@ class AppLocalizationsZh extends AppLocalizations {
   String get mcpLazyMode => 'MCP 懒加载模式';
 
   @override
-  String mcpLazyHintOn(int core, int lazy) {
+  String mcpLazyHintOn(Object core, Object lazy) {
     return '初始仅暴露 $core 个核心工具 + 按需发现 $lazy 个扩展工具';
   }
 
   @override
-  String mcpLazyHintOff(int total) {
+  String mcpLazyHintOff(Object total) {
     return '全量暴露当前音乐来源支持的全部 $total 个工具';
   }
 
@@ -1066,15 +1097,13 @@ class AppLocalizationsZh extends AppLocalizations {
   String get mcpRequireToken => '要求 Bearer Token';
 
   @override
-  String get mcpRequireTokenHint =>
-      '开启后客户端请求头需携带 Authorization: Bearer <token>';
+  String get mcpRequireTokenHint => '开启后客户端请求头需携带 Authorization: Bearer <token>';
 
   @override
   String get mcpHttpConfigTitle => '客户端配置（Streamable HTTP）';
 
   @override
-  String get mcpHttpConfigDesc =>
-      '适用于 Antigravity、Cursor、Claude 等支持 HTTP MCP 的客户端：';
+  String get mcpHttpConfigDesc => '适用于 Antigravity、Cursor、Claude 等支持 HTTP MCP 的客户端：';
 
   @override
   String get mcpCopyHttpConfig => '复制 HTTP 配置';
@@ -1095,7 +1124,7 @@ class AppLocalizationsZh extends AppLocalizations {
   String get mcpStdioConfigLabel => 'Stdio 桥接配置';
 
   @override
-  String mcpPortStartFailed(int port, String error) {
+  String mcpPortStartFailed(Object error, Object port) {
     return '端口 $port 启动失败：$error';
   }
 
@@ -1157,42 +1186,42 @@ class AppLocalizationsZh extends AppLocalizations {
   String get libraryCollected => '收藏的';
 
   @override
-  String countTracks(int count) {
+  String countTracks(Object count) {
     return '$count 首';
   }
 
   @override
-  String countSongs(int count) {
+  String countSongs(Object count) {
     return '$count 首歌曲';
   }
 
   @override
-  String countAlbums(int count) {
+  String countAlbums(Object count) {
     return '$count 张专辑';
   }
 
   @override
-  String countPlays(String count) {
+  String countPlays(Object count) {
     return '$count 次';
   }
 
   @override
-  String countComments(String count) {
+  String countComments(Object count) {
     return '$count 条评论';
   }
 
   @override
-  String durationHours(int count) {
+  String durationHours(Object count) {
     return '$count 小时';
   }
 
   @override
-  String durationMinutes(int count) {
+  String durationMinutes(Object count) {
     return '$count 分钟';
   }
 
   @override
-  String albumTracksDuration(int tracks, int minutes) {
+  String albumTracksDuration(Object minutes, Object tracks) {
     return '$tracks 首 · $minutes 分钟';
   }
 
@@ -1212,17 +1241,17 @@ class AppLocalizationsZh extends AppLocalizations {
   String get albumTracksTitle => '曲目';
 
   @override
-  String albumReleasedIn(int year) {
+  String albumReleasedIn(Object year) {
     return '发行于 $year 年';
   }
 
   @override
-  String albumReleasedOn(String date) {
+  String albumReleasedOn(Object date) {
     return '发行于 $date';
   }
 
   @override
-  String artistFollowed(String name) {
+  String artistFollowed(Object name) {
     return '已关注 $name';
   }
 
@@ -1239,7 +1268,7 @@ class AppLocalizationsZh extends AppLocalizations {
   String get artistSimilar => '相似艺人';
 
   @override
-  String artistHotTracksOf(String name) {
+  String artistHotTracksOf(Object name) {
     return '$name 的热门歌曲';
   }
 
@@ -1268,12 +1297,12 @@ class AppLocalizationsZh extends AppLocalizations {
   String get playlistEmpty => '歌单里还没有歌';
 
   @override
-  String playlistNoMatch(String query) {
+  String playlistNoMatch(Object query) {
     return '没有找到「$query」';
   }
 
   @override
-  String playlistTagCount(String tag, int count) {
+  String playlistTagCount(Object count, Object tag) {
     return '「$tag」有 $count 首';
   }
 
@@ -1308,32 +1337,32 @@ class AppLocalizationsZh extends AppLocalizations {
   String get searchNoPlaylists => '没有找到歌单';
 
   @override
-  String searchNoResults(String query) {
+  String searchNoResults(Object query) {
     return '没有找到「$query」';
   }
 
   @override
-  String searchViewAllSongs(int count) {
+  String searchViewAllSongs(Object count) {
     return '查看全部 $count 首歌';
   }
 
   @override
-  String searchViewAllAlbums(int count) {
+  String searchViewAllAlbums(Object count) {
     return '查看全部 $count 张专辑';
   }
 
   @override
-  String searchAllCount(int count) {
+  String searchAllCount(Object count) {
     return '全部 $count';
   }
 
   @override
-  String searchQueueName(String query) {
+  String searchQueueName(Object query) {
     return '搜索「$query」';
   }
 
   @override
-  String searchMcpQueueName(String query) {
+  String searchMcpQueueName(Object query) {
     return '搜索：$query';
   }
 
@@ -1383,7 +1412,7 @@ class AppLocalizationsZh extends AppLocalizations {
   String get commentPlaceholder => '写点什么…';
 
   @override
-  String commentReplyPlaceholder(String name) {
+  String commentReplyPlaceholder(Object name) {
     return '回复 $name…';
   }
 
@@ -1391,12 +1420,12 @@ class AppLocalizationsZh extends AppLocalizations {
   String get profileLocalUnsupported => '本地音乐没有个人主页。';
 
   @override
-  String profileSourceUnsupported(String name) {
+  String profileSourceUnsupported(Object name) {
     return '「$name」没有个人主页。';
   }
 
   @override
-  String profileSignInHint(String name) {
+  String profileSignInHint(Object name) {
     return '登录「$name」后可以看到你的个人主页。';
   }
 
@@ -1410,7 +1439,7 @@ class AppLocalizationsZh extends AppLocalizations {
   String get profileMyPlaylists => '我创建的歌单';
 
   @override
-  String signOutConfirmTitle(String name) {
+  String signOutConfirmTitle(Object name) {
     return '退出「$name」？';
   }
 
@@ -1418,7 +1447,7 @@ class AppLocalizationsZh extends AppLocalizations {
   String get signOutConfirmMessage => '退出后这个源的音乐库、歌单和推荐都看不到了，\n重新登录就能回来。';
 
   @override
-  String signInDialogTitle(String name) {
+  String signInDialogTitle(Object name) {
     return '登录$name';
   }
 
@@ -1429,12 +1458,12 @@ class AppLocalizationsZh extends AppLocalizations {
   String get remoteNeedSignIn => '需要先登录';
 
   @override
-  String remoteErrorKind(String kind) {
+  String remoteErrorKind(Object kind) {
     return '出错了（$kind）';
   }
 
   @override
-  String remotePluginMissing(String id) {
+  String remotePluginMissing(Object id) {
     return '插件 $id 没有加载。可以在设置里重新加载插件。';
   }
 
@@ -1484,27 +1513,27 @@ class AppLocalizationsZh extends AppLocalizations {
   String get timeJustNow => '刚刚';
 
   @override
-  String timeMinutesAgo(int count) {
+  String timeMinutesAgo(Object count) {
     return '$count 分钟前';
   }
 
   @override
-  String timeHoursAgo(int count) {
+  String timeHoursAgo(Object count) {
     return '$count 小时前';
   }
 
   @override
-  String timeDaysAgo(int count) {
+  String timeDaysAgo(Object count) {
     return '$count 天前';
   }
 
   @override
-  String timeMonthsAgo(int count) {
+  String timeMonthsAgo(Object count) {
     return '$count 个月前';
   }
 
   @override
-  String timeYearsAgo(int count) {
+  String timeYearsAgo(Object count) {
     return '$count 年前';
   }
 
@@ -1515,27 +1544,27 @@ class AppLocalizationsZh extends AppLocalizations {
   String get timeYesterday => '昨天';
 
   @override
-  String dateYear(int year) {
+  String dateYear(Object year) {
     return '$year 年';
   }
 
   @override
-  String dateYearMonth(int year, int month) {
+  String dateYearMonth(Object month, Object year) {
     return '$year 年 $month 月';
   }
 
   @override
-  String dateMonthDay(int month, int day) {
+  String dateMonthDay(Object day, Object month) {
     return '$month 月 $day 日';
   }
 
   @override
-  String dateYearMonthDay(int year, int month, int day) {
+  String dateYearMonthDay(Object day, Object month, Object year) {
     return '$year 年 $month 月 $day 日';
   }
 
   @override
-  String toastSignedInAs(String name) {
+  String toastSignedInAs(Object name) {
     return '已登录：$name';
   }
 
@@ -1555,37 +1584,37 @@ class AppLocalizationsZh extends AppLocalizations {
   String get toastPlayPlaylistFailed => '放不了这个歌单';
 
   @override
-  String toastPlaybackError(String error) {
+  String toastPlaybackError(Object error) {
     return '播放出错：$error';
   }
 
   @override
-  String toastCannotPlayTrack(String title) {
+  String toastCannotPlayTrack(Object title) {
     return '无法播放「$title」';
   }
 
   @override
-  String toastStationEmpty(String name) {
+  String toastStationEmpty(Object name) {
     return '$name 暂时没有歌';
   }
 
   @override
-  String toastStationOpenFailed(String name) {
+  String toastStationOpenFailed(Object name) {
     return '$name 打不开';
   }
 
   @override
-  String toastAddedToPlaylist(String name) {
+  String toastAddedToPlaylist(Object name) {
     return '已添加到「$name」';
   }
 
   @override
-  String toastAddToPlaylistFailed(String name) {
+  String toastAddToPlaylistFailed(Object name) {
     return '没能添加到「$name」';
   }
 
   @override
-  String toastPlaylistCreated(String name) {
+  String toastPlaylistCreated(Object name) {
     return '已新建歌单「$name」';
   }
 
@@ -1602,7 +1631,7 @@ class AppLocalizationsZh extends AppLocalizations {
   String get toastNoSimilarFound => '没找到相似的歌';
 
   @override
-  String toastSimilarQueueName(String title) {
+  String toastSimilarQueueName(Object title) {
     return '「$title」的相似歌曲';
   }
 
@@ -1610,7 +1639,7 @@ class AppLocalizationsZh extends AppLocalizations {
   String get toastFindSimilarFailed => '没能找到相似的歌';
 
   @override
-  String toastActionFailed(String title) {
+  String toastActionFailed(Object title) {
     return '「$title」没有成功';
   }
 
@@ -1618,7 +1647,7 @@ class AppLocalizationsZh extends AppLocalizations {
   String get toastDisliked => '以后少推荐这样的歌';
 
   @override
-  String toastDislikeFailed(String name) {
+  String toastDislikeFailed(Object name) {
     return '没能告诉$name';
   }
 
@@ -1635,7 +1664,7 @@ class AppLocalizationsZh extends AppLocalizations {
   String get toastUnsaveAlbumFailed => '没能取消收藏';
 
   @override
-  String toastAlbumSaved(String title) {
+  String toastAlbumSaved(Object title) {
     return '已收藏「$title」';
   }
 
@@ -1649,7 +1678,7 @@ class AppLocalizationsZh extends AppLocalizations {
   String get toastUnsavePlaylistFailed => '没能取消收藏';
 
   @override
-  String toastPlaylistSaved(String title) {
+  String toastPlaylistSaved(Object title) {
     return '已收藏「$title」';
   }
 
@@ -1657,12 +1686,12 @@ class AppLocalizationsZh extends AppLocalizations {
   String get toastPlaylistUnsaved => '已取消收藏';
 
   @override
-  String pluginErrIdTaken(String id) {
+  String pluginErrIdTaken(Object id) {
     return 'id $id 已被占用';
   }
 
   @override
-  String pluginErrMinAppVersion(String required, String current) {
+  String pluginErrMinAppVersion(Object current, Object required) {
     return '需要 YesPlayMusic $required 或更新的版本，当前是 $current';
   }
 
@@ -1673,17 +1702,17 @@ class AppLocalizationsZh extends AppLocalizations {
   String get pluginErrInvalidLink => '看不懂这个链接';
 
   @override
-  String pluginErrDownloadNetwork(String error) {
+  String pluginErrDownloadNetwork(Object error) {
     return '下载失败，请检查网络：$error';
   }
 
   @override
-  String pluginErrRepoNotFound(String slug) {
+  String pluginErrRepoNotFound(Object slug) {
     return '找不到 GitHub 仓库 $slug';
   }
 
   @override
-  String pluginErrNoManifestInPath(String path) {
+  String pluginErrNoManifestInPath(Object path) {
     return '$path 里没有 plugin.json';
   }
 
@@ -1691,12 +1720,12 @@ class AppLocalizationsZh extends AppLocalizations {
   String get pluginErrNoManifestInLink => '这个链接里没有找到 plugin.json';
 
   @override
-  String pluginErrMissingEntry(String file) {
+  String pluginErrMissingEntry(Object file) {
     return '插件缺少入口文件 $file';
   }
 
   @override
-  String pluginErrNotFoundUrl(String url) {
+  String pluginErrNotFoundUrl(Object url) {
     return '找不到 $url';
   }
 
@@ -1704,7 +1733,7 @@ class AppLocalizationsZh extends AppLocalizations {
   String get pluginErrGithubRateLimit => 'GitHub 暂时拒绝了请求（可能是访问太频繁），请稍后再试';
 
   @override
-  String pluginErrDownloadHttp(int code) {
+  String pluginErrDownloadHttp(Object code) {
     return '下载失败：HTTP $code';
   }
 
@@ -1718,7 +1747,7 @@ class AppLocalizationsZh extends AppLocalizations {
   String get pluginErrInvalidZip => '下载的文件不是有效的 .zip';
 
   @override
-  String pluginErrManifestJson(String error) {
+  String pluginErrManifestJson(Object error) {
     return 'plugin.json 不是合法 JSON：$error';
   }
 
@@ -1726,7 +1755,7 @@ class AppLocalizationsZh extends AppLocalizations {
   String get pluginErrManifestObject => 'plugin.json 应该是一个对象';
 
   @override
-  String pluginErrManifestIdChars(String id) {
+  String pluginErrManifestIdChars(Object id) {
     return 'id \"$id\" 只能用小写字母、数字和 . _ -';
   }
 
@@ -1737,57 +1766,57 @@ class AppLocalizationsZh extends AppLocalizations {
   String get pluginErrManifestNoName => '缺少 name';
 
   @override
-  String pluginErrManifestMain(String file) {
+  String pluginErrManifestMain(Object file) {
     return 'main \"$file\" 应该是插件目录里的 .js 文件';
   }
 
   @override
-  String pluginErrManifestIcon(String file) {
+  String pluginErrManifestIcon(Object file) {
     return 'icon \"$file\" 应该是插件目录里的 png、jpg 或 webp 文件';
   }
 
   @override
-  String pluginErrStopped(String name) {
+  String pluginErrStopped(Object name) {
     return '$name 已停止';
   }
 
   @override
-  String pluginErrNoManifestDir(String dir) {
+  String pluginErrNoManifestDir(Object dir) {
     return '$dir：没有 plugin.json';
   }
 
   @override
-  String pluginErrMinVersionSimple(String name, String version) {
+  String pluginErrMinVersionSimple(Object name, Object version) {
     return '$name 需要 YesPlayMusic $version 或更新的版本';
   }
 
   @override
-  String pluginErrProcessExited(String name) {
+  String pluginErrProcessExited(Object name) {
     return '$name：插件进程意外退出';
   }
 
   @override
-  String pluginErrNotObject(String name, String op) {
+  String pluginErrNotObject(Object name, Object op) {
     return '$name.$op 返回的不是对象';
   }
 
   @override
-  String pluginErrNotArray(String name, String op) {
+  String pluginErrNotArray(Object name, Object op) {
     return '$name.$op 返回的不是数组';
   }
 
   @override
-  String pluginErrInvalidStreamUrl(String name) {
+  String pluginErrInvalidStreamUrl(Object name) {
     return '$name 给的播放地址无效';
   }
 
   @override
-  String pluginErrDuplicateId(String id) {
+  String pluginErrDuplicateId(Object id) {
     return '和其他插件的 id 重复：$id';
   }
 
   @override
-  String pluginErrTimeoutDisabled(int seconds) {
+  String pluginErrTimeoutDisabled(Object seconds) {
     return '插件运行超过 $seconds 秒没有返回，已停用';
   }
 
@@ -1798,7 +1827,7 @@ class AppLocalizationsZh extends AppLocalizations {
   String get pluginErrLoadTimeout => '加载超时';
 
   @override
-  String pluginErrOpTimeout(String op, int seconds) {
+  String pluginErrOpTimeout(Object op, Object seconds) {
     return '$op 超时（$seconds 秒）';
   }
 
@@ -1806,12 +1835,12 @@ class AppLocalizationsZh extends AppLocalizations {
   String get pluginErrClosed => '插件已关闭';
 
   @override
-  String sourceErrUnsupported(String name, String op) {
+  String sourceErrUnsupported(Object name, Object op) {
     return '$name 不支持 $op';
   }
 
   @override
-  String sourceErrNotFound(String source) {
+  String sourceErrNotFound(Object source) {
     return '找不到源 $source';
   }
 
@@ -1819,12 +1848,12 @@ class AppLocalizationsZh extends AppLocalizations {
   String get actionReplace => '替换';
 
   @override
-  String pluginIdConflict(String name, String source) {
+  String pluginIdConflict(Object name, Object source) {
     return '已安装的「$name」来自 $source，和这个插件 id 相同但来源不同。替换后会清除它的设置、登录状态和已授予的权限。';
   }
 
   @override
-  String pluginIdConflictUnknown(String name) {
+  String pluginIdConflictUnknown(Object name) {
     return '已安装的「$name」和这个插件 id 相同，但无法确认来自同一个地方。替换后会清除它的设置、登录状态和已授予的权限。';
   }
 
@@ -1832,17 +1861,17 @@ class AppLocalizationsZh extends AppLocalizations {
   String get pluginCheckUpdate => '检查更新';
 
   @override
-  String pluginUpToDate(String name) {
+  String pluginUpToDate(Object name) {
     return '「$name」已是最新版本';
   }
 
   @override
-  String pluginUpdateFoundToast(String name, String version) {
+  String pluginUpdateFoundToast(Object name, Object version) {
     return '「$name」可更新到 $version';
   }
 
   @override
-  String pluginUpdateCheckFailed(String error) {
+  String pluginUpdateCheckFailed(Object error) {
     return '检查更新失败：$error';
   }
 
@@ -1856,11 +1885,10 @@ class AppLocalizationsZh extends AppLocalizations {
   String get pluginAutoUpdateDetail => '有新版本时在后台安装。需要新权限的版本仍要你手动确认。';
 
   @override
-  String get pluginAutoUpdateUnsupported =>
-      '仅支持从 GitHub 安装或在 plugin.json 中声明了 GitHub 仓库的插件。';
+  String get pluginAutoUpdateUnsupported => '仅支持从 GitHub 安装或在 plugin.json 中声明了 GitHub 仓库的插件。';
 
   @override
-  String pluginAutoUpdatedToast(String name, String version) {
+  String pluginAutoUpdatedToast(Object name, Object version) {
     return '已自动更新「$name」到 $version';
   }
 
@@ -1934,7 +1962,7 @@ class AppLocalizationsZh extends AppLocalizations {
   String get sleepTimer => '睡眠定时';
 
   @override
-  String sleepMinutes(int n) {
+  String sleepMinutes(Object n) {
     return '$n 分钟';
   }
 
@@ -1948,7 +1976,7 @@ class AppLocalizationsZh extends AppLocalizations {
   String get sleepOff => '关闭定时';
 
   @override
-  String sleepLeft(String time) {
+  String sleepLeft(Object time) {
     return '剩余 $time';
   }
 
@@ -1962,7 +1990,7 @@ class AppLocalizationsZh extends AppLocalizations {
   String get sleepCustomAction => '开始';
 
   @override
-  String toastSleepIn(int n) {
+  String toastSleepIn(Object n) {
     return '$n 分钟后停止播放';
   }
 
@@ -2012,7 +2040,7 @@ class AppLocalizationsZh extends AppLocalizations {
   String get shortcutReplace => '替换';
 
   @override
-  String shortcutConflictUsedBy(String action) {
+  String shortcutConflictUsedBy(Object action) {
     return '已用于「$action」';
   }
 
@@ -2027,7 +2055,7 @@ class AppLocalizationsZh extends AppLocalizations {
 
 /// The translations for Chinese, using the Han script (`zh_Hant`).
 class AppLocalizationsZhHant extends AppLocalizationsZh {
-  AppLocalizationsZhHant() : super('zh_Hant');
+  AppLocalizationsZhHant(): super('zh_Hant');
 
   @override
   String get navHome => '首頁';
@@ -2243,7 +2271,7 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
   String get stateSaved => '已儲存';
 
   @override
-  String stateSaveFailed(String error) {
+  String stateSaveFailed(Object error) {
     return '儲存失敗：$error';
   }
 
@@ -2284,7 +2312,7 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
   String get npSimilar => '相似歌曲';
 
   @override
-  String npSimilarTo(String title) {
+  String npSimilarTo(Object title) {
     return '與 $title 相似';
   }
 
@@ -2484,7 +2512,7 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
   String get settingsDynamicIslandHint => '在螢幕頂部的瀏海處顯示正在播放，滑鼠移上去展開控制';
 
   @override
-  String aboutDownloadVersion(String version) {
+  String aboutDownloadVersion(Object version) {
     return '下載 $version';
   }
 
@@ -2495,7 +2523,7 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
   String get aboutCheckUpdate => '檢查更新';
 
   @override
-  String aboutVersionPort(String version) {
+  String aboutVersionPort(Object version) {
     return '版本 $version（Web/NAS 改造版）';
   }
 
@@ -2512,7 +2540,7 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
   String get aboutSourceAndFeedback => '原始碼與問題回報';
 
   @override
-  String aboutVersion(String version) {
+  String aboutVersion(Object version) {
     return '版本 $version';
   }
 
@@ -2529,7 +2557,7 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
   String get aboutOpen => '開啟';
 
   @override
-  String updaterNewVersion(String version) {
+  String updaterNewVersion(Object version) {
     return '發現新版本 $version';
   }
 
@@ -2540,7 +2568,7 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
   String get updaterCheckFailed => '檢查更新失敗';
 
   @override
-  String storageClearTitle(String size) {
+  String storageClearTitle(Object size) {
     return '清除 $size 快取？';
   }
 
@@ -2548,37 +2576,37 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
   String get storageClearMessage => '快取都會被清除，\n之後用到時再重新取得。';
 
   @override
-  String storageCleared(String size) {
+  String storageCleared(Object size) {
     return '已清除 $size 快取';
   }
 
   @override
-  String storageDiskTotal(String total) {
+  String storageDiskTotal(Object total) {
     return '/ 共 $total';
   }
 
   @override
-  String storageFree(String free) {
+  String storageFree(Object free) {
     return '剩餘 $free';
   }
 
   @override
-  String storageOther(String size) {
+  String storageOther(Object size) {
     return '其他 $size';
   }
 
   @override
-  String storageLibrary(int count, String size) {
+  String storageLibrary(Object count, Object size) {
     return '曲庫 $count 首 · $size';
   }
 
   @override
-  String storageAudio(String size) {
+  String storageAudio(Object size) {
     return '音訊 $size';
   }
 
   @override
-  String storageImage(String size) {
+  String storageImage(Object size) {
     return '圖片 $size';
   }
 
@@ -2610,7 +2638,7 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
   String get sourceNoFolders => '未新增資料夾';
 
   @override
-  String sourceFolderAlbums(int folders, int albums) {
+  String sourceFolderAlbums(Object albums, Object folders) {
     return '$folders 個資料夾，$albums 張專輯';
   }
 
@@ -2642,7 +2670,7 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
   String get sourceStopScanningFolder => '不再掃描此資料夾';
 
   @override
-  String sourceSwitchedTo(String name) {
+  String sourceSwitchedTo(Object name) {
     return '已切換至「$name」';
   }
 
@@ -2653,21 +2681,13 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
   String get sourceNoMusicFound => '找不到音樂';
 
   @override
-  String sourceScanningCount(int count) {
-    final intl.NumberFormat countNumberFormat =
-        intl.NumberFormat.decimalPattern(localeName);
-    final String countString = countNumberFormat.format(count);
-
-    return '正在掃描… 已讀取 $countString 首';
+  String sourceScanningCount(num count) {
+    return '正在掃描… 已讀取 $count 首';
   }
 
   @override
-  String sourceFoldersUnreadable(int count) {
-    final intl.NumberFormat countNumberFormat =
-        intl.NumberFormat.decimalPattern(localeName);
-    final String countString = countNumberFormat.format(count);
-
-    return '有 $countString 個資料夾無法讀取，已略過';
+  String sourceFoldersUnreadable(num count) {
+    return '有 $count 個資料夾無法讀取，已略過';
   }
 
   @override
@@ -2680,7 +2700,7 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
   String get sourceNotFound => '找不到此音樂來源';
 
   @override
-  String pluginsLoadedToast(int count) {
+  String pluginsLoadedToast(Object count) {
     return '已載入 $count 個外掛';
   }
 
@@ -2715,7 +2735,7 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
   String get pluginInstallFromLinkHint => 'GitHub 儲存庫、Release 或 .zip';
 
   @override
-  String pluginUninstallTitle(String name) {
+  String pluginUninstallTitle(Object name) {
     return '解除安裝「$name」？';
   }
 
@@ -2723,32 +2743,32 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
   String get pluginUninstallMessage => '外掛的設定與登入狀態將一併刪除';
 
   @override
-  String pluginUninstalled(String name) {
+  String pluginUninstalled(Object name) {
     return '已解除安裝「$name」';
   }
 
   @override
-  String pluginUpdateAvailable(String version) {
+  String pluginUpdateAvailable(Object version) {
     return '可更新至 $version';
   }
 
   @override
-  String pluginNeedSetting(String field) {
+  String pluginNeedSetting(Object field) {
     return '需要填寫$field';
   }
 
   @override
-  String pluginSignedInAs(String name) {
+  String pluginSignedInAs(Object name) {
     return '已登入 $name';
   }
 
   @override
-  String pluginDisabledToast(String name) {
+  String pluginDisabledToast(Object name) {
     return '已停用「$name」';
   }
 
   @override
-  String pluginEnabledToast(String name) {
+  String pluginEnabledToast(Object name) {
     return '已啟用「$name」';
   }
 
@@ -2822,17 +2842,17 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
   String get pluginGetIt => '前往取得 ›';
 
   @override
-  String pluginUpdatedToast(String name) {
+  String pluginUpdatedToast(Object name) {
     return '已更新「$name」';
   }
 
   @override
-  String pluginInstalledToast(String name) {
+  String pluginInstalledToast(Object name) {
     return '已安裝「$name」';
   }
 
   @override
-  String pluginInstallFailed(String error) {
+  String pluginInstallFailed(Object error) {
     return '安裝失敗：$error';
   }
 
@@ -2843,8 +2863,7 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
   String get pluginInstallPlaceholder => 'github.com/作者/儲存庫';
 
   @override
-  String get pluginInstallSupportHint =>
-      '支援 GitHub 儲存庫、Release，以及 plugin.json 與 .zip 連結';
+  String get pluginInstallSupportHint => '支援 GitHub 儲存庫、Release，以及 plugin.json 與 .zip 連結';
 
   @override
   String get pluginReading => '讀取中…';
@@ -2856,7 +2875,7 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
   String get pluginInstallFromLocal => '從伺服器目錄安裝…';
 
   @override
-  String pluginPublishedAgo(String ago) {
+  String pluginPublishedAgo(Object ago) {
     return '，$ago發佈';
   }
 
@@ -2867,7 +2886,7 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
   String get pluginLatestCode => '最新程式碼';
 
   @override
-  String pluginInstalledVersion(String version) {
+  String pluginInstalledVersion(Object version) {
     return '已安裝 $version';
   }
 
@@ -2902,7 +2921,7 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
   String get pluginPermProcessBadge => '需要單獨允許';
 
   @override
-  String pluginPermProcessDetail(String programs) {
+  String pluginPermProcessDetail(Object programs) {
     return '$programs，預設關閉，可在外掛設定中開啟';
   }
 
@@ -2910,7 +2929,7 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
   String get pluginPermIpc => '連線本機應用程式';
 
   @override
-  String pluginPermIpcDetail(String names) {
+  String pluginPermIpcDetail(Object names) {
     return '和本機其他應用程式通訊：$names';
   }
 
@@ -2936,12 +2955,12 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
   String get pluginYourServer => '您填寫的伺服器';
 
   @override
-  String pluginCanAccessHosts(String hosts) {
+  String pluginCanAccessHosts(Object hosts) {
     return '可存取 $hosts';
   }
 
   @override
-  String pluginCanAccessHostsMore(String hosts, int count) {
+  String pluginCanAccessHostsMore(Object count, Object hosts) {
     return '可存取 $hosts 等 $count 個';
   }
 
@@ -2949,7 +2968,7 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
   String get pluginOnlyYourServer => '僅存取您在設定中填寫的伺服器';
 
   @override
-  String pluginAndYourServer(String hosts) {
+  String pluginAndYourServer(Object hosts) {
     return '$hosts，以及您在設定中填寫的伺服器';
   }
 
@@ -3026,17 +3045,17 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
   String get mcpPortRangeError => '連接埠需在 1024 ~ 65535 之間';
 
   @override
-  String mcpPortUpdated(int port) {
+  String mcpPortUpdated(Object port) {
     return '已更新連接埠為 $port';
   }
 
   @override
-  String mcpCopiedLabel(String label) {
+  String mcpCopiedLabel(Object label) {
     return '已複製 $label';
   }
 
   @override
-  String mcpRunning(String url) {
+  String mcpRunning(Object url) {
     return '執行中 · $url';
   }
 
@@ -3050,7 +3069,7 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
   String get mcpEnableHint => '僅監聽 127.0.0.1，供外部 AI 用戶端控制播放與搜尋';
 
   @override
-  String mcpSessions(int count) {
+  String mcpSessions(Object count) {
     return '$count 工作階段';
   }
 
@@ -3064,12 +3083,12 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
   String get mcpLazyMode => 'MCP 延遲載入模式';
 
   @override
-  String mcpLazyHintOn(int core, int lazy) {
+  String mcpLazyHintOn(Object core, Object lazy) {
     return '初始僅暴露 $core 個核心工具 + 按需探索 $lazy 個擴充工具';
   }
 
   @override
-  String mcpLazyHintOff(int total) {
+  String mcpLazyHintOff(Object total) {
     return '完整暴露目前音樂來源支援的全部 $total 個工具';
   }
 
@@ -3086,15 +3105,13 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
   String get mcpRequireToken => '要求 Bearer Token';
 
   @override
-  String get mcpRequireTokenHint =>
-      '開啟後用戶端請求標頭需攜帶 Authorization: Bearer <token>';
+  String get mcpRequireTokenHint => '開啟後用戶端請求標頭需攜帶 Authorization: Bearer <token>';
 
   @override
   String get mcpHttpConfigTitle => '用戶端設定（Streamable HTTP）';
 
   @override
-  String get mcpHttpConfigDesc =>
-      '適用於 Antigravity、Cursor、Claude 等支援 HTTP MCP 的用戶端：';
+  String get mcpHttpConfigDesc => '適用於 Antigravity、Cursor、Claude 等支援 HTTP MCP 的用戶端：';
 
   @override
   String get mcpCopyHttpConfig => '複製 HTTP 設定';
@@ -3115,7 +3132,7 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
   String get mcpStdioConfigLabel => 'Stdio 橋接設定';
 
   @override
-  String mcpPortStartFailed(int port, String error) {
+  String mcpPortStartFailed(Object error, Object port) {
     return '連接埠 $port 啟動失敗：$error';
   }
 
@@ -3177,42 +3194,42 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
   String get libraryCollected => '收藏的';
 
   @override
-  String countTracks(int count) {
+  String countTracks(Object count) {
     return '$count 首';
   }
 
   @override
-  String countSongs(int count) {
+  String countSongs(Object count) {
     return '$count 首歌曲';
   }
 
   @override
-  String countAlbums(int count) {
+  String countAlbums(Object count) {
     return '$count 張專輯';
   }
 
   @override
-  String countPlays(String count) {
+  String countPlays(Object count) {
     return '$count 次';
   }
 
   @override
-  String countComments(String count) {
+  String countComments(Object count) {
     return '$count 則評論';
   }
 
   @override
-  String durationHours(int count) {
+  String durationHours(Object count) {
     return '$count 小時';
   }
 
   @override
-  String durationMinutes(int count) {
+  String durationMinutes(Object count) {
     return '$count 分鐘';
   }
 
   @override
-  String albumTracksDuration(int tracks, int minutes) {
+  String albumTracksDuration(Object minutes, Object tracks) {
     return '$tracks 首 · $minutes 分鐘';
   }
 
@@ -3232,17 +3249,17 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
   String get albumTracksTitle => '曲目';
 
   @override
-  String albumReleasedIn(int year) {
+  String albumReleasedIn(Object year) {
     return '發行於 $year 年';
   }
 
   @override
-  String albumReleasedOn(String date) {
+  String albumReleasedOn(Object date) {
     return '發行於 $date';
   }
 
   @override
-  String artistFollowed(String name) {
+  String artistFollowed(Object name) {
     return '已追蹤 $name';
   }
 
@@ -3259,7 +3276,7 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
   String get artistSimilar => '相似藝人';
 
   @override
-  String artistHotTracksOf(String name) {
+  String artistHotTracksOf(Object name) {
     return '$name 的熱門歌曲';
   }
 
@@ -3288,12 +3305,12 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
   String get playlistEmpty => '歌單裡還沒有歌';
 
   @override
-  String playlistNoMatch(String query) {
+  String playlistNoMatch(Object query) {
     return '找不到「$query」';
   }
 
   @override
-  String playlistTagCount(String tag, int count) {
+  String playlistTagCount(Object count, Object tag) {
     return '「$tag」有 $count 首';
   }
 
@@ -3328,32 +3345,32 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
   String get searchNoPlaylists => '找不到歌單';
 
   @override
-  String searchNoResults(String query) {
+  String searchNoResults(Object query) {
     return '找不到「$query」';
   }
 
   @override
-  String searchViewAllSongs(int count) {
+  String searchViewAllSongs(Object count) {
     return '檢視全部 $count 首歌';
   }
 
   @override
-  String searchViewAllAlbums(int count) {
+  String searchViewAllAlbums(Object count) {
     return '檢視全部 $count 張專輯';
   }
 
   @override
-  String searchAllCount(int count) {
+  String searchAllCount(Object count) {
     return '全部 $count';
   }
 
   @override
-  String searchQueueName(String query) {
+  String searchQueueName(Object query) {
     return '搜尋「$query」';
   }
 
   @override
-  String searchMcpQueueName(String query) {
+  String searchMcpQueueName(Object query) {
     return '搜尋：$query';
   }
 
@@ -3403,7 +3420,7 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
   String get commentPlaceholder => '寫點什麼…';
 
   @override
-  String commentReplyPlaceholder(String name) {
+  String commentReplyPlaceholder(Object name) {
     return '回覆 $name…';
   }
 
@@ -3411,12 +3428,12 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
   String get profileLocalUnsupported => '本機音樂沒有個人主頁。';
 
   @override
-  String profileSourceUnsupported(String name) {
+  String profileSourceUnsupported(Object name) {
     return '「$name」沒有個人主頁。';
   }
 
   @override
-  String profileSignInHint(String name) {
+  String profileSignInHint(Object name) {
     return '登入「$name」後即可檢視您的個人主頁。';
   }
 
@@ -3430,7 +3447,7 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
   String get profileMyPlaylists => '我建立的歌單';
 
   @override
-  String signOutConfirmTitle(String name) {
+  String signOutConfirmTitle(Object name) {
     return '登出「$name」？';
   }
 
@@ -3438,7 +3455,7 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
   String get signOutConfirmMessage => '登出後此來源的音樂庫、歌單與推薦將無法檢視，\n重新登入即可恢復。';
 
   @override
-  String signInDialogTitle(String name) {
+  String signInDialogTitle(Object name) {
     return '登入 $name';
   }
 
@@ -3449,12 +3466,12 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
   String get remoteNeedSignIn => '需要先登入';
 
   @override
-  String remoteErrorKind(String kind) {
+  String remoteErrorKind(Object kind) {
     return '發生錯誤（$kind）';
   }
 
   @override
-  String remotePluginMissing(String id) {
+  String remotePluginMissing(Object id) {
     return '外掛 $id 未載入，可在設定中重新載入外掛。';
   }
 
@@ -3504,27 +3521,27 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
   String get timeJustNow => '剛剛';
 
   @override
-  String timeMinutesAgo(int count) {
+  String timeMinutesAgo(Object count) {
     return '$count 分鐘前';
   }
 
   @override
-  String timeHoursAgo(int count) {
+  String timeHoursAgo(Object count) {
     return '$count 小時前';
   }
 
   @override
-  String timeDaysAgo(int count) {
+  String timeDaysAgo(Object count) {
     return '$count 天前';
   }
 
   @override
-  String timeMonthsAgo(int count) {
+  String timeMonthsAgo(Object count) {
     return '$count 個月前';
   }
 
   @override
-  String timeYearsAgo(int count) {
+  String timeYearsAgo(Object count) {
     return '$count 年前';
   }
 
@@ -3535,27 +3552,27 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
   String get timeYesterday => '昨天';
 
   @override
-  String dateYear(int year) {
+  String dateYear(Object year) {
     return '$year 年';
   }
 
   @override
-  String dateYearMonth(int year, int month) {
+  String dateYearMonth(Object month, Object year) {
     return '$year 年 $month 月';
   }
 
   @override
-  String dateMonthDay(int month, int day) {
+  String dateMonthDay(Object day, Object month) {
     return '$month 月 $day 日';
   }
 
   @override
-  String dateYearMonthDay(int year, int month, int day) {
+  String dateYearMonthDay(Object day, Object month, Object year) {
     return '$year 年 $month 月 $day 日';
   }
 
   @override
-  String toastSignedInAs(String name) {
+  String toastSignedInAs(Object name) {
     return '已登入：$name';
   }
 
@@ -3575,37 +3592,37 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
   String get toastPlayPlaylistFailed => '無法播放此歌單';
 
   @override
-  String toastPlaybackError(String error) {
+  String toastPlaybackError(Object error) {
     return '播放出錯：$error';
   }
 
   @override
-  String toastCannotPlayTrack(String title) {
+  String toastCannotPlayTrack(Object title) {
     return '無法播放「$title」';
   }
 
   @override
-  String toastStationEmpty(String name) {
+  String toastStationEmpty(Object name) {
     return '$name 暫時沒有歌';
   }
 
   @override
-  String toastStationOpenFailed(String name) {
+  String toastStationOpenFailed(Object name) {
     return '$name 無法開啟';
   }
 
   @override
-  String toastAddedToPlaylist(String name) {
+  String toastAddedToPlaylist(Object name) {
     return '已加入「$name」';
   }
 
   @override
-  String toastAddToPlaylistFailed(String name) {
+  String toastAddToPlaylistFailed(Object name) {
     return '無法加入「$name」';
   }
 
   @override
-  String toastPlaylistCreated(String name) {
+  String toastPlaylistCreated(Object name) {
     return '已建立歌單「$name」';
   }
 
@@ -3622,7 +3639,7 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
   String get toastNoSimilarFound => '找不到相似的歌';
 
   @override
-  String toastSimilarQueueName(String title) {
+  String toastSimilarQueueName(Object title) {
     return '「$title」的相似歌曲';
   }
 
@@ -3630,7 +3647,7 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
   String get toastFindSimilarFailed => '無法找到相似的歌';
 
   @override
-  String toastActionFailed(String title) {
+  String toastActionFailed(Object title) {
     return '「$title」未能成功';
   }
 
@@ -3638,7 +3655,7 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
   String get toastDisliked => '之後會減少推薦這類歌曲';
 
   @override
-  String toastDislikeFailed(String name) {
+  String toastDislikeFailed(Object name) {
     return '無法通知 $name';
   }
 
@@ -3655,7 +3672,7 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
   String get toastUnsaveAlbumFailed => '無法取消收藏';
 
   @override
-  String toastAlbumSaved(String title) {
+  String toastAlbumSaved(Object title) {
     return '已收藏「$title」';
   }
 
@@ -3669,7 +3686,7 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
   String get toastUnsavePlaylistFailed => '無法取消收藏';
 
   @override
-  String toastPlaylistSaved(String title) {
+  String toastPlaylistSaved(Object title) {
     return '已收藏「$title」';
   }
 
@@ -3677,12 +3694,12 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
   String get toastPlaylistUnsaved => '已取消收藏';
 
   @override
-  String pluginErrIdTaken(String id) {
+  String pluginErrIdTaken(Object id) {
     return 'id $id 已被佔用';
   }
 
   @override
-  String pluginErrMinAppVersion(String required, String current) {
+  String pluginErrMinAppVersion(Object current, Object required) {
     return '需要 YesPlayMusic $required 或更新的版本，目前為 $current';
   }
 
@@ -3693,17 +3710,17 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
   String get pluginErrInvalidLink => '無法識別此連結';
 
   @override
-  String pluginErrDownloadNetwork(String error) {
+  String pluginErrDownloadNetwork(Object error) {
     return '下載失敗，請檢查網路：$error';
   }
 
   @override
-  String pluginErrRepoNotFound(String slug) {
+  String pluginErrRepoNotFound(Object slug) {
     return '找不到 GitHub 儲存庫 $slug';
   }
 
   @override
-  String pluginErrNoManifestInPath(String path) {
+  String pluginErrNoManifestInPath(Object path) {
     return '$path 中沒有 plugin.json';
   }
 
@@ -3711,12 +3728,12 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
   String get pluginErrNoManifestInLink => '此連結中找不到 plugin.json';
 
   @override
-  String pluginErrMissingEntry(String file) {
+  String pluginErrMissingEntry(Object file) {
     return '外掛缺少進入點檔案 $file';
   }
 
   @override
-  String pluginErrNotFoundUrl(String url) {
+  String pluginErrNotFoundUrl(Object url) {
     return '找不到 $url';
   }
 
@@ -3724,7 +3741,7 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
   String get pluginErrGithubRateLimit => 'GitHub 暫時拒絕了請求（可能存取過於頻繁），請稍後再試';
 
   @override
-  String pluginErrDownloadHttp(int code) {
+  String pluginErrDownloadHttp(Object code) {
     return '下載失敗：HTTP $code';
   }
 
@@ -3738,7 +3755,7 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
   String get pluginErrInvalidZip => '下載的檔案不是有效的 .zip';
 
   @override
-  String pluginErrManifestJson(String error) {
+  String pluginErrManifestJson(Object error) {
     return 'plugin.json 不是有效的 JSON：$error';
   }
 
@@ -3746,7 +3763,7 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
   String get pluginErrManifestObject => 'plugin.json 必須是一個物件';
 
   @override
-  String pluginErrManifestIdChars(String id) {
+  String pluginErrManifestIdChars(Object id) {
     return 'id \"$id\" 只能使用小寫字母、數字與 . _ -';
   }
 
@@ -3757,57 +3774,57 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
   String get pluginErrManifestNoName => '缺少 name';
 
   @override
-  String pluginErrManifestMain(String file) {
+  String pluginErrManifestMain(Object file) {
     return 'main \"$file\" 必須是外掛目錄中的 .js 檔案';
   }
 
   @override
-  String pluginErrManifestIcon(String file) {
+  String pluginErrManifestIcon(Object file) {
     return 'icon \"$file\" 必須是外掛目錄中的 png、jpg 或 webp 檔案';
   }
 
   @override
-  String pluginErrStopped(String name) {
+  String pluginErrStopped(Object name) {
     return '$name 已停止';
   }
 
   @override
-  String pluginErrNoManifestDir(String dir) {
+  String pluginErrNoManifestDir(Object dir) {
     return '$dir：沒有 plugin.json';
   }
 
   @override
-  String pluginErrMinVersionSimple(String name, String version) {
+  String pluginErrMinVersionSimple(Object name, Object version) {
     return '$name 需要 YesPlayMusic $version 或更新的版本';
   }
 
   @override
-  String pluginErrProcessExited(String name) {
+  String pluginErrProcessExited(Object name) {
     return '$name：外掛處理程序意外結束';
   }
 
   @override
-  String pluginErrNotObject(String name, String op) {
+  String pluginErrNotObject(Object name, Object op) {
     return '$name.$op 回傳的不是物件';
   }
 
   @override
-  String pluginErrNotArray(String name, String op) {
+  String pluginErrNotArray(Object name, Object op) {
     return '$name.$op 回傳的不是陣列';
   }
 
   @override
-  String pluginErrInvalidStreamUrl(String name) {
+  String pluginErrInvalidStreamUrl(Object name) {
     return '$name 提供的播放網址無效';
   }
 
   @override
-  String pluginErrDuplicateId(String id) {
+  String pluginErrDuplicateId(Object id) {
     return '與其他外掛的 id 重複：$id';
   }
 
   @override
-  String pluginErrTimeoutDisabled(int seconds) {
+  String pluginErrTimeoutDisabled(Object seconds) {
     return '外掛執行超過 $seconds 秒未回應，已停用';
   }
 
@@ -3818,7 +3835,7 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
   String get pluginErrLoadTimeout => '載入逾時';
 
   @override
-  String pluginErrOpTimeout(String op, int seconds) {
+  String pluginErrOpTimeout(Object op, Object seconds) {
     return '$op 逾時（$seconds 秒）';
   }
 
@@ -3826,12 +3843,12 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
   String get pluginErrClosed => '外掛已關閉';
 
   @override
-  String sourceErrUnsupported(String name, String op) {
+  String sourceErrUnsupported(Object name, Object op) {
     return '$name 不支援 $op';
   }
 
   @override
-  String sourceErrNotFound(String source) {
+  String sourceErrNotFound(Object source) {
     return '找不到來源 $source';
   }
 
@@ -3839,12 +3856,12 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
   String get actionReplace => '取代';
 
   @override
-  String pluginIdConflict(String name, String source) {
+  String pluginIdConflict(Object name, Object source) {
     return '已安裝的「$name」來自 $source，與這個外掛 id 相同但來源不同。取代後會清除它的設定、登入狀態和已授予的權限。';
   }
 
   @override
-  String pluginIdConflictUnknown(String name) {
+  String pluginIdConflictUnknown(Object name) {
     return '已安裝的「$name」與這個外掛 id 相同，但無法確認來自同一個地方。取代後會清除它的設定、登入狀態和已授予的權限。';
   }
 
@@ -3852,17 +3869,17 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
   String get pluginCheckUpdate => '檢查更新';
 
   @override
-  String pluginUpToDate(String name) {
+  String pluginUpToDate(Object name) {
     return '「$name」已是最新版本';
   }
 
   @override
-  String pluginUpdateFoundToast(String name, String version) {
+  String pluginUpdateFoundToast(Object name, Object version) {
     return '「$name」可更新至 $version';
   }
 
   @override
-  String pluginUpdateCheckFailed(String error) {
+  String pluginUpdateCheckFailed(Object error) {
     return '檢查更新失敗：$error';
   }
 
@@ -3876,11 +3893,10 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
   String get pluginAutoUpdateDetail => '有新版本時在背景安裝。需要新權限的版本仍須由你手動確認。';
 
   @override
-  String get pluginAutoUpdateUnsupported =>
-      '僅支援從 GitHub 安裝或在 plugin.json 中宣告 GitHub 儲存庫的外掛。';
+  String get pluginAutoUpdateUnsupported => '僅支援從 GitHub 安裝或在 plugin.json 中宣告 GitHub 儲存庫的外掛。';
 
   @override
-  String pluginAutoUpdatedToast(String name, String version) {
+  String pluginAutoUpdatedToast(Object name, Object version) {
     return '已自動將「$name」更新至 $version';
   }
 
@@ -3954,7 +3970,7 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
   String get sleepTimer => '睡眠定時';
 
   @override
-  String sleepMinutes(int n) {
+  String sleepMinutes(Object n) {
     return '$n 分鐘';
   }
 
@@ -3968,7 +3984,7 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
   String get sleepOff => '關閉定時';
 
   @override
-  String sleepLeft(String time) {
+  String sleepLeft(Object time) {
     return '剩餘 $time';
   }
 
@@ -3982,7 +3998,7 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
   String get sleepCustomAction => '開始';
 
   @override
-  String toastSleepIn(int n) {
+  String toastSleepIn(Object n) {
     return '$n 分鐘後停止播放';
   }
 
@@ -4032,7 +4048,7 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
   String get shortcutReplace => '取代';
 
   @override
-  String shortcutConflictUsedBy(String action) {
+  String shortcutConflictUsedBy(Object action) {
     return '已用於「$action」';
   }
 
