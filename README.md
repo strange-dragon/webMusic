@@ -26,7 +26,7 @@ This branch ships with no online music service: the NAS scans and serves local m
 
 ## Deploy
 
-This branch does not provide macOS, Windows or Linux desktop installers. Deploy the browser/NAS build with Docker Compose using the single [deployment guide](DEPLOY.zh-CN.md); it includes a copy-ready Compose configuration for Dockge and other Compose tools.
+This branch does not provide macOS, Windows or Linux desktop installers. Deploy the browser/NAS build with Docker Compose using the single [deployment guide](DEPLOY.zh-CN.md); it includes a copy-ready Compose configuration.
 
 For the original desktop player, use the [upstream Releases](https://github.com/qier222/YesPlayMusic/releases/latest).
 

@@ -12,14 +12,13 @@
 
 services:
   webmusic:
-    image: ${YPM_IMAGE:-ghcr.io/strange-dragon/webmusic:latest}
+    image: ghcr.io/strange-dragon/webmusic:latest
     container_name: webmusic
     restart: unless-stopped
     pull_policy: always
-    # Set PUID/PGID in .env to the owner of ./data on the NAS.
-    user: "${PUID:-10001}:${PGID:-10001}"
+    user: "10001:10001"
     ports:
-      - "${WEBMUSIC_PORT:-8080}:8080"
+      - "7654:8080"
     volumes:
       # Music to index. Read-only is enough: covers extracted from tags are
       # written under /data.
@@ -27,9 +26,9 @@ services:
       # Database, plugins, caches, logs. Back this up.
       - ./data:/data
     environment:
-      TZ: ${TZ:-Asia/Taipei}
+      TZ: Asia/Taipei
       # Absolute URL the browser uses, needed when a plugin or a media link has
       # to be handed out with a host. Empty means same origin as the request.
-      YPM_PUBLIC_URL: ${YPM_PUBLIC_URL:-}
+      YPM_PUBLIC_URL: ""
       # Where "source code" and the update check point.
-      YPM_REPO_URL: ${YPM_REPO_URL:-https://github.com/strange-dragon/webMusic}
+      YPM_REPO_URL: "https://github.com/strange-dragon/webMusic"
