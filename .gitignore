@@ -54,3 +54,6 @@ app.*.map.json
 data/
 /music/
 /server/native/out/
+
+# Local agent scratch
+.superpowers/
