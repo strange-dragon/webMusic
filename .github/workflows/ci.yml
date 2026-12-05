@@ -100,7 +100,7 @@ jobs:
       - name: Start container
         run: |
           docker run --detach --name webmusic-smoke \
-            --publish 127.0.0.1:18080:8080 \
+            --publish 127.0.0.1:18080:7654 \
             --env YPM_DATA_DIR=/data \
             --env YPM_MUSIC_DIR=/music \
             webmusic:ci

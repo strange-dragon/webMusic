@@ -32,14 +32,14 @@ RUN apt-get update \
     && mkdir -p "/runtime/usr/lib/${multiarch}" /runtime/etc \
     && cp -a /usr/lib/"${multiarch}"/libsqlite3.so.0* "/runtime/usr/lib/${multiarch}/" \
     && ln -s libsqlite3.so.0 "/runtime/usr/lib/${multiarch}/libsqlite3.so" \
-    && printf '%s\n' 'ypm:x:10001:10001:webMusic:/data:/usr/sbin/nologin' > /runtime/etc/passwd \
-    && printf '%s\n' 'ypm:x:10001:' > /runtime/etc/group
+    && printf '%s\n' 'ypm:x:1000:1000:webMusic:/data:/usr/sbin/nologin' > /runtime/etc/passwd \
+    && printf '%s\n' 'ypm:x:1000:' > /runtime/etc/group
 
 RUN test -s /src/web/main.dart.js \
     && mkdir -p /out \
     && dart compile exe bin/ypm_server.dart -o /out/ypm_server \
     && mkdir -p /out/data /out/music /out/tmp /out/var/tmp \
-    && chown -R 10001:10001 /out/data /out/music \
+    && chown -R 1000:1000 /out/data /out/music \
     && chmod 1777 /out/tmp /out/var/tmp
 
 # The official Dart runtime is designed to be copied into scratch. Using a
@@ -48,11 +48,11 @@ RUN test -s /src/web/main.dart.js \
 FROM scratch
 LABEL org.opencontainers.image.source="https://github.com/strange-dragon/webMusic"
 COPY --from=build /runtime/ /
-COPY --from=build --chown=10001:10001 /out/ypm_server /app/ypm_server
-COPY --from=build --chown=10001:10001 /src/server/native/out/libypm_qjs.so /app/libypm_qjs.so
-COPY --from=build --chown=10001:10001 /src/web /app/web
-COPY --from=build --chown=10001:10001 /out/data /data
-COPY --from=build --chown=10001:10001 /out/music /music
+COPY --from=build --chown=1000:1000 /out/ypm_server /app/ypm_server
+COPY --from=build --chown=1000:1000 /src/server/native/out/libypm_qjs.so /app/libypm_qjs.so
+COPY --from=build --chown=1000:1000 /src/web /app/web
+COPY --from=build --chown=1000:1000 /out/data /data
+COPY --from=build --chown=1000:1000 /out/music /music
 COPY --from=build /out/tmp /tmp
 COPY --from=build /out/var/tmp /var/tmp
 
@@ -61,16 +61,16 @@ ENV HOME=/data \
     YPM_WEB_DIR=/app/web \
     YPM_MUSIC_DIR=/music \
     YPM_DATA_DIR=/data \
-    YPM_PORT=8080 \
+    YPM_PORT=7654 \
     YPM_HOST=0.0.0.0
 
 # /music: the share to index (can be mounted read-only).
 # /data: database, plugins, caches, logs — the only thing that has to
 #        survive a restart.
 VOLUME ["/music", "/data"]
-EXPOSE 8080
+EXPOSE 7654
 
 # Numeric UID/GID works in scratch; the minimal passwd/group entries are copied
 # from the build stage for libraries that resolve the current account.
-USER 10001:10001
+USER 1000:1000
 ENTRYPOINT ["/app/ypm_server"]
