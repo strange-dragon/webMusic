@@ -16,7 +16,7 @@ services:
     container_name: webmusic
     restart: unless-stopped
     pull_policy: always
-    user: "10001:10001"
+    user: "1000:1000"
     ports:
       - "7654:7654"
     volumes:
