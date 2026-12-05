@@ -41,11 +41,11 @@ services:
 - `${WEBMUSIC_PORT:-8080}:8080`：把 NAS 的 8080 端口映射到容器。若端口已被占用，把左侧默认值改为其他端口，例如 `8090:8080`。
 - `user: "${PUID:-10001}:${PGID:-10001}"`：容器默认使用 UID/GID 10001。建议改成拥有 `data/` 目录的 NAS 用户，例如 `1026:100`。不要让容器以 root 运行来绕开权限问题。
 
-上面的 `${变量:-默认值}` 写法可以直接粘贴使用；在 Dockge 的环境变量区域填写对应变量即可覆盖默认值。若工具不解析这类变量，就按实际值写死，例如 `image: ghcr.io/strange-dragon/webmusic:latest`、`8090:8080`、`1026:100`。`YPM_PUBLIC_URL` 和 `YPM_REPO_URL` 的说明见下文。
+上面的 `${变量:-默认值}` 由 Docker Compose 解析：不设置变量时使用默认值，可以直接粘贴使用。要修改时，最简单的做法是直接改 YAML 里的值，例如 `user: "1026:100"`、`- "8090:8080"`、`TZ: Asia/Singapore`；也可以在 stack 的 `.env` 文件中设置同名变量（见下文「配置变量」）。`YPM_PUBLIC_URL` 和 `YPM_REPO_URL` 的说明见下文。
 
 ### 首次启动
 
-部署后查看容器日志：
+部署后查看容器日志。在 Dockge 中直接打开该 stack 的日志；命令行执行：
 
 ```bash
 docker compose logs -f webmusic
@@ -61,6 +61,8 @@ http://NAS地址:8080
 
 ### 配置变量
 
+下表变量写入 stack 的 `.env` 文件即可覆盖 Compose 内容中的默认值；直接修改 YAML 中对应的值效果相同。
+
 | 变量 | 默认值 | 说明 |
 | --- | --- | --- |
 | `PUID` | `10001` | 容器运行 UID |
@@ -69,9 +71,9 @@ http://NAS地址:8080
 | `TZ` | `Asia/Taipei` | 容器时区 |
 | `YPM_PUBLIC_URL` | 空 | 配置反向代理域名时填写完整 HTTPS 地址 |
 | `YPM_REPO_URL` | webMusic GitHub 仓库 | 关于/更新信息指向的仓库 |
-| `YPM_IMAGE` | `ghcr.io/strange-dragon/webmusic:latest` | 自定义镜像及标签；上面的 YAML 已直接写入默认值 |
+| `YPM_IMAGE` | `ghcr.io/strange-dragon/webmusic:latest` | 自定义镜像及标签 |
 
-例如，使用新加坡时区并把 WebMusic 映射到 8090 端口：
+例如，使用新加坡时区并把 WebMusic 映射到 8090 端口，在 `.env` 中写入：
 
 ```dotenv
 WEBMUSIC_PORT=8090
@@ -90,7 +92,7 @@ GitHub Actions 在主分支 CI 和 Docker 冒烟测试通过后，会自动发�
 
 ### 更新
 
-在 Dockge 里重新部署 stack 即可拉取并启动新镜像（使用 Dockge 的更新 / 重新部署操作，无需先下载 Compose 文件）。在命令行则执行：
+在 Dockge 中打开该 stack，使用 Update（更新）操作，Dockge 会先拉取最新镜像再重建容器。在命令行则执行：
 
 ```bash
 docker compose pull
@@ -115,7 +117,7 @@ docker compose -f docker-compose.yml -f docker-compose.build.yml up -d --build
 
 ## HTTPS 与反向代理
 
-建议通过 NAS 反向代理启用 HTTPS，并转发 `Host` 和 `X-Forwarded-Proto`。登录 Cookie 在 HTTPS 下带 `Secure` 标记。若服务需要生成绝对 URL，可在部署工具的环境变量中设置：
+建议通过 NAS 反向代理启用 HTTPS，并转发 `Host` 和 `X-Forwarded-Proto`。登录 Cookie 在 HTTPS 下带 `Secure` 标记。若服务需要生成绝对 URL，可在 stack 的 `.env` 中设置，或直接修改 YAML 里 `YPM_PUBLIC_URL` 的值：
 
 ```dotenv
 YPM_PUBLIC_URL=https://music.example.com
