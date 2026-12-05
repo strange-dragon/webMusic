@@ -2,51 +2,64 @@
 
 本分支沿用上游 YesPlayMusic 的 Flutter 页面、播放器状态、歌曲模型和插件协议；浏览器负责界面、用户交互和音频播放，NAS 服务端负责音乐扫描、账号、插件运行及持久化数据。
 
-提供两种部署方式：
+本页是唯一的部署说明入口。推荐用 Dockge 或其他 Docker Compose 工具直接在线部署：粘贴下面的 Compose 内容，工具会自动拉取 GHCR 中的预构建镜像，不需要先在 NAS 上下载 Compose 文件，也不需要安装 Flutter、Dart 或 Node.js。源码构建方式见文末。
 
-- **纯 Docker Compose（推荐）**：NAS 不需要安装 Flutter、Dart 或 Node.js，直接拉取 GitHub Container Registry（GHCR）中的预构建镜像。
-- **源码构建**：适合开发者或需要自行修改服务端、Web 客户端的用户，需要 Flutter SDK。
+## 在线 Compose 部署（推荐）
 
-## 方式一：纯 Docker Compose 部署（推荐）
+在 Dockge 中新建 stack，把下面的内容粘贴到 Compose 编辑器里，按后面的说明修改卷路径和端口，然后部署。其他 Compose 工具同样可以直接使用这份配置。
 
-### 1. 准备目录
-
-在 NAS 上创建应用目录：
-
-```bash
-mkdir -p ~/webmusic/data ~/webmusic/music
-cd ~/webmusic
+```yaml
+services:
+  webmusic:
+    image: ${YPM_IMAGE:-ghcr.io/strange-dragon/webmusic:latest}
+    container_name: webmusic
+    restart: unless-stopped
+    pull_policy: always
+    # Set PUID/PGID to the owner of the data directory on the NAS.
+    user: "${PUID:-10001}:${PGID:-10001}"
+    ports:
+      - "${WEBMUSIC_PORT:-8080}:8080"
+    volumes:
+      # Music to index. Read-only is enough: covers extracted from tags are
+      # written under /data.
+      - ./music:/music:ro
+      # Database, plugins, caches, logs. Back this up.
+      - ./data:/data
+    environment:
+      TZ: ${TZ:-Asia/Taipei}
+      # Absolute URL the browser uses, needed when a plugin or a media link has
+      # to be handed out with a host. Empty means same origin as the request.
+      YPM_PUBLIC_URL: ${YPM_PUBLIC_URL:-}
+      # Where "source code" and the update check point.
+      YPM_REPO_URL: ${YPM_REPO_URL:-https://github.com/strange-dragon/webMusic}
 ```
 
-将音乐文件放入 `music/`，也可以在 Compose 文件中把音乐目录映射到 NAS 上已有的实际路径。
+### 卷路径与端口
 
-### 2. 下载 Compose 文件
+- `./music:/music:ro`： NAS 上的音乐目录，只需要只读权限。在 Dockge 中，相对路径按 stack 所在目录解析；请把左侧改成 NAS 上实际的绝对路径，例如 `/volume1/music:/music:ro`。
+- `./data:/data`：数据库、账号、插件、设置和缓存目录。同样建议改成 NAS 上的实际路径，并定期备份。不要删除此目录。
+- `${WEBMUSIC_PORT:-8080}:8080`：把 NAS 的 8080 端口映射到容器。若端口已被占用，把左侧默认值改为其他端口，例如 `8090:8080`。
+- `user: "${PUID:-10001}:${PGID:-10001}"`：容器默认使用 UID/GID 10001。建议改成拥有 `data/` 目录的 NAS 用户，例如 `1026:100`。不要让容器以 root 运行来绕开权限问题。
 
-```bash
-curl -fsSL https://raw.githubusercontent.com/strange-dragon/webMusic/main/docker-compose.yml -o docker-compose.yml
-```
+上面的 `${变量:-默认值}` 写法可以直接粘贴使用；在 Dockge 的环境变量区域填写对应变量即可覆盖默认值。若工具不解析这类变量，就按实际值写死，例如 `image: ${YPM_IMAGE:-ghcr.io/strange-dragon/webmusic:latest}`、`8090:8080`、`1026:100`。`YPM_PUBLIC_URL` 和 `YPM_REPO_URL` 的说明见下文。
 
-此文件默认使用预构建镜像 `ghcr.io/strange-dragon/webmusic:latest`，不会在 NAS 上执行 Docker build。
+### 首次启动
 
-### 3. 配置运行用户（建议）
-
-让容器使用当前 NAS 用户的 UID/GID 访问数据目录：
-
-```bash
-printf 'PUID=%s\nPGID=%s\n' "$(id -u)" "$(id -g)" > .env
-```
-
-确保当前用户拥有数据目录：
+部署后查看容器日志：
 
 ```bash
-chown -R "$(id -u):$(id -g)" data
+docker compose logs -f webmusic
 ```
 
-如果 NAS 不方便调整目录所有权，可以不设置 `PUID`、`PGID`，容器会使用默认 UID/GID 10001；此时需要确保宿主机的 `data/` 目录允许 UID/GID 10001 读写。不要为了绕过权限问题把容器改为 root。
+首次启动会创建 `admin` 账号，并在日志中输出一次初始密码。请立即保存密码。随后访问：
 
-### 4. 按需调整配置
+```text
+http://NAS地址:8080
+```
 
-Compose 文件支持通过同目录下的 `.env` 覆盖配置：
+如果修改了端口映射，请使用修改后的端口。
+
+### 配置变量
 
 | 变量 | 默认值 | 说明 |
 | --- | --- | --- |
@@ -56,7 +69,7 @@ Compose 文件支持通过同目录下的 `.env` 覆盖配置：
 | `TZ` | `Asia/Taipei` | 容器时区 |
 | `YPM_PUBLIC_URL` | 空 | 配置反向代理域名时填写完整 HTTPS 地址 |
 | `YPM_REPO_URL` | webMusic GitHub 仓库 | 关于/更新信息指向的仓库 |
-| `YPM_IMAGE` | `ghcr.io/strange-dragon/webmusic:latest` | 自定义镜像及标签 |
+| `YPM_IMAGE` | `ghcr.io/strange-dragon/webmusic:latest` | 自定义镜像及标签；上面的 YAML 已直接写入默认值 |
 
 例如，使用新加坡时区并把 WebMusic 映射到 8090 端口：
 
@@ -65,30 +78,7 @@ WEBMUSIC_PORT=8090
 TZ=Asia/Singapore
 ```
 
-如果使用已有音乐目录，编辑 `docker-compose.yml` 中的卷映射，将 `./music:/music:ro` 左侧改成 NAS 上的绝对路径。音乐目录只需要只读权限。
-
-### 5. 拉取并启动
-
-```bash
-docker compose pull
-docker compose up -d
-```
-
-查看启动日志和首次生成的管理员密码：
-
-```bash
-docker compose logs -f webmusic
-```
-
-首次启动会创建 `admin` 账号，并在容器日志中输出一次初始密码。请立即保存密码。随后访问：
-
-```text
-http://NAS地址:8080
-```
-
-如果修改了 `WEBMUSIC_PORT`，请使用修改后的端口。
-
-### 6. GHCR 镜像可见性
+### GHCR 镜像可见性
 
 GitHub Actions 在主分支 CI 和 Docker 冒烟测试通过后，会自动发布：
 
@@ -98,9 +88,9 @@ GitHub Actions 在主分支 CI 和 Docker 冒烟测试通过后，会自动发�
 
 仓库首次发布 GHCR Package 后，请在 GitHub 仓库的 **Packages → webmusic → Package settings** 中将包的可见性设为 **Public**。只有公开包才能让 NAS 无需登录直接拉取。若包仍为 Private，需要先执行 GHCR 登录并配置访问权限。
 
-### 7. 更新
+### 更新
 
-在 Compose 文件所在目录执行：
+在 Dockge 里重新部署 stack 即可拉取并启动新镜像；在命令行则执行：
 
 ```bash
 docker compose pull
@@ -109,7 +99,7 @@ docker compose up -d
 
 升级前建议备份 `data/`。不要删除此目录，否则账号、收藏、每用户播放状态及插件数据会丢失。
 
-## 方式二：从源码构建
+## 从源码构建（可选）
 
 需要安装与项目 `pubspec.yaml` 匹配的 Flutter SDK，并准备 Docker Compose。在项目根目录执行：
 
@@ -119,23 +109,19 @@ flutter build web --release
 docker compose -f docker-compose.yml -f docker-compose.build.yml up -d --build
 ```
 
-`docker-compose.build.yml` 是源码构建覆盖配置，会在本地构建 Docker 镜像；基础 `docker-compose.yml` 则默认拉取 GHCR 预构建镜像。不要把旧版本的 `build/web` 与新服务端混用。
+`docker-compose.build.yml` 是源码构建覆盖配置，会在本地构建 Docker 镜像；仓库里的 `docker-compose.yml` 默认拉取 GHCR 预构建镜像。不要把旧版本的 `build/web` 与新服务端混用。
 
-首次启动的管理员密码、数据目录、端口和反向代理配置与纯 Compose 部署方式相同。
-
-## UID/GID 与卷权限
-
-镜像默认使用非 root 用户 UID/GID 10001。Compose 可通过 `.env` 的 `PUID`、`PGID` 覆盖。确保 `data/` 对应 UID/GID 可读写。不要为了绕开权限问题把容器改为 root。
+首次启动的管理员密码、数据目录、端口和反向代理配置与在线 Compose 部署方式相同。
 
 ## HTTPS 与反向代理
 
-建议通过 NAS 反向代理启用 HTTPS，并转发 `Host` 和 `X-Forwarded-Proto`。登录 Cookie 在 HTTPS 下带 `Secure` 标记。若服务需要生成绝对 URL，可在 `.env` 中设置：
+建议通过 NAS 反向代理启用 HTTPS，并转发 `Host` 和 `X-Forwarded-Proto`。登录 Cookie 在 HTTPS 下带 `Secure` 标记。若服务需要生成绝对 URL，可在部署工具的环境变量中设置：
 
 ```dotenv
 YPM_PUBLIC_URL=https://music.example.com
 ```
 
-直接同源访问则留空。修改 `.env` 后执行 `docker compose up -d` 使配置生效。
+直接同源访问则留空。修改配置后重新部署 stack 或执行 `docker compose up -d` 使配置生效。
 
 如需把“关于 / 更新”指向自己的 fork，可设置 `YPM_REPO_URL=https://github.com/你的账号/你的仓库`。默认值指向 webMusic 仓库。
 
