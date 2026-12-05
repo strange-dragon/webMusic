@@ -26,7 +26,7 @@ This branch ships with no online music service: the NAS scans and serves local m
 
 ## Deploy
 
-This branch does not provide macOS, Windows or Linux desktop installers. Build the Flutter Web client first, then start the NAS server with Docker Compose. See the [NAS / Web deployment guide](DEPLOY.zh-CN.md) for full instructions.
+This branch does not provide macOS, Windows or Linux desktop installers. Deploy the browser/NAS build with Docker Compose using the single [deployment guide](DEPLOY.zh-CN.md); it includes a copy-ready Compose configuration for Dockge and other Compose tools.
 
 For the original desktop player, use the [upstream Releases](https://github.com/qier222/YesPlayMusic/releases/latest).
 
@@ -110,17 +110,9 @@ See the [plugin development guide](docs/plugins.md) for the full API.
 The NAS edition includes an authenticated MCP Streamable HTTP endpoint. See [MCP setup and limitations](docs/mcp.zh-CN.md) for connection details; the signed-in browser must remain online to execute playback and music-source tools.
 
 
-## Building and deploying
+## Building from source
 
-Install the Flutter SDK required by this project and prepare a NAS with Docker Compose:
-
-```sh
-flutter pub get
-flutter build web --release
-docker compose up -d --build
-```
-
-The Dockerfile copies `build/web`, so rebuild the Web client before each server image update. Mount the music library read-only, persist and back up `data/`. See [DEPLOY.zh-CN.md](DEPLOY.zh-CN.md) for details.
+Flutter source builds are a secondary path for developers and custom builds. The full commands and server configuration live in the single [deployment guide](DEPLOY.zh-CN.md); do not mix an old `build/web` with a newer server image.
 
 ## Feedback
 

@@ -90,7 +90,7 @@ GitHub Actions 在主分支 CI 和 Docker 冒烟测试通过后，会自动发�
 
 ### 更新
 
-在 Dockge 里重新部署 stack 即可拉取并启动新镜像；在命令行则执行：
+在 Dockge 里重新部署 stack 即可拉取并启动新镜像（使用 Dockge 的更新 / 重新部署操作，无需先下载 Compose 文件）。在命令行则执行：
 
 ```bash
 docker compose pull

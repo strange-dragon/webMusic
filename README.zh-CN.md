@@ -27,7 +27,7 @@ webMusic 是基于上游 YesPlayMusic 3.1.1 Flutter 桌面版修改的浏览器 
 
 ## 部署
 
-本分支不提供 macOS、Windows 或 Linux 桌面安装包。先构建 Flutter Web，再使用 Docker Compose 启动 NAS 服务端。完整步骤见 [NAS / Web 部署说明](DEPLOY.zh-CN.md)。
+本分支不提供 macOS、Windows 或 Linux 桌面安装包。浏览器 / NAS 版本使用 Docker Compose 部署，完整步骤和可直接粘贴的 Compose 配置见统一的 [部署说明](DEPLOY.zh-CN.md)。
 
 如需原版桌面播放器，请前往[上游 Releases](https://github.com/qier222/YesPlayMusic/releases/latest)。
 
@@ -113,15 +113,7 @@ NAS 版本已提供带鉴权的 MCP Streamable HTTP 服务端入口。连接方�
 
 ## 从源码构建
 
-需要与项目依赖匹配的 Flutter SDK，以及支持 Docker Compose 的 NAS：
-
-```sh
-flutter pub get
-flutter build web --release
-docker compose up -d --build
-```
-
-Dockerfile 会复制 `build/web`，所以每次更新都要先重新构建 Web。音乐目录以只读方式挂载，`data/` 需持久化并备份。详细说明见 [DEPLOY.zh-CN.md](DEPLOY.zh-CN.md)。
+源码构建是面向开发者和自定义需求的次要方式。完整命令和服务端配置见统一的 [部署说明](DEPLOY.zh-CN.md)；不要把旧版 `build/web` 与新服务端镜像混用。
 
 ## 反馈
 
