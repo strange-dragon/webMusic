@@ -265,10 +265,21 @@ class LibraryService {
     }
     // Download cover if available
     String? coverPath = entry.cover;
-    if (metadata.coverUrl != null && metadata.coverUrl!.isNotEmpty) {
-      final coverService = CoverArtService(cacheDirectory: config.cacheDir);
-      coverPath = await coverService.fetchAndCacheCover(metadata.artist, metadata.title);
-      coverService.dispose();
+    final trackCoverUrl = metadata.coverUrl;
+    if (trackCoverUrl != null && trackCoverUrl.isNotEmpty) {
+      final coverService = CoverArtService(cacheDirectory: config.coverCacheDir);
+      try {
+        // Download the cover of the result the user picked, not a fresh search.
+        coverPath = await coverService.fetchAndCacheFromUrl(trackCoverUrl);
+        if (coverPath == null && (metadata.album ?? '').isNotEmpty) {
+          coverPath = await coverService.fetchAndCacheCover(
+            metadata.artist,
+            metadata.album!,
+          );
+        }
+      } finally {
+        coverService.dispose();
+      }
     }
     // Update entry with scraped metadata
     final updatedEntry = LocalEntry(
@@ -276,8 +287,12 @@ class LibraryService {
       title: metadata.title,
       artists: metadata.artist.isNotEmpty ? [metadata.artist] : entry.artists,
       album: metadata.album ?? entry.album,
-      albumArtist: metadata.album ?? entry.albumArtist,
-      tagAlbumArtist: metadata.album ?? entry.tagAlbumArtist,
+      // Keep the album artist so the album id (artist + album) stays stable
+      // unless the scraped artist differs from the track artist.
+      albumArtist: entry.albumArtist.isNotEmpty
+          ? entry.albumArtist
+          : (metadata.artist.isNotEmpty ? metadata.artist : entry.albumArtist),
+      tagAlbumArtist: entry.tagAlbumArtist,
       year: metadata.year ?? entry.year,
       disc: metadata.discNumber ?? entry.disc,
       number: metadata.trackNumber ?? entry.number,
@@ -306,10 +321,18 @@ class LibraryService {
     }
     // Download cover if available
     String? coverPath;
-    if (metadata.coverUrl != null && metadata.coverUrl!.isNotEmpty) {
-      final coverService = CoverArtService(cacheDirectory: config.cacheDir);
-      coverPath = await coverService.fetchAndCacheCover(metadata.artist, metadata.title);
-      coverService.dispose();
+    final albumCoverUrl = metadata.coverUrl;
+    if (albumCoverUrl != null && albumCoverUrl.isNotEmpty) {
+      final coverService = CoverArtService(cacheDirectory: config.coverCacheDir);
+      try {
+        coverPath = await coverService.fetchAndCacheFromUrl(albumCoverUrl);
+        coverPath ??= await coverService.fetchAndCacheCover(
+          metadata.artist,
+          metadata.title,
+        );
+      } finally {
+        coverService.dispose();
+      }
     }
     int updated = 0;
     for (final entry in albumEntries) {

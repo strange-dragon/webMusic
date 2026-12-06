@@ -126,7 +126,7 @@ class MediaRoutes {
     }
     final target = imageCache.resizedUri(parsed, width);
     if (!await PublicUrlGuard.allows(target)) {
-      return jsonError(403, '图片地址不能指向本机、内网或保留地址');
+      return jsonError(403, '图片地址不能指向本机或保留地址');
     }
     final cached = imageCache.fileFor(target);
     if (await cached.exists()) {
@@ -154,7 +154,7 @@ class MediaRoutes {
         request.headers.set('referer', '${current.scheme}://${current.host}/');
         response = await request.close();
         final peer = response.connectionInfo?.remoteAddress;
-        if (peer == null || !PublicUrlGuard.isPublicAddress(peer)) {
+        if (peer == null || !PublicUrlGuard.isAllowedAddress(peer)) {
           await response.drain<void>();
           return jsonError(403, '图片源实际连接到非公网地址');
         }

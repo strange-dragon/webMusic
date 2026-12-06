@@ -37,4 +37,23 @@ void main() {
     expect(await PublicUrlGuard.allows(Uri.parse('http://127.0.0.1')), isFalse);
     expect(await PublicUrlGuard.allows(Uri.parse('http://[::1]')), isFalse);
   });
+
+  test('allows RFC 1918 LAN addresses only when allowLan is on', () {
+    final saved = PublicUrlGuard.allowLan;
+    addTearDown(() => PublicUrlGuard.allowLan = saved);
+    for (final value in ['10.0.0.5', '172.20.1.1', '192.168.1.10']) {
+      PublicUrlGuard.allowLan = true;
+      expect(PublicUrlGuard.isAllowedAddress(InternetAddress(value)), isTrue,
+          reason: value);
+      PublicUrlGuard.allowLan = false;
+      expect(PublicUrlGuard.isAllowedAddress(InternetAddress(value)), isFalse,
+          reason: value);
+    }
+    PublicUrlGuard.allowLan = true;
+    // Never reachable, even with LAN access on.
+    for (final value in ['127.0.0.1', '169.254.169.254', '0.0.0.0']) {
+      expect(PublicUrlGuard.isAllowedAddress(InternetAddress(value)), isFalse,
+          reason: value);
+    }
+  });
 }

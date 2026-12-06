@@ -31,7 +31,6 @@ class MusicBrainzService {
       'query': query,
       'fmt': 'json',
       'limit': limit.toString(),
-      'inc': 'releases+release-groups+artists',
     });
 
     _log.fine('Search track: artist="$artist" title="$title" query="$query"');
@@ -68,7 +67,6 @@ class MusicBrainzService {
       'query': query,
       'fmt': 'json',
       'limit': limit.toString(),
-      'inc': 'releases+artists',
     });
 
     _log.fine('Search album: artist="$artist" album="$album" query="$query"');
@@ -272,10 +270,16 @@ ScrapedTrack? _recordingToScrapedTrack(Map<String, dynamic> r) {
         if (discNumber != null) discNumber += 1;
       }
 
-      // Cover art from CoverArt Archive
-      final relId = firstRel['id'] as String?;
-      if (relId != null) {
-        coverUrl = 'https://coverartarchive.org/release/$relId/front';
+      // Cover art from CoverArt Archive. A release-group URL is resolved by
+      // CAA to a release that actually has artwork; a single release id often
+      // has none.
+      if (albumId != null) {
+        coverUrl = 'https://coverartarchive.org/release-group/$albumId/front';
+      } else {
+        final relId = firstRel['id'] as String?;
+        if (relId != null) {
+          coverUrl = 'https://coverartarchive.org/release/$relId/front';
+        }
       }
     }
 
@@ -322,28 +326,9 @@ ScrapedAlbum? _releaseGroupToScrapedAlbum(Map<String, dynamic> g) {
       year = int.tryParse(firstReleaseDate.substring(0, 4));
     }
 
-    // Cover art: find a release in this group that has artwork
-    String? coverUrl;
-    final releases = g['releases'] as List<dynamic>?;
-    if (releases != null && releases.isNotEmpty) {
-      for (final rel in releases) {
-        final caa = rel['cover-art-archive'] as Map<String, dynamic>?;
-        if (caa != null && caa['artwork'] == true) {
-          final relId = rel['id'] as String?;
-          if (relId != null) {
-            coverUrl = 'https://coverartarchive.org/release/$relId/front';
-            break;
-          }
-        }
-      }
-      // Fallback: first release
-      if (coverUrl == null && releases.isNotEmpty) {
-        final relId = releases.first['id'] as String?;
-        if (relId != null) {
-          coverUrl = 'https://coverartarchive.org/release/$relId/front';
-        }
-      }
-    }
+    // Release-group search results carry no cover-art-archive flags, so ask
+    // CAA for the group's front image and let it pick a release with artwork.
+    final coverUrl = 'https://coverartarchive.org/release-group/$id/front';
 
     String? artistId;
     if (artistCredit != null && artistCredit.isNotEmpty) {

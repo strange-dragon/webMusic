@@ -4,7 +4,9 @@
 // Results are cached on disk so repeated scans don't hammer the public APIs.
 
 import 'dart:convert';
+import 'dart:io';
 
+import 'package:crypto/crypto.dart';
 import 'package:http/http.dart' as http;
 import 'package:logging/logging.dart';
 
@@ -22,7 +24,7 @@ class CoverArtService {
 
   static const _userAgent = 'webMusic/3.0 (https://github.com/strange-dragon/webMusic)';
   static const _mbBase = 'https://musicbrainz.org/ws/2';
-  static const _caaBase = 'https://coverartarchive.org/release';
+  static const _caaGroupBase = 'https://coverartarchive.org/release-group';
 
   /// Looks up the best cover URL for an album by artist and title.
   /// Returns the direct image URL (CoverArt Archive) or null if not found.
@@ -37,15 +39,10 @@ class CoverArtService {
       return null;
     }
 
-    // 2. Find a release in that group with cover art
-    final releaseId = await _findReleaseWithArt(releaseGroupId);
-    if (releaseId == null) {
-      _log.fine('No release with art found for release group $releaseGroupId');
-      return null;
-    }
-
-    // 3. Get the front cover image URL from CoverArt Archive
-    final url = '$_caaBase/$releaseId/front';
+    // 2. CoverArt Archive resolves a release-group to a release that really
+    // has artwork, so a release-group URL works where a guessed release id
+    // often 404s.
+    final url = '$_caaGroupBase/$releaseGroupId/front';
     _log.fine('Found cover URL: $url');
     return url;
   }
@@ -72,59 +69,77 @@ class CoverArtService {
         return g['id'] as String?;
       }
     }
-    return groups.first['id'] as String?;
-  }
-
-  /// Finds a release in the release group that has cover art.
-  Future<String?> _findReleaseWithArt(String releaseGroupId) async {
-    final query = Uri.parse('$_mbBase/release').replace(queryParameters: {
-      'release-group': releaseGroupId,
-      'fmt': 'json',
-      'limit': '25',
-      'inc': 'release-groups',
-    });
-
-    final res = await _get(query);
-    if (res == null) return null;
-
-    final data = jsonDecode(res.body) as Map<String, dynamic>;
-    final releases = data['releases'] as List<dynamic>?;
-    if (releases == null || releases.isEmpty) return null;
-
-    // Prefer releases with cover art flag
-    for (final r in releases) {
-      if (r['cover-art-archive']?['artwork'] == true) {
-        return r['id'] as String?;
-      }
-    }
-    // Fallback: first release
-    return releases.first['id'] as String?;
+    return (groups.first as Map<String, dynamic>)['id'] as String?;
   }
 
   /// Fetches and caches the cover image, returns the local file path.
   Future<String?> fetchAndCacheCover(String artist, String album) async {
     final url = await lookupCoverUrl(artist, album);
     if (url == null) return null;
+    return fetchAndCacheFromUrl(url);
+  }
 
-    final uri = Uri.parse(url);
-    final cache = ImageCacheService(cacheDirectory: cacheDirectory);
-    final file = cache.fileFor(uri);
-
-    if (await file.exists()) {
-      _log.fine('Cover already cached: ${file.path}');
-      return file.path;
+  /// Downloads [url] (redirects are followed; CoverArt Archive redirects to
+  /// archive.org) and stores it as `<cacheDirectory>/<sha1>.<ext>`.
+  ///
+  /// The file keeps a real image extension and lives inside [cacheDirectory],
+  /// which must be the server's cover cache: `/api/library/cover` only serves
+  /// files from music roots and that directory, and decides the content type
+  /// from the extension.
+  Future<String?> fetchAndCacheFromUrl(String url) async {
+    final uri = Uri.tryParse(url);
+    if (uri == null || (uri.scheme != 'https' && uri.scheme != 'http')) {
+      return null;
+    }
+    final key = sha1.convert(utf8.encode(uri.toString())).toString();
+    for (final ext in _extensions.values.toSet()) {
+      final hit = File('$cacheDirectory/scraped-$key.$ext');
+      if (await hit.exists()) return hit.path;
     }
 
     final res = await _get(uri);
-    if (res == null || res.statusCode != 200) {
-      _log.warning('Failed to fetch cover from $url: ${res?.statusCode}');
+    if (res == null || res.bodyBytes.isEmpty) {
+      _log.warning('Failed to fetch cover from $url');
       return null;
     }
-
-    final contentType = res.headers['content-type'] ?? 'image/jpeg';
-    await cache.store(file, res.bodyBytes, contentType);
+    final mime = (res.headers['content-type'] ?? '').split(';').first.trim();
+    final ext = _extensions[mime] ?? _sniff(res.bodyBytes);
+    if (ext == null) {
+      _log.warning('Not an image ($mime) from $url');
+      return null;
+    }
+    await Directory(cacheDirectory).create(recursive: true);
+    final file = File('$cacheDirectory/scraped-$key.$ext');
+    final tmp = File('${file.path}.tmp');
+    await tmp.writeAsBytes(res.bodyBytes, flush: true);
+    await tmp.rename(file.path);
     _log.fine('Cover cached: ${file.path}');
     return file.path;
+  }
+
+  static const _extensions = {
+    'image/jpeg': 'jpg',
+    'image/jpg': 'jpg',
+    'image/png': 'png',
+    'image/webp': 'webp',
+    'image/gif': 'gif',
+    'image/bmp': 'bmp',
+  };
+
+  /// Falls back to magic bytes when the server sends a generic content type.
+  static String? _sniff(List<int> b) {
+    if (b.length > 3 && b[0] == 0xff && b[1] == 0xd8 && b[2] == 0xff) {
+      return 'jpg';
+    }
+    if (b.length > 4 && b[0] == 0x89 && b[1] == 0x50 && b[2] == 0x4e) {
+      return 'png';
+    }
+    if (b.length > 12 &&
+        b[0] == 0x52 && b[1] == 0x49 && b[2] == 0x46 && b[3] == 0x46 &&
+        b[8] == 0x57 && b[9] == 0x45 && b[10] == 0x42 && b[11] == 0x50) {
+      return 'webp';
+    }
+    return null;
   }
 
   Future<http.Response?> _get(Uri uri) async {
@@ -133,7 +148,7 @@ class CoverArtService {
         _log.fine('GET $uri (attempt $attempt/3)');
         final res = await _client
             .get(uri, headers: {'User-Agent': _userAgent})
-            .timeout(const Duration(seconds: 10));
+            .timeout(const Duration(seconds: 20));
         if (res.statusCode == 200) {
           return res;
         }
@@ -142,7 +157,7 @@ class CoverArtService {
           await Future.delayed(Duration(seconds: attempt));
           continue;
         }
-        _log.warning('CoverArt request failed with status ${res.statusCode}: ${res.body}');
+        _log.warning('CoverArt request failed with status ${res.statusCode}: $uri');
         return null;
       } on Exception catch (e) {
         _log.warning('CoverArt request failed (attempt $attempt): $e');

@@ -9,6 +9,16 @@ import 'dart:io';
 class PublicUrlGuard {
   const PublicUrlGuard._();
 
+  /// Whether private LAN ranges (10/8, 172.16/12, 192.168/16, fc00::/7) are
+  /// reachable. NAS users run Jellyfin/Emby/Subsonic on the LAN, and their
+  /// plugin cover art lives there, so this defaults to on. Loopback,
+  /// link-local (cloud metadata) and other reserved ranges stay blocked.
+  /// Set `YPM_BLOCK_PRIVATE_NETWORK=1` to restore the strict public-only mode.
+  static bool allowLan =
+      !const {'1', 'true', 'yes'}.contains(
+        (Platform.environment['YPM_BLOCK_PRIVATE_NETWORK'] ?? '').toLowerCase(),
+      );
+
   /// Set to true in test environments to allow loopback addresses.
   /// Should only be toggled in tests, never in production.
   static bool testAllowLoopback = false;
@@ -29,8 +39,31 @@ class PublicUrlGuard {
     if (testAllowLoopback) {
       return addresses.where((a) => a.isLoopback || isPublicAddress(a)).toList();
     }
-    return addresses.where(isPublicAddress).toList();
+    return addresses.where(isAllowedAddress).toList();
   }
+
+  /// [isPublicAddress], plus private LAN addresses when [allowLan] is on.
+  static bool isAllowedAddress(InternetAddress address) =>
+      isPublicAddress(address) || (allowLan && isLanAddress(address));
+
+  /// RFC 1918 IPv4 and unique-local IPv6 (also when IPv4-mapped).
+  static bool isLanAddress(InternetAddress address) {
+    final b = address.rawAddress;
+    if (address.type == InternetAddressType.IPv4 && b.length == 4) {
+      return _isPrivateV4(b);
+    }
+    if (address.type == InternetAddressType.IPv6 && b.length == 16) {
+      final mapped = b.take(10).every((x) => x == 0) && b[10] == 0xff && b[11] == 0xff;
+      if (mapped) return _isPrivateV4(b.sublist(12));
+      return (b[0] & 0xfe) == 0xfc; // fc00::/7
+    }
+    return false;
+  }
+
+  static bool _isPrivateV4(List<int> b) =>
+      b[0] == 10 ||
+      (b[0] == 172 && b[1] >= 16 && b[1] <= 31) ||
+      (b[0] == 192 && b[1] == 168);
 
   static Future<bool> allows(Uri uri) async {
     if (!isSchemeAllowed(uri.scheme) ||
