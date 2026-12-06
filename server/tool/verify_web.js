@@ -84,7 +84,7 @@ async function main() {
     { p: '/canvaskit/chromium/canvaskit.wasm', chrome: true },
     { p: '/canvaskit/canvaskit.js' },
     { p: '/canvaskit/canvaskit.wasm' },
-    { p: '/assets/assets/icons/play.svg' },
+    { p: '/assets/icons/play.svg' },
     { p: '/favicon.png' },
   ];
 
@@ -138,14 +138,14 @@ async function main() {
   }
 
   // 3. fonts, as an upper bound: Flutter only fetches the faces it renders.
-  const fontsDir = path.join(WEB, 'assets/assets/fonts');
+  const fontsDir = path.join(WEB, 'assets/fonts');
   const fonts = fs.existsSync(fontsDir)
     ? fs.readdirSync(fontsDir).filter((f) => /\.(ttf|otf)$/.test(f))
     : [];
   let fontWire = 0;
   let fontDisk = 0;
   for (const f of fonts) {
-    const res = await get('/assets/assets/fonts/' + f, { 'accept-encoding': 'gzip' });
+    const res = await get('/assets/fonts/' + f, { 'accept-encoding': 'gzip' });
     if (res.status !== 200) continue;
     let body = res.body;
     if (res.headers['content-encoding'] === 'gzip') {
