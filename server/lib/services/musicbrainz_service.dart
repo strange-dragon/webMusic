@@ -6,11 +6,13 @@
 import 'dart:convert';
 
 import 'package:http/http.dart' as http;
+import 'package:logging/logging.dart';
 
 class MusicBrainzService {
   MusicBrainzService({http.Client? client}) : _client = client ?? http.Client();
 
   final http.Client _client;
+  static final _log = Logger('MusicBrainzService');
 
   static const _userAgent = 'webMusic/3.0 (https://github.com/strange-dragon/webMusic)';
   static const _base = 'https://musicbrainz.org/ws/2';
@@ -21,8 +23,8 @@ class MusicBrainzService {
     if (artist.isEmpty && title.isEmpty) return [];
 
     final queryParts = <String>[];
-    if (title.isNotEmpty) queryParts.add('recording:"${_escape(title)}"');
-    if (artist.isNotEmpty) queryParts.add('artist:"${_escape(artist)}"');
+    if (title.isNotEmpty) queryParts.add('recording:${_escape(title)}*');
+    if (artist.isNotEmpty) queryParts.add('artist:${_escape(artist)}*');
     final query = queryParts.join(' AND ');
 
     final uri = Uri.parse('$_base/recording').replace(queryParameters: {
@@ -32,13 +34,21 @@ class MusicBrainzService {
       'inc': 'releases+release-groups+artists',
     });
 
+    _log.fine('Search track: artist="$artist" title="$title" query="$query"');
     final res = await _get(uri);
-    if (res == null) return [];
+    if (res == null) {
+      _log.warning('MusicBrainz track search failed: null response');
+      return [];
+    }
 
     final data = jsonDecode(res.body) as Map<String, dynamic>;
     final recordings = data['recordings'] as List<dynamic>?;
-    if (recordings == null || recordings.isEmpty) return [];
+    if (recordings == null || recordings.isEmpty) {
+      _log.fine('MusicBrainz track search returned no results');
+      return [];
+    }
 
+    _log.fine('MusicBrainz track search returned ${recordings.length} results');
     return recordings
         .map((r) => _recordingToScrapedTrack(r as Map<String, dynamic>))
         .whereType<ScrapedTrack>()
@@ -50,8 +60,8 @@ class MusicBrainzService {
     if (artist.isEmpty && album.isEmpty) return [];
 
     final queryParts = <String>[];
-    if (album.isNotEmpty) queryParts.add('releasegroup:"${_escape(album)}"');
-    if (artist.isNotEmpty) queryParts.add('artist:"${_escape(artist)}"');
+    if (album.isNotEmpty) queryParts.add('releasegroup:${_escape(album)}*');
+    if (artist.isNotEmpty) queryParts.add('artist:${_escape(artist)}*');
     final query = queryParts.join(' AND ');
 
     final uri = Uri.parse('$_base/release-group').replace(queryParameters: {
@@ -61,13 +71,21 @@ class MusicBrainzService {
       'inc': 'releases+artists',
     });
 
+    _log.fine('Search album: artist="$artist" album="$album" query="$query"');
     final res = await _get(uri);
-    if (res == null) return [];
+    if (res == null) {
+      _log.warning('MusicBrainz album search failed: null response');
+      return [];
+    }
 
     final data = jsonDecode(res.body) as Map<String, dynamic>;
     final groups = data['release-groups'] as List<dynamic>?;
-    if (groups == null || groups.isEmpty) return [];
+    if (groups == null || groups.isEmpty) {
+      _log.fine('MusicBrainz album search returned no results');
+      return [];
+    }
 
+    _log.fine('MusicBrainz album search returned ${groups.length} results');
     return groups
         .map((g) => _releaseGroupToScrapedAlbum(g as Map<String, dynamic>))
         .whereType<ScrapedAlbum>()
@@ -102,10 +120,12 @@ class MusicBrainzService {
 
   Future<http.Response?> _get(Uri uri) async {
     try {
+      _log.fine('GET $uri');
       return await _client
           .get(uri, headers: {'User-Agent': _userAgent})
           .timeout(const Duration(seconds: 15));
-    } on Exception {
+    } on Exception catch (e) {
+      _log.warning('MusicBrainz request failed: $e');
       return null;
     }
   }

@@ -14,7 +14,7 @@ import 'package:ypm_server/src/config.dart';
 import 'package:ypm_server/src/server.dart';
 
 Future<void> main(List<String> args) async {
-  Logger.root.level = Level.INFO;
+  Logger.root.level = Level.ALL;
   Logger.root.onRecord.listen((r) {
     stdout.writeln(
       '${r.time.toIso8601String()} ${r.level.name.padRight(7)} '

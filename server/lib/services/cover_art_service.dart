@@ -6,6 +6,7 @@
 import 'dart:convert';
 
 import 'package:http/http.dart' as http;
+import 'package:logging/logging.dart';
 
 import 'image_cache_service.dart';
 
@@ -17,6 +18,7 @@ class CoverArtService {
 
   final String cacheDirectory;
   final http.Client _client;
+  static final _log = Logger('CoverArtService');
 
   static const _userAgent = 'webMusic/3.0 (https://github.com/strange-dragon/webMusic)';
   static const _mbBase = 'https://musicbrainz.org/ws/2';
@@ -28,15 +30,24 @@ class CoverArtService {
     if (artist.isEmpty || album.isEmpty) return null;
 
     // 1. Search MusicBrainz for the release group
+    _log.fine('Looking up cover: artist="$artist" album="$album"');
     final releaseGroupId = await _searchReleaseGroup(artist, album);
-    if (releaseGroupId == null) return null;
+    if (releaseGroupId == null) {
+      _log.fine('No release group found for artist="$artist" album="$album"');
+      return null;
+    }
 
     // 2. Find a release in that group with cover art
     final releaseId = await _findReleaseWithArt(releaseGroupId);
-    if (releaseId == null) return null;
+    if (releaseId == null) {
+      _log.fine('No release with art found for release group $releaseGroupId');
+      return null;
+    }
 
     // 3. Get the front cover image URL from CoverArt Archive
-    return '$_caaBase/$releaseId/front';
+    final url = '$_caaBase/$releaseId/front';
+    _log.fine('Found cover URL: $url');
+    return url;
   }
 
   /// Searches MusicBrainz for a release group matching artist + album.
@@ -100,23 +111,30 @@ class CoverArtService {
     final file = cache.fileFor(uri);
 
     if (await file.exists()) {
+      _log.fine('Cover already cached: ${file.path}');
       return file.path;
     }
 
     final res = await _get(uri);
-    if (res == null || res.statusCode != 200) return null;
+    if (res == null || res.statusCode != 200) {
+      _log.warning('Failed to fetch cover from $url: ${res?.statusCode}');
+      return null;
+    }
 
     final contentType = res.headers['content-type'] ?? 'image/jpeg';
     await cache.store(file, res.bodyBytes, contentType);
+    _log.fine('Cover cached: ${file.path}');
     return file.path;
   }
 
   Future<http.Response?> _get(Uri uri) async {
     try {
+      _log.fine('GET $uri');
       return await _client
           .get(uri, headers: {'User-Agent': _userAgent})
           .timeout(const Duration(seconds: 10));
-    } on Exception {
+    } on Exception catch (e) {
+      _log.warning('CoverArt request failed: $e');
       return null;
     }
   }

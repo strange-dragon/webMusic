@@ -5,6 +5,7 @@
 
 import 'dart:convert';
 
+import 'package:logging/logging.dart';
 import 'package:path/path.dart' as p;
 import 'package:shelf_router/shelf_router.dart';
 import 'package:ypm_core/ypm_core.dart';
@@ -20,6 +21,8 @@ import 'media.dart';
 class LibraryRoutes {
   LibraryRoutes({required ServerConfig config, required LocalSource source, required Db db})
     : service = LibraryService(config: config, source: source, db: db);
+
+  static final _log = Logger('LibraryRoutes');
 
   final LibraryService service;
 
@@ -169,12 +172,33 @@ class LibraryRoutes {
       '/api/library/scrape/search-track',
       api.authed((req, user) async {
         try {
-          final artist = req.url.queryParameters['artist'] ?? '';
-          final title = req.url.queryParameters['title'] ?? '';
+          String artist = req.url.queryParameters['artist'] ?? '';
+          String title = req.url.queryParameters['title'] ?? '';
+          // Also support form data in body
+          if (artist.isEmpty && title.isEmpty) {
+            final contentType = req.headers['content-type'] ?? '';
+            if (contentType.contains('application/x-www-form-urlencoded') ||
+                contentType.contains('application/json')) {
+              final body = await req.readAsString();
+              if (body.isNotEmpty) {
+                if (contentType.contains('application/json')) {
+                  final data = jsonDecode(body) as Map<String, dynamic>;
+                  artist = data['artist'] as String? ?? '';
+                  title = data['title'] as String? ?? '';
+                } else {
+                  final params = Uri.splitQueryString(body);
+                  artist = params['artist'] ?? '';
+                  title = params['title'] ?? '';
+                }
+              }
+            }
+          }
           if (artist.isEmpty && title.isEmpty) {
             return jsonError(400, '缺少 artist 或 title');
           }
+          _log.fine('Scrape search track: artist="$artist" title="$title"');
           final results = await service.searchMusicBrainzTrack(artist, title);
+          _log.fine('Scrape search track returned ${results.length} results');
           return json({'results': [for (final r in results) r.toJson()]});
         } on LibraryServiceException catch (error) {
           return jsonError(error.statusCode, error.message);
@@ -186,12 +210,33 @@ class LibraryRoutes {
       '/api/library/scrape/search-album',
       api.authed((req, user) async {
         try {
-          final artist = req.url.queryParameters['artist'] ?? '';
-          final album = req.url.queryParameters['album'] ?? '';
+          String artist = req.url.queryParameters['artist'] ?? '';
+          String album = req.url.queryParameters['album'] ?? '';
+          // Also support form data in body
+          if (artist.isEmpty && album.isEmpty) {
+            final contentType = req.headers['content-type'] ?? '';
+            if (contentType.contains('application/x-www-form-urlencoded') ||
+                contentType.contains('application/json')) {
+              final body = await req.readAsString();
+              if (body.isNotEmpty) {
+                if (contentType.contains('application/json')) {
+                  final data = jsonDecode(body) as Map<String, dynamic>;
+                  artist = data['artist'] as String? ?? '';
+                  album = data['album'] as String? ?? '';
+                } else {
+                  final params = Uri.splitQueryString(body);
+                  artist = params['artist'] ?? '';
+                  album = params['album'] ?? '';
+                }
+              }
+            }
+          }
           if (artist.isEmpty && album.isEmpty) {
             return jsonError(400, '缺少 artist 或 album');
           }
+          _log.fine('Scrape search album: artist="$artist" album="$album"');
           final results = await service.searchMusicBrainzAlbum(artist, album);
+          _log.fine('Scrape search album returned ${results.length} results');
           return json({'results': [for (final r in results) r.toJson()]});
         } on LibraryServiceException catch (error) {
           return jsonError(error.statusCode, error.message);

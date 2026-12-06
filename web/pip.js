@@ -39,10 +39,10 @@
   // Mirrors theme.dart: Archivo for Latin, the same CJK fallbacks, the same
   // radii and the same shadow as the player bar's segments (_segShadow).
   var CSS = [
-    '@font-face{font-family:Archivo;src:url("assets/assets/fonts/Archivo-400.ttf") format("truetype");font-weight:400;font-display:swap}',
-    '@font-face{font-family:Archivo;src:url("assets/assets/fonts/Archivo-500.ttf") format("truetype");font-weight:500;font-display:swap}',
-    '@font-face{font-family:Archivo;src:url("assets/assets/fonts/Archivo-600.ttf") format("truetype");font-weight:600;font-display:swap}',
-    '@font-face{font-family:Archivo;src:url("assets/assets/fonts/Archivo-700.ttf") format("truetype");font-weight:700;font-display:swap}',
+    '@font-face{font-family:Archivo;src:url("assets/fonts/Archivo-400.ttf") format("truetype");font-weight:400;font-display:swap}',
+    '@font-face{font-family:Archivo;src:url("assets/fonts/Archivo-500.ttf") format("truetype");font-weight:500;font-display:swap}',
+    '@font-face{font-family:Archivo;src:url("assets/fonts/Archivo-600.ttf") format("truetype");font-weight:600;font-display:swap}',
+    '@font-face{font-family:Archivo;src:url("assets/fonts/Archivo-700.ttf") format("truetype");font-weight:700;font-display:swap}',
     ':root{',
     '--ground:#0b0b0d;--surface:#18181b;--raised:#242428;--hover:#303036;',
     '--line:rgba(255,255,255,.06);--ink:#f7f7f8;--muted:#a1a1aa;--faint:#85858f;',
@@ -69,8 +69,8 @@
     '.ph{position:absolute;inset:0;display:none;place-items:center}',
     '.cover.none+.ph{display:grid}',
     '.ph::before{content:"";width:26px;height:26px;background:var(--faint);opacity:.5;',
-    '-webkit-mask:url("assets/assets/icons/music.svg") center/contain no-repeat;',
-    'mask:url("assets/assets/icons/music.svg") center/contain no-repeat}',
+    '-webkit-mask:url("assets/icons/music.svg") center/contain no-repeat;',
+    'mask:url("assets/icons/music.svg") center/contain no-repeat}',
     '.meta{min-width:0;flex:1}',
     '.title{font-size:15px;font-weight:700;line-height:20px;white-space:nowrap;overflow:hidden;',
     'text-overflow:ellipsis}',
@@ -188,7 +188,7 @@
   }
 
   function cssUrl(name) {
-    return 'url("assets/assets/icons/' + name + '.svg")';
+    return 'url("assets/icons/' + name + '.svg")';
   }
 
   function setIcon(el, name) {
