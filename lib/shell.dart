@@ -529,7 +529,7 @@ class Rail extends StatelessWidget {
                       alignment: Alignment.center,
                       decoration: squircle(14, color: P.ink),
                       child: Image.asset(
-                        'assets/icons/png/24/logo.png',
+                        'icons/png/24/logo.png',
                         width: 22,
                         height: 22,
                         color: P.ground,

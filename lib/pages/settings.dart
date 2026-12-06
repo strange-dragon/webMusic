@@ -933,7 +933,7 @@ class _AccountTab extends StatelessWidget {
       child: FadeIn(
         child: Column(
           children: [
-            SvgPicture.asset('assets/icons/logo.svg', width: 96, height: 96, colorFilter: ColorFilter.mode(P.ink, BlendMode.srcIn)),
+            SvgPicture.asset('icons/logo.svg', width: 96, height: 96, colorFilter: ColorFilter.mode(P.ink, BlendMode.srcIn)),
             const SizedBox(height: 12),
             tx('NAS 音乐服务', 24, w: w800, f: F.wide),
             const SizedBox(height: 40),
@@ -1147,7 +1147,7 @@ class _AboutTab extends StatelessWidget {
       child: FadeIn(
         child: Column(
           children: [
-            Image.asset('assets/app_icon.png', width: 96, height: 96),
+            Image.asset('app_icon.png', width: 96, height: 96),
             const SizedBox(height: 12),
             tx('YesPlayMusic', 24, w: w800, f: F.wide),
             const SizedBox(height: 40),

@@ -15,9 +15,9 @@ Widget fadeOnly(Widget child, Animation<double> animation) =>
     FadeTransition(opacity: animation, child: child);
 
 /// Icons come in only three sizes, 24 / 20 / 16, each with an SVG set pixel-aligned to its own grid.
-/// （assets/icons、assets/icons/20、assets/icons/16）。
+/// （icons、icons/20、icons/16）。
 ///
-/// These three sizes display pre-rendered PNGs (`assets/icons/png/<size>/`, with 2.0x and 3.0x),
+/// These three sizes display pre-rendered PNGs (`icons/png/<size>/`, with 2.0x and 3.0x),
 /// not SVGs drawn live: Flutter anti-aliases thin paths with only 4 gray levels (both Impeller and
 /// Skia), so diagonals and curves look stepped; PNGs rendered with resvg have edges as smooth as Sketch.
 /// Regenerate the PNGs after changing an SVG. Large icons over 24 (cover placeholders, the big play button on Now Playing)
@@ -33,7 +33,7 @@ class Ico extends StatelessWidget {
     final c = color ?? P.ink;
     if (size == 16 || size == 20 || size == 24) {
       return Image.asset(
-        'assets/icons/png/${size.toInt()}/$name.png',
+        'icons/png/${size.toInt()}/$name.png',
         width: size,
         height: size,
         color: c,
@@ -45,10 +45,10 @@ class Ico extends StatelessWidget {
     }
     return SvgPicture.asset(
       size <= 16
-          ? 'assets/icons/16/$name.svg'
+          ? 'icons/16/$name.svg'
           : size <= 20
-          ? 'assets/icons/20/$name.svg'
-          : 'assets/icons/$name.svg',
+          ? 'icons/20/$name.svg'
+          : 'icons/$name.svg',
       width: size,
       height: size,
       colorFilter: ColorFilter.mode(c, BlendMode.srcIn),

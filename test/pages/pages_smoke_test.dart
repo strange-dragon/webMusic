@@ -71,7 +71,7 @@ Future<void> _frames(WidgetTester t) async {
 Future<void> prepareEnv() async {
   await initializeDateFormatting();
   final families = <String, List<String>>{};
-  for (final f in Directory('assets/fonts').listSync().whereType<File>()) {
+  for (final f in Directory('fonts').listSync().whereType<File>()) {
     final name = f.uri.pathSegments.last;
     final family = name.startsWith('ArchivoSemiExpanded')
         ? 'ArchivoSemi'
@@ -175,7 +175,7 @@ void main() {
     app.open('/settings');
     await _frames(t);
     var tapped = 0;
-    for (final label in ['插件', 'MCP', '快捷键', '关于', '通用']) {
+    for (final label in ['插件', '账号', '快捷键', '关于', '通用']) {
       final f = find.text(label);
       if (f.evaluate().isEmpty) continue;
       tapped++;
