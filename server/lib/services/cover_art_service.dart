@@ -128,15 +128,29 @@ class CoverArtService {
   }
 
   Future<http.Response?> _get(Uri uri) async {
-    try {
-      _log.fine('GET $uri');
-      return await _client
-          .get(uri, headers: {'User-Agent': _userAgent})
-          .timeout(const Duration(seconds: 10));
-    } on Exception catch (e) {
-      _log.warning('CoverArt request failed: $e');
-      return null;
+    for (int attempt = 1; attempt <= 3; attempt++) {
+      try {
+        _log.fine('GET $uri (attempt $attempt/3)');
+        final res = await _client
+            .get(uri, headers: {'User-Agent': _userAgent})
+            .timeout(const Duration(seconds: 10));
+        if (res.statusCode == 200) {
+          return res;
+        }
+        if (res.statusCode == 503) {
+          _log.warning('CoverArt rate limited (503), retrying in ${attempt}s...');
+          await Future.delayed(Duration(seconds: attempt));
+          continue;
+        }
+        _log.warning('CoverArt request failed with status ${res.statusCode}: ${res.body}');
+        return null;
+      } on Exception catch (e) {
+        _log.warning('CoverArt request failed (attempt $attempt): $e');
+        if (attempt == 3) return null;
+        await Future.delayed(Duration(seconds: attempt));
+      }
     }
+    return null;
   }
 
   static String _escape(String s) => s.replaceAll('"', '\\"');
