@@ -1,5 +1,6 @@
 // ignore: unused_import
 import 'package:intl/intl.dart' as intl;
+
 import 'app_localizations.dart';
 
 // ignore_for_file: type=lint
@@ -370,13 +371,15 @@ class AppLocalizationsTr extends AppLocalizations {
   String get shortcutKeyRangeTo => '-';
 
   @override
-  String get shortcutMediaKeysLabel => 'Klavye medya tuşları ve kulaklık düğmeleri';
+  String get shortcutMediaKeysLabel =>
+      'Klavye medya tuşları ve kulaklık düğmeleri';
 
   @override
   String get shortcutTypingHintMac => 'Yazarken yalnızca ⌘F ve Esc etkindir';
 
   @override
-  String get shortcutTypingHintOther => 'Yazarken yalnızca Ctrl+F ve Esc etkindir';
+  String get shortcutTypingHintOther =>
+      'Yazarken yalnızca Ctrl+F ve Esc etkindir';
 
   @override
   String get menuBarSettings => 'Ayarlar…';
@@ -418,42 +421,42 @@ class AppLocalizationsTr extends AppLocalizations {
   String get settingsAbout => 'Hakkında';
 
   @override
-  String get settingsAccount => 'Account';
+  String get settingsAccount => '账号';
 
   @override
   String get settingsAppearance => 'Görünüm';
 
   @override
-  String get accountCurrentUser => 'Current User';
+  String get accountCurrentUser => '当前用户';
 
   @override
   String accountUserId(Object id) {
-    return 'User ID: $id';
+    return '用户 ID：$id';
   }
 
   @override
-  String get accountChangePassword => 'Change Password';
+  String get accountChangePassword => '修改密码';
 
   @override
-  String get accountNewPasswordHint => 'New password (min 12 characters)';
+  String get accountNewPasswordHint => '新密码（至少 12 位）';
 
   @override
-  String get accountConfirmPasswordHint => 'Confirm new password';
+  String get accountConfirmPasswordHint => '确认新密码';
 
   @override
-  String get accountPasswordTooShort => 'Password must be at least 12 characters';
+  String get accountPasswordTooShort => '密码至少 12 位';
 
   @override
-  String get accountPasswordMismatch => 'Passwords do not match';
+  String get accountPasswordMismatch => '两次输入的密码不一致';
 
   @override
-  String get accountPasswordChanged => 'Password changed successfully';
+  String get accountPasswordChanged => '密码已修改';
 
   @override
-  String get accountAdminRequired => 'Admin account required';
+  String get accountAdminRequired => '需要管理员账号';
 
   @override
-  String get accountAdminRequiredHint => 'Only administrators can change passwords.';
+  String get accountAdminRequiredHint => '只有管理员可以修改密码。';
 
   @override
   String get settingsLyrics => 'Şarkı Sözleri';
@@ -477,13 +480,16 @@ class AppLocalizationsTr extends AppLocalizations {
   String get langSystem => 'Sistemi İzle';
 
   @override
-  String get settingsMiniLyric => 'Mini oynatıcıda şarkı sözlerini her zaman göster';
+  String get settingsMiniLyric =>
+      'Mini oynatıcıda şarkı sözlerini her zaman göster';
 
   @override
-  String get settingsKeepRunning => 'Pencere kapatıldığında arka planda çalışmaya devam et';
+  String get settingsKeepRunning =>
+      'Pencere kapatıldığında arka planda çalışmaya devam et';
 
   @override
-  String get settingsTrackChangeNotification => 'Parça değiştiğinde bildirim gönder';
+  String get settingsTrackChangeNotification =>
+      'Parça değiştiğinde bildirim gönder';
 
   @override
   String get trayShowWindow => 'Pencereyi göster';
@@ -495,7 +501,8 @@ class AppLocalizationsTr extends AppLocalizations {
   String get settingsDynamicIsland => 'Dynamic Island';
 
   @override
-  String get settingsDynamicIslandHint => 'Üst çentik çevresinde çalan parçayı gösterir; kontrolleri açmak için üzerine gelin';
+  String get settingsDynamicIslandHint =>
+      'Üst çentik çevresinde çalan parçayı gösterir; kontrolleri açmak için üzerine gelin';
 
   @override
   String aboutDownloadVersion(Object version) {
@@ -514,7 +521,8 @@ class AppLocalizationsTr extends AppLocalizations {
   }
 
   @override
-  String get aboutSourcePort => 'Source code (web port) · based on upstream YesPlayMusic';
+  String get aboutSourcePort =>
+      'Source code (web port) · based on upstream YesPlayMusic';
 
   @override
   String get aboutAutoCheck => 'Güncellemeleri otomatik denetle';
@@ -559,7 +567,8 @@ class AppLocalizationsTr extends AppLocalizations {
   }
 
   @override
-  String get storageClearMessage => 'API, ses ve görsel önbellekleri temizlenecek\nve gerektiğinde yeniden indirilecektir.';
+  String get storageClearMessage =>
+      'API, ses ve görsel önbellekleri temizlenecek\nve gerektiğinde yeniden indirilecektir.';
 
   @override
   String storageCleared(Object size) {
@@ -668,7 +677,8 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String sourceScanningCount(num count) {
-    final intl.NumberFormat countNumberFormat = intl.NumberFormat.decimalPattern(localeName);
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
     final String countString = countNumberFormat.format(count);
 
     return 'Taranıyor… $countString şarkı okundu';
@@ -676,7 +686,8 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String sourceFoldersUnreadable(num count) {
-    final intl.NumberFormat countNumberFormat = intl.NumberFormat.decimalPattern(localeName);
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
     final String countString = countNumberFormat.format(count);
 
     return '$countString klasör okunamadı ve atlandı';
@@ -712,7 +723,8 @@ class AppLocalizationsTr extends AppLocalizations {
   String get pluginOpenDir => 'Eklenti Klasörünü Aç';
 
   @override
-  String get pluginThirdPartyHint => 'Üçüncü taraf eklentiler kendi geliştiricileri tarafından sürdürülür';
+  String get pluginThirdPartyHint =>
+      'Üçüncü taraf eklentiler kendi geliştiricileri tarafından sürdürülür';
 
   @override
   String get pluginDevDocs => 'Eklenti Geliştirme Belgeleri ›';
@@ -732,7 +744,8 @@ class AppLocalizationsTr extends AppLocalizations {
   }
 
   @override
-  String get pluginUninstallMessage => 'Eklenti ayarları ve giriş verileri de silinecektir';
+  String get pluginUninstallMessage =>
+      'Eklenti ayarları ve giriş verileri de silinecektir';
 
   @override
   String pluginUninstalled(Object name) {
@@ -822,13 +835,15 @@ class AppLocalizationsTr extends AppLocalizations {
   String get pluginSectionPermissions => 'İzinler';
 
   @override
-  String get pluginDisabledHint => 'Eklenti devre dışı. Kullanmak için etkinleştirin';
+  String get pluginDisabledHint =>
+      'Eklenti devre dışı. Kullanmak için etkinleştirin';
 
   @override
   String get pluginUninstallBtn => 'Eklentiyi Kaldır';
 
   @override
-  String get pluginSignInSyncHint => 'Favorileri ve çalma listelerini eşitlemek için giriş yapın';
+  String get pluginSignInSyncHint =>
+      'Favorileri ve çalma listelerini eşitlemek için giriş yapın';
 
   @override
   String get pluginGetIt => 'Al ›';
@@ -849,13 +864,15 @@ class AppLocalizationsTr extends AppLocalizations {
   }
 
   @override
-  String get pluginInstallPrompt => 'Bir GitHub deposu adresi\nveya eklenti indirme bağlantısı yapıştırın';
+  String get pluginInstallPrompt =>
+      'Bir GitHub deposu adresi\nveya eklenti indirme bağlantısı yapıştırın';
 
   @override
   String get pluginInstallPlaceholder => 'github.com/sahip/depo';
 
   @override
-  String get pluginInstallSupportHint => 'GitHub depoları, Release, plugin.json ve .zip bağlantıları desteklenir';
+  String get pluginInstallSupportHint =>
+      'GitHub depoları, Release, plugin.json ve .zip bağlantıları desteklenir';
 
   @override
   String get pluginReading => 'Okunuyor…';
@@ -895,7 +912,8 @@ class AppLocalizationsTr extends AppLocalizations {
   String get pluginPermAnyWebsite => 'Herhangi bir web sitesi';
 
   @override
-  String get pluginPermAnyWebsiteDetail => 'Herhangi bir web sitesine bağlanabilir';
+  String get pluginPermAnyWebsiteDetail =>
+      'Herhangi bir web sitesine bağlanabilir';
 
   @override
   String get pluginPermAnyWebsiteFull => 'Herhangi bir web sitesine erişebilir';
@@ -904,7 +922,8 @@ class AppLocalizationsTr extends AppLocalizations {
   String get pluginPermNetwork => 'Ağ erişimi';
 
   @override
-  String get pluginPermSignInDetail => 'Giriş sayfası açar ve giriş sonrası çerezleri okur';
+  String get pluginPermSignInDetail =>
+      'Giriş sayfası açar ve giriş sonrası çerezleri okur';
 
   @override
   String get pluginPermProcess => 'Yerel programları çalıştır';
@@ -929,7 +948,8 @@ class AppLocalizationsTr extends AppLocalizations {
   String get pluginPermStorage => 'Yerel depolama';
 
   @override
-  String get pluginPermStorageDetail => 'Ayarları, giriş durumunu ve önbelleği saklar';
+  String get pluginPermStorageDetail =>
+      'Ayarları, giriş durumunu ve önbelleği saklar';
 
   @override
   String get pluginCapabilitiesProvided => 'Sağlanan Özellikler';
@@ -938,7 +958,8 @@ class AppLocalizationsTr extends AppLocalizations {
   String get pluginNavIconHint => 'Simgeli öğeler kenar çubuğuna eklenir';
 
   @override
-  String get pluginTrustHint => 'Yalnızca güvendiğiniz kaynaklardan eklenti yükleyin';
+  String get pluginTrustHint =>
+      'Yalnızca güvendiğiniz kaynaklardan eklenti yükleyin';
 
   @override
   String get pluginInstalling => 'Yükleniyor…';
@@ -957,7 +978,8 @@ class AppLocalizationsTr extends AppLocalizations {
   }
 
   @override
-  String get pluginOnlyYourServer => 'Yalnızca ayarlarda belirtilen sunucuya erişir';
+  String get pluginOnlyYourServer =>
+      'Yalnızca ayarlarda belirtilen sunucuya erişir';
 
   @override
   String pluginAndYourServer(Object hosts) {
@@ -974,7 +996,8 @@ class AppLocalizationsTr extends AppLocalizations {
   String get officialPlexDesc => 'Plex Media Server\'a bağlanın';
 
   @override
-  String get officialSubsonicDesc => 'Navidrome ve diğer Subsonic sunucularına bağlanın';
+  String get officialSubsonicDesc =>
+      'Navidrome ve diğer Subsonic sunucularına bağlanın';
 
   @override
   String get officialEmbyDesc => 'Bir Emby sunucusuna bağlanın';
@@ -983,13 +1006,15 @@ class AppLocalizationsTr extends AppLocalizations {
   String get officialLastfmDesc => 'Dinlediklerinizi Last.fm\'e kaydedin';
 
   @override
-  String get officialListenbrainzDesc => 'ListenBrainz veya kendi sunucunuza scrobble gönderin';
+  String get officialListenbrainzDesc =>
+      'ListenBrainz veya kendi sunucunuza scrobble gönderin';
 
   @override
   String get officialDiscordDesc => 'Dinlediğiniz şarkıyı Discord\'da gösterin';
 
   @override
-  String get officialWebdavDesc => 'NAS, Nextcloud veya OpenList gibi WebDAV sunucularından müzik çalın';
+  String get officialWebdavDesc =>
+      'NAS, Nextcloud veya OpenList gibi WebDAV sunucularından müzik çalın';
 
   @override
   String get capSuggest => 'Öneriler';
@@ -1034,7 +1059,8 @@ class AppLocalizationsTr extends AppLocalizations {
   String get capTrackMenu => 'Parça Menüsü';
 
   @override
-  String get mcpPortRangeError => 'Bağlantı noktası 1024 ile 65535 arasında olmalıdır';
+  String get mcpPortRangeError =>
+      'Bağlantı noktası 1024 ile 65535 arasında olmalıdır';
 
   @override
   String mcpPortUpdated(Object port) {
@@ -1058,7 +1084,8 @@ class AppLocalizationsTr extends AppLocalizations {
   String get mcpEnableLocal => 'Yerel MCP Sunucusunu Etkinleştir';
 
   @override
-  String get mcpEnableHint => 'Harici yapay zeka istemcilerinin oynatma ve arama yapması için yalnızca 127.0.0.1 adresini dinler';
+  String get mcpEnableHint =>
+      'Harici yapay zeka istemcilerinin oynatma ve arama yapması için yalnızca 127.0.0.1 adresini dinler';
 
   @override
   String mcpSessions(Object count) {
@@ -1088,7 +1115,8 @@ class AppLocalizationsTr extends AppLocalizations {
   String get mcpReadOnly => 'Salt Okunur Güvenli Mod';
 
   @override
-  String get mcpReadOnlyHint => 'Çalma listesi düzenleme, yorum yapma ve beğenme gibi yazma işlemlerini engeller';
+  String get mcpReadOnlyHint =>
+      'Çalma listesi düzenleme, yorum yapma ve beğenme gibi yazma işlemlerini engeller';
 
   @override
   String get mcpAuthSection => 'Kimlik Doğrulama';
@@ -1097,13 +1125,15 @@ class AppLocalizationsTr extends AppLocalizations {
   String get mcpRequireToken => 'Bearer Token Gerektir';
 
   @override
-  String get mcpRequireTokenHint => 'İstemciler Authorization: Bearer <token> üstbilgisini göndermelidir';
+  String get mcpRequireTokenHint =>
+      'İstemciler Authorization: Bearer <token> üstbilgisini göndermelidir';
 
   @override
   String get mcpHttpConfigTitle => 'İstemci Yapılandırması (Streamable HTTP)';
 
   @override
-  String get mcpHttpConfigDesc => 'Antigravity, Cursor ve Claude gibi HTTP MCP istemcileri için:';
+  String get mcpHttpConfigDesc =>
+      'Antigravity, Cursor ve Claude gibi HTTP MCP istemcileri için:';
 
   @override
   String get mcpCopyHttpConfig => 'HTTP Yapılandırmasını Kopyala';
@@ -1112,10 +1142,12 @@ class AppLocalizationsTr extends AppLocalizations {
   String get mcpHttpConfigLabel => 'Streamable HTTP yapılandırması';
 
   @override
-  String get mcpStdioConfigTitle => 'Stdio Köprü Yapılandırması (Otomatik Uyandırma)';
+  String get mcpStdioConfigTitle =>
+      'Stdio Köprü Yapılandırması (Otomatik Uyandırma)';
 
   @override
-  String get mcpStdioConfigDesc => 'Yalnızca stdio destekleyen istemciler için; uygulama kapalıysa arka planda otomatik başlatır:';
+  String get mcpStdioConfigDesc =>
+      'Yalnızca stdio destekleyen istemciler için; uygulama kapalıysa arka planda otomatik başlatır:';
 
   @override
   String get mcpCopyStdioConfig => 'Stdio Yapılandırmasını Kopyala';
@@ -1262,7 +1294,8 @@ class AppLocalizationsTr extends AppLocalizations {
   String get artistFollowFailed => 'Takip edilemedi, daha sonra tekrar deneyin';
 
   @override
-  String get artistUnfollowFailed => 'Takip bırakılamadı, daha sonra tekrar deneyin';
+  String get artistUnfollowFailed =>
+      'Takip bırakılamadı, daha sonra tekrar deneyin';
 
   @override
   String get artistSimilar => 'Benzer Sanatçılar';
@@ -1417,7 +1450,8 @@ class AppLocalizationsTr extends AppLocalizations {
   }
 
   @override
-  String get profileLocalUnsupported => 'Yerel Müzik için profil sayfası yoktur.';
+  String get profileLocalUnsupported =>
+      'Yerel Müzik için profil sayfası yoktur.';
 
   @override
   String profileSourceUnsupported(Object name) {
@@ -1444,7 +1478,8 @@ class AppLocalizationsTr extends AppLocalizations {
   }
 
   @override
-  String get signOutConfirmMessage => 'Bu kaynağa ait kitaplık, çalma listeleri ve öneriler\ntekrar giriş yapana kadar gizlenecektir.';
+  String get signOutConfirmMessage =>
+      'Bu kaynağa ait kitaplık, çalma listeleri ve öneriler\ntekrar giriş yapana kadar gizlenecektir.';
 
   @override
   String signInDialogTitle(Object name) {
@@ -1468,19 +1503,23 @@ class AppLocalizationsTr extends AppLocalizations {
   }
 
   @override
-  String get remoteSwitchToLocalHint => 'Ayarlar\'dan Yerel Müzik\'e dönebilirsiniz';
+  String get remoteSwitchToLocalHint =>
+      'Ayarlar\'dan Yerel Müzik\'e dönebilirsiniz';
 
   @override
-  String get remoteNoDiscover => 'Bu eklentinin Keşfet sayfası yok. Arama\'yı deneyin.';
+  String get remoteNoDiscover =>
+      'Bu eklentinin Keşfet sayfası yok. Arama\'yı deneyin.';
 
   @override
-  String get remoteNoHome => 'Bu eklentinin Ana Sayfası yok. Arama\'yı deneyin.';
+  String get remoteNoHome =>
+      'Bu eklentinin Ana Sayfası yok. Arama\'yı deneyin.';
 
   @override
   String get remoteNoContent => 'Burada henüz içerik yok.';
 
   @override
-  String get remotePlayAlbumFailed => 'Bu albüm çalınamadı, daha sonra tekrar deneyin';
+  String get remotePlayAlbumFailed =>
+      'Bu albüm çalınamadı, daha sonra tekrar deneyin';
 
   @override
   String get greetingLateNight => 'İyi geceler';
@@ -1501,7 +1540,8 @@ class AppLocalizationsTr extends AppLocalizations {
   String get localRecentlyAdded => 'Son Eklenenler';
 
   @override
-  String get localEmptyHint => 'Henüz şarkı yok. Ayarlar\'dan müzik klasörü ekleyin';
+  String get localEmptyHint =>
+      'Henüz şarkı yok. Ayarlar\'dan müzik klasörü ekleyin';
 
   @override
   String get localArtistNotFound => 'Sanatçı bulunamadı';
@@ -1569,7 +1609,8 @@ class AppLocalizationsTr extends AppLocalizations {
   }
 
   @override
-  String get toastPipBlocked => 'Could not open the mini window — allow pop-ups for this site and try again';
+  String get toastPipBlocked =>
+      'Could not open the mini window — allow pop-ups for this site and try again';
 
   @override
   String get toastNotSignedIn => 'Giriş yapılmadı';
@@ -1672,13 +1713,13 @@ class AppLocalizationsTr extends AppLocalizations {
   String get toastAlbumUnsaved => 'Kitaplıktan kaldırıldı';
 
   @override
-  String get toastCoverFetched => 'Cover updated';
+  String get toastCoverFetched => '封面已更新';
 
   @override
-  String get toastCoverNotFound => 'No matching cover found';
+  String get toastCoverNotFound => '未找到匹配封面';
 
   @override
-  String get toastCoverPickNeeded => 'Please select image on server filesystem, then call API to set';
+  String get toastCoverPickNeeded => '请在服务端文件系统选择图片，然后通过 API 调用设置';
 
   @override
   String get toastSavePlaylistFailed => 'Bu çalma listesi kaydedilemedi';
@@ -1693,6 +1734,47 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String get toastPlaylistUnsaved => 'Kitaplıktan kaldırıldı';
+
+  @override
+  String get actionScrapeTrack => '刮削歌曲';
+
+  @override
+  String get actionScrapeAlbum => '刮削专辑';
+
+  @override
+  String get scrapeFieldArtist => '歌手';
+
+  @override
+  String get scrapeFieldTitle => '曲目 / 专辑';
+
+  @override
+  String get scrapeHintArtist => '输入歌手名';
+
+  @override
+  String get scrapeHintTitle => '输入曲目或专辑标题';
+
+  @override
+  String get scrapeSearch => '搜索';
+
+  @override
+  String get scrapeSearching => '搜索中…';
+
+  @override
+  String get scrapeNoResults => '未找到结果';
+
+  @override
+  String scrapeSearchFailed(Object error) {
+    return '搜索失败：$error';
+  }
+
+  @override
+  String get scrapeApply => '应用';
+
+  @override
+  String get toastScrapeApplied => '元数据已更新';
+
+  @override
+  String get toastScrapeFailed => '应用元数据失败';
 
   @override
   String pluginErrIdTaken(Object id) {
@@ -1726,7 +1808,8 @@ class AppLocalizationsTr extends AppLocalizations {
   }
 
   @override
-  String get pluginErrNoManifestInLink => 'Bu bağlantıda plugin.json bulunamadı';
+  String get pluginErrNoManifestInLink =>
+      'Bu bağlantıda plugin.json bulunamadı';
 
   @override
   String pluginErrMissingEntry(Object file) {
@@ -1739,7 +1822,8 @@ class AppLocalizationsTr extends AppLocalizations {
   }
 
   @override
-  String get pluginErrGithubRateLimit => 'GitHub isteği geçici olarak reddetti (hız sınırı). Lütfen daha sonra tekrar deneyin';
+  String get pluginErrGithubRateLimit =>
+      'GitHub isteği geçici olarak reddetti (hız sınırı). Lütfen daha sonra tekrar deneyin';
 
   @override
   String pluginErrDownloadHttp(Object code) {
@@ -1747,13 +1831,15 @@ class AppLocalizationsTr extends AppLocalizations {
   }
 
   @override
-  String get pluginErrNonPublicUrl => 'Link must not point to localhost, private networks or reserved addresses';
+  String get pluginErrNonPublicUrl =>
+      'Link must not point to localhost, private networks or reserved addresses';
 
   @override
   String get pluginErrTooLarge => 'Eklenti çok büyük (50 MB sınırını aşıyor)';
 
   @override
-  String get pluginErrInvalidZip => 'İndirilen dosya geçerli bir .zip arşivi değil';
+  String get pluginErrInvalidZip =>
+      'İndirilen dosya geçerli bir .zip arşivi değil';
 
   @override
   String pluginErrManifestJson(Object error) {
@@ -1761,7 +1847,8 @@ class AppLocalizationsTr extends AppLocalizations {
   }
 
   @override
-  String get pluginErrManifestObject => 'plugin.json bir JSON nesnesi olmalıdır';
+  String get pluginErrManifestObject =>
+      'plugin.json bir JSON nesnesi olmalıdır';
 
   @override
   String pluginErrManifestIdChars(Object id) {
@@ -1830,7 +1917,8 @@ class AppLocalizationsTr extends AppLocalizations {
   }
 
   @override
-  String get pluginErrOomDisabled => 'Eklenti belleği tükendi ve devre dışı bırakıldı';
+  String get pluginErrOomDisabled =>
+      'Eklenti belleği tükendi ve devre dışı bırakıldı';
 
   @override
   String get pluginErrLoadTimeout => 'Yükleme zaman aşımına uğradı';
@@ -1891,10 +1979,12 @@ class AppLocalizationsTr extends AppLocalizations {
   String get pluginAutoUpdate => 'Otomatik Güncelle';
 
   @override
-  String get pluginAutoUpdateDetail => 'Yeni sürümleri arka planda yükler. Yeni izin isteyen sürümler yine onayınızı gerektirir.';
+  String get pluginAutoUpdateDetail =>
+      'Yeni sürümleri arka planda yükler. Yeni izin isteyen sürümler yine onayınızı gerektirir.';
 
   @override
-  String get pluginAutoUpdateUnsupported => 'Yalnızca GitHub\'dan yüklenen veya plugin.json içinde GitHub deposu belirtilen eklentiler için geçerlidir.';
+  String get pluginAutoUpdateUnsupported =>
+      'Yalnızca GitHub\'dan yüklenen veya plugin.json içinde GitHub deposu belirtilen eklentiler için geçerlidir.';
 
   @override
   String pluginAutoUpdatedToast(Object name, Object version) {
@@ -1905,7 +1995,8 @@ class AppLocalizationsTr extends AppLocalizations {
   String get settingsReplayGain => 'Ses Düzeyi Normalleştirme';
 
   @override
-  String get settingsReplayGainHint => 'Tüm parçaları benzer ses yüksekliğinde çalar';
+  String get settingsReplayGainHint =>
+      'Tüm parçaları benzer ses yüksekliğinde çalar';
 
   @override
   String get gainModeOff => 'Kapalı';
@@ -1923,16 +2014,20 @@ class AppLocalizationsTr extends AppLocalizations {
   String get gainModeOffInfo => 'Parçalar orijinal ses düzeyinde çalınır.';
 
   @override
-  String get gainModeTrackInfo => 'Her parça benzer ses yüksekliğine ayarlanır. Karışık çalma veya farklı albümlerden oluşan listeler için uygundur.';
+  String get gainModeTrackInfo =>
+      'Her parça benzer ses yüksekliğine ayarlanır. Karışık çalma veya farklı albümlerden oluşan listeler için uygundur.';
 
   @override
-  String get gainModeAlbumInfo => 'Tüm albüm birlikte ayarlanır, parçalar arasındaki dinamik farklar korunur. Albümleri baştan sona dinlemek için idealdir.';
+  String get gainModeAlbumInfo =>
+      'Tüm albüm birlikte ayarlanır, parçalar arasındaki dinamik farklar korunur. Albümleri baştan sona dinlemek için idealdir.';
 
   @override
-  String get gainModeSmartInfo => 'Bir albümü sırayla çalarken Albüm Bazlı, diğer durumlarda (karışık, çalma listesi, radyo) Parça Bazlı kullanılır.';
+  String get gainModeSmartInfo =>
+      'Bir albümü sırayla çalarken Albüm Bazlı, diğer durumlarda (karışık, çalma listesi, radyo) Parça Bazlı kullanılır.';
 
   @override
-  String get gainModeNote => 'Dosyada ReplayGain etiketleri veya eklentiden ses yüksekliği bilgisi gerekir. İkisi de olmayan parçalar ayarlanmaz.';
+  String get gainModeNote =>
+      'Dosyada ReplayGain etiketleri veya eklentiden ses yüksekliği bilgisi gerekir. İkisi de olmayan parçalar ayarlanmaz.';
 
   @override
   String get settingsEqualizer => 'Ekolayzer';
@@ -2059,5 +2154,6 @@ class AppLocalizationsTr extends AppLocalizations {
   }
 
   @override
-  String get pluginAccountAdminOnly => 'Plugin accounts are managed by the NAS administrator.';
+  String get pluginAccountAdminOnly =>
+      'Plugin accounts are managed by the NAS administrator.';
 }

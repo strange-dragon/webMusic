@@ -1,5 +1,6 @@
 // ignore: unused_import
 import 'package:intl/intl.dart' as intl;
+
 import 'app_localizations.dart';
 
 // ignore_for_file: type=lint
@@ -373,10 +374,12 @@ class AppLocalizationsRu extends AppLocalizations {
   String get shortcutMediaKeysLabel => 'Медиаклавиши клавиатуры и наушников';
 
   @override
-  String get shortcutTypingHintMac => 'При вводе текста работают только ⌘F и Esc';
+  String get shortcutTypingHintMac =>
+      'При вводе текста работают только ⌘F и Esc';
 
   @override
-  String get shortcutTypingHintOther => 'При вводе текста работают только Ctrl+F и Esc';
+  String get shortcutTypingHintOther =>
+      'При вводе текста работают только Ctrl+F и Esc';
 
   @override
   String get menuBarSettings => 'Настройки…';
@@ -418,42 +421,42 @@ class AppLocalizationsRu extends AppLocalizations {
   String get settingsAbout => 'О программе';
 
   @override
-  String get settingsAccount => 'Account';
+  String get settingsAccount => '账号';
 
   @override
   String get settingsAppearance => 'Внешний вид';
 
   @override
-  String get accountCurrentUser => 'Current User';
+  String get accountCurrentUser => '当前用户';
 
   @override
   String accountUserId(Object id) {
-    return 'User ID: $id';
+    return '用户 ID：$id';
   }
 
   @override
-  String get accountChangePassword => 'Change Password';
+  String get accountChangePassword => '修改密码';
 
   @override
-  String get accountNewPasswordHint => 'New password (min 12 characters)';
+  String get accountNewPasswordHint => '新密码（至少 12 位）';
 
   @override
-  String get accountConfirmPasswordHint => 'Confirm new password';
+  String get accountConfirmPasswordHint => '确认新密码';
 
   @override
-  String get accountPasswordTooShort => 'Password must be at least 12 characters';
+  String get accountPasswordTooShort => '密码至少 12 位';
 
   @override
-  String get accountPasswordMismatch => 'Passwords do not match';
+  String get accountPasswordMismatch => '两次输入的密码不一致';
 
   @override
-  String get accountPasswordChanged => 'Password changed successfully';
+  String get accountPasswordChanged => '密码已修改';
 
   @override
-  String get accountAdminRequired => 'Admin account required';
+  String get accountAdminRequired => '需要管理员账号';
 
   @override
-  String get accountAdminRequiredHint => 'Only administrators can change passwords.';
+  String get accountAdminRequiredHint => '只有管理员可以修改密码。';
 
   @override
   String get settingsLyrics => 'Тексты песен';
@@ -495,7 +498,8 @@ class AppLocalizationsRu extends AppLocalizations {
   String get settingsDynamicIsland => 'Динамический остров';
 
   @override
-  String get settingsDynamicIslandHint => 'Показывать текущий трек у выреза вверху экрана; наведите курсор, чтобы открыть управление';
+  String get settingsDynamicIslandHint =>
+      'Показывать текущий трек у выреза вверху экрана; наведите курсор, чтобы открыть управление';
 
   @override
   String aboutDownloadVersion(Object version) {
@@ -514,7 +518,8 @@ class AppLocalizationsRu extends AppLocalizations {
   }
 
   @override
-  String get aboutSourcePort => 'Исходный код (веб-порт) · на основе YesPlayMusic';
+  String get aboutSourcePort =>
+      'Исходный код (веб-порт) · на основе YesPlayMusic';
 
   @override
   String get aboutAutoCheck => 'Проверять обновления автоматически';
@@ -559,7 +564,8 @@ class AppLocalizationsRu extends AppLocalizations {
   }
 
   @override
-  String get storageClearMessage => 'Весь кеш будет очищен\nи загружен заново при необходимости.';
+  String get storageClearMessage =>
+      'Весь кеш будет очищен\nи загружен заново при необходимости.';
 
   @override
   String storageCleared(Object size) {
@@ -668,12 +674,16 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String sourceScanningCount(num count) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '$count трека',
-      many: '$count треков',
-      few: '$count трека',
+      other: '$countString трека',
+      many: '$countString треков',
+      few: '$countString трека',
       one: '1 трек',
     );
     return 'Сканирование… $_temp0';
@@ -681,12 +691,16 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String sourceFoldersUnreadable(num count) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: 'Не удалось прочитать $count папки, они пропущены',
-      many: 'Не удалось прочитать $count папок, они пропущены',
-      few: 'Не удалось прочитать $count папки, они пропущены',
+      other: 'Не удалось прочитать $countString папки, они пропущены',
+      many: 'Не удалось прочитать $countString папок, они пропущены',
+      few: 'Не удалось прочитать $countString папки, они пропущены',
       one: 'Не удалось прочитать 1 папку, она пропущена',
     );
     return '$_temp0';
@@ -722,7 +736,8 @@ class AppLocalizationsRu extends AppLocalizations {
   String get pluginOpenDir => 'Открыть папку плагинов';
 
   @override
-  String get pluginThirdPartyHint => 'Сторонние плагины поддерживаются их авторами';
+  String get pluginThirdPartyHint =>
+      'Сторонние плагины поддерживаются их авторами';
 
   @override
   String get pluginDevDocs => 'Документация плагинов ›';
@@ -734,7 +749,8 @@ class AppLocalizationsRu extends AppLocalizations {
   String get pluginInstallFromLink => 'Установить по ссылке';
 
   @override
-  String get pluginInstallFromLinkHint => 'Репозиторий GitHub, Release или .zip';
+  String get pluginInstallFromLinkHint =>
+      'Репозиторий GitHub, Release или .zip';
 
   @override
   String pluginUninstallTitle(Object name) {
@@ -742,7 +758,8 @@ class AppLocalizationsRu extends AppLocalizations {
   }
 
   @override
-  String get pluginUninstallMessage => 'Настройки и данные входа плагина будут удалены';
+  String get pluginUninstallMessage =>
+      'Настройки и данные входа плагина будут удалены';
 
   @override
   String pluginUninstalled(Object name) {
@@ -838,7 +855,8 @@ class AppLocalizationsRu extends AppLocalizations {
   String get pluginUninstallBtn => 'Удалить плагин';
 
   @override
-  String get pluginSignInSyncHint => 'Войдите для синхронизации избранного и плейлистов';
+  String get pluginSignInSyncHint =>
+      'Войдите для синхронизации избранного и плейлистов';
 
   @override
   String get pluginGetIt => 'Получить ›';
@@ -859,13 +877,15 @@ class AppLocalizationsRu extends AppLocalizations {
   }
 
   @override
-  String get pluginInstallPrompt => 'Вставьте URL репозитория GitHub\nили ссылку для скачивания плагина';
+  String get pluginInstallPrompt =>
+      'Вставьте URL репозитория GitHub\nили ссылку для скачивания плагина';
 
   @override
   String get pluginInstallPlaceholder => 'github.com/автор/репозиторий';
 
   @override
-  String get pluginInstallSupportHint => 'Поддерживаются репозитории GitHub, Releases, plugin.json и .zip';
+  String get pluginInstallSupportHint =>
+      'Поддерживаются репозитории GitHub, Releases, plugin.json и .zip';
 
   @override
   String get pluginReading => 'Чтение…';
@@ -914,7 +934,8 @@ class AppLocalizationsRu extends AppLocalizations {
   String get pluginPermNetwork => 'Доступ к сети';
 
   @override
-  String get pluginPermSignInDetail => 'Открывает страницу входа и читает cookie после входа';
+  String get pluginPermSignInDetail =>
+      'Открывает страницу входа и читает cookie после входа';
 
   @override
   String get pluginPermProcess => 'Запуск локальных программ';
@@ -945,10 +966,12 @@ class AppLocalizationsRu extends AppLocalizations {
   String get pluginCapabilitiesProvided => 'Предоставляемые возможности';
 
   @override
-  String get pluginNavIconHint => 'Пункты со значками добавляются на боковую панель';
+  String get pluginNavIconHint =>
+      'Пункты со значками добавляются на боковую панель';
 
   @override
-  String get pluginTrustHint => 'Устанавливайте плагины только из надёжных источников';
+  String get pluginTrustHint =>
+      'Устанавливайте плагины только из надёжных источников';
 
   @override
   String get pluginInstalling => 'Установка…';
@@ -967,7 +990,8 @@ class AppLocalizationsRu extends AppLocalizations {
   }
 
   @override
-  String get pluginOnlyYourServer => 'Доступ только к серверу, указанному в настройках';
+  String get pluginOnlyYourServer =>
+      'Доступ только к серверу, указанному в настройках';
 
   @override
   String pluginAndYourServer(Object hosts) {
@@ -984,7 +1008,8 @@ class AppLocalizationsRu extends AppLocalizations {
   String get officialPlexDesc => 'Подключение к Plex Media Server';
 
   @override
-  String get officialSubsonicDesc => 'Подключение к Navidrome и серверам Subsonic';
+  String get officialSubsonicDesc =>
+      'Подключение к Navidrome и серверам Subsonic';
 
   @override
   String get officialEmbyDesc => 'Подключение к серверу Emby';
@@ -993,13 +1018,15 @@ class AppLocalizationsRu extends AppLocalizations {
   String get officialLastfmDesc => 'Скробблинг прослушанного в Last.fm';
 
   @override
-  String get officialListenbrainzDesc => 'Скробблинг в ListenBrainz или на свой сервер';
+  String get officialListenbrainzDesc =>
+      'Скробблинг в ListenBrainz или на свой сервер';
 
   @override
   String get officialDiscordDesc => 'Показывает в Discord, что вы слушаете';
 
   @override
-  String get officialWebdavDesc => 'Музыка с WebDAV-серверов: NAS, Nextcloud, OpenList и др.';
+  String get officialWebdavDesc =>
+      'Музыка с WebDAV-серверов: NAS, Nextcloud, OpenList и др.';
 
   @override
   String get capSuggest => 'Подсказки';
@@ -1068,7 +1095,8 @@ class AppLocalizationsRu extends AppLocalizations {
   String get mcpEnableLocal => 'Включить локальный MCP-сервер';
 
   @override
-  String get mcpEnableHint => 'Слушает только 127.0.0.1 для внешних ИИ-клиентов';
+  String get mcpEnableHint =>
+      'Слушает только 127.0.0.1 для внешних ИИ-клиентов';
 
   @override
   String mcpSessions(Object count) {
@@ -1098,7 +1126,8 @@ class AppLocalizationsRu extends AppLocalizations {
   String get mcpReadOnly => 'Безопасный режим только для чтения';
 
   @override
-  String get mcpReadOnlyHint => 'Блокирует изменения плейлистов, комментарии и лайки';
+  String get mcpReadOnlyHint =>
+      'Блокирует изменения плейлистов, комментарии и лайки';
 
   @override
   String get mcpAuthSection => 'Аутентификация';
@@ -1107,13 +1136,15 @@ class AppLocalizationsRu extends AppLocalizations {
   String get mcpRequireToken => 'Требовать Bearer Token';
 
   @override
-  String get mcpRequireTokenHint => 'Клиенты должны передавать заголовок Authorization: Bearer <token>';
+  String get mcpRequireTokenHint =>
+      'Клиенты должны передавать заголовок Authorization: Bearer <token>';
 
   @override
   String get mcpHttpConfigTitle => 'Настройка клиента (Streamable HTTP)';
 
   @override
-  String get mcpHttpConfigDesc => 'Для HTTP MCP-клиентов (Antigravity, Cursor, Claude и др.):';
+  String get mcpHttpConfigDesc =>
+      'Для HTTP MCP-клиентов (Antigravity, Cursor, Claude и др.):';
 
   @override
   String get mcpCopyHttpConfig => 'Копировать HTTP-конфиг';
@@ -1125,7 +1156,8 @@ class AppLocalizationsRu extends AppLocalizations {
   String get mcpStdioConfigTitle => 'Настройка Stdio-моста (автозапуск)';
 
   @override
-  String get mcpStdioConfigDesc => 'Для stdio-клиентов; автоматически запускает приложение в фоне при запросе:';
+  String get mcpStdioConfigDesc =>
+      'Для stdio-клиентов; автоматически запускает приложение в фоне при запросе:';
 
   @override
   String get mcpCopyStdioConfig => 'Копировать Stdio-конфиг';
@@ -1317,7 +1349,8 @@ class AppLocalizationsRu extends AppLocalizations {
   }
 
   @override
-  String get searchPlaceholder => 'Поиск треков, альбомов, исполнителей и плейлистов';
+  String get searchPlaceholder =>
+      'Поиск треков, альбомов, исполнителей и плейлистов';
 
   @override
   String get searchUnsupported => 'Этот плагин не поддерживает поиск.';
@@ -1427,7 +1460,8 @@ class AppLocalizationsRu extends AppLocalizations {
   }
 
   @override
-  String get profileLocalUnsupported => 'У локальной музыки нет страницы профиля.';
+  String get profileLocalUnsupported =>
+      'У локальной музыки нет страницы профиля.';
 
   @override
   String profileSourceUnsupported(Object name) {
@@ -1454,7 +1488,8 @@ class AppLocalizationsRu extends AppLocalizations {
   }
 
   @override
-  String get signOutConfirmMessage => 'Медиатека, плейлисты и рекомендации этого источника будут скрыты\nдо повторного входа.';
+  String get signOutConfirmMessage =>
+      'Медиатека, плейлисты и рекомендации этого источника будут скрыты\nдо повторного входа.';
 
   @override
   String signInDialogTitle(Object name) {
@@ -1478,19 +1513,23 @@ class AppLocalizationsRu extends AppLocalizations {
   }
 
   @override
-  String get remoteSwitchToLocalHint => 'В настройках можно переключиться на локальную музыку';
+  String get remoteSwitchToLocalHint =>
+      'В настройках можно переключиться на локальную музыку';
 
   @override
-  String get remoteNoDiscover => 'У плагина нет раздела «Обзор». Воспользуйтесь поиском.';
+  String get remoteNoDiscover =>
+      'У плагина нет раздела «Обзор». Воспользуйтесь поиском.';
 
   @override
-  String get remoteNoHome => 'У плагина нет главной страницы. Воспользуйтесь поиском.';
+  String get remoteNoHome =>
+      'У плагина нет главной страницы. Воспользуйтесь поиском.';
 
   @override
   String get remoteNoContent => 'Здесь пока ничего нет.';
 
   @override
-  String get remotePlayAlbumFailed => 'Не удалось воспроизвести альбом, попробуйте позже';
+  String get remotePlayAlbumFailed =>
+      'Не удалось воспроизвести альбом, попробуйте позже';
 
   @override
   String get greetingLateNight => 'Доброй ночи';
@@ -1511,7 +1550,8 @@ class AppLocalizationsRu extends AppLocalizations {
   String get localRecentlyAdded => 'Недавно добавленные';
 
   @override
-  String get localEmptyHint => 'Треков пока нет. Добавьте папку с музыкой в настройках';
+  String get localEmptyHint =>
+      'Треков пока нет. Добавьте папку с музыкой в настройках';
 
   @override
   String get localArtistNotFound => 'Исполнитель не найден';
@@ -1579,7 +1619,8 @@ class AppLocalizationsRu extends AppLocalizations {
   }
 
   @override
-  String get toastPipBlocked => 'Не удалось открыть мини-окно: разрешите всплывающие окна';
+  String get toastPipBlocked =>
+      'Не удалось открыть мини-окно: разрешите всплывающие окна';
 
   @override
   String get toastNotSignedIn => 'Вход не выполнен';
@@ -1682,13 +1723,13 @@ class AppLocalizationsRu extends AppLocalizations {
   String get toastAlbumUnsaved => 'Удалено из медиатеки';
 
   @override
-  String get toastCoverFetched => 'Cover updated';
+  String get toastCoverFetched => '封面已更新';
 
   @override
-  String get toastCoverNotFound => 'No matching cover found';
+  String get toastCoverNotFound => '未找到匹配封面';
 
   @override
-  String get toastCoverPickNeeded => 'Please select image on server filesystem, then call API to set';
+  String get toastCoverPickNeeded => '请在服务端文件系统选择图片，然后通过 API 调用设置';
 
   @override
   String get toastSavePlaylistFailed => 'Не удалось сохранить плейлист';
@@ -1703,6 +1744,47 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get toastPlaylistUnsaved => 'Удалено из медиатеки';
+
+  @override
+  String get actionScrapeTrack => '刮削歌曲';
+
+  @override
+  String get actionScrapeAlbum => '刮削专辑';
+
+  @override
+  String get scrapeFieldArtist => '歌手';
+
+  @override
+  String get scrapeFieldTitle => '曲目 / 专辑';
+
+  @override
+  String get scrapeHintArtist => '输入歌手名';
+
+  @override
+  String get scrapeHintTitle => '输入曲目或专辑标题';
+
+  @override
+  String get scrapeSearch => '搜索';
+
+  @override
+  String get scrapeSearching => '搜索中…';
+
+  @override
+  String get scrapeNoResults => '未找到结果';
+
+  @override
+  String scrapeSearchFailed(Object error) {
+    return '搜索失败：$error';
+  }
+
+  @override
+  String get scrapeApply => '应用';
+
+  @override
+  String get toastScrapeApplied => '元数据已更新';
+
+  @override
+  String get toastScrapeFailed => '应用元数据失败';
 
   @override
   String pluginErrIdTaken(Object id) {
@@ -1736,7 +1818,8 @@ class AppLocalizationsRu extends AppLocalizations {
   }
 
   @override
-  String get pluginErrNoManifestInLink => 'По этой ссылке не найден plugin.json';
+  String get pluginErrNoManifestInLink =>
+      'По этой ссылке не найден plugin.json';
 
   @override
   String pluginErrMissingEntry(Object file) {
@@ -1749,7 +1832,8 @@ class AppLocalizationsRu extends AppLocalizations {
   }
 
   @override
-  String get pluginErrGithubRateLimit => 'GitHub временно отклонил запрос (превышен лимит). Попробуйте позже';
+  String get pluginErrGithubRateLimit =>
+      'GitHub временно отклонил запрос (превышен лимит). Попробуйте позже';
 
   @override
   String pluginErrDownloadHttp(Object code) {
@@ -1757,13 +1841,15 @@ class AppLocalizationsRu extends AppLocalizations {
   }
 
   @override
-  String get pluginErrNonPublicUrl => 'Link must not point to localhost, private networks or reserved addresses';
+  String get pluginErrNonPublicUrl =>
+      'Link must not point to localhost, private networks or reserved addresses';
 
   @override
   String get pluginErrTooLarge => 'Плагин слишком большой (более 50 МБ)';
 
   @override
-  String get pluginErrInvalidZip => 'Скачанный файл не является корректным .zip';
+  String get pluginErrInvalidZip =>
+      'Скачанный файл не является корректным .zip';
 
   @override
   String pluginErrManifestJson(Object error) {
@@ -1840,7 +1926,8 @@ class AppLocalizationsRu extends AppLocalizations {
   }
 
   @override
-  String get pluginErrOomDisabled => 'Плагину не хватило памяти, он был отключён';
+  String get pluginErrOomDisabled =>
+      'Плагину не хватило памяти, он был отключён';
 
   @override
   String get pluginErrLoadTimeout => 'Превышено время загрузки';
@@ -1901,10 +1988,12 @@ class AppLocalizationsRu extends AppLocalizations {
   String get pluginAutoUpdate => 'Обновлять автоматически';
 
   @override
-  String get pluginAutoUpdateDetail => 'Устанавливает новые версии в фоне. Версии, запрашивающие новые разрешения, по-прежнему нужно подтвердить вручную.';
+  String get pluginAutoUpdateDetail =>
+      'Устанавливает новые версии в фоне. Версии, запрашивающие новые разрешения, по-прежнему нужно подтвердить вручную.';
 
   @override
-  String get pluginAutoUpdateUnsupported => 'Доступно только для плагинов, установленных с GitHub или указавших репозиторий GitHub в plugin.json.';
+  String get pluginAutoUpdateUnsupported =>
+      'Доступно только для плагинов, установленных с GitHub или указавших репозиторий GitHub в plugin.json.';
 
   @override
   String pluginAutoUpdatedToast(Object name, Object version) {
@@ -1933,16 +2022,20 @@ class AppLocalizationsRu extends AppLocalizations {
   String get gainModeOffInfo => 'Треки звучат с исходной громкостью.';
 
   @override
-  String get gainModeTrackInfo => 'Каждый трек приводится к похожей громкости. Подходит для случайного порядка и плейлистов с песнями из разных альбомов.';
+  String get gainModeTrackInfo =>
+      'Каждый трек приводится к похожей громкости. Подходит для случайного порядка и плейлистов с песнями из разных альбомов.';
 
   @override
-  String get gainModeAlbumInfo => 'Весь альбом выравнивается целиком, разница громкости между его песнями сохраняется. Подходит для прослушивания альбомов целиком.';
+  String get gainModeAlbumInfo =>
+      'Весь альбом выравнивается целиком, разница громкости между его песнями сохраняется. Подходит для прослушивания альбомов целиком.';
 
   @override
-  String get gainModeSmartInfo => 'При воспроизведении альбома по порядку — «По альбому», в остальных случаях (случайный порядок, плейлисты, радио) — «По треку».';
+  String get gainModeSmartInfo =>
+      'При воспроизведении альбома по порядку — «По альбому», в остальных случаях (случайный порядок, плейлисты, радио) — «По треку».';
 
   @override
-  String get gainModeNote => 'Нужны теги ReplayGain в файле или данные о громкости от плагина. Треки без них не выравниваются.';
+  String get gainModeNote =>
+      'Нужны теги ReplayGain в файле или данные о громкости от плагина. Треки без них не выравниваются.';
 
   @override
   String get settingsEqualizer => 'Эквалайзер';
@@ -2069,5 +2162,6 @@ class AppLocalizationsRu extends AppLocalizations {
   }
 
   @override
-  String get pluginAccountAdminOnly => 'Учётными записями плагинов управляет администратор NAS.';
+  String get pluginAccountAdminOnly =>
+      'Учётными записями плагинов управляет администратор NAS.';
 }

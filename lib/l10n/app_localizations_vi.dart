@@ -1,5 +1,6 @@
 // ignore: unused_import
 import 'package:intl/intl.dart' as intl;
+
 import 'app_localizations.dart';
 
 // ignore_for_file: type=lint
@@ -370,13 +371,16 @@ class AppLocalizationsVi extends AppLocalizations {
   String get shortcutKeyRangeTo => 'đến';
 
   @override
-  String get shortcutMediaKeysLabel => 'Phím đa phương tiện bàn phím và nút tai nghe';
+  String get shortcutMediaKeysLabel =>
+      'Phím đa phương tiện bàn phím và nút tai nghe';
 
   @override
-  String get shortcutTypingHintMac => 'Khi đang nhập văn bản, chỉ ⌘F và Esc có hiệu lực';
+  String get shortcutTypingHintMac =>
+      'Khi đang nhập văn bản, chỉ ⌘F và Esc có hiệu lực';
 
   @override
-  String get shortcutTypingHintOther => 'Khi đang nhập văn bản, chỉ Ctrl+F và Esc có hiệu lực';
+  String get shortcutTypingHintOther =>
+      'Khi đang nhập văn bản, chỉ Ctrl+F và Esc có hiệu lực';
 
   @override
   String get menuBarSettings => 'Cài đặt…';
@@ -418,42 +422,42 @@ class AppLocalizationsVi extends AppLocalizations {
   String get settingsAbout => 'Giới thiệu';
 
   @override
-  String get settingsAccount => 'Account';
+  String get settingsAccount => '账号';
 
   @override
   String get settingsAppearance => 'Giao diện';
 
   @override
-  String get accountCurrentUser => 'Current User';
+  String get accountCurrentUser => '当前用户';
 
   @override
   String accountUserId(Object id) {
-    return 'User ID: $id';
+    return '用户 ID：$id';
   }
 
   @override
-  String get accountChangePassword => 'Change Password';
+  String get accountChangePassword => '修改密码';
 
   @override
-  String get accountNewPasswordHint => 'New password (min 12 characters)';
+  String get accountNewPasswordHint => '新密码（至少 12 位）';
 
   @override
-  String get accountConfirmPasswordHint => 'Confirm new password';
+  String get accountConfirmPasswordHint => '确认新密码';
 
   @override
-  String get accountPasswordTooShort => 'Password must be at least 12 characters';
+  String get accountPasswordTooShort => '密码至少 12 位';
 
   @override
-  String get accountPasswordMismatch => 'Passwords do not match';
+  String get accountPasswordMismatch => '两次输入的密码不一致';
 
   @override
-  String get accountPasswordChanged => 'Password changed successfully';
+  String get accountPasswordChanged => '密码已修改';
 
   @override
-  String get accountAdminRequired => 'Admin account required';
+  String get accountAdminRequired => '需要管理员账号';
 
   @override
-  String get accountAdminRequiredHint => 'Only administrators can change passwords.';
+  String get accountAdminRequiredHint => '只有管理员可以修改密码。';
 
   @override
   String get settingsLyrics => 'Lời bài hát';
@@ -477,7 +481,8 @@ class AppLocalizationsVi extends AppLocalizations {
   String get langSystem => 'Theo hệ thống';
 
   @override
-  String get settingsMiniLyric => 'Luôn hiện lời bài hát trên trình phát thu gọn';
+  String get settingsMiniLyric =>
+      'Luôn hiện lời bài hát trên trình phát thu gọn';
 
   @override
   String get settingsKeepRunning => 'Tiếp tục chạy nền khi đóng cửa sổ';
@@ -495,7 +500,8 @@ class AppLocalizationsVi extends AppLocalizations {
   String get settingsDynamicIsland => 'Dynamic Island';
 
   @override
-  String get settingsDynamicIslandHint => 'Hiển thị bài đang phát quanh phần tai thỏ trên cùng; di chuột vào để mở điều khiển';
+  String get settingsDynamicIslandHint =>
+      'Hiển thị bài đang phát quanh phần tai thỏ trên cùng; di chuột vào để mở điều khiển';
 
   @override
   String aboutDownloadVersion(Object version) {
@@ -514,7 +520,8 @@ class AppLocalizationsVi extends AppLocalizations {
   }
 
   @override
-  String get aboutSourcePort => 'Source code (web port) · based on upstream YesPlayMusic';
+  String get aboutSourcePort =>
+      'Source code (web port) · based on upstream YesPlayMusic';
 
   @override
   String get aboutAutoCheck => 'Tự động kiểm tra cập nhật';
@@ -559,7 +566,8 @@ class AppLocalizationsVi extends AppLocalizations {
   }
 
   @override
-  String get storageClearMessage => 'Bộ nhớ đệm API, âm thanh và hình ảnh sẽ bị xóa\nvà được tải lại khi cần.';
+  String get storageClearMessage =>
+      'Bộ nhớ đệm API, âm thanh và hình ảnh sẽ bị xóa\nvà được tải lại khi cần.';
 
   @override
   String storageCleared(Object size) {
@@ -661,14 +669,16 @@ class AppLocalizationsVi extends AppLocalizations {
   }
 
   @override
-  String get sourceFolderAlreadyScanned => 'Thư mục này đã nằm trong danh sách quét';
+  String get sourceFolderAlreadyScanned =>
+      'Thư mục này đã nằm trong danh sách quét';
 
   @override
   String get sourceNoMusicFound => 'Không tìm thấy nhạc';
 
   @override
   String sourceScanningCount(num count) {
-    final intl.NumberFormat countNumberFormat = intl.NumberFormat.decimalPattern(localeName);
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
     final String countString = countNumberFormat.format(count);
 
     return 'Đang quét… Đã đọc $countString bài';
@@ -676,7 +686,8 @@ class AppLocalizationsVi extends AppLocalizations {
 
   @override
   String sourceFoldersUnreadable(num count) {
-    final intl.NumberFormat countNumberFormat = intl.NumberFormat.decimalPattern(localeName);
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
     final String countString = countNumberFormat.format(count);
 
     return 'Không thể đọc $countString thư mục, đã bỏ qua';
@@ -712,7 +723,8 @@ class AppLocalizationsVi extends AppLocalizations {
   String get pluginOpenDir => 'Mở thư mục plugin';
 
   @override
-  String get pluginThirdPartyHint => 'Plugin bên thứ ba do tác giả tương ứng duy trì';
+  String get pluginThirdPartyHint =>
+      'Plugin bên thứ ba do tác giả tương ứng duy trì';
 
   @override
   String get pluginDevDocs => 'Tài liệu phát triển plugin ›';
@@ -724,7 +736,8 @@ class AppLocalizationsVi extends AppLocalizations {
   String get pluginInstallFromLink => 'Cài đặt từ liên kết';
 
   @override
-  String get pluginInstallFromLinkHint => 'Kho lưu trữ GitHub, Release hoặc .zip';
+  String get pluginInstallFromLinkHint =>
+      'Kho lưu trữ GitHub, Release hoặc .zip';
 
   @override
   String pluginUninstallTitle(Object name) {
@@ -732,7 +745,8 @@ class AppLocalizationsVi extends AppLocalizations {
   }
 
   @override
-  String get pluginUninstallMessage => 'Cài đặt và trạng thái đăng nhập của plugin cũng sẽ bị xóa';
+  String get pluginUninstallMessage =>
+      'Cài đặt và trạng thái đăng nhập của plugin cũng sẽ bị xóa';
 
   @override
   String pluginUninstalled(Object name) {
@@ -828,7 +842,8 @@ class AppLocalizationsVi extends AppLocalizations {
   String get pluginUninstallBtn => 'Gỡ cài đặt plugin';
 
   @override
-  String get pluginSignInSyncHint => 'Đăng nhập để đồng bộ yêu thích và danh sách phát';
+  String get pluginSignInSyncHint =>
+      'Đăng nhập để đồng bộ yêu thích và danh sách phát';
 
   @override
   String get pluginGetIt => 'Nhận ›';
@@ -849,13 +864,15 @@ class AppLocalizationsVi extends AppLocalizations {
   }
 
   @override
-  String get pluginInstallPrompt => 'Dán địa chỉ kho lưu trữ GitHub\nhoặc liên kết tải plugin';
+  String get pluginInstallPrompt =>
+      'Dán địa chỉ kho lưu trữ GitHub\nhoặc liên kết tải plugin';
 
   @override
   String get pluginInstallPlaceholder => 'github.com/tac-gia/kho-luu-tru';
 
   @override
-  String get pluginInstallSupportHint => 'Hỗ trợ kho GitHub, Release, plugin.json và liên kết .zip';
+  String get pluginInstallSupportHint =>
+      'Hỗ trợ kho GitHub, Release, plugin.json và liên kết .zip';
 
   @override
   String get pluginReading => 'Đang đọc…';
@@ -889,13 +906,15 @@ class AppLocalizationsVi extends AppLocalizations {
   String get pluginPermNoNetwork => 'Không truy cập mạng';
 
   @override
-  String get pluginPermNoNetworkDetail => 'Không kết nối tới bất kỳ trang web nào';
+  String get pluginPermNoNetworkDetail =>
+      'Không kết nối tới bất kỳ trang web nào';
 
   @override
   String get pluginPermAnyWebsite => 'Bất kỳ trang web nào';
 
   @override
-  String get pluginPermAnyWebsiteDetail => 'Có thể kết nối tới bất kỳ trang web nào';
+  String get pluginPermAnyWebsiteDetail =>
+      'Có thể kết nối tới bất kỳ trang web nào';
 
   @override
   String get pluginPermAnyWebsiteFull => 'Có thể truy cập bất kỳ trang web nào';
@@ -904,7 +923,8 @@ class AppLocalizationsVi extends AppLocalizations {
   String get pluginPermNetwork => 'Truy cập mạng';
 
   @override
-  String get pluginPermSignInDetail => 'Mở trang đăng nhập và đọc cookie sau khi đăng nhập';
+  String get pluginPermSignInDetail =>
+      'Mở trang đăng nhập và đọc cookie sau khi đăng nhập';
 
   @override
   String get pluginPermProcess => 'Chạy chương trình cục bộ';
@@ -929,13 +949,15 @@ class AppLocalizationsVi extends AppLocalizations {
   String get pluginPermStorage => 'Lưu trữ cục bộ';
 
   @override
-  String get pluginPermStorageDetail => 'Lưu cài đặt, trạng thái đăng nhập và bộ nhớ đệm';
+  String get pluginPermStorageDetail =>
+      'Lưu cài đặt, trạng thái đăng nhập và bộ nhớ đệm';
 
   @override
   String get pluginCapabilitiesProvided => 'Tính năng cung cấp';
 
   @override
-  String get pluginNavIconHint => 'Mục có biểu tượng sẽ được thêm vào thanh bên';
+  String get pluginNavIconHint =>
+      'Mục có biểu tượng sẽ được thêm vào thanh bên';
 
   @override
   String get pluginTrustHint => 'Chỉ cài đặt plugin từ nguồn bạn tin cậy';
@@ -957,7 +979,8 @@ class AppLocalizationsVi extends AppLocalizations {
   }
 
   @override
-  String get pluginOnlyYourServer => 'Chỉ truy cập máy chủ đã cấu hình trong cài đặt';
+  String get pluginOnlyYourServer =>
+      'Chỉ truy cập máy chủ đã cấu hình trong cài đặt';
 
   @override
   String pluginAndYourServer(Object hosts) {
@@ -974,7 +997,8 @@ class AppLocalizationsVi extends AppLocalizations {
   String get officialPlexDesc => 'Kết nối tới Plex Media Server';
 
   @override
-  String get officialSubsonicDesc => 'Kết nối tới Navidrome và các máy chủ Subsonic khác';
+  String get officialSubsonicDesc =>
+      'Kết nối tới Navidrome và các máy chủ Subsonic khác';
 
   @override
   String get officialEmbyDesc => 'Kết nối tới máy chủ Emby';
@@ -983,13 +1007,15 @@ class AppLocalizationsVi extends AppLocalizations {
   String get officialLastfmDesc => 'Ghi nhận lịch sử nghe nhạc lên Last.fm';
 
   @override
-  String get officialListenbrainzDesc => 'Scrobble lên ListenBrainz hoặc máy chủ tự lưu trữ';
+  String get officialListenbrainzDesc =>
+      'Scrobble lên ListenBrainz hoặc máy chủ tự lưu trữ';
 
   @override
   String get officialDiscordDesc => 'Hiển thị bài bạn đang nghe trên Discord';
 
   @override
-  String get officialWebdavDesc => 'Phát nhạc từ máy chủ WebDAV như NAS, Nextcloud hoặc OpenList';
+  String get officialWebdavDesc =>
+      'Phát nhạc từ máy chủ WebDAV như NAS, Nextcloud hoặc OpenList';
 
   @override
   String get capSuggest => 'Gợi ý tìm kiếm';
@@ -1034,7 +1060,8 @@ class AppLocalizationsVi extends AppLocalizations {
   String get capTrackMenu => 'Menu bài hát';
 
   @override
-  String get mcpPortRangeError => 'Số cổng phải nằm trong khoảng 1024 đến 65535';
+  String get mcpPortRangeError =>
+      'Số cổng phải nằm trong khoảng 1024 đến 65535';
 
   @override
   String mcpPortUpdated(Object port) {
@@ -1058,7 +1085,8 @@ class AppLocalizationsVi extends AppLocalizations {
   String get mcpEnableLocal => 'Bật máy chủ MCP cục bộ';
 
   @override
-  String get mcpEnableHint => 'Chỉ lắng nghe trên 127.0.0.1 để các ứng dụng AI bên ngoài điều khiển phát nhạc và tìm kiếm';
+  String get mcpEnableHint =>
+      'Chỉ lắng nghe trên 127.0.0.1 để các ứng dụng AI bên ngoài điều khiển phát nhạc và tìm kiếm';
 
   @override
   String mcpSessions(Object count) {
@@ -1088,7 +1116,8 @@ class AppLocalizationsVi extends AppLocalizations {
   String get mcpReadOnly => 'Chế độ an toàn chỉ đọc';
 
   @override
-  String get mcpReadOnlyHint => 'Chặn các thao tác ghi như sửa danh sách phát, bình luận và thích';
+  String get mcpReadOnlyHint =>
+      'Chặn các thao tác ghi như sửa danh sách phát, bình luận và thích';
 
   @override
   String get mcpAuthSection => 'Xác thực';
@@ -1097,13 +1126,15 @@ class AppLocalizationsVi extends AppLocalizations {
   String get mcpRequireToken => 'Yêu cầu Bearer Token';
 
   @override
-  String get mcpRequireTokenHint => 'Máy khách phải gửi tiêu đề Authorization: Bearer <token>';
+  String get mcpRequireTokenHint =>
+      'Máy khách phải gửi tiêu đề Authorization: Bearer <token>';
 
   @override
   String get mcpHttpConfigTitle => 'Cấu hình máy khách (Streamable HTTP)';
 
   @override
-  String get mcpHttpConfigDesc => 'Dành cho các ứng dụng HTTP MCP như Antigravity, Cursor và Claude:';
+  String get mcpHttpConfigDesc =>
+      'Dành cho các ứng dụng HTTP MCP như Antigravity, Cursor và Claude:';
 
   @override
   String get mcpCopyHttpConfig => 'Sao chép cấu hình HTTP';
@@ -1112,10 +1143,12 @@ class AppLocalizationsVi extends AppLocalizations {
   String get mcpHttpConfigLabel => 'Cấu hình Streamable HTTP';
 
   @override
-  String get mcpStdioConfigTitle => 'Cấu hình cầu nối Stdio (Tự động đánh thức)';
+  String get mcpStdioConfigTitle =>
+      'Cấu hình cầu nối Stdio (Tự động đánh thức)';
 
   @override
-  String get mcpStdioConfigDesc => 'Dành cho máy khách chỉ hỗ trợ stdio; tự động khởi chạy nền nếu ứng dụng chưa mở:';
+  String get mcpStdioConfigDesc =>
+      'Dành cho máy khách chỉ hỗ trợ stdio; tự động khởi chạy nền nếu ứng dụng chưa mở:';
 
   @override
   String get mcpCopyStdioConfig => 'Sao chép cấu hình Stdio';
@@ -1307,7 +1340,8 @@ class AppLocalizationsVi extends AppLocalizations {
   }
 
   @override
-  String get searchPlaceholder => 'Tìm bài hát, album, nghệ sĩ và danh sách phát';
+  String get searchPlaceholder =>
+      'Tìm bài hát, album, nghệ sĩ và danh sách phát';
 
   @override
   String get searchUnsupported => 'Plugin này không hỗ trợ tìm kiếm.';
@@ -1444,7 +1478,8 @@ class AppLocalizationsVi extends AppLocalizations {
   }
 
   @override
-  String get signOutConfirmMessage => 'Thư viện, danh sách phát và gợi ý từ nguồn này sẽ bị ẩn\ncho đến khi bạn đăng nhập lại.';
+  String get signOutConfirmMessage =>
+      'Thư viện, danh sách phát và gợi ý từ nguồn này sẽ bị ẩn\ncho đến khi bạn đăng nhập lại.';
 
   @override
   String signInDialogTitle(Object name) {
@@ -1468,10 +1503,12 @@ class AppLocalizationsVi extends AppLocalizations {
   }
 
   @override
-  String get remoteSwitchToLocalHint => 'Bạn có thể chuyển lại về Nhạc trên máy trong Cài đặt';
+  String get remoteSwitchToLocalHint =>
+      'Bạn có thể chuyển lại về Nhạc trên máy trong Cài đặt';
 
   @override
-  String get remoteNoDiscover => 'Plugin này không có trang Khám phá. Hãy thử Tìm kiếm.';
+  String get remoteNoDiscover =>
+      'Plugin này không có trang Khám phá. Hãy thử Tìm kiếm.';
 
   @override
   String get remoteNoHome => 'Plugin này không có Trang chủ. Hãy thử Tìm kiếm.';
@@ -1480,7 +1517,8 @@ class AppLocalizationsVi extends AppLocalizations {
   String get remoteNoContent => 'Chưa có nội dung nào ở đây.';
 
   @override
-  String get remotePlayAlbumFailed => 'Không thể phát album này, hãy thử lại sau';
+  String get remotePlayAlbumFailed =>
+      'Không thể phát album này, hãy thử lại sau';
 
   @override
   String get greetingLateNight => 'Đêm muộn rồi';
@@ -1501,7 +1539,8 @@ class AppLocalizationsVi extends AppLocalizations {
   String get localRecentlyAdded => 'Mới thêm gần đây';
 
   @override
-  String get localEmptyHint => 'Chưa có bài hát nào. Hãy thêm thư mục nhạc trong Cài đặt';
+  String get localEmptyHint =>
+      'Chưa có bài hát nào. Hãy thêm thư mục nhạc trong Cài đặt';
 
   @override
   String get localArtistNotFound => 'Không tìm thấy nghệ sĩ này';
@@ -1569,7 +1608,8 @@ class AppLocalizationsVi extends AppLocalizations {
   }
 
   @override
-  String get toastPipBlocked => 'Could not open the mini window — allow pop-ups for this site and try again';
+  String get toastPipBlocked =>
+      'Could not open the mini window — allow pop-ups for this site and try again';
 
   @override
   String get toastNotSignedIn => 'Chưa đăng nhập';
@@ -1625,7 +1665,8 @@ class AppLocalizationsVi extends AppLocalizations {
   String get toastRemovedFromPlaylist => 'Đã xóa khỏi danh sách phát';
 
   @override
-  String get toastRemoveFromPlaylistFailed => 'Không thể xóa khỏi danh sách phát';
+  String get toastRemoveFromPlaylistFailed =>
+      'Không thể xóa khỏi danh sách phát';
 
   @override
   String get toastNoSimilarFound => 'Không tìm thấy bài hát tương tự';
@@ -1672,13 +1713,13 @@ class AppLocalizationsVi extends AppLocalizations {
   String get toastAlbumUnsaved => 'Đã xóa khỏi thư viện';
 
   @override
-  String get toastCoverFetched => 'Cover updated';
+  String get toastCoverFetched => '封面已更新';
 
   @override
-  String get toastCoverNotFound => 'No matching cover found';
+  String get toastCoverNotFound => '未找到匹配封面';
 
   @override
-  String get toastCoverPickNeeded => 'Please select image on server filesystem, then call API to set';
+  String get toastCoverPickNeeded => '请在服务端文件系统选择图片，然后通过 API 调用设置';
 
   @override
   String get toastSavePlaylistFailed => 'Không thể lưu danh sách phát này';
@@ -1693,6 +1734,47 @@ class AppLocalizationsVi extends AppLocalizations {
 
   @override
   String get toastPlaylistUnsaved => 'Đã xóa khỏi thư viện';
+
+  @override
+  String get actionScrapeTrack => '刮削歌曲';
+
+  @override
+  String get actionScrapeAlbum => '刮削专辑';
+
+  @override
+  String get scrapeFieldArtist => '歌手';
+
+  @override
+  String get scrapeFieldTitle => '曲目 / 专辑';
+
+  @override
+  String get scrapeHintArtist => '输入歌手名';
+
+  @override
+  String get scrapeHintTitle => '输入曲目或专辑标题';
+
+  @override
+  String get scrapeSearch => '搜索';
+
+  @override
+  String get scrapeSearching => '搜索中…';
+
+  @override
+  String get scrapeNoResults => '未找到结果';
+
+  @override
+  String scrapeSearchFailed(Object error) {
+    return '搜索失败：$error';
+  }
+
+  @override
+  String get scrapeApply => '应用';
+
+  @override
+  String get toastScrapeApplied => '元数据已更新';
+
+  @override
+  String get toastScrapeFailed => '应用元数据失败';
 
   @override
   String pluginErrIdTaken(Object id) {
@@ -1726,7 +1808,8 @@ class AppLocalizationsVi extends AppLocalizations {
   }
 
   @override
-  String get pluginErrNoManifestInLink => 'Không tìm thấy plugin.json ở liên kết này';
+  String get pluginErrNoManifestInLink =>
+      'Không tìm thấy plugin.json ở liên kết này';
 
   @override
   String pluginErrMissingEntry(Object file) {
@@ -1739,7 +1822,8 @@ class AppLocalizationsVi extends AppLocalizations {
   }
 
   @override
-  String get pluginErrGithubRateLimit => 'GitHub tạm thời từ chối yêu cầu (giới hạn tần suất). Vui lòng thử lại sau';
+  String get pluginErrGithubRateLimit =>
+      'GitHub tạm thời từ chối yêu cầu (giới hạn tần suất). Vui lòng thử lại sau';
 
   @override
   String pluginErrDownloadHttp(Object code) {
@@ -1747,7 +1831,8 @@ class AppLocalizationsVi extends AppLocalizations {
   }
 
   @override
-  String get pluginErrNonPublicUrl => 'Link must not point to localhost, private networks or reserved addresses';
+  String get pluginErrNonPublicUrl =>
+      'Link must not point to localhost, private networks or reserved addresses';
 
   @override
   String get pluginErrTooLarge => 'Plugin quá lớn (vượt quá 50 MB)';
@@ -1761,7 +1846,8 @@ class AppLocalizationsVi extends AppLocalizations {
   }
 
   @override
-  String get pluginErrManifestObject => 'plugin.json phải là một đối tượng JSON';
+  String get pluginErrManifestObject =>
+      'plugin.json phải là một đối tượng JSON';
 
   @override
   String pluginErrManifestIdChars(Object id) {
@@ -1891,10 +1977,12 @@ class AppLocalizationsVi extends AppLocalizations {
   String get pluginAutoUpdate => 'Tự động cập nhật';
 
   @override
-  String get pluginAutoUpdateDetail => 'Cài đặt phiên bản mới ở chế độ nền. Phiên bản yêu cầu quyền mới vẫn cần bạn xác nhận.';
+  String get pluginAutoUpdateDetail =>
+      'Cài đặt phiên bản mới ở chế độ nền. Phiên bản yêu cầu quyền mới vẫn cần bạn xác nhận.';
 
   @override
-  String get pluginAutoUpdateUnsupported => 'Chỉ hỗ trợ plugin cài từ GitHub hoặc khai báo kho GitHub trong plugin.json.';
+  String get pluginAutoUpdateUnsupported =>
+      'Chỉ hỗ trợ plugin cài từ GitHub hoặc khai báo kho GitHub trong plugin.json.';
 
   @override
   String pluginAutoUpdatedToast(Object name, Object version) {
@@ -1920,19 +2008,24 @@ class AppLocalizationsVi extends AppLocalizations {
   String get gainModeSmart => 'Thông minh';
 
   @override
-  String get gainModeOffInfo => 'Phát bài hát theo âm lượng gốc, không điều chỉnh.';
+  String get gainModeOffInfo =>
+      'Phát bài hát theo âm lượng gốc, không điều chỉnh.';
 
   @override
-  String get gainModeTrackInfo => 'Mỗi bài hát được điều chỉnh về mức âm lượng tương đương. Phù hợp khi phát ngẫu nhiên hoặc nghe danh sách phát từ nhiều album.';
+  String get gainModeTrackInfo =>
+      'Mỗi bài hát được điều chỉnh về mức âm lượng tương đương. Phù hợp khi phát ngẫu nhiên hoặc nghe danh sách phát từ nhiều album.';
 
   @override
-  String get gainModeAlbumInfo => 'Điều chỉnh cả album cùng nhau để giữ nguyên sắc thái to nhỏ giữa các bài. Phù hợp khi nghe trọn album.';
+  String get gainModeAlbumInfo =>
+      'Điều chỉnh cả album cùng nhau để giữ nguyên sắc thái to nhỏ giữa các bài. Phù hợp khi nghe trọn album.';
 
   @override
-  String get gainModeSmartInfo => 'Dùng Theo album khi phát album theo thứ tự, và Theo bài hát trong các trường hợp khác (ngẫu nhiên, danh sách phát, radio).';
+  String get gainModeSmartInfo =>
+      'Dùng Theo album khi phát album theo thứ tự, và Theo bài hát trong các trường hợp khác (ngẫu nhiên, danh sách phát, radio).';
 
   @override
-  String get gainModeNote => 'Cần thẻ ReplayGain trong tệp nhạc hoặc thông tin âm lượng từ plugin. Bài hát không có cả hai sẽ không được điều chỉnh.';
+  String get gainModeNote =>
+      'Cần thẻ ReplayGain trong tệp nhạc hoặc thông tin âm lượng từ plugin. Bài hát không có cả hai sẽ không được điều chỉnh.';
 
   @override
   String get settingsEqualizer => 'Bộ cân bằng âm thanh';
@@ -2059,5 +2152,6 @@ class AppLocalizationsVi extends AppLocalizations {
   }
 
   @override
-  String get pluginAccountAdminOnly => 'Plugin accounts are managed by the NAS administrator.';
+  String get pluginAccountAdminOnly =>
+      'Plugin accounts are managed by the NAS administrator.';
 }

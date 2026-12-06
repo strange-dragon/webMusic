@@ -1,5 +1,6 @@
 // ignore: unused_import
 import 'package:intl/intl.dart' as intl;
+
 import 'app_localizations.dart';
 
 // ignore_for_file: type=lint
@@ -370,13 +371,16 @@ class AppLocalizationsId extends AppLocalizations {
   String get shortcutKeyRangeTo => 'hingga';
 
   @override
-  String get shortcutMediaKeysLabel => 'Tombol media keyboard & tombol headphone';
+  String get shortcutMediaKeysLabel =>
+      'Tombol media keyboard & tombol headphone';
 
   @override
-  String get shortcutTypingHintMac => 'Saat mengetik, hanya ⌘F dan Esc yang aktif';
+  String get shortcutTypingHintMac =>
+      'Saat mengetik, hanya ⌘F dan Esc yang aktif';
 
   @override
-  String get shortcutTypingHintOther => 'Saat mengetik, hanya Ctrl+F dan Esc yang aktif';
+  String get shortcutTypingHintOther =>
+      'Saat mengetik, hanya Ctrl+F dan Esc yang aktif';
 
   @override
   String get menuBarSettings => 'Pengaturan…';
@@ -418,42 +422,42 @@ class AppLocalizationsId extends AppLocalizations {
   String get settingsAbout => 'Tentang';
 
   @override
-  String get settingsAccount => 'Account';
+  String get settingsAccount => '账号';
 
   @override
   String get settingsAppearance => 'Tampilan';
 
   @override
-  String get accountCurrentUser => 'Current User';
+  String get accountCurrentUser => '当前用户';
 
   @override
   String accountUserId(Object id) {
-    return 'User ID: $id';
+    return '用户 ID：$id';
   }
 
   @override
-  String get accountChangePassword => 'Change Password';
+  String get accountChangePassword => '修改密码';
 
   @override
-  String get accountNewPasswordHint => 'New password (min 12 characters)';
+  String get accountNewPasswordHint => '新密码（至少 12 位）';
 
   @override
-  String get accountConfirmPasswordHint => 'Confirm new password';
+  String get accountConfirmPasswordHint => '确认新密码';
 
   @override
-  String get accountPasswordTooShort => 'Password must be at least 12 characters';
+  String get accountPasswordTooShort => '密码至少 12 位';
 
   @override
-  String get accountPasswordMismatch => 'Passwords do not match';
+  String get accountPasswordMismatch => '两次输入的密码不一致';
 
   @override
-  String get accountPasswordChanged => 'Password changed successfully';
+  String get accountPasswordChanged => '密码已修改';
 
   @override
-  String get accountAdminRequired => 'Admin account required';
+  String get accountAdminRequired => '需要管理员账号';
 
   @override
-  String get accountAdminRequiredHint => 'Only administrators can change passwords.';
+  String get accountAdminRequiredHint => '只有管理员可以修改密码。';
 
   @override
   String get settingsLyrics => 'Lirik';
@@ -480,7 +484,8 @@ class AppLocalizationsId extends AppLocalizations {
   String get settingsMiniLyric => 'Selalu tampilkan lirik di pemutar mini';
 
   @override
-  String get settingsKeepRunning => 'Tetap berjalan di latar belakang saat jendela ditutup';
+  String get settingsKeepRunning =>
+      'Tetap berjalan di latar belakang saat jendela ditutup';
 
   @override
   String get settingsTrackChangeNotification => 'Notifikasi saat lagu berganti';
@@ -495,7 +500,8 @@ class AppLocalizationsId extends AppLocalizations {
   String get settingsDynamicIsland => 'Dynamic Island';
 
   @override
-  String get settingsDynamicIslandHint => 'Tampilkan lagu yang diputar di sekitar takik atas layar; arahkan kursor untuk membuka kontrol';
+  String get settingsDynamicIslandHint =>
+      'Tampilkan lagu yang diputar di sekitar takik atas layar; arahkan kursor untuk membuka kontrol';
 
   @override
   String aboutDownloadVersion(Object version) {
@@ -514,7 +520,8 @@ class AppLocalizationsId extends AppLocalizations {
   }
 
   @override
-  String get aboutSourcePort => 'Source code (web port) · based on upstream YesPlayMusic';
+  String get aboutSourcePort =>
+      'Source code (web port) · based on upstream YesPlayMusic';
 
   @override
   String get aboutAutoCheck => 'Periksa pembaruan otomatis';
@@ -559,7 +566,8 @@ class AppLocalizationsId extends AppLocalizations {
   }
 
   @override
-  String get storageClearMessage => 'Cache API, audio, dan gambar akan dihapus\ndan diambil ulang saat diperlukan.';
+  String get storageClearMessage =>
+      'Cache API, audio, dan gambar akan dihapus\ndan diambil ulang saat diperlukan.';
 
   @override
   String storageCleared(Object size) {
@@ -668,7 +676,8 @@ class AppLocalizationsId extends AppLocalizations {
 
   @override
   String sourceScanningCount(num count) {
-    final intl.NumberFormat countNumberFormat = intl.NumberFormat.decimalPattern(localeName);
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
     final String countString = countNumberFormat.format(count);
 
     String _temp0 = intl.Intl.pluralLogic(
@@ -682,7 +691,8 @@ class AppLocalizationsId extends AppLocalizations {
 
   @override
   String sourceFoldersUnreadable(num count) {
-    final intl.NumberFormat countNumberFormat = intl.NumberFormat.decimalPattern(localeName);
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
     final String countString = countNumberFormat.format(count);
 
     String _temp0 = intl.Intl.pluralLogic(
@@ -724,7 +734,8 @@ class AppLocalizationsId extends AppLocalizations {
   String get pluginOpenDir => 'Buka folder plugin';
 
   @override
-  String get pluginThirdPartyHint => 'Plugin pihak ketiga dikelola oleh pembuatnya masing-masing';
+  String get pluginThirdPartyHint =>
+      'Plugin pihak ketiga dikelola oleh pembuatnya masing-masing';
 
   @override
   String get pluginDevDocs => 'Dokumentasi plugin ›';
@@ -736,7 +747,8 @@ class AppLocalizationsId extends AppLocalizations {
   String get pluginInstallFromLink => 'Pasang dari tautan';
 
   @override
-  String get pluginInstallFromLinkHint => 'Repositori GitHub, Release, atau .zip';
+  String get pluginInstallFromLinkHint =>
+      'Repositori GitHub, Release, atau .zip';
 
   @override
   String pluginUninstallTitle(Object name) {
@@ -744,7 +756,8 @@ class AppLocalizationsId extends AppLocalizations {
   }
 
   @override
-  String get pluginUninstallMessage => 'Pengaturan dan data masuk plugin akan ikut dihapus';
+  String get pluginUninstallMessage =>
+      'Pengaturan dan data masuk plugin akan ikut dihapus';
 
   @override
   String pluginUninstalled(Object name) {
@@ -834,13 +847,15 @@ class AppLocalizationsId extends AppLocalizations {
   String get pluginSectionPermissions => 'Izin';
 
   @override
-  String get pluginDisabledHint => 'Plugin nonaktif. Aktifkan untuk menggunakan';
+  String get pluginDisabledHint =>
+      'Plugin nonaktif. Aktifkan untuk menggunakan';
 
   @override
   String get pluginUninstallBtn => 'Copot plugin';
 
   @override
-  String get pluginSignInSyncHint => 'Masuk untuk menyinkronkan favorit dan playlist';
+  String get pluginSignInSyncHint =>
+      'Masuk untuk menyinkronkan favorit dan playlist';
 
   @override
   String get pluginGetIt => 'Dapatkan ›';
@@ -861,13 +876,15 @@ class AppLocalizationsId extends AppLocalizations {
   }
 
   @override
-  String get pluginInstallPrompt => 'Tempel URL repositori GitHub\natau tautan unduhan plugin';
+  String get pluginInstallPrompt =>
+      'Tempel URL repositori GitHub\natau tautan unduhan plugin';
 
   @override
   String get pluginInstallPlaceholder => 'github.com/pemilik/repo';
 
   @override
-  String get pluginInstallSupportHint => 'Mendukung repositori GitHub, Release, plugin.json, dan tautan .zip';
+  String get pluginInstallSupportHint =>
+      'Mendukung repositori GitHub, Release, plugin.json, dan tautan .zip';
 
   @override
   String get pluginReading => 'Membaca…';
@@ -907,7 +924,8 @@ class AppLocalizationsId extends AppLocalizations {
   String get pluginPermAnyWebsite => 'Situs web mana pun';
 
   @override
-  String get pluginPermAnyWebsiteDetail => 'Dapat terhubung ke situs web mana pun';
+  String get pluginPermAnyWebsiteDetail =>
+      'Dapat terhubung ke situs web mana pun';
 
   @override
   String get pluginPermAnyWebsiteFull => 'Dapat mengakses situs web mana pun';
@@ -916,7 +934,8 @@ class AppLocalizationsId extends AppLocalizations {
   String get pluginPermNetwork => 'Akses jaringan';
 
   @override
-  String get pluginPermSignInDetail => 'Membuka halaman masuk dan membaca cookie setelah masuk';
+  String get pluginPermSignInDetail =>
+      'Membuka halaman masuk dan membaca cookie setelah masuk';
 
   @override
   String get pluginPermProcess => 'Jalankan program lokal';
@@ -941,13 +960,15 @@ class AppLocalizationsId extends AppLocalizations {
   String get pluginPermStorage => 'Penyimpanan lokal';
 
   @override
-  String get pluginPermStorageDetail => 'Menyimpan pengaturan, status masuk, dan cache';
+  String get pluginPermStorageDetail =>
+      'Menyimpan pengaturan, status masuk, dan cache';
 
   @override
   String get pluginCapabilitiesProvided => 'Kemampuan yang disediakan';
 
   @override
-  String get pluginNavIconHint => 'Item dengan ikon ditambahkan ke bilah samping';
+  String get pluginNavIconHint =>
+      'Item dengan ikon ditambahkan ke bilah samping';
 
   @override
   String get pluginTrustHint => 'Hanya pasang plugin dari sumber tepercaya';
@@ -969,7 +990,8 @@ class AppLocalizationsId extends AppLocalizations {
   }
 
   @override
-  String get pluginOnlyYourServer => 'Hanya mengakses server yang diatur di pengaturan';
+  String get pluginOnlyYourServer =>
+      'Hanya mengakses server yang diatur di pengaturan';
 
   @override
   String pluginAndYourServer(Object hosts) {
@@ -986,7 +1008,8 @@ class AppLocalizationsId extends AppLocalizations {
   String get officialPlexDesc => 'Hubungkan ke Plex Media Server';
 
   @override
-  String get officialSubsonicDesc => 'Hubungkan ke Navidrome dan server Subsonic lainnya';
+  String get officialSubsonicDesc =>
+      'Hubungkan ke Navidrome dan server Subsonic lainnya';
 
   @override
   String get officialEmbyDesc => 'Hubungkan ke server Emby';
@@ -995,13 +1018,16 @@ class AppLocalizationsId extends AppLocalizations {
   String get officialLastfmDesc => 'Catat lagu yang Anda dengarkan ke Last.fm';
 
   @override
-  String get officialListenbrainzDesc => 'Scrobble ke ListenBrainz atau server mandiri';
+  String get officialListenbrainzDesc =>
+      'Scrobble ke ListenBrainz atau server mandiri';
 
   @override
-  String get officialDiscordDesc => 'Tampilkan lagu yang sedang diputar di Discord';
+  String get officialDiscordDesc =>
+      'Tampilkan lagu yang sedang diputar di Discord';
 
   @override
-  String get officialWebdavDesc => 'Putar musik dari server WebDAV seperti NAS, Nextcloud, atau OpenList';
+  String get officialWebdavDesc =>
+      'Putar musik dari server WebDAV seperti NAS, Nextcloud, atau OpenList';
 
   @override
   String get capSuggest => 'Saran pencarian';
@@ -1070,7 +1096,8 @@ class AppLocalizationsId extends AppLocalizations {
   String get mcpEnableLocal => 'Aktifkan server MCP lokal';
 
   @override
-  String get mcpEnableHint => 'Hanya mendengarkan di 127.0.0.1 agar klien AI eksternal dapat mengontrol pemutaran dan pencarian';
+  String get mcpEnableHint =>
+      'Hanya mendengarkan di 127.0.0.1 agar klien AI eksternal dapat mengontrol pemutaran dan pencarian';
 
   @override
   String mcpSessions(Object count) {
@@ -1100,7 +1127,8 @@ class AppLocalizationsId extends AppLocalizations {
   String get mcpReadOnly => 'Mode aman baca-saja';
 
   @override
-  String get mcpReadOnlyHint => 'Memblokir tindakan tulis seperti mengedit playlist, berkomentar, dan menyukai';
+  String get mcpReadOnlyHint =>
+      'Memblokir tindakan tulis seperti mengedit playlist, berkomentar, dan menyukai';
 
   @override
   String get mcpAuthSection => 'Autentikasi';
@@ -1109,13 +1137,15 @@ class AppLocalizationsId extends AppLocalizations {
   String get mcpRequireToken => 'Wajibkan Bearer Token';
 
   @override
-  String get mcpRequireTokenHint => 'Klien harus menyertakan header Authorization: Bearer <token>';
+  String get mcpRequireTokenHint =>
+      'Klien harus menyertakan header Authorization: Bearer <token>';
 
   @override
   String get mcpHttpConfigTitle => 'Konfigurasi klien (Streamable HTTP)';
 
   @override
-  String get mcpHttpConfigDesc => 'Untuk klien HTTP MCP seperti Antigravity, Cursor, dan Claude:';
+  String get mcpHttpConfigDesc =>
+      'Untuk klien HTTP MCP seperti Antigravity, Cursor, dan Claude:';
 
   @override
   String get mcpCopyHttpConfig => 'Salin konfigurasi HTTP';
@@ -1124,10 +1154,12 @@ class AppLocalizationsId extends AppLocalizations {
   String get mcpHttpConfigLabel => 'Konfigurasi Streamable HTTP';
 
   @override
-  String get mcpStdioConfigTitle => 'Konfigurasi jembatan Stdio (bangun otomatis)';
+  String get mcpStdioConfigTitle =>
+      'Konfigurasi jembatan Stdio (bangun otomatis)';
 
   @override
-  String get mcpStdioConfigDesc => 'Untuk klien khusus stdio; otomatis membangunkan aplikasi di latar belakang jika belum berjalan:';
+  String get mcpStdioConfigDesc =>
+      'Untuk klien khusus stdio; otomatis membangunkan aplikasi di latar belakang jika belum berjalan:';
 
   @override
   String get mcpCopyStdioConfig => 'Salin konfigurasi Stdio';
@@ -1274,7 +1306,8 @@ class AppLocalizationsId extends AppLocalizations {
   String get artistFollowFailed => 'Gagal mengikuti, coba lagi nanti';
 
   @override
-  String get artistUnfollowFailed => 'Gagal berhenti mengikuti, coba lagi nanti';
+  String get artistUnfollowFailed =>
+      'Gagal berhenti mengikuti, coba lagi nanti';
 
   @override
   String get artistSimilar => 'Artis serupa';
@@ -1429,7 +1462,8 @@ class AppLocalizationsId extends AppLocalizations {
   }
 
   @override
-  String get profileLocalUnsupported => 'Musik lokal tidak memiliki halaman profil.';
+  String get profileLocalUnsupported =>
+      'Musik lokal tidak memiliki halaman profil.';
 
   @override
   String profileSourceUnsupported(Object name) {
@@ -1456,7 +1490,8 @@ class AppLocalizationsId extends AppLocalizations {
   }
 
   @override
-  String get signOutConfirmMessage => 'Pustaka, playlist, dan rekomendasi dari sumber ini akan disembunyikan\nhingga Anda masuk kembali.';
+  String get signOutConfirmMessage =>
+      'Pustaka, playlist, dan rekomendasi dari sumber ini akan disembunyikan\nhingga Anda masuk kembali.';
 
   @override
   String signInDialogTitle(Object name) {
@@ -1480,19 +1515,23 @@ class AppLocalizationsId extends AppLocalizations {
   }
 
   @override
-  String get remoteSwitchToLocalHint => 'Anda dapat beralih kembali ke Musik lokal di Pengaturan';
+  String get remoteSwitchToLocalHint =>
+      'Anda dapat beralih kembali ke Musik lokal di Pengaturan';
 
   @override
-  String get remoteNoDiscover => 'Plugin ini tidak memiliki halaman Jelajahi. Coba gunakan Pencarian.';
+  String get remoteNoDiscover =>
+      'Plugin ini tidak memiliki halaman Jelajahi. Coba gunakan Pencarian.';
 
   @override
-  String get remoteNoHome => 'Plugin ini tidak memiliki Beranda. Coba gunakan Pencarian.';
+  String get remoteNoHome =>
+      'Plugin ini tidak memiliki Beranda. Coba gunakan Pencarian.';
 
   @override
   String get remoteNoContent => 'Belum ada konten di sini.';
 
   @override
-  String get remotePlayAlbumFailed => 'Tidak dapat memutar album ini, coba lagi nanti';
+  String get remotePlayAlbumFailed =>
+      'Tidak dapat memutar album ini, coba lagi nanti';
 
   @override
   String get greetingLateNight => 'Selamat malam';
@@ -1513,7 +1552,8 @@ class AppLocalizationsId extends AppLocalizations {
   String get localRecentlyAdded => 'Baru ditambahkan';
 
   @override
-  String get localEmptyHint => 'Belum ada lagu. Tambahkan folder musik di Pengaturan';
+  String get localEmptyHint =>
+      'Belum ada lagu. Tambahkan folder musik di Pengaturan';
 
   @override
   String get localArtistNotFound => 'Artis tidak ditemukan';
@@ -1581,7 +1621,8 @@ class AppLocalizationsId extends AppLocalizations {
   }
 
   @override
-  String get toastPipBlocked => 'Could not open the mini window — allow pop-ups for this site and try again';
+  String get toastPipBlocked =>
+      'Could not open the mini window — allow pop-ups for this site and try again';
 
   @override
   String get toastNotSignedIn => 'Belum masuk';
@@ -1656,7 +1697,8 @@ class AppLocalizationsId extends AppLocalizations {
   }
 
   @override
-  String get toastDisliked => 'Kami akan mengurangi rekomendasi lagu seperti ini';
+  String get toastDisliked =>
+      'Kami akan mengurangi rekomendasi lagu seperti ini';
 
   @override
   String toastDislikeFailed(Object name) {
@@ -1684,13 +1726,13 @@ class AppLocalizationsId extends AppLocalizations {
   String get toastAlbumUnsaved => 'Dihapus dari pustaka';
 
   @override
-  String get toastCoverFetched => 'Cover updated';
+  String get toastCoverFetched => '封面已更新';
 
   @override
-  String get toastCoverNotFound => 'No matching cover found';
+  String get toastCoverNotFound => '未找到匹配封面';
 
   @override
-  String get toastCoverPickNeeded => 'Please select image on server filesystem, then call API to set';
+  String get toastCoverPickNeeded => '请在服务端文件系统选择图片，然后通过 API 调用设置';
 
   @override
   String get toastSavePlaylistFailed => 'Gagal menyimpan playlist ini';
@@ -1705,6 +1747,47 @@ class AppLocalizationsId extends AppLocalizations {
 
   @override
   String get toastPlaylistUnsaved => 'Dihapus dari pustaka';
+
+  @override
+  String get actionScrapeTrack => '刮削歌曲';
+
+  @override
+  String get actionScrapeAlbum => '刮削专辑';
+
+  @override
+  String get scrapeFieldArtist => '歌手';
+
+  @override
+  String get scrapeFieldTitle => '曲目 / 专辑';
+
+  @override
+  String get scrapeHintArtist => '输入歌手名';
+
+  @override
+  String get scrapeHintTitle => '输入曲目或专辑标题';
+
+  @override
+  String get scrapeSearch => '搜索';
+
+  @override
+  String get scrapeSearching => '搜索中…';
+
+  @override
+  String get scrapeNoResults => '未找到结果';
+
+  @override
+  String scrapeSearchFailed(Object error) {
+    return '搜索失败：$error';
+  }
+
+  @override
+  String get scrapeApply => '应用';
+
+  @override
+  String get toastScrapeApplied => '元数据已更新';
+
+  @override
+  String get toastScrapeFailed => '应用元数据失败';
 
   @override
   String pluginErrIdTaken(Object id) {
@@ -1738,7 +1821,8 @@ class AppLocalizationsId extends AppLocalizations {
   }
 
   @override
-  String get pluginErrNoManifestInLink => 'plugin.json tidak ditemukan di tautan ini';
+  String get pluginErrNoManifestInLink =>
+      'plugin.json tidak ditemukan di tautan ini';
 
   @override
   String pluginErrMissingEntry(Object file) {
@@ -1751,7 +1835,8 @@ class AppLocalizationsId extends AppLocalizations {
   }
 
   @override
-  String get pluginErrGithubRateLimit => 'GitHub menolak permintaan sementara (batas laju). Coba lagi nanti';
+  String get pluginErrGithubRateLimit =>
+      'GitHub menolak permintaan sementara (batas laju). Coba lagi nanti';
 
   @override
   String pluginErrDownloadHttp(Object code) {
@@ -1759,13 +1844,16 @@ class AppLocalizationsId extends AppLocalizations {
   }
 
   @override
-  String get pluginErrNonPublicUrl => 'Link must not point to localhost, private networks or reserved addresses';
+  String get pluginErrNonPublicUrl =>
+      'Link must not point to localhost, private networks or reserved addresses';
 
   @override
-  String get pluginErrTooLarge => 'Ukuran plugin terlalu besar (melebihi 50 MB)';
+  String get pluginErrTooLarge =>
+      'Ukuran plugin terlalu besar (melebihi 50 MB)';
 
   @override
-  String get pluginErrInvalidZip => 'File yang diunduh bukan arsip .zip yang valid';
+  String get pluginErrInvalidZip =>
+      'File yang diunduh bukan arsip .zip yang valid';
 
   @override
   String pluginErrManifestJson(Object error) {
@@ -1842,7 +1930,8 @@ class AppLocalizationsId extends AppLocalizations {
   }
 
   @override
-  String get pluginErrOomDisabled => 'Plugin kehabisan memori dan dinonaktifkan';
+  String get pluginErrOomDisabled =>
+      'Plugin kehabisan memori dan dinonaktifkan';
 
   @override
   String get pluginErrLoadTimeout => 'Waktu muat habis';
@@ -1903,10 +1992,12 @@ class AppLocalizationsId extends AppLocalizations {
   String get pluginAutoUpdate => 'Perbarui otomatis';
 
   @override
-  String get pluginAutoUpdateDetail => 'Memasang versi baru di latar belakang. Versi yang meminta izin baru tetap memerlukan konfirmasi Anda.';
+  String get pluginAutoUpdateDetail =>
+      'Memasang versi baru di latar belakang. Versi yang meminta izin baru tetap memerlukan konfirmasi Anda.';
 
   @override
-  String get pluginAutoUpdateUnsupported => 'Hanya tersedia untuk plugin yang dipasang dari GitHub atau mencantumkan repositori GitHub di plugin.json.';
+  String get pluginAutoUpdateUnsupported =>
+      'Hanya tersedia untuk plugin yang dipasang dari GitHub atau mencantumkan repositori GitHub di plugin.json.';
 
   @override
   String pluginAutoUpdatedToast(Object name, Object version) {
@@ -1917,7 +2008,8 @@ class AppLocalizationsId extends AppLocalizations {
   String get settingsReplayGain => 'Normalisasi volume';
 
   @override
-  String get settingsReplayGainHint => 'Menyamakan tingkat kenyaringan semua lagu';
+  String get settingsReplayGainHint =>
+      'Menyamakan tingkat kenyaringan semua lagu';
 
   @override
   String get gainModeOff => 'Nonaktif';
@@ -1935,16 +2027,20 @@ class AppLocalizationsId extends AppLocalizations {
   String get gainModeOffInfo => 'Lagu diputar dengan volume aslinya.';
 
   @override
-  String get gainModeTrackInfo => 'Setiap lagu disesuaikan ke kenyaringan yang seragam. Cocok untuk putar acak atau playlist dari berbagai album.';
+  String get gainModeTrackInfo =>
+      'Setiap lagu disesuaikan ke kenyaringan yang seragam. Cocok untuk putar acak atau playlist dari berbagai album.';
 
   @override
-  String get gainModeAlbumInfo => 'Seluruh album disesuaikan bersama agar dinamika antarlagu tetap terjaga. Cocok untuk mendengarkan album penuh.';
+  String get gainModeAlbumInfo =>
+      'Seluruh album disesuaikan bersama agar dinamika antarlagu tetap terjaga. Cocok untuk mendengarkan album penuh.';
 
   @override
-  String get gainModeSmartInfo => 'Menggunakan Per album saat memutar album secara berurutan, dan Per lagu untuk lainnya (acak, playlist, radio).';
+  String get gainModeSmartInfo =>
+      'Menggunakan Per album saat memutar album secara berurutan, dan Per lagu untuk lainnya (acak, playlist, radio).';
 
   @override
-  String get gainModeNote => 'Memerlukan tag ReplayGain pada file atau info kenyaringan dari plugin. Lagu tanpa keduanya tidak disesuaikan.';
+  String get gainModeNote =>
+      'Memerlukan tag ReplayGain pada file atau info kenyaringan dari plugin. Lagu tanpa keduanya tidak disesuaikan.';
 
   @override
   String get settingsEqualizer => 'Ekualiser';
@@ -2071,5 +2167,6 @@ class AppLocalizationsId extends AppLocalizations {
   }
 
   @override
-  String get pluginAccountAdminOnly => 'Plugin accounts are managed by the NAS administrator.';
+  String get pluginAccountAdminOnly =>
+      'Plugin accounts are managed by the NAS administrator.';
 }

@@ -1,5 +1,6 @@
 // ignore: unused_import
 import 'package:intl/intl.dart' as intl;
+
 import 'app_localizations.dart';
 
 // ignore_for_file: type=lint
@@ -418,42 +419,42 @@ class AppLocalizationsKo extends AppLocalizations {
   String get settingsAbout => '정보';
 
   @override
-  String get settingsAccount => 'Account';
+  String get settingsAccount => '账号';
 
   @override
   String get settingsAppearance => '외관';
 
   @override
-  String get accountCurrentUser => 'Current User';
+  String get accountCurrentUser => '当前用户';
 
   @override
   String accountUserId(Object id) {
-    return 'User ID: $id';
+    return '用户 ID：$id';
   }
 
   @override
-  String get accountChangePassword => 'Change Password';
+  String get accountChangePassword => '修改密码';
 
   @override
-  String get accountNewPasswordHint => 'New password (min 12 characters)';
+  String get accountNewPasswordHint => '新密码（至少 12 位）';
 
   @override
-  String get accountConfirmPasswordHint => 'Confirm new password';
+  String get accountConfirmPasswordHint => '确认新密码';
 
   @override
-  String get accountPasswordTooShort => 'Password must be at least 12 characters';
+  String get accountPasswordTooShort => '密码至少 12 位';
 
   @override
-  String get accountPasswordMismatch => 'Passwords do not match';
+  String get accountPasswordMismatch => '两次输入的密码不一致';
 
   @override
-  String get accountPasswordChanged => 'Password changed successfully';
+  String get accountPasswordChanged => '密码已修改';
 
   @override
-  String get accountAdminRequired => 'Admin account required';
+  String get accountAdminRequired => '需要管理员账号';
 
   @override
-  String get accountAdminRequiredHint => 'Only administrators can change passwords.';
+  String get accountAdminRequiredHint => '只有管理员可以修改密码。';
 
   @override
   String get settingsLyrics => '가사';
@@ -495,7 +496,8 @@ class AppLocalizationsKo extends AppLocalizations {
   String get settingsDynamicIsland => '다이내믹 아일랜드';
 
   @override
-  String get settingsDynamicIslandHint => '화면 상단 노치 주변에 재생 중인 곡을 표시하고, 마우스를 올리면 컨트롤이 펼쳐집니다';
+  String get settingsDynamicIslandHint =>
+      '화면 상단 노치 주변에 재생 중인 곡을 표시하고, 마우스를 올리면 컨트롤이 펼쳐집니다';
 
   @override
   String aboutDownloadVersion(Object version) {
@@ -668,12 +670,20 @@ class AppLocalizationsKo extends AppLocalizations {
 
   @override
   String sourceScanningCount(num count) {
-    return '스캔 중… $count곡';
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    return '스캔 중… $countString곡';
   }
 
   @override
   String sourceFoldersUnreadable(num count) {
-    return '폴더 $count개를 읽을 수 없어 건너뛰었습니다';
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    return '폴더 $countString개를 읽을 수 없어 건너뛰었습니다';
   }
 
   @override
@@ -849,7 +859,8 @@ class AppLocalizationsKo extends AppLocalizations {
   String get pluginInstallPlaceholder => 'github.com/owner/repo';
 
   @override
-  String get pluginInstallSupportHint => 'GitHub 저장소, Release, plugin.json 및 .zip 링크 지원';
+  String get pluginInstallSupportHint =>
+      'GitHub 저장소, Release, plugin.json 및 .zip 링크 지원';
 
   @override
   String get pluginReading => '읽는 중…';
@@ -983,7 +994,8 @@ class AppLocalizationsKo extends AppLocalizations {
   String get officialDiscordDesc => '듣고 있는 곡을 Discord에 표시';
 
   @override
-  String get officialWebdavDesc => 'NAS, Nextcloud, OpenList 등 WebDAV 서버의 음악 재생';
+  String get officialWebdavDesc =>
+      'NAS, Nextcloud, OpenList 등 WebDAV 서버의 음악 재생';
 
   @override
   String get capSuggest => '검색 제안';
@@ -1091,13 +1103,15 @@ class AppLocalizationsKo extends AppLocalizations {
   String get mcpRequireToken => 'Bearer Token 요구';
 
   @override
-  String get mcpRequireTokenHint => '활성화 시 클라이언트는 Authorization: Bearer <token> 헤더를 포함해야 합니다';
+  String get mcpRequireTokenHint =>
+      '활성화 시 클라이언트는 Authorization: Bearer <token> 헤더를 포함해야 합니다';
 
   @override
   String get mcpHttpConfigTitle => '클라이언트 설정 (Streamable HTTP)';
 
   @override
-  String get mcpHttpConfigDesc => 'Antigravity, Cursor, Claude 등 HTTP MCP 지원 클라이언트용:';
+  String get mcpHttpConfigDesc =>
+      'Antigravity, Cursor, Claude 등 HTTP MCP 지원 클라이언트용:';
 
   @override
   String get mcpCopyHttpConfig => 'HTTP 설정 복사';
@@ -1109,7 +1123,8 @@ class AppLocalizationsKo extends AppLocalizations {
   String get mcpStdioConfigTitle => 'Stdio 브리지 설정 (자동 실행 지원)';
 
   @override
-  String get mcpStdioConfigDesc => 'stdio 전용 클라이언트용. 앱이 꺼져 있을 때 요청이 오면 자동으로 백그라운드에서 실행됩니다:';
+  String get mcpStdioConfigDesc =>
+      'stdio 전용 클라이언트용. 앱이 꺼져 있을 때 요청이 오면 자동으로 백그라운드에서 실행됩니다:';
 
   @override
   String get mcpCopyStdioConfig => 'Stdio 브리지 설정 복사';
@@ -1438,7 +1453,8 @@ class AppLocalizationsKo extends AppLocalizations {
   }
 
   @override
-  String get signOutConfirmMessage => '로그아웃하면 이 소스의 보관함, 플레이리스트 및 추천 항목이 숨겨집니다.\n다시 로그인하면 복원됩니다.';
+  String get signOutConfirmMessage =>
+      '로그아웃하면 이 소스의 보관함, 플레이리스트 및 추천 항목이 숨겨집니다.\n다시 로그인하면 복원됩니다.';
 
   @override
   String signInDialogTitle(Object name) {
@@ -1666,13 +1682,13 @@ class AppLocalizationsKo extends AppLocalizations {
   String get toastAlbumUnsaved => '저장 취소됨';
 
   @override
-  String get toastCoverFetched => 'Cover updated';
+  String get toastCoverFetched => '封面已更新';
 
   @override
-  String get toastCoverNotFound => 'No matching cover found';
+  String get toastCoverNotFound => '未找到匹配封面';
 
   @override
-  String get toastCoverPickNeeded => 'Please select image on server filesystem, then call API to set';
+  String get toastCoverPickNeeded => '请在服务端文件系统选择图片，然后通过 API 调用设置';
 
   @override
   String get toastSavePlaylistFailed => '플레이리스트를 저장할 수 없습니다';
@@ -1687,6 +1703,47 @@ class AppLocalizationsKo extends AppLocalizations {
 
   @override
   String get toastPlaylistUnsaved => '저장 취소됨';
+
+  @override
+  String get actionScrapeTrack => '刮削歌曲';
+
+  @override
+  String get actionScrapeAlbum => '刮削专辑';
+
+  @override
+  String get scrapeFieldArtist => '歌手';
+
+  @override
+  String get scrapeFieldTitle => '曲目 / 专辑';
+
+  @override
+  String get scrapeHintArtist => '输入歌手名';
+
+  @override
+  String get scrapeHintTitle => '输入曲目或专辑标题';
+
+  @override
+  String get scrapeSearch => '搜索';
+
+  @override
+  String get scrapeSearching => '搜索中…';
+
+  @override
+  String get scrapeNoResults => '未找到结果';
+
+  @override
+  String scrapeSearchFailed(Object error) {
+    return '搜索失败：$error';
+  }
+
+  @override
+  String get scrapeApply => '应用';
+
+  @override
+  String get toastScrapeApplied => '元数据已更新';
+
+  @override
+  String get toastScrapeFailed => '应用元数据失败';
 
   @override
   String pluginErrIdTaken(Object id) {
@@ -1733,7 +1790,8 @@ class AppLocalizationsKo extends AppLocalizations {
   }
 
   @override
-  String get pluginErrGithubRateLimit => 'GitHub가 요청을 일시 거부했습니다(요청 한도 초과). 나중에 다시 시도하세요';
+  String get pluginErrGithubRateLimit =>
+      'GitHub가 요청을 일시 거부했습니다(요청 한도 초과). 나중에 다시 시도하세요';
 
   @override
   String pluginErrDownloadHttp(Object code) {
@@ -1741,7 +1799,8 @@ class AppLocalizationsKo extends AppLocalizations {
   }
 
   @override
-  String get pluginErrNonPublicUrl => 'Link must not point to localhost, private networks or reserved addresses';
+  String get pluginErrNonPublicUrl =>
+      'Link must not point to localhost, private networks or reserved addresses';
 
   @override
   String get pluginErrTooLarge => '플러그인이 너무 큽니다 (50 MB 초과)';
@@ -1885,10 +1944,12 @@ class AppLocalizationsKo extends AppLocalizations {
   String get pluginAutoUpdate => '자동 업데이트';
 
   @override
-  String get pluginAutoUpdateDetail => '새 버전을 백그라운드에서 설치합니다. 새 권한을 요청하는 버전은 직접 확인해야 합니다.';
+  String get pluginAutoUpdateDetail =>
+      '새 버전을 백그라운드에서 설치합니다. 새 권한을 요청하는 버전은 직접 확인해야 합니다.';
 
   @override
-  String get pluginAutoUpdateUnsupported => 'GitHub에서 설치했거나 plugin.json에 GitHub 저장소가 지정된 플러그인만 지원합니다.';
+  String get pluginAutoUpdateUnsupported =>
+      'GitHub에서 설치했거나 plugin.json에 GitHub 저장소가 지정된 플러그인만 지원합니다.';
 
   @override
   String pluginAutoUpdatedToast(Object name, Object version) {
@@ -1917,16 +1978,20 @@ class AppLocalizationsKo extends AppLocalizations {
   String get gainModeOffInfo => '곡을 원래 음량 그대로 재생합니다.';
 
   @override
-  String get gainModeTrackInfo => '곡마다 비슷한 크기로 맞춥니다. 셔플 재생이나 여러 앨범의 곡이 섞인 플레이리스트에 알맞습니다.';
+  String get gainModeTrackInfo =>
+      '곡마다 비슷한 크기로 맞춥니다. 셔플 재생이나 여러 앨범의 곡이 섞인 플레이리스트에 알맞습니다.';
 
   @override
-  String get gainModeAlbumInfo => '앨범 전체를 함께 조정해 곡 사이의 음량 차이가 그대로 유지됩니다. 앨범을 처음부터 끝까지 들을 때 알맞습니다.';
+  String get gainModeAlbumInfo =>
+      '앨범 전체를 함께 조정해 곡 사이의 음량 차이가 그대로 유지됩니다. 앨범을 처음부터 끝까지 들을 때 알맞습니다.';
 
   @override
-  String get gainModeSmartInfo => '앨범을 순서대로 재생할 때는 \'앨범별\', 그 밖에는(셔플, 플레이리스트, 라디오) \'곡별\'을 사용합니다.';
+  String get gainModeSmartInfo =>
+      '앨범을 순서대로 재생할 때는 \'앨범별\', 그 밖에는(셔플, 플레이리스트, 라디오) \'곡별\'을 사용합니다.';
 
   @override
-  String get gainModeNote => '파일에 ReplayGain 태그가 있거나 플러그인이 음량 정보를 제공해야 합니다. 둘 다 없는 곡은 조정하지 않습니다.';
+  String get gainModeNote =>
+      '파일에 ReplayGain 태그가 있거나 플러그인이 음량 정보를 제공해야 합니다. 둘 다 없는 곡은 조정하지 않습니다.';
 
   @override
   String get settingsEqualizer => '이퀄라이저';

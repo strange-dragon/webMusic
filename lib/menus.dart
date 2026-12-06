@@ -230,7 +230,7 @@ MenuSpec albumMenu(BuildContext context, Album al) {
       ? app.sources[al.id.substring(1, i)]
       : null;
   final saved = app.savedAlbums.contains(al.id);
-  final isLocal = al.id.startsWith('@local/') || al.id == '@local';
+  final isLocal = al.id.startsWith('al:');
   return MenuSpec(
     title: al.title,
     subtitle: al.artist,

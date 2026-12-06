@@ -1,5 +1,6 @@
 // ignore: unused_import
 import 'package:intl/intl.dart' as intl;
+
 import 'app_localizations.dart';
 
 // ignore_for_file: type=lint
@@ -668,7 +669,8 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String sourceScanningCount(num count) {
-    final intl.NumberFormat countNumberFormat = intl.NumberFormat.decimalPattern(localeName);
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
     final String countString = countNumberFormat.format(count);
 
     return '正在扫描… 已读取 $countString 首';
@@ -676,7 +678,8 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String sourceFoldersUnreadable(num count) {
-    final intl.NumberFormat countNumberFormat = intl.NumberFormat.decimalPattern(localeName);
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
     final String countString = countNumberFormat.format(count);
 
     return '$countString 个文件夹无法读取，已跳过';
@@ -855,7 +858,8 @@ class AppLocalizationsZh extends AppLocalizations {
   String get pluginInstallPlaceholder => 'github.com/作者/仓库';
 
   @override
-  String get pluginInstallSupportHint => '支持 GitHub 仓库、Release，以及 plugin.json 和 .zip 链接';
+  String get pluginInstallSupportHint =>
+      '支持 GitHub 仓库、Release，以及 plugin.json 和 .zip 链接';
 
   @override
   String get pluginReading => '读取中…';
@@ -1097,13 +1101,15 @@ class AppLocalizationsZh extends AppLocalizations {
   String get mcpRequireToken => '要求 Bearer Token';
 
   @override
-  String get mcpRequireTokenHint => '开启后客户端请求头需携带 Authorization: Bearer <token>';
+  String get mcpRequireTokenHint =>
+      '开启后客户端请求头需携带 Authorization: Bearer <token>';
 
   @override
   String get mcpHttpConfigTitle => '客户端配置（Streamable HTTP）';
 
   @override
-  String get mcpHttpConfigDesc => '适用于 Antigravity、Cursor、Claude 等支持 HTTP MCP 的客户端：';
+  String get mcpHttpConfigDesc =>
+      '适用于 Antigravity、Cursor、Claude 等支持 HTTP MCP 的客户端：';
 
   @override
   String get mcpCopyHttpConfig => '复制 HTTP 配置';
@@ -1695,6 +1701,47 @@ class AppLocalizationsZh extends AppLocalizations {
   String get toastPlaylistUnsaved => '已取消收藏';
 
   @override
+  String get actionScrapeTrack => '刮削歌曲';
+
+  @override
+  String get actionScrapeAlbum => '刮削专辑';
+
+  @override
+  String get scrapeFieldArtist => '歌手';
+
+  @override
+  String get scrapeFieldTitle => '曲目 / 专辑';
+
+  @override
+  String get scrapeHintArtist => '输入歌手名';
+
+  @override
+  String get scrapeHintTitle => '输入曲目或专辑标题';
+
+  @override
+  String get scrapeSearch => '搜索';
+
+  @override
+  String get scrapeSearching => '搜索中…';
+
+  @override
+  String get scrapeNoResults => '未找到结果';
+
+  @override
+  String scrapeSearchFailed(Object error) {
+    return '搜索失败：$error';
+  }
+
+  @override
+  String get scrapeApply => '应用';
+
+  @override
+  String get toastScrapeApplied => '元数据已更新';
+
+  @override
+  String get toastScrapeFailed => '应用元数据失败';
+
+  @override
   String pluginErrIdTaken(Object id) {
     return 'id $id 已被占用';
   }
@@ -1894,7 +1941,8 @@ class AppLocalizationsZh extends AppLocalizations {
   String get pluginAutoUpdateDetail => '有新版本时在后台安装。需要新权限的版本仍要你手动确认。';
 
   @override
-  String get pluginAutoUpdateUnsupported => '仅支持从 GitHub 安装或在 plugin.json 中声明了 GitHub 仓库的插件。';
+  String get pluginAutoUpdateUnsupported =>
+      '仅支持从 GitHub 安装或在 plugin.json 中声明了 GitHub 仓库的插件。';
 
   @override
   String pluginAutoUpdatedToast(Object name, Object version) {
@@ -2064,7 +2112,7 @@ class AppLocalizationsZh extends AppLocalizations {
 
 /// The translations for Chinese, using the Han script (`zh_Hant`).
 class AppLocalizationsZhHant extends AppLocalizationsZh {
-  AppLocalizationsZhHant(): super('zh_Hant');
+  AppLocalizationsZhHant() : super('zh_Hant');
 
   @override
   String get navHome => '首頁';
@@ -2691,12 +2739,20 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
 
   @override
   String sourceScanningCount(num count) {
-    return '正在掃描… 已讀取 $count 首';
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    return '正在掃描… 已讀取 $countString 首';
   }
 
   @override
   String sourceFoldersUnreadable(num count) {
-    return '有 $count 個資料夾無法讀取，已略過';
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    return '有 $countString 個資料夾無法讀取，已略過';
   }
 
   @override
@@ -2872,7 +2928,8 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
   String get pluginInstallPlaceholder => 'github.com/作者/儲存庫';
 
   @override
-  String get pluginInstallSupportHint => '支援 GitHub 儲存庫、Release，以及 plugin.json 與 .zip 連結';
+  String get pluginInstallSupportHint =>
+      '支援 GitHub 儲存庫、Release，以及 plugin.json 與 .zip 連結';
 
   @override
   String get pluginReading => '讀取中…';
@@ -3114,13 +3171,15 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
   String get mcpRequireToken => '要求 Bearer Token';
 
   @override
-  String get mcpRequireTokenHint => '開啟後用戶端請求標頭需攜帶 Authorization: Bearer <token>';
+  String get mcpRequireTokenHint =>
+      '開啟後用戶端請求標頭需攜帶 Authorization: Bearer <token>';
 
   @override
   String get mcpHttpConfigTitle => '用戶端設定（Streamable HTTP）';
 
   @override
-  String get mcpHttpConfigDesc => '適用於 Antigravity、Cursor、Claude 等支援 HTTP MCP 的用戶端：';
+  String get mcpHttpConfigDesc =>
+      '適用於 Antigravity、Cursor、Claude 等支援 HTTP MCP 的用戶端：';
 
   @override
   String get mcpCopyHttpConfig => '複製 HTTP 設定';
@@ -3902,7 +3961,8 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
   String get pluginAutoUpdateDetail => '有新版本時在背景安裝。需要新權限的版本仍須由你手動確認。';
 
   @override
-  String get pluginAutoUpdateUnsupported => '僅支援從 GitHub 安裝或在 plugin.json 中宣告 GitHub 儲存庫的外掛。';
+  String get pluginAutoUpdateUnsupported =>
+      '僅支援從 GitHub 安裝或在 plugin.json 中宣告 GitHub 儲存庫的外掛。';
 
   @override
   String pluginAutoUpdatedToast(Object name, Object version) {
