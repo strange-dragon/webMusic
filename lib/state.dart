@@ -243,6 +243,12 @@ class AppState extends ChangeNotifier {
   /// An album's tracks; null if never loaded.
   List<Track>? albumTracks(String id) => _albumTracks[id];
 
+  /// Local albums whose scraped track list has songs the library lacks: every
+  /// track in album order with its index in [albumTracks], or -1 for a
+  /// greyed-out placeholder that cannot be played. Null when nothing is missing.
+  final Map<String, List<(Track, int)>> _albumDisplay = {};
+  List<(Track, int)>? albumDisplay(String id) => _albumDisplay[id];
+
   /// Album page route. Real album ids may contain / and other characters and must be encoded. Plugin albums
   /// (id `@source/id`) go to the plugin album page, which opens even when tracks haven't loaded.
   static String albumRoute(String id) {
@@ -365,9 +371,17 @@ class AppState extends ChangeNotifier {
     final found = src.albums;
     final out = <Album>[];
     _albumTracks.clear();
+    _albumDisplay.clear();
     for (final a in found) {
       final tracks = src.tracksOfAlbum(a.id);
       _albumTracks[a.id] = tracks.map(Track.of).toList();
+      final shown = src.displayTracksOfAlbum(a.id);
+      if (shown.length != tracks.length) {
+        var play = 0;
+        _albumDisplay[a.id] = [
+          for (final t in shown) (Track.of(t), t.unavailable ? -1 : play++),
+        ];
+      }
       out.add(
         Album(
           id: a.id,
@@ -379,6 +393,7 @@ class AppState extends ChangeNotifier {
           added: DateTime.tryParse(a.added)?.toLocal(),
           released: DateTime.tryParse(a.released),
           copyright: a.copyright,
+          description: a.description,
           // Spine width varies with track count, within the design's 42–64 range
           spine: 42 + tracks.length.clamp(0, 22).toDouble(),
         ),
@@ -1374,6 +1389,7 @@ class AppState extends ChangeNotifier {
         year: a.year ?? 0,
         released: DateTime.tryParse(a.released),
         copyright: a.copyright,
+          description: a.description,
         spine: 42,
         artistRoute: first == null || first.id.isEmpty
             ? ''
@@ -1738,6 +1754,7 @@ class AppState extends ChangeNotifier {
         added: DateTime.tryParse(a.added)?.toLocal(),
         released: DateTime.tryParse(a.released),
         copyright: a.copyright,
+          description: a.description,
         // Track count unknown: spread the spine width by id within the design's 42–64
         spine: 42 + (a.id.hashCode % 23).abs().toDouble(),
         artistRoute: first == null || first.id.isEmpty

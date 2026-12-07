@@ -44,10 +44,16 @@ class AlbumPage extends StatelessWidget {
     }
     final saved = app.savedAlbums.contains(al.id);
     final kind = al.kind.isEmpty ? l.albumKindAlbum : al.kind;
-    final rows = [
-      for (final t in app.albumTracks(al.id) ?? const <Track>[]) (t, ''),
-    ];
-    final minutes = (rows.fold(0, (a, r) => a + r.$1.seconds) / 60).round();
+    // (track, feat, index in the play queue; -1 for a greyed-out placeholder)
+    final shown = app.albumDisplay(al.id);
+    final rows = shown != null
+        ? [for (final (t, play) in shown) (t, '', play)]
+        : [
+            for (final (i, t) in (app.albumTracks(al.id) ?? const <Track>[]).indexed)
+              (t, '', i),
+          ];
+    final owned = rows.where((r) => r.$3 >= 0).toList();
+    final minutes = (owned.fold(0, (a, r) => a + r.$1.seconds) / 60).round();
     return Stack(
       clipBehavior: Clip.none,
       children: [
@@ -182,7 +188,7 @@ class AlbumPage extends StatelessWidget {
                             tx(l.albumTracksTitle, 20, w: w700, f: F.semi),
                             const Spacer(),
                             tx(
-                              l.albumTracksDuration(rows.length, minutes),
+                              l.albumTracksDuration(owned.length, minutes),
                               13,
                               w: w600,
                               c: _faint,
@@ -210,6 +216,7 @@ class AlbumPage extends StatelessWidget {
                                         i: i,
                                         track: rows[i].$1,
                                         feat: rows[i].$2,
+                                        playIndex: rows[i].$3,
                                         album: al,
                                       ),
                                     ),
@@ -283,7 +290,9 @@ String _footer(Album al, AppLocalizations l) {
       : al.year > 0
       ? l.albumReleasedIn(al.year)
       : '';
-  return [date, al.copyright].where((s) => s.isNotEmpty).join('\n');
+  return [date, al.copyright, al.description]
+      .where((s) => s.isNotEmpty)
+      .join('\n');
 }
 
 class _AlbumArtistAvatar extends StatefulWidget {
@@ -348,18 +357,53 @@ class _AlbumTrackRow extends StatelessWidget {
     required this.track,
     required this.feat,
     required this.album,
+    this.playIndex = 0,
   });
   final int i;
   final Track track;
   final String feat;
   final Album album;
 
+  /// Index in the album's play queue; negative for a track the library lacks,
+  /// which is shown greyed out and cannot be played.
+  final int playIndex;
+
   @override
   Widget build(BuildContext context) {
     final app = context.app;
+    if (playIndex < 0) {
+      return Opacity(
+        opacity: 0.5,
+        child: SizedBox(
+          height: 46,
+          child: Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 10),
+            child: Row(
+              children: [
+                SizedBox(
+                  width: 26,
+                  child: Center(
+                    child: tx('${i + 1}', 13, w: w600, c: _faint, tnum: true),
+                  ),
+                ),
+                const SizedBox(width: 10),
+                Expanded(child: tx(track.title, 15, w: w700, c: _faint)),
+                tx(
+                  track.seconds > 0 ? track.dur : '',
+                  13,
+                  w: w600,
+                  c: _faint,
+                  tnum: true,
+                ),
+              ],
+            ),
+          ),
+        ),
+      );
+    }
     final current = app.track.key == track.key;
     void play() =>
-        current ? app.togglePlay() : app.playAlbum(album.id, start: i);
+        current ? app.togglePlay() : app.playAlbum(album.id, start: playIndex);
     return Tap(
       onDoubleTap: play,
       onMenu: (p) => showMenu(context, p, trackMenu(context, track)),

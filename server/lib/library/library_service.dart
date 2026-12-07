@@ -4,6 +4,7 @@
 // Response, Router or Flutter dependencies, so another transport (including a
 // native-client API) can call the same operations without reimplementing them.
 
+import 'dart:async';
 import 'dart:convert';
 import 'dart:io';
 
@@ -13,7 +14,9 @@ import 'package:ypm_core/ypm_core.dart';
 import '../library/local_index.dart';
 import '../library/local_source.dart';
 import '../services/cover_art_service.dart';
+import '../services/enrich_service.dart';
 import '../services/musicbrainz_service.dart';
+import '../services/scrape_meta_store.dart';
 import '../src/config.dart';
 import '../src/db.dart';
 
@@ -40,6 +43,12 @@ class LibraryService {
   final ServerConfig config;
   final LocalSource source;
   final Db db;
+
+  /// Scraped extras (introductions, artist pictures, album track lists and the
+  /// per-track changes a scrape made), re-applied after every scan.
+  late final ScrapeMetaStore meta = ScrapeMetaStore(
+    p.join(config.dataDir, 'scrape_meta.json'),
+  );
 
   bool _scanning = false;
   int _parsed = 0;
@@ -76,6 +85,7 @@ class LibraryService {
     final cached = loadLocalIndex(config.indexPath);
     if (cached.isEmpty) return 0;
     source.hydrate(cached);
+    _applyOverrides();
     try {
       _scannedAt = File(config.indexPath).lastModifiedSync();
     } catch (_) {}
@@ -90,6 +100,7 @@ class LibraryService {
     'unreadable': _unreadable,
     'scannedAt': _scannedAt?.toIso8601String() ?? '',
     'scanning': _scanning,
+    'meta': meta.clientJson(),
   };
 
   Map<String, Object?> scanStatus() => {
@@ -135,6 +146,7 @@ class LibraryService {
         forceFull: full,
         onProgress: (count) => _parsed = count,
       );
+      _applyOverrides();
       try {
         saveLocalIndex(config.indexPath, source.entries);
       } catch (_) {
@@ -253,6 +265,136 @@ class LibraryService {
     }
   }
 
+  /// Re-applies what earlier scrapes changed, after the scanner rebuilt the
+  /// entries from the tags on disk.
+  void _applyOverrides() {
+    if (meta.entries.isEmpty) return;
+    final list = source.entries;
+    var changed = 0;
+    for (var i = 0; i < list.length; i++) {
+      final o = meta.entries[list[i].path];
+      if (o == null) continue;
+      final e = list[i];
+      String str(String key, String fallback) {
+        final v = o[key];
+        return v is String && v.isNotEmpty ? v : fallback;
+      }
+
+      int intOf(String key, int fallback) {
+        final v = o[key];
+        return v is num ? v.toInt() : fallback;
+      }
+
+      var cover = str('cover', e.cover);
+      if (cover != e.cover && !File(cover).existsSync()) cover = e.cover;
+      final rawArtists = o['artists'];
+      final artists = rawArtists is List
+          ? [
+              for (final a in rawArtists)
+                if ('$a'.isNotEmpty) '$a',
+            ]
+          : <String>[];
+      list[i] = LocalEntry(
+        path: e.path,
+        title: str('title', e.title),
+        artists: artists.isEmpty ? e.artists : artists,
+        album: str('album', e.album),
+        albumArtist: str('albumArtist', e.albumArtist),
+        tagAlbumArtist: str('tagAlbumArtist', e.tagAlbumArtist),
+        year: intOf('year', e.year),
+        disc: intOf('disc', e.disc),
+        number: intOf('number', e.number),
+        durationMs: e.durationMs,
+        cover: cover,
+        modified: e.modified,
+        size: e.size,
+      );
+      changed++;
+    }
+    if (changed > 0) source.rebuildIndexes();
+  }
+
+  /// Looks up the introduction, picture and track list for a scraped album
+  /// and artist, and stores them. Never throws: a failed lookup only means
+  /// fewer extras.
+  Future<void> _enrich({
+    required String albumId,
+    required String releaseGroupId,
+    required String artistMbid,
+    required String artistName,
+    required Iterable<LocalEntry> entries,
+  }) async {
+    final enrich = EnrichService();
+    final covers = CoverArtService(cacheDirectory: config.coverCacheDir);
+    try {
+      if (releaseGroupId.isNotEmpty && albumId.isNotEmpty) {
+        try {
+          final info = await enrich.albumInfo(releaseGroupId);
+          ScrapeMetaStore.merge(meta.albums.putIfAbsent(albumId, () => {}), {
+            'mbid': releaseGroupId,
+            'description': info.description,
+            'tracks': info.tracks,
+          });
+        } catch (_) {}
+      }
+      if (artistName.isNotEmpty) {
+        try {
+          final info = await enrich.artistInfo(artistMbid, artistName);
+          var image = '';
+          if (info.imageUrl.isNotEmpty) {
+            image = await covers.fetchAndCacheFromUrl(info.imageUrl) ?? '';
+          }
+          // The artist page is keyed by the name in the track tags, which may
+          // be spelled differently from MusicBrainz's.
+          final scraped = LocalSource.artistId(artistName);
+          final ids = <String>{scraped};
+          for (final e in entries) {
+            for (final a in e.artists) {
+              if (LocalSource.artistId(a) == scraped || e.artists.length == 1) {
+                ids.add(LocalSource.artistId(a));
+              }
+            }
+          }
+          for (final id in ids) {
+            ScrapeMetaStore.merge(meta.artists.putIfAbsent(id, () => {}), {
+              'mbid': artistMbid,
+              'description': info.description,
+              'image': image,
+            });
+          }
+        } catch (_) {}
+      }
+    } finally {
+      enrich.dispose();
+      covers.dispose();
+      meta.save();
+    }
+  }
+
+  /// Runs [_enrich] but only waits a bounded time for it, so the request that
+  /// triggered the scrape answers promptly; slow lookups finish in the
+  /// background and show up on the next library refresh.
+  Future<void> _enrichBounded({
+    required String albumId,
+    required String releaseGroupId,
+    required String artistMbid,
+    required String artistName,
+    required Iterable<LocalEntry> entries,
+  }) async {
+    final work = _enrich(
+      albumId: albumId,
+      releaseGroupId: releaseGroupId,
+      artistMbid: artistMbid,
+      artistName: artistName,
+      entries: entries,
+    );
+    try {
+      await work.timeout(const Duration(seconds: 25));
+    } on TimeoutException {
+      // Keeps running; see above.
+    }
+  }
+
   /// Applies scraped track metadata to a local file.
   /// Updates the LocalEntry and persists the index.
   Future<bool> applyScrapedTrack(String filePath, ScrapedTrack metadata) async {
@@ -263,13 +405,14 @@ class LibraryService {
     if (entry == null) {
       throw const LibraryServiceException(404, '找不到对应的本地曲目');
     }
-    // Download cover if available
+    // Download the cover of the result the user picked.
     String? coverPath = entry.cover;
     final trackCoverUrl = metadata.coverUrl;
     if (trackCoverUrl != null && trackCoverUrl.isNotEmpty) {
-      final coverService = CoverArtService(cacheDirectory: config.coverCacheDir);
+      final coverService = CoverArtService(
+        cacheDirectory: config.coverCacheDir,
+      );
       try {
-        // Download the cover of the result the user picked, not a fresh search.
         coverPath = await coverService.fetchAndCacheFromUrl(trackCoverUrl);
         if (coverPath == null && (metadata.album ?? '').isNotEmpty) {
           coverPath = await coverService.fetchAndCacheCover(
@@ -281,17 +424,16 @@ class LibraryService {
         coverService.dispose();
       }
     }
-    // Update entry with scraped metadata
+    final albumArtist = entry.albumArtist.isNotEmpty
+        ? entry.albumArtist
+        : (metadata.artist.isNotEmpty ? metadata.artist : entry.albumArtist);
     final updatedEntry = LocalEntry(
       path: entry.path,
       title: metadata.title,
       artists: metadata.artist.isNotEmpty ? [metadata.artist] : entry.artists,
       album: metadata.album ?? entry.album,
-      // Keep the album artist so the album id (artist + album) stays stable
-      // unless the scraped artist differs from the track artist.
-      albumArtist: entry.albumArtist.isNotEmpty
-          ? entry.albumArtist
-          : (metadata.artist.isNotEmpty ? metadata.artist : entry.albumArtist),
+      // Keep the album artist so the album id (artist + album) stays stable.
+      albumArtist: albumArtist,
       tagAlbumArtist: entry.tagAlbumArtist,
       year: metadata.year ?? entry.year,
       disc: metadata.discNumber ?? entry.disc,
@@ -302,15 +444,33 @@ class LibraryService {
       size: entry.size,
     );
     final idx = source.entries.indexWhere((e) => e.path == filePath);
-    if (idx >= 0) {
-      source.entries[idx] = updatedEntry;
-      source.rebuildIndexes();
-      try {
-        saveLocalIndex(config.indexPath, source.entries);
-      } catch (_) {}
-      return true;
-    }
-    return false;
+    if (idx < 0) return false;
+    source.entries[idx] = updatedEntry;
+    meta.entries[updatedEntry.path] = {
+      'title': updatedEntry.title,
+      'artists': updatedEntry.artists,
+      'album': updatedEntry.album,
+      'albumArtist': updatedEntry.albumArtist,
+      'year': updatedEntry.year,
+      'disc': updatedEntry.disc,
+      'number': updatedEntry.number,
+      'cover': updatedEntry.cover,
+    };
+    source.rebuildIndexes();
+    try {
+      saveLocalIndex(config.indexPath, source.entries);
+    } catch (_) {}
+    meta.save();
+    await _enrichBounded(
+      albumId: updatedEntry.album.isEmpty
+          ? ''
+          : LocalSource.albumId(updatedEntry),
+      releaseGroupId: metadata.albumId ?? '',
+      artistMbid: metadata.artistId ?? '',
+      artistName: metadata.artist,
+      entries: [updatedEntry],
+    );
+    return true;
   }
 
   /// Applies scraped album metadata to all tracks in the album.
@@ -319,11 +479,13 @@ class LibraryService {
     if (albumEntries == null || albumEntries.isEmpty) {
       throw const LibraryServiceException(404, '找不到对应的专辑');
     }
-    // Download cover if available
+    // Download the cover of the result the user picked.
     String? coverPath;
     final albumCoverUrl = metadata.coverUrl;
     if (albumCoverUrl != null && albumCoverUrl.isNotEmpty) {
-      final coverService = CoverArtService(cacheDirectory: config.coverCacheDir);
+      final coverService = CoverArtService(
+        cacheDirectory: config.coverCacheDir,
+      );
       try {
         coverPath = await coverService.fetchAndCacheFromUrl(albumCoverUrl);
         coverPath ??= await coverService.fetchAndCacheCover(
@@ -334,8 +496,9 @@ class LibraryService {
         coverService.dispose();
       }
     }
-    int updated = 0;
-    for (final entry in albumEntries) {
+    var updated = 0;
+    final result = <LocalEntry>[];
+    for (final entry in List.of(albumEntries)) {
       final updatedEntry = LocalEntry(
         path: entry.path,
         title: entry.title, // Keep original track title
@@ -354,6 +517,14 @@ class LibraryService {
       final idx = source.entries.indexWhere((e) => e.path == entry.path);
       if (idx >= 0) {
         source.entries[idx] = updatedEntry;
+        result.add(updatedEntry);
+        meta.entries[updatedEntry.path] = {
+          'album': updatedEntry.album,
+          'albumArtist': updatedEntry.albumArtist,
+          'tagAlbumArtist': updatedEntry.tagAlbumArtist,
+          'year': updatedEntry.year,
+          'cover': updatedEntry.cover,
+        };
         updated++;
       }
     }
@@ -362,6 +533,14 @@ class LibraryService {
       try {
         saveLocalIndex(config.indexPath, source.entries);
       } catch (_) {}
+      meta.save();
+      await _enrichBounded(
+        albumId: LocalSource.albumId(result.first),
+        releaseGroupId: metadata.musicBrainzId ?? metadata.id,
+        artistMbid: metadata.artistId ?? '',
+        artistName: metadata.artist,
+        entries: result,
+      );
     }
     return updated;
   }

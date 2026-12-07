@@ -10,7 +10,6 @@ import 'package:crypto/crypto.dart';
 import 'package:http/http.dart' as http;
 import 'package:logging/logging.dart';
 
-import 'image_cache_service.dart';
 
 class CoverArtService {
   CoverArtService({

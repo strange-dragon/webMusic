@@ -39,16 +39,21 @@ class Artist {
     required this.name,
     this.imageUrl = '',
     this.following = false,
+    this.description = '',
   });
 
   final String id, name, imageUrl;
   final bool following;
+
+  /// Short biography, e.g. a Wikipedia summary. Empty if unknown.
+  final String description;
 
   factory Artist.fromJson(Json j) => Artist(
     id: _s(j['id']),
     name: _s(j['name']),
     imageUrl: _s(j['imageUrl']),
     following: _b(j['following']),
+    description: _s(j['description']),
   );
 
   Json toJson() => _compact({
@@ -56,6 +61,7 @@ class Artist {
     'name': name,
     'imageUrl': imageUrl,
     'following': following,
+    'description': description,
   });
 }
 
@@ -71,10 +77,14 @@ class Album {
     this.kind = '',
     this.trackCount = 0,
     this.copyright = '',
+    this.description = '',
   });
 
   final String id, name, imageUrl;
   final List<Artist> artists;
+
+  /// Introduction of the album, e.g. a Wikipedia summary. Empty if unknown.
+  final String description;
 
   /// Copyright line, shown as-is at the bottom of the album page, e.g. ℗ 2022 XX Records. Empty if unknown.
   final String copyright;
@@ -103,6 +113,7 @@ class Album {
     kind: _s(j['kind']),
     trackCount: _i(j['trackCount']),
     copyright: _s(j['copyright']),
+    description: _s(j['description']),
   );
 
   Json toJson() => _compact({
@@ -116,6 +127,7 @@ class Album {
     'kind': kind,
     'trackCount': trackCount,
     'copyright': copyright,
+    'description': description,
   });
 }
 

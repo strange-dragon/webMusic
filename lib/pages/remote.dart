@@ -1229,6 +1229,7 @@ ArtistData _artistData(AppLocalizations l, Source s, m.ArtistPage page) {
   return ArtistData(
     name: a.name,
     avatar: a.imageUrl,
+    bio: a.description,
     following: a.following,
     follow: s.can(Op.followArtist) ? (on) => s.followArtist(a.id, on) : null,
     hot: _tracks(page.tracks, src),

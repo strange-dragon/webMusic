@@ -84,6 +84,11 @@ class LocalSource extends Source {
   Map<String, List<LocalEntry>> _byAlbumArtist = const {};
   Map<String, String> _albumAdded = const {};
 
+  /// Scraped extras the server keeps beside the index: album introductions and
+  /// track lists, artist pictures and biographies. Keyed by album / artist id.
+  Map<String, _AlbumMeta> _albumMeta = const {};
+  Map<String, _ArtistMeta> _artistMeta = const {};
+
   List<LocalEntry> get entries => _entries;
   int get trackCount => _entries.length;
 
@@ -170,10 +175,134 @@ class LocalSource extends Source {
       for (final x in (j['folders'] as List? ?? const [])) '$x',
     ];
     final tracks = j['tracks'] as List? ?? const [];
+    _parseMeta(j['meta']);
     _index([
       for (final t in tracks)
         if (t is Map<String, Object?>) LocalEntry.fromJson(t),
     ]);
+  }
+
+  void _parseMeta(Object? raw) {
+    final albums = <String, _AlbumMeta>{};
+    final artists = <String, _ArtistMeta>{};
+    if (raw is Map) {
+      final rawAlbums = raw['albums'];
+      if (rawAlbums is Map) {
+        rawAlbums.forEach((key, value) {
+          if (value is! Map) return;
+          final tracks = <({int disc, int number, String title, int ms})>[];
+          final list = value['tracks'];
+          if (list is List) {
+            for (final t in list) {
+              if (t is! Map) continue;
+              final title = '${t['title'] ?? ''}';
+              if (title.isEmpty) continue;
+              tracks.add((
+                disc: (t['disc'] as num?)?.toInt() ?? 1,
+                number: (t['number'] as num?)?.toInt() ?? tracks.length + 1,
+                title: title,
+                ms: (t['durationMs'] as num?)?.toInt() ?? 0,
+              ));
+            }
+          }
+          albums['$key'] = _AlbumMeta(
+            description: '${value['description'] ?? ''}',
+            tracks: tracks,
+          );
+        });
+      }
+      final rawArtists = raw['artists'];
+      if (rawArtists is Map) {
+        rawArtists.forEach((key, value) {
+          if (value is! Map) return;
+          artists['$key'] = _ArtistMeta(
+            image: '${value['image'] ?? ''}',
+            description: '${value['description'] ?? ''}',
+          );
+        });
+      }
+    }
+    _albumMeta = albums;
+    _artistMeta = artists;
+  }
+
+  /// Artist with the picture and biography a scrape found, if any.
+  Artist _artist(String id, String name) {
+    final m = _artistMeta[id];
+    if (m == null) return Artist(id: id, name: name);
+    return Artist(
+      id: id,
+      name: name,
+      imageUrl: _uri(m.image),
+      description: m.description,
+    );
+  }
+
+  /// The album's tracks in the order of the scraped track list, with a
+  /// greyed-out placeholder (`unavailable`) for each track the library lacks.
+  /// Without a track list, or when nothing in it matches the files we have
+  /// (a different edition), this is just [tracksOfAlbum].
+  List<Track> displayTracksOfAlbum(String id) {
+    final es = _byAlbum[id] ?? const <LocalEntry>[];
+    final owned = [for (final e in es) track(e)];
+    final listing = _albumMeta[id]?.tracks ?? const [];
+    if (es.isEmpty || listing.isEmpty) return owned;
+
+    final taken = <int>{};
+    final matched = <int, int>{}; // listing index -> entry index
+    // Titles first, then the track slot for whatever is left.
+    for (var li = 0; li < listing.length; li++) {
+      for (var ei = 0; ei < es.length; ei++) {
+        if (taken.contains(ei)) continue;
+        if (fold(es[ei].title) == fold(listing[li].title)) {
+          taken.add(ei);
+          matched[li] = ei;
+          break;
+        }
+      }
+    }
+    for (var li = 0; li < listing.length; li++) {
+      if (matched.containsKey(li)) continue;
+      for (var ei = 0; ei < es.length; ei++) {
+        if (taken.contains(ei)) continue;
+        final e = es[ei];
+        final t = listing[li];
+        if (e.number > 0 &&
+            e.number == t.number &&
+            (e.disc <= 0 || e.disc == t.disc)) {
+          taken.add(ei);
+          matched[li] = ei;
+          break;
+        }
+      }
+    }
+    if (matched.isEmpty) return owned;
+
+    final out = <Track>[];
+    for (var li = 0; li < listing.length; li++) {
+      final ei = matched[li];
+      if (ei != null) {
+        out.add(owned[ei]);
+        continue;
+      }
+      final t = listing[li];
+      out.add(
+        Track(
+          id: 'missing:$id:${t.disc}-${t.number}',
+          source: this.id,
+          name: t.title,
+          artists: owned.first.artists,
+          album: owned.first.album,
+          duration: t.ms,
+          unavailable: true,
+        ),
+      );
+    }
+    // Files that are on disk but not in the list (bonus tracks) go last.
+    for (var ei = 0; ei < es.length; ei++) {
+      if (!taken.contains(ei)) out.add(owned[ei]);
+    }
+    return out;
   }
 
   /// Synchronous album list sorted by name, for fast shelf hydration.
@@ -243,16 +372,17 @@ class LocalSource extends Source {
           imageUrl: _uri(withAlbumCover ? _albumCover(e) : e.cover),
           artists: e.albumArtist.isEmpty
               ? const []
-              : [Artist(id: artistId(e.albumArtist), name: e.albumArtist)],
+              : [_artist(artistId(e.albumArtist), e.albumArtist)],
           released: e.year > 0 ? '${e.year}' : '',
           added: _albumAdded[albumId(e)] ?? '',
+          description: _albumMeta[albumId(e)]?.description ?? '',
         );
 
   Track track(LocalEntry e) => Track(
     id: e.path,
     source: id,
     name: e.title,
-    artists: [for (final a in e.artists) Artist(id: artistId(a), name: a)],
+    artists: [for (final a in e.artists) _artist(artistId(a), a)],
     album: _album(e),
     duration: e.durationMs,
     added: e.modified.toIso8601String(),
@@ -275,7 +405,7 @@ class LocalSource extends Source {
       }
     }
     final list = [
-      for (final m in names.entries) Artist(id: m.key, name: m.value),
+      for (final m in names.entries) _artist(m.key, m.value),
     ];
     sortByPinyin(list, (a) => a.name);
     return list;
@@ -385,7 +515,7 @@ class LocalSource extends Source {
     final albums = _albums([...es, ...albumEs])
       ..sort((a, b) => b.released.compareTo(a.released));
     return ArtistPage(
-      artist: Artist(id: id, name: name),
+      artist: _artist(id, name),
       tracks: es.map(track).toList(),
       albums: albums,
     );
@@ -482,4 +612,18 @@ class LocalSource extends Source {
       return const Lyrics();
     }
   }
+}
+
+class _AlbumMeta {
+  const _AlbumMeta({this.description = '', this.tracks = const []});
+
+  final String description;
+  final List<({int disc, int number, String title, int ms})> tracks;
+}
+
+class _ArtistMeta {
+  const _ArtistMeta({this.image = '', this.description = ''});
+
+  /// Cached picture path on the server; empty when none was found.
+  final String image, description;
 }

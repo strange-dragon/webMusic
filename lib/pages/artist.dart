@@ -47,8 +47,12 @@ class ArtistData {
     this.tabs = const [],
     this.similar = const [],
     this.menu,
+    this.bio = '',
   });
   final String name, avatar;
+
+  /// Short biography shown under the name; empty if unknown.
+  final String bio;
   final bool following;
 
   /// Follow / unfollow; null when the source doesn't support it, hiding the follow button.
@@ -161,6 +165,10 @@ class _ArtistPageState extends State<ArtistPage> {
                       ],
                     ),
                   ),
+                  if (d.bio.isNotEmpty) ...[
+                    const SizedBox(height: 24),
+                    FadeIn(delay: 30, child: _Bio(text: d.bio)),
+                  ],
                   const SizedBox(height: 48),
                   if (d.latest != null || d.hot.isNotEmpty)
                     FadeIn(delay: 60, child: _Top(data: d)),
@@ -848,6 +856,36 @@ class _DiscPagerState extends State<_DiscPager> {
           onTap: atEnd ? null : () => _page(1),
         ),
       ],
+    );
+  }
+}
+
+/// Biography text, three lines until tapped.
+class _Bio extends StatefulWidget {
+  const _Bio({required this.text});
+
+  final String text;
+
+  @override
+  State<_Bio> createState() => _BioState();
+}
+
+class _BioState extends State<_Bio> {
+  bool _open = false;
+
+  @override
+  Widget build(BuildContext context) {
+    return Tap(
+      onTap: () => setState(() => _open = !_open),
+      builder: (_, _, _) => ConstrainedBox(
+        constraints: const BoxConstraints(maxWidth: 760),
+        child: Text(
+          widget.text,
+          maxLines: _open ? null : 3,
+          overflow: _open ? TextOverflow.visible : TextOverflow.ellipsis,
+          style: ts(14, w: w500, c: P.muted, h: 1.6),
+        ),
+      ),
     );
   }
 }

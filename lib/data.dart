@@ -100,9 +100,13 @@ class Album {
     this.added,
     this.released,
     this.copyright = '',
+    this.description = '',
   });
 
   final String id, title, artist, cover, kind;
+
+  /// Introduction shown at the bottom of the album page; empty if unknown.
+  final String description;
 
   /// Copyright line (℗ 2022 XX Records), shown at the bottom of the album page; empty if unknown.
   final String copyright;
@@ -135,6 +139,7 @@ class Album {
     added: added,
     released: d,
     copyright: copyright,
+    description: description,
   );
 }
 
