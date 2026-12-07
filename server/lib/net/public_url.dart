@@ -94,6 +94,16 @@ class PublicUrlGuard {
       Object? lastError;
       for (final address in addresses) {
         try {
+          // This factory replaces HttpClient's own connect step, so for https
+          // it must also do the TLS handshake. A plain socket here sent every
+          // https request in clear text to port 443 (Cloudflare answered
+          // "400 The plain HTTP request was sent to HTTPS port"), which broke
+          // every https cover and every guarded https download.
+          // `address.host` is the looked-up host name, which SecureSocket uses
+          // for SNI and for checking the certificate.
+          if (uri.scheme == 'https') {
+            return await SecureSocket.startConnect(address, uri.port);
+          }
           return await Socket.startConnect(address, uri.port);
         } on SocketException catch (e) {
           lastError = e;
