@@ -191,22 +191,27 @@ class Shell extends StatelessWidget {
   Widget build(BuildContext context) {
     final app = context.app;
     final full = app.path.startsWith('/coverflow');
-    final content = Container(
+    // [bar]: whether the player bar is part of the page. On a window narrower
+    // than the shell's designed width the page scrolls sideways, and a bar
+    // inside it would scroll away and sit off-centre, so it is laid over the
+    // viewport instead.
+    Widget buildContent(bool bar) => Container(
       color: P.ground,
       child: Stack(
         children: [
           if (full) ...[
             const Positioned.fill(child: RepaintBoundary(child: PageHost())),
-            const Positioned(
-              left: 0,
-              right: 0,
-              bottom: 0,
-              child: TipScope(
-                child: RepaintBoundary(
-                  child: MiniPlayer(onDark: true, collapse: true),
+            if (bar)
+              const Positioned(
+                left: 0,
+                right: 0,
+                bottom: 0,
+                child: TipScope(
+                  child: RepaintBoundary(
+                    child: MiniPlayer(onDark: true, collapse: true),
+                  ),
                 ),
               ),
-            ),
           ] else ...[
             // Page, sidebar and player bar each get a RepaintBoundary, so the
             // player bar's progress updates don't re-record the whole page.
@@ -237,12 +242,13 @@ class Shell extends StatelessWidget {
               height: 72,
               child: DragWindow(),
             ),
-            const Positioned(
-              left: 72,
-              right: 0,
-              bottom: 0,
-              child: TipScope(child: RepaintBoundary(child: MiniPlayer())),
-            ),
+            if (bar)
+              const Positioned(
+                left: 72,
+                right: 0,
+                bottom: 0,
+                child: TipScope(child: RepaintBoundary(child: MiniPlayer())),
+              ),
           ],
           const Positioned.fill(child: NowPlayingHost()),
           const Positioned.fill(child: SignInPromptLayer()),
@@ -269,14 +275,32 @@ class Shell extends StatelessWidget {
     // nothing changes at or above `_minShellWidth`.
     return LayoutBuilder(
       builder: (context, c) {
-        if (c.maxWidth >= _minShellWidth) return content;
-        return SingleChildScrollView(
-          scrollDirection: Axis.horizontal,
-          child: SizedBox(
-            width: _minShellWidth,
-            height: c.maxHeight,
-            child: content,
-          ),
+        if (c.maxWidth >= _minShellWidth) return buildContent(true);
+        return Stack(
+          children: [
+            Positioned.fill(
+              child: SingleChildScrollView(
+                scrollDirection: Axis.horizontal,
+                child: SizedBox(
+                  width: _minShellWidth,
+                  height: c.maxHeight,
+                  child: buildContent(false),
+                ),
+              ),
+            ),
+            Positioned(
+              left: 0,
+              right: 0,
+              bottom: 0,
+              child: TipScope(
+                child: RepaintBoundary(
+                  child: full
+                      ? const MiniPlayer(onDark: true, collapse: true)
+                      : const MiniPlayer(),
+                ),
+              ),
+            ),
+          ],
         );
       },
     );
@@ -684,9 +708,16 @@ class MiniPlayer extends StatefulWidget {
 }
 
 class _MiniPlayerState extends State<MiniPlayer> {
+  // Compact mode: whether the pointer is over the bar (reveals the volume).
+  bool _barHover = false;
+
   @override
   Widget build(BuildContext context) {
     final app = context.app;
+    // A small window gets a compact bar: previous / play / next, with the
+    // volume shown only while the pointer is over the bar. The full bar needs
+    // more room than a small window has.
+    final compact = MediaQuery.sizeOf(context).width < _minShellWidth;
     final onDark = widget.onDark;
     final pal = onDark ? Palette.darkPalette : P;
     final fade = onDark ? black : P.ground;
@@ -734,13 +765,46 @@ class _MiniPlayerState extends State<MiniPlayer> {
             // Align to the bottom: the expanded volume bar (160) is shorter than this area, so centering would lift the whole player bar.
             child: Align(
               alignment: Alignment.bottomCenter,
-              child: Row(
+              child: MouseRegion(
+                // Opaque, so moving across the gaps between segments does not
+                // count as leaving the bar.
+                hitTestBehavior: HitTestBehavior.opaque,
+                onEnter: compact ? (_) => setState(() => _barHover = true) : null,
+                onExit: compact ? (_) => setState(() => _barHover = false) : null,
+                child: Row(
                 mainAxisSize: MainAxisSize.min,
                 crossAxisAlignment: CrossAxisAlignment.end,
                 children: [
                   if (!app.hasQueue)
                     collapseSeg
-                  else ...[
+                  else if (compact) ...[
+                    if (widget.collapse) ...[
+                      collapseSeg,
+                      const SizedBox(width: 6),
+                    ],
+                    _CoverSeg(onDark: onDark),
+                    const SizedBox(width: 6),
+                    _ControlsSeg(onDark: onDark),
+                    AnimatedSize(
+                      duration: fast,
+                      curve: Curves.easeOut,
+                      alignment: Alignment.centerLeft,
+                      child: _barHover
+                          ? Padding(
+                              padding: const EdgeInsets.only(left: 6),
+                              child: VolumeSeg(
+                                width: 52,
+                                base: 64,
+                                radius: 22,
+                                bg: pal.floating,
+                                fill: pal.dark ? wa(0.18) : ba(0.1),
+                                shadow: true,
+                                forceDark: onDark,
+                              ),
+                            )
+                          : const SizedBox.shrink(),
+                    ),
+                  ] else ...[
                     if (widget.collapse) ...[
                       collapseSeg,
                       const SizedBox(width: 6),
@@ -807,6 +871,7 @@ class _MiniPlayerState extends State<MiniPlayer> {
                     ],
                   ],
                 ],
+              ),
               ),
             ),
           ),
@@ -914,6 +979,35 @@ class _IconSeg extends StatelessWidget {
               ),
             ),
           ],
+        ),
+      ),
+    );
+  }
+}
+
+/// Compact bar: just the cover, which opens Now Playing.
+class _CoverSeg extends StatelessWidget {
+  const _CoverSeg({this.onDark = false});
+  final bool onDark;
+
+  @override
+  Widget build(BuildContext context) {
+    final app = context.app;
+    final t = app.track;
+    return Tap(
+      tip: context.l10n.miniOpenNowPlaying,
+      onTap: () => app.openNowPlaying(NpTab.lyrics),
+      onMenu: (pos) => showMenu(context, pos, trackMenu(context, t)),
+      builder: (_, h, p) => _Seg(
+        width: 64,
+        hover: h,
+        onDark: onDark,
+        child: Padding(
+          padding: const EdgeInsets.all(8),
+          child: _SmoothRRectMask(
+            radius: 14,
+            child: Cover(t.cover, key: ValueKey(t.cover), w: 48, h: 48, r: 0),
+          ),
         ),
       ),
     );
