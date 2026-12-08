@@ -83,7 +83,8 @@ class ScrapeHub {
           .compareTo(_score(title, artist, a.$2.title, a.$2.artist));
       return c != 0 ? c : a.$1.compareTo(b.$1);
     });
-    return [for (final e in indexed) e.$2];
+    // Several sources each return up to 20-30 hits; the best 20 are enough.
+    return [for (final e in indexed.take(20)) e.$2];
   }
 
   Future<List<ScrapedAlbum>> searchAlbums(String artist, String album) async {
@@ -103,7 +104,7 @@ class ScrapeHub {
           .compareTo(_score(album, artist, a.$2.title, a.$2.artist));
       return c != 0 ? c : a.$1.compareTo(b.$1);
     });
-    return [for (final e in indexed) e.$2];
+    return [for (final e in indexed.take(20)) e.$2];
   }
 
   /// Track list and introduction of the album [id] of [source].
@@ -111,9 +112,8 @@ class ScrapeHub {
     if (id.isEmpty) return const AlbumInfo();
     return switch (source) {
       'netease' => _netease.albumInfo(id),
+      'qqmusic' => _qq.albumInfo(id),
       'musicbrainz' => _enrich.albumInfo(id),
-      // QQ Music has no keyless album endpoint here; the cover and basic tags
-      // still come from the search result.
       _ => const AlbumInfo(),
     };
   }
@@ -134,7 +134,9 @@ class ScrapeHub {
         description = i.description;
         image = i.imageUrl;
       } else if (source == 'qqmusic') {
-        image = QqMusicProvider.artistImage(id);
+        final i = await _qq.artistInfo(id);
+        description = i.description;
+        image = i.imageUrl;
       }
     } catch (_) {}
     if ((description.isEmpty || image.isEmpty) && name.isNotEmpty) {

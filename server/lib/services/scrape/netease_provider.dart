@@ -80,7 +80,7 @@ class NeteaseProvider {
       form: {
         's': '$artist $title'.trim(),
         'type': '1',
-        'limit': '10',
+        'limit': '30',
         'offset': '0',
         'total': 'true',
       },
@@ -146,7 +146,12 @@ class NeteaseProvider {
 
   /// Track list and introduction of an album.
   Future<AlbumInfo> albumInfo(String albumId) async {
-    final j = await _request('GET', '/api/album/$albumId');
+    // Without ext=true the introduction text comes back empty.
+    final j = await _request(
+      'GET',
+      '/api/album/$albumId',
+      query: {'ext': 'true'},
+    );
     final album = j?['album'];
     if (album is! Map) return const AlbumInfo();
     final description = '${album['description'] ?? ''}'.trim().isNotEmpty

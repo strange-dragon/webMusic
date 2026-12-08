@@ -14,7 +14,6 @@ import 'package:ypm_core/ypm_core.dart';
 import '../library/local_index.dart';
 import '../library/local_source.dart';
 import '../services/cover_art_service.dart';
-import '../services/enrich_service.dart';
 import '../services/musicbrainz_service.dart';
 import '../services/scrape/scrape_hub.dart';
 import '../services/scrape_meta_store.dart';
