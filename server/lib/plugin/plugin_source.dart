@@ -165,6 +165,19 @@ class PluginSource extends Source {
   final List<_PluginPlayerRequest> _playerRequests = [];
   final List<String> _pendingUiToasts = [];
 
+  final List<String> _pendingOpenUrls = [];
+
+  void queueOpenUrl(String url) {
+    if (url.isEmpty || _pendingOpenUrls.contains(url)) return;
+    if (_pendingOpenUrls.length < 3) _pendingOpenUrls.add(url);
+  }
+
+  List<String> takeOpenUrls() {
+    final result = List<String>.of(_pendingOpenUrls);
+    _pendingOpenUrls.clear();
+    return result;
+  }
+
   void queueUiToast(String text) {
     if (text.isEmpty) return;
     if (_pendingUiToasts.length < 8) _pendingUiToasts.add(text);

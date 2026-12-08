@@ -17,6 +17,7 @@ class PluginInvocationResult {
     this.error,
     this.cacheInvalidations,
     this.uiToasts = const [],
+    this.openUrls = const [],
     this.stopped,
     this.signInConflict = false,
   });
@@ -25,6 +26,7 @@ class PluginInvocationResult {
   final String? error;
   final Map<String, Object?>? cacheInvalidations;
   final List<String> uiToasts;
+  final List<String> openUrls;
   final String? stopped;
   final bool signInConflict;
 
@@ -33,6 +35,7 @@ class PluginInvocationResult {
     if (error != null) 'error': error,
     if (cacheInvalidations != null) 'cacheInvalidations': cacheInvalidations,
     if (uiToasts.isNotEmpty) 'uiToasts': uiToasts,
+    if (openUrls.isNotEmpty) 'openUrls': openUrls,
     if (stopped != null) 'stopped': stopped,
   };
 }
@@ -64,6 +67,7 @@ class PluginInvocationService {
 
     Map<String, Object?>? cacheInvalidations;
     List<String> uiToasts = const [];
+    List<String> openUrls = const [];
     try {
       final data = await withPluginLock(pluginId, () async {
         source
@@ -81,6 +85,7 @@ class PluginInvocationService {
           await source.waitForUiRequests(userKey, uiSession);
           cacheInvalidations = source.takeCacheInvalidations();
           uiToasts = source.takeUiToasts();
+          openUrls = source.takeOpenUrls();
           source
             ..invokingUserId = null
             ..invokingUiSession = null;
@@ -90,6 +95,7 @@ class PluginInvocationService {
         data: data,
         cacheInvalidations: cacheInvalidations,
         uiToasts: uiToasts,
+        openUrls: openUrls,
         stopped: source.stopped,
       );
     } on SourceError catch (e) {
@@ -97,6 +103,7 @@ class PluginInvocationService {
         error: e.reason,
         cacheInvalidations: cacheInvalidations,
         uiToasts: uiToasts,
+        openUrls: openUrls,
         stopped: source.stopped,
       );
     } catch (e) {
@@ -104,6 +111,7 @@ class PluginInvocationService {
         error: '$e',
         cacheInvalidations: cacheInvalidations,
         uiToasts: uiToasts,
+        openUrls: openUrls,
         stopped: source.stopped,
       );
     } finally {

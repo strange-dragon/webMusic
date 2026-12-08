@@ -86,6 +86,7 @@ class PluginSource extends Source {
   static void Function(PluginSource plugin, List<String>? paths)? onCacheInvalidated;
   static Future<bool> Function(PluginSource plugin, Map<String, Object?> options)? onUiDialog;
   static void Function(String text)? onUiToast;
+  static void Function(PluginSource plugin, String url)? onOpenUrl;
   static Map<String, Object?>? Function(PluginSource plugin, String permission)?
   onPlayerRequest;
 
@@ -210,7 +211,7 @@ class PluginSource extends Source {
     }
     final session = List.generate(
       4,
-      (_) => math.Random.secure().nextInt(1 << 32).toRadixString(16).padLeft(8, '0'),
+      (_) => math.Random.secure().nextInt(0x100000000).toRadixString(16).padLeft(8, '0'),
     ).join();
     var polling = true;
     final poll = _pollUiDialogs(session, () => polling);
@@ -245,6 +246,12 @@ class PluginSource extends Source {
     if (rawToasts is List) {
       for (final text in rawToasts.whereType<String>()) {
         onUiToast?.call(text);
+      }
+    }
+    final rawOpenUrls = j['openUrls'];
+    if (rawOpenUrls is List) {
+      for (final url in rawOpenUrls.whereType<String>()) {
+        onOpenUrl?.call(this, url);
       }
     }
     if (j['error'] is String) throw SourceError(SourceErrorKind.failed, '${j['error']}');

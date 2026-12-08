@@ -86,6 +86,14 @@ class PluginRoutes {
       }
       return plugin.requestPlayerSnapshot(userId, sessionId, permission);
     }
+    if (op == 'openURL') {
+      final url = args['url'];
+      if (url is! String || plugin.invokingUserId == null) {
+        throw StateError('host.openURL: no active browser invocation');
+      }
+      plugin.queueOpenUrl(url);
+      return null;
+    }
     if (op == 'ui.toast') {
       final text = args['text'];
       if (text is! String || plugin.invokingUserId == null) {

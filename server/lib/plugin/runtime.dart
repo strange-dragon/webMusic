@@ -578,14 +578,15 @@ class PluginRuntime {
         uri.userInfo.isNotEmpty) {
       throw HostError('not a valid web address: $url');
     }
-    // Plugins execute in a headless NAS container. Calling open/xdg-open here
-    // would target a browser inside the container, not the user's browser.
-    // This host API is synchronous, so forwarding it to window.open would also
-    // lose the browser's user-activation and be blocked as a popup. Plugins in
-    // the web edition should render a normal https link for the user to click.
-    throw HostError(
-      'host.openURL is unavailable in the NAS web edition; show this URL as a link in the plugin UI',
-    );
+    // Plugins execute in a headless NAS container, so open/xdg-open would
+    // target a browser inside the container. Instead the address is queued and
+    // returned with the result of the browser's current call; the browser then
+    // asks the user and opens it from that click (window.open without a click
+    // would be blocked as a pop-up).
+    final ask = onAsk;
+    if (ask == null) throw HostError('host.openURL is not available here');
+    ask('openURL', {'url': url}).ignore();
+    return null;
   }
 
   // ── fetch ──

@@ -102,7 +102,13 @@ class PublicUrlGuard {
           // `address.host` is the looked-up host name, which SecureSocket uses
           // for SNI and for checking the certificate.
           if (uri.scheme == 'https') {
-            return await SecureSocket.startConnect(address, uri.port);
+            // NAS servers on the LAN commonly use a self-signed certificate;
+            // accept that for private addresses only (never for the internet).
+            return await SecureSocket.startConnect(
+              address,
+              uri.port,
+              onBadCertificate: (_) => allowLan && isLanAddress(address),
+            );
           }
           return await Socket.startConnect(address, uri.port);
         } on SocketException catch (e) {

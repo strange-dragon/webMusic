@@ -31,6 +31,7 @@ import 'plugin/installer.dart';
 import 'plugin/locale.dart';
 import 'plugin/plugin_source.dart';
 import 'shortcut_config.dart';
+import 'system.dart' show openExternal;
 import 'theme.dart';
 import 'ui.dart' show showToast;
 import 'widgets/scrape_dialog.dart';
@@ -572,6 +573,7 @@ class AppState extends ChangeNotifier {
     PluginSource.onCacheInvalidated = _invalidatePluginCache;
     PluginSource.onUiDialog = _showPluginDialog;
     PluginSource.onUiToast = showToast;
+    PluginSource.onOpenUrl = _pluginOpenUrl;
     PluginSource.onPlayerRequest = _playerRequestSnapshot;
     PluginSource.onAsk ??= (plugin, op, args) => switch (op) {
       'signInPrompt' => _signInPrompted(plugin, args),
@@ -1044,6 +1046,23 @@ class AppState extends ChangeNotifier {
     }
     notifyListeners();
     return prompt.future;
+  }
+
+  /// A plugin asked to open a web page (host.openURL). The server only queues
+  /// the address; the page is opened after the user confirms, because a page
+  /// opened without a click would be blocked as a pop-up.
+  void _pluginOpenUrl(PluginSource plugin, String url) {
+    final uri = Uri.tryParse(url);
+    if (uri == null || (uri.scheme != 'http' && uri.scheme != 'https')) return;
+    unawaited(() async {
+      final ok = await _showPluginDialog(plugin, {
+        'title': '',
+        'message': url,
+        'confirmText': '',
+        'cancelText': '',
+      });
+      if (ok) openExternal(url);
+    }());
   }
 
   void completePluginDialog(PluginDialogPrompt prompt, bool confirmed) {
@@ -2094,7 +2113,7 @@ class AppState extends ChangeNotifier {
       tracks: [for (final t in real) t.ref!],
       index: real.isEmpty ? 0 : math.max(0, real.indexOf(track)).toInt(),
       positionMs: currentIsRemote
-          ? (position * 1000).round().clamp(0, 1 << 62).toInt()
+          ? (position * 1000).round().clamp(0, 0x1FFFFFFFFFFFFF).toInt()
           : 0,
       playing: playing && real.isNotEmpty && currentIsRemote,
       from: queueFrom,
