@@ -81,6 +81,13 @@ class QqMusicProvider {
     return y != null && y >= 1900 && y <= 2100 ? y : null;
   }
 
+  /// QQ reports 0 or nonsense (e.g. -31073) as the track number of songs that
+  /// are not on an album; keep only plausible values.
+  static int? _plausible(Object? n, {int max = 999}) {
+    final v = n is num ? n.toInt() : int.tryParse('${n ?? ''}');
+    return v != null && v >= 1 && v <= max ? v : null;
+  }
+
   static int? _yearOfSeconds(Object? seconds) {
     final v = seconds is num ? seconds.toInt() : int.tryParse('${seconds ?? ''}') ?? 0;
     if (v <= 0) return null;
@@ -111,7 +118,7 @@ class QqMusicProvider {
           album: albumName.isEmpty ? null : albumName,
           albumId: albumMid.isEmpty ? null : albumMid,
           year: _yearOfSeconds(s['pubtime']),
-          trackNumber: (s['cdIdx'] as num?)?.toInt(),
+          trackNumber: _plausible(s['cdIdx']),
           coverUrl: albumMid.isEmpty ? null : albumCover(albumMid),
           source: sourceId,
         ),
@@ -165,8 +172,9 @@ class QqMusicProvider {
       if (name.isEmpty) continue;
       final interval = (s['interval'] as num?)?.toInt() ?? 0;
       tracks.add({
-        'disc': (s['belongCD'] as num?)?.toInt() ?? 1,
-        'number': (s['cdIdx'] as num?)?.toInt() ?? i + 1,
+        'disc': _plausible(s['belongCD'], max: 99) ?? 1,
+        // The list is in album order; cdIdx is often 0 here.
+        'number': _plausible(s['cdIdx']) ?? i + 1,
         'title': name,
         'durationMs': interval * 1000,
       });
