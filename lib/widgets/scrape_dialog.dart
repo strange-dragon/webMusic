@@ -1,4 +1,4 @@
-// Scrape dialog: search MusicBrainz and apply metadata.
+// Scrape dialog: search NetEase, QQ Music and MusicBrainz, and apply metadata.
 //
 // Uses the app's custom dialog system (showDialogCard) and its own widgets,
 // not Flutter's material library.
@@ -345,18 +345,28 @@ String _resultTitle<T>(T item) {
   return '';
 }
 
+/// Brand names of the scrape sources, shown at the end of a result row.
+String _sourceLabel(String source) => switch (source) {
+  'netease' => '网易云',
+  'qqmusic' => 'QQ音乐',
+  'musicbrainz' => 'MusicBrainz',
+  _ => source,
+};
+
 String _resultSubtitle<T>(T item) {
   if (item is ScrapedTrack) {
     final parts = <String>[];
     if (item.artist.isNotEmpty) parts.add(item.artist);
     if (item.album?.isNotEmpty == true) parts.add(item.album!);
     if (item.year != null) parts.add('${item.year}');
+    parts.add(_sourceLabel(item.source));
     return parts.join(' · ');
   }
   if (item is ScrapedAlbum) {
     final parts = <String>[];
     if (item.artist.isNotEmpty) parts.add(item.artist);
     if (item.year != null) parts.add('${item.year}');
+    parts.add(_sourceLabel(item.source));
     return parts.join(' · ');
   }
   return '';

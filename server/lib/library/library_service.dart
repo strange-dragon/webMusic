@@ -16,6 +16,7 @@ import '../library/local_source.dart';
 import '../services/cover_art_service.dart';
 import '../services/enrich_service.dart';
 import '../services/musicbrainz_service.dart';
+import '../services/scrape/scrape_hub.dart';
 import '../services/scrape_meta_store.dart';
 import '../src/config.dart';
 import '../src/db.dart';
@@ -245,23 +246,23 @@ class LibraryService {
     return ok;
   }
 
-  /// Searches MusicBrainz for tracks matching the given artist and title.
-  Future<List<ScrapedTrack>> searchMusicBrainzTrack(String artist, String title) async {
-    final service = MusicBrainzService();
+  /// Searches every scrape source (NetEase, QQ Music, MusicBrainz) for tracks.
+  Future<List<ScrapedTrack>> scrapeSearchTracks(String artist, String title) async {
+    final hub = ScrapeHub();
     try {
-      return await service.searchRecordings(artist, title);
+      return await hub.searchTracks(artist, title);
     } finally {
-      service.dispose();
+      hub.dispose();
     }
   }
 
-  /// Searches MusicBrainz for release groups matching the given artist and album.
-  Future<List<ScrapedAlbum>> searchMusicBrainzAlbum(String artist, String album) async {
-    final service = MusicBrainzService();
+  /// Searches every scrape source for albums.
+  Future<List<ScrapedAlbum>> scrapeSearchAlbums(String artist, String album) async {
+    final hub = ScrapeHub();
     try {
-      return await service.searchReleaseGroups(artist, album);
+      return await hub.searchAlbums(artist, album);
     } finally {
-      service.dispose();
+      hub.dispose();
     }
   }
 
@@ -315,23 +316,25 @@ class LibraryService {
   }
 
   /// Looks up the introduction, picture and track list for a scraped album
-  /// and artist, and stores them. Never throws: a failed lookup only means
-  /// fewer extras.
+  /// and artist from the source the result came from, and stores them. Never
+  /// throws: a failed lookup only means fewer extras.
   Future<void> _enrich({
+    required String source,
     required String albumId,
-    required String releaseGroupId,
-    required String artistMbid,
+    required String sourceAlbumId,
+    required String sourceArtistId,
     required String artistName,
     required Iterable<LocalEntry> entries,
   }) async {
-    final enrich = EnrichService();
+    final hub = ScrapeHub();
     final covers = CoverArtService(cacheDirectory: config.coverCacheDir);
     try {
-      if (releaseGroupId.isNotEmpty && albumId.isNotEmpty) {
+      if (sourceAlbumId.isNotEmpty && albumId.isNotEmpty) {
         try {
-          final info = await enrich.albumInfo(releaseGroupId);
+          final info = await hub.albumInfo(source, sourceAlbumId);
           ScrapeMetaStore.merge(meta.albums.putIfAbsent(albumId, () => {}), {
-            'mbid': releaseGroupId,
+            'source': source,
+            'mbid': sourceAlbumId,
             'description': info.description,
             'tracks': info.tracks,
           });
@@ -339,13 +342,13 @@ class LibraryService {
       }
       if (artistName.isNotEmpty) {
         try {
-          final info = await enrich.artistInfo(artistMbid, artistName);
+          final info = await hub.artistInfo(source, sourceArtistId, artistName);
           var image = '';
           if (info.imageUrl.isNotEmpty) {
             image = await covers.fetchAndCacheFromUrl(info.imageUrl) ?? '';
           }
           // The artist page is keyed by the name in the track tags, which may
-          // be spelled differently from MusicBrainz's.
+          // be spelled differently from the source's.
           final scraped = LocalSource.artistId(artistName);
           final ids = <String>{scraped};
           for (final e in entries) {
@@ -357,7 +360,7 @@ class LibraryService {
           }
           for (final id in ids) {
             ScrapeMetaStore.merge(meta.artists.putIfAbsent(id, () => {}), {
-              'mbid': artistMbid,
+              'source': source,
               'description': info.description,
               'image': image,
             });
@@ -365,7 +368,7 @@ class LibraryService {
         } catch (_) {}
       }
     } finally {
-      enrich.dispose();
+      hub.dispose();
       covers.dispose();
       meta.save();
     }
@@ -375,16 +378,18 @@ class LibraryService {
   /// triggered the scrape answers promptly; slow lookups finish in the
   /// background and show up on the next library refresh.
   Future<void> _enrichBounded({
+    required String source,
     required String albumId,
-    required String releaseGroupId,
-    required String artistMbid,
+    required String sourceAlbumId,
+    required String sourceArtistId,
     required String artistName,
     required Iterable<LocalEntry> entries,
   }) async {
     final work = _enrich(
+      source: source,
       albumId: albumId,
-      releaseGroupId: releaseGroupId,
-      artistMbid: artistMbid,
+      sourceAlbumId: sourceAlbumId,
+      sourceArtistId: sourceArtistId,
       artistName: artistName,
       entries: entries,
     );
@@ -462,11 +467,12 @@ class LibraryService {
     } catch (_) {}
     meta.save();
     await _enrichBounded(
+      source: metadata.source,
       albumId: updatedEntry.album.isEmpty
           ? ''
           : LocalSource.albumId(updatedEntry),
-      releaseGroupId: metadata.albumId ?? '',
-      artistMbid: metadata.artistId ?? '',
+      sourceAlbumId: metadata.albumId ?? '',
+      sourceArtistId: metadata.artistId ?? '',
       artistName: metadata.artist,
       entries: [updatedEntry],
     );
@@ -535,9 +541,10 @@ class LibraryService {
       } catch (_) {}
       meta.save();
       await _enrichBounded(
+        source: metadata.source,
         albumId: LocalSource.albumId(result.first),
-        releaseGroupId: metadata.musicBrainzId ?? metadata.id,
-        artistMbid: metadata.artistId ?? '',
+        sourceAlbumId: metadata.id,
+        sourceArtistId: metadata.artistId ?? '',
         artistName: metadata.artist,
         entries: result,
       );

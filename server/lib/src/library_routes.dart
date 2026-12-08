@@ -197,7 +197,7 @@ class LibraryRoutes {
             return jsonError(400, '缺少 artist 或 title');
           }
           _log.fine('Scrape search track: artist="$artist" title="$title"');
-          final results = await service.searchMusicBrainzTrack(artist, title);
+          final results = await service.scrapeSearchTracks(artist, title);
           _log.fine('Scrape search track returned ${results.length} results');
           return json({'results': [for (final r in results) r.toJson()]});
         } on LibraryServiceException catch (error) {
@@ -235,7 +235,7 @@ class LibraryRoutes {
             return jsonError(400, '缺少 artist 或 album');
           }
           _log.fine('Scrape search album: artist="$artist" album="$album"');
-          final results = await service.searchMusicBrainzAlbum(artist, album);
+          final results = await service.scrapeSearchAlbums(artist, album);
           _log.fine('Scrape search album returned ${results.length} results');
           return json({'results': [for (final r in results) r.toJson()]});
         } on LibraryServiceException catch (error) {
@@ -267,6 +267,7 @@ class LibraryRoutes {
             discNumber: metadata['discNumber'] as int?,
             coverUrl: metadata['coverUrl'] as String?,
             musicBrainzId: metadata['musicBrainzId'] as String?,
+            source: metadata['source'] as String? ?? 'musicbrainz',
           );
           final ok = await service.applyScrapedTrack(filePath, scraped);
           return json({'ok': ok});
@@ -298,6 +299,7 @@ class LibraryRoutes {
             coverUrl: metadata['coverUrl'] as String?,
             musicBrainzId: metadata['musicBrainzId'] as String?,
             trackCount: metadata['trackCount'] as int?,
+            source: metadata['source'] as String? ?? 'musicbrainz',
           );
           final count = await service.applyScrapedAlbum(albumId, scraped);
           return json({'ok': true, 'updated': count});

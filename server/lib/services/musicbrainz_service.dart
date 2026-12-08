@@ -161,9 +161,13 @@ class ScrapedTrack {
     this.discNumber,
     this.coverUrl,
     this.musicBrainzId,
+    this.source = 'musicbrainz',
   });
 
-  final String id; // MusicBrainz recording ID
+  /// Where the result came from: musicbrainz, netease or qqmusic. [id],
+  /// [artistId] and [albumId] are that source's own identifiers.
+  final String source;
+  final String id; // the source's own song id
   final String title;
   final String artist;
   final String? artistId;
@@ -187,6 +191,7 @@ class ScrapedTrack {
     'discNumber': discNumber,
     'coverUrl': coverUrl,
     'musicBrainzId': musicBrainzId,
+    'source': source,
   };
 }
 
@@ -201,9 +206,11 @@ class ScrapedAlbum {
     this.coverUrl,
     this.musicBrainzId,
     this.trackCount,
+    this.source = 'musicbrainz',
   });
 
-  final String id; // MusicBrainz release-group ID
+  final String source;
+  final String id; // the source's own album id (MusicBrainz: release group)
   final String title;
   final String artist;
   final String? artistId;
@@ -221,6 +228,7 @@ class ScrapedAlbum {
     'coverUrl': coverUrl,
     'musicBrainzId': musicBrainzId,
     'trackCount': trackCount,
+    'source': source,
   };
 }
 

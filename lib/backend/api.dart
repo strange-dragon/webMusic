@@ -50,7 +50,7 @@ class ApiUser {
   static const anonymous = ApiUser(id: 0, name: '', isAdmin: false);
 }
 
-/// Simplified track result from MusicBrainz search.
+/// Simplified track result from the scrape sources.
 class ScrapedTrack {
   ScrapedTrack({
     required this.id,
@@ -64,8 +64,12 @@ class ScrapedTrack {
     this.discNumber,
     this.coverUrl,
     this.musicBrainzId,
+    this.source = 'musicbrainz',
   });
 
+  /// musicbrainz, netease or qqmusic: where the result came from. [id],
+  /// [artistId] and [albumId] are that source's own identifiers.
+  final String source;
   final String id;
   final String title;
   final String artist;
@@ -90,6 +94,7 @@ class ScrapedTrack {
     discNumber: json['discNumber'] as int?,
     coverUrl: json['coverUrl'] as String?,
     musicBrainzId: json['musicBrainzId'] as String?,
+    source: json['source'] as String? ?? 'musicbrainz',
   );
 
   Map<String, Object?> toJson() => {
@@ -104,10 +109,11 @@ class ScrapedTrack {
     'discNumber': discNumber,
     'coverUrl': coverUrl,
     'musicBrainzId': musicBrainzId,
+    'source': source,
   };
 }
 
-/// Simplified album result from MusicBrainz search.
+/// Simplified album result from the scrape sources.
 class ScrapedAlbum {
   ScrapedAlbum({
     required this.id,
@@ -118,8 +124,10 @@ class ScrapedAlbum {
     this.coverUrl,
     this.musicBrainzId,
     this.trackCount,
+    this.source = 'musicbrainz',
   });
 
+  final String source;
   final String id;
   final String title;
   final String artist;
@@ -138,6 +146,7 @@ class ScrapedAlbum {
     coverUrl: json['coverUrl'] as String?,
     musicBrainzId: json['musicBrainzId'] as String?,
     trackCount: json['trackCount'] as int?,
+    source: json['source'] as String? ?? 'musicbrainz',
   );
 
   Map<String, Object?> toJson() => {
@@ -149,6 +158,7 @@ class ScrapedAlbum {
     'coverUrl': coverUrl,
     'musicBrainzId': musicBrainzId,
     'trackCount': trackCount,
+    'source': source,
   };
 }
 
