@@ -766,9 +766,10 @@ class _MiniPlayerState extends State<MiniPlayer> {
             child: Align(
               alignment: Alignment.bottomCenter,
               child: MouseRegion(
-                // Opaque, so moving across the gaps between segments does not
-                // count as leaving the bar.
-                hitTestBehavior: HitTestBehavior.opaque,
+                // Translucent: the whole bar counts as hovered, so moving across
+                // the gaps between segments does not hide the volume, yet it
+                // still lets clicks through to the page behind it.
+                hitTestBehavior: HitTestBehavior.translucent,
                 onEnter: compact ? (_) => setState(() => _barHover = true) : null,
                 onExit: compact ? (_) => setState(() => _barHover = false) : null,
                 child: Row(
