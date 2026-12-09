@@ -14,10 +14,13 @@ import '../ui.dart';
 import 'common.dart' show InputBox;
 
 class SignInPage extends StatefulWidget {
-  const SignInPage({super.key, required this.onSignedIn});
+  const SignInPage({super.key, required this.onSignedIn, this.login});
 
   /// Called with the account once the server accepts the credentials.
   final Future<void> Function(ApiUser user) onSignedIn;
+
+  /// Injectable authentication boundary for deterministic UI tests and other clients.
+  final Future<ApiUser> Function(String name, String password)? login;
 
   @override
   State<SignInPage> createState() => _SignInPageState();
@@ -53,7 +56,8 @@ class _SignInPageState extends State<SignInPage> {
       _error = '';
     });
     try {
-      final user = await Api.instance.login(name, password);
+      final authenticate = widget.login ?? Api.instance.login;
+      final user = await authenticate(name, password);
       await widget.onSignedIn(user);
     } on ApiException catch (e) {
       setState(() => _error = e.message);
