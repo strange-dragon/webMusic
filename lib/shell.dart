@@ -783,7 +783,22 @@ class _MiniPlayerState extends State<MiniPlayer> {
                       collapseSeg,
                       const SizedBox(width: 6),
                     ],
-                    _CoverSeg(onDark: onDark),
+                    // Lyrics scroll in sync when the track has them; the cover
+                    // is only shown for tracks without lyrics.
+                    if (app.hasLyrics)
+                      _CompactLyricSeg(
+                        // What is left of the window after the controls and
+                        // the gaps around them.
+                        width:
+                            (MediaQuery.sizeOf(context).width -
+                                    156 -
+                                    (widget.collapse ? 70 : 0) -
+                                    36)
+                                .clamp(96.0, 280.0),
+                        onDark: onDark,
+                      )
+                    else
+                      _CoverSeg(onDark: onDark),
                     const SizedBox(width: 6),
                     _ControlsSeg(onDark: onDark),
                     AnimatedSize(
@@ -980,6 +995,134 @@ class _IconSeg extends StatelessWidget {
               ),
             ),
           ],
+        ),
+      ),
+    );
+  }
+}
+
+/// Compact bar: the lyrics of the current track, scrolling in sync with the
+/// song; the line being sung is centred and bold. Tapping opens Now Playing.
+class _CompactLyricSeg extends StatefulWidget {
+  const _CompactLyricSeg({required this.width, this.onDark = false});
+
+  final double width;
+  final bool onDark;
+
+  @override
+  State<_CompactLyricSeg> createState() => _CompactLyricSegState();
+}
+
+class _CompactLyricSegState extends State<_CompactLyricSeg> {
+  static const _line = 24.0;
+  static const _height = 64.0;
+  static const _pad = (_height - _line) / 2;
+
+  final _scroll = ScrollController();
+  bool _placed = false;
+  DistinctListenable<int>? _index;
+  late AppState _app;
+
+  int _key() => _app.hasLyrics ? _app.lyricIndex : -1;
+
+  double _offsetFor(int index) => (index < 0 ? 0 : index) * _line;
+
+  void _follow() {
+    if (!_scroll.hasClients) return;
+    final target = _offsetFor(_index!.value).clamp(
+      0.0,
+      _scroll.position.maxScrollExtent,
+    );
+    _scroll.animateTo(
+      target,
+      duration: const Duration(milliseconds: 320),
+      curve: Curves.easeOutCubic,
+    );
+  }
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    _app = context.app;
+    final shown = _index;
+    if (shown == null || !identical(shown.source, _app.pos)) {
+      shown?.removeListener(_follow);
+      shown?.dispose();
+      _index = DistinctListenable(_app.pos, _key)..addListener(_follow);
+    } else {
+      shown.select = _key;
+    }
+  }
+
+  @override
+  void dispose() {
+    _index?.removeListener(_follow);
+    _index?.dispose();
+    _scroll.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final app = context.app;
+    final pal = widget.onDark ? Palette.darkPalette : P;
+    final lines = app.lyricLines;
+    // Start at the current line (e.g. when the bar appears mid-song).
+    if (!_placed) {
+      _placed = true;
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (_scroll.hasClients && _index != null) {
+          _scroll.jumpTo(
+            _offsetFor(_index!.value).clamp(
+              0.0,
+              _scroll.position.maxScrollExtent,
+            ),
+          );
+        }
+      });
+    }
+    return Tap(
+      tip: context.l10n.miniOpenNowPlaying,
+      onTap: () => app.openNowPlaying(NpTab.lyrics),
+      builder: (_, h, p) => _Seg(
+        width: widget.width,
+        hover: h,
+        onDark: widget.onDark,
+        child: ValueListenableBuilder<int>(
+          valueListenable: _index!,
+          builder: (context, current, _) => ClipRect(
+            child: SingleChildScrollView(
+              controller: _scroll,
+              // Driven by the song position, not by the user.
+              physics: const NeverScrollableScrollPhysics(),
+              padding: const EdgeInsets.symmetric(
+                horizontal: 14,
+                vertical: _pad,
+              ),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  for (var i = 0; i < lines.length; i++)
+                    SizedBox(
+                      height: _line,
+                      child: Align(
+                        alignment: Alignment.centerLeft,
+                        child: Text(
+                          lines[i].text,
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          style: ts(
+                            i == current ? 15 : 13,
+                            w: i == current ? w800 : w500,
+                            c: i == current ? pal.ink : pal.muted,
+                          ),
+                        ),
+                      ),
+                    ),
+                ],
+              ),
+            ),
+          ),
         ),
       ),
     );
