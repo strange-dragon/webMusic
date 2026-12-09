@@ -1,47 +1,32 @@
 // YesPlayMusic MCP stdio-to-Streamable-HTTP 桥接脚本。
 //
 // 用于只支持 stdio 传输的 MCP 客户端：
-//   dart run bin/ypm_mcp_bridge.dart [--url https://nas.example/mcp] [--token <token>]
-//     [--port 18888] [--auto-launch | --no-auto-launch]
+//   dart run bin/ypm_mcp_bridge.dart --url https://nas.example/mcp [--token <token>]
 //
-// 收到第一个请求时探测 MCP health endpoint；
-// 本地 macOS 默认可尝试唤醒 App，连接远端 --url 时默认不启动本地 App。
+// The bridge always connects to an explicit NAS endpoint. It never starts a
+// local desktop server or falls back to a localhost listener.
 
 import 'dart:async';
 import 'dart:convert';
 import 'dart:io';
 
 Future<void> main(List<String> args) async {
-  var port = int.tryParse(Platform.environment['YPM_MCP_PORT'] ?? '') ?? 18888;
   var token = Platform.environment['YPM_MCP_TOKEN'] ?? '';
-  var autoLaunch = true;
-  var autoLaunchSpecified = false;
   var endpointArg = Platform.environment['YPM_MCP_URL'] ?? '';
 
   for (var i = 0; i < args.length; i++) {
     switch (args[i]) {
-      case '--port':
-        if (i + 1 < args.length) {
-          port = int.tryParse(args[++i]) ?? port;
-        }
       case '--url':
         if (i + 1 < args.length) endpointArg = args[++i];
       case '--token':
         if (i + 1 < args.length) token = args[++i];
-      case '--no-auto-launch':
-        autoLaunch = false;
-        autoLaunchSpecified = true;
-      case '--auto-launch':
-        autoLaunch = true;
-        autoLaunchSpecified = true;
     }
   }
-
-  if (endpointArg.isNotEmpty && !autoLaunchSpecified) autoLaunch = false;
   final client = HttpClient()..connectionTimeout = const Duration(seconds: 5);
-  final endpoint = endpointArg.isNotEmpty
-      ? Uri.parse(endpointArg)
-      : Uri.parse('http://127.0.0.1:$port/mcp');
+  if (endpointArg.isEmpty) {
+    throw ArgumentError('An explicit NAS MCP endpoint is required via --url or YPM_MCP_URL');
+  }
+  final endpoint = Uri.parse(endpointArg);
   if (!(endpoint.isScheme('http') || endpoint.isScheme('https')) ||
       endpoint.host.isEmpty ||
       endpoint.userInfo.isNotEmpty ||
@@ -49,53 +34,12 @@ Future<void> main(List<String> args) async {
       endpoint.hasFragment) {
     throw ArgumentError.value(endpointArg, '--url', 'Must be an HTTP(S) MCP endpoint URL');
   }
-  final endpointPath = endpoint.path.replaceFirst(RegExp(r'/+$'), '');
-  final healthUrl = endpoint.replace(
-    path: endpointPath.endsWith('/mcp')
-        ? '$endpointPath/health'
-        : '$endpointPath/mcp/health',
-    query: null,
-    fragment: null,
-  );
   String? sessionId;
   String? lastEventId;
   var sseExpired = false;
   var disposed = false;
   Future<void>? sseTask;
-  var ensured = false;
   var protocolVersion = '2025-03-26';
-
-  Future<bool> isHealthy() async {
-    try {
-      final req = await client.getUrl(healthUrl);
-      final res = await req.close();
-      await res.drain<void>();
-      return res.statusCode == 200;
-    } catch (_) {
-      return false;
-    }
-  }
-
-  Future<void> ensureAppRunning() async {
-    if (ensured) return;
-    if (await isHealthy()) {
-      ensured = true;
-      return;
-    }
-    if (!autoLaunch || !Platform.isMacOS) return;
-    try {
-      await Process.run('open', ['-g', '-a', 'YesPlayMusic']);
-    } catch (_) {
-      return;
-    }
-    for (var attempt = 0; attempt < 24; attempt++) {
-      await Future<void>.delayed(const Duration(milliseconds: 350));
-      if (await isHealthy()) {
-        ensured = true;
-        return;
-      }
-    }
-  }
 
   Future<void> deleteCurrentSession() async {
     final sid = sessionId;
@@ -240,9 +184,6 @@ Future<void> main(List<String> args) async {
         initializeRequest = true;
       }
     } catch (_) {}
-
-    await ensureAppRunning();
-
     try {
       if (initializeRequest && sessionId != null) {
         await deleteCurrentSession();

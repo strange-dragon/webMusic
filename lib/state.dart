@@ -4381,7 +4381,6 @@ class AppState extends ChangeNotifier {
     // to one account. Unlike the desktop build, disabling Bearer auth here
     // would make it impossible to select a user safely.
     final normalized = next.copyWith(
-      requireAuth: true,
       token: next.token.isEmpty ? McpConfig.generateToken() : next.token,
     );
     mcpConfig = normalized;

@@ -55,6 +55,25 @@ void main() {
     await tmp.delete(recursive: true);
   });
 
+  test('MCP config ignores the retired local listener port', () async {
+    final response = await client.post(
+      base.resolve('/api/mcp/config'),
+      headers: {'cookie': cookie, 'content-type': 'application/json'},
+      body: jsonEncode({
+        'enabled': true,
+        'port': 18888,
+        'requireAuth': false,
+        'token': '',
+      }),
+    );
+    expect(response.statusCode, 200);
+    final body = jsonDecode(response.body) as Map;
+    final config = body['config'] as Map;
+    expect(config.containsKey('port'), isFalse);
+    expect(config['requireAuth'], isTrue);
+    expect(body['endpoint'], startsWith('${base.origin}/mcp'));
+  });
+
   test('MCP endpoint requires a user-scoped bearer token', () async {
     final configured = await client.post(
       base.resolve('/api/mcp/config'),

@@ -166,17 +166,12 @@ class McpRoutes {
           ? previousRaw.cast<String, Object?>()
           : const <String, Object?>{};
       final enabled = body['enabled'] == true;
-      final port = body['port'] is num ? (body['port'] as num).toInt() : 18888;
-      if (port < 1024 || port > 65535) {
-        return jsonError(400, 'MCP 端口必须介于 1024–65535');
-      }
       final requireAuth = true; // NAS MCP always requires a per-user bearer token.
       var token = body['token'] is String ? (body['token'] as String).trim() : '';
       if (token.length < 32) token = _token();
       if (token.length > 256) return jsonError(400, 'MCP Token 长度无效');
       final config = <String, Object?>{
         'enabled': enabled,
-        'port': port,
         'lazyLoading': body['lazyLoading'] != false,
         'readOnly': body['readOnly'] == true,
         'requireAuth': requireAuth,
