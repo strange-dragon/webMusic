@@ -30,5 +30,5 @@ services:
       # Absolute URL the browser uses, needed when a plugin or a media link has
       # to be handed out with a host. Empty means same origin as the request.
       YPM_PUBLIC_URL: ""
-      # Where "source code" and the update check point.
-      YPM_REPO_URL: "https://github.com/strange-dragon/webMusic"
+      # Where "source code" and the update check point. Set to your fork.
+      YPM_REPO_URL: "${YPM_REPO_URL:-https://github.com/strange-dragon/webMusic}"
