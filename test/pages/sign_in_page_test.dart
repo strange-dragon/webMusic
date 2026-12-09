@@ -21,7 +21,9 @@ void main() {
     await tester.pumpWidget(
       WidgetsApp(
         color: const Color(0xFF000000),
-        home: SignInPage(
+        // `builder` instead of `home`: WidgetsApp asserts that it has a builder,
+        // onGenerateRoute or pageRouteBuilder, and this page needs no routing.
+        builder: (context, _) => SignInPage(
           login: login,
           onSignedIn: onSignedIn ?? (_) async {},
         ),
