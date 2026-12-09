@@ -26,7 +26,7 @@ services:
       # Database, plugins, caches, logs. Back this up.
       - ./data:/data
     environment:
-      TZ: Asia/Taipei
+      TZ: ${TZ:-Asia/Taipei}
       # Absolute URL the browser uses, needed when a plugin or a media link has
       # to be handed out with a host. Empty means same origin as the request.
       YPM_PUBLIC_URL: ""
