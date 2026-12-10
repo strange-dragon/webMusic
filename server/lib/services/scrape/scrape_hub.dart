@@ -139,6 +139,8 @@ class ScrapeHub {
       'netease' => _netease.albumInfo(id),
       'qqmusic' => _qq.albumInfo(id),
       'kugou' => _kugou.albumInfo(id),
+      'kuwo' => _kuwo.albumInfo(id),
+      'migu' => _migu.albumInfo(id),
       'musicbrainz' => _enrich.albumInfo(id),
       _ => const AlbumInfo(),
     };

@@ -9,6 +9,7 @@ import 'dart:convert';
 import 'package:http/http.dart' as http;
 import 'package:logging/logging.dart';
 
+import '../enrich_service.dart';
 import '../musicbrainz_service.dart';
 import 'lyrics.dart';
 
@@ -85,7 +86,14 @@ class KuwoProvider {
   }
 
   static String _clean(String s) => s
+      // Line breaks arrive as a backslash and "n" (sometimes doubled).
+      .replaceAll(r'\\n', '\n')
+      .replaceAll(r'\n', '\n')
       .replaceAll('&nbsp;', ' ')
+      .replaceAll('&quot;', '"')
+      .replaceAll('&lt;', '<')
+      .replaceAll('&gt;', '>')
+      .replaceAll('&#39;', "'")
       .replaceAll('&amp;', '&')
       .replaceAll(r"\'", "'")
       .replaceAll(r'\\', r'\')
@@ -155,6 +163,36 @@ class KuwoProvider {
       );
     }
     return out.where((a) => a.id.isNotEmpty && a.title.isNotEmpty).toList();
+  }
+
+  /// Introduction (and, when the answer has one, the track list) of an album.
+  Future<AlbumInfo> albumInfo(String albumId) async {
+    final body = await _get(
+      Uri.https('search.kuwo.cn', '/r.s', {
+        'stype': 'albuminfo',
+        'albumid': albumId,
+        'rformat': 'json',
+        'encoding': 'utf8',
+      }),
+    );
+    if (body == null) return const AlbumInfo();
+    // The album's own `info` comes first; songs carry their own fields later.
+    final m = _field.allMatches(body).where((f) => f.group(1) == 'info').firstOrNull;
+    final description = m == null ? '' : _clean(m.group(2)!);
+    final tracks = <Map<String, Object?>>[];
+    final songs = parseObjects(body, 'musiclist');
+    for (var i = 0; i < songs.length; i++) {
+      final s = songs[i];
+      final name = (s['name'] ?? s['SONGNAME'] ?? s['NAME'] ?? '').trim();
+      if (name.isEmpty) continue;
+      tracks.add({
+        'disc': 1,
+        'number': int.tryParse(s['track'] ?? '') ?? i + 1,
+        'title': name,
+        'durationMs': (int.tryParse(s['duration'] ?? s['DURATION'] ?? '') ?? 0) * 1000,
+      });
+    }
+    return AlbumInfo(description: description, tracks: tracks);
   }
 
   /// Time-stamped lyrics of the song with this Kuwo id.

@@ -6,6 +6,7 @@ import 'dart:convert';
 import 'package:http/http.dart' as http;
 import 'package:logging/logging.dart';
 
+import '../enrich_service.dart';
 import '../musicbrainz_service.dart';
 import 'lyrics.dart';
 
@@ -119,6 +120,38 @@ class MiguProvider {
       );
     }
     return out.where((a) => a.title.isNotEmpty).toList();
+  }
+
+  /// Introduction of an album (resource type 2003).
+  Future<AlbumInfo> albumInfo(String albumId) async {
+    try {
+      final res = await _client
+          .get(
+            Uri.https('c.musicapp.migu.cn', '/v1.0/content/resourceinfo.do', {
+              'resourceId': albumId,
+              'resourceType': '2003',
+            }),
+            headers: _headers,
+          )
+          .timeout(const Duration(seconds: 12));
+      if (res.statusCode != 200) return const AlbumInfo();
+      final j = jsonDecode(utf8.decode(res.bodyBytes));
+      final list = j is Map ? j['resource'] as List? : null;
+      final first = list != null && list.isNotEmpty && list.first is Map
+          ? list.first as Map
+          : null;
+      final summary = '${first?['summary'] ?? ''}';
+      // Paragraphs are indented with full-width spaces.
+      final text = summary
+          .split('\n')
+          .map((l) => l.replaceFirst(RegExp(r'^[\s\u3000]+'), '').trimRight())
+          .join('\n')
+          .trim();
+      return AlbumInfo(description: text);
+    } on Exception catch (e) {
+      _log.warning('Migu album info failed: $e');
+      return const AlbumInfo();
+    }
   }
 
   /// Lyrics from the address stored in the track id by [searchTracks].
