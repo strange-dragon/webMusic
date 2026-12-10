@@ -244,6 +244,73 @@ class LibraryRoutes {
       }),
     );
 
+    // Identify a song from its audio (AcoustID); off unless configured.
+    router.get(
+      '/api/library/scrape/fingerprint',
+      api.authed((req, user) async => json(service.fingerprintStatus())),
+    );
+    router.post(
+      '/api/library/scrape/fingerprint',
+      api.authed((req, user) async {
+        try {
+          final data = jsonDecode(await req.readAsString()) as Map<String, dynamic>;
+          final path = data['filePath'] as String?;
+          if (path == null || path.isEmpty) return jsonError(400, '缺少 filePath');
+          final results = await service.identifyByFingerprint(path);
+          return json({'results': [for (final r in results) r.toJson()]});
+        } on LibraryServiceException catch (error) {
+          return jsonError(error.statusCode, error.message);
+        }
+      }),
+    );
+
+    // Lyrics for one song: the exact result (source + id) or, without them,
+    // a search by the song's title and artist.
+    router.post(
+      '/api/library/scrape/lyrics',
+      api.authed((req, user) async {
+        try {
+          final data = jsonDecode(await req.readAsString()) as Map<String, dynamic>;
+          final path = data['filePath'] as String?;
+          if (path == null || path.isEmpty) return jsonError(400, '缺少 filePath');
+          final found = await service.scrapeLyrics(
+            path,
+            source: data['source'] as String?,
+            songId: data['id'] as String?,
+          );
+          return json({'found': found});
+        } on LibraryServiceException catch (error) {
+          return jsonError(error.statusCode, error.message);
+        }
+      }),
+    );
+
+    // Background run over the whole library (admin): kind = albums | lyrics.
+    router.post(
+      '/api/library/scrape/auto',
+      api.admin((req, user) async {
+        try {
+          final data = jsonDecode(await req.readAsString()) as Map<String, dynamic>;
+          final started = service.startAutoScrape('${data['kind'] ?? ''}');
+          if (!started) return jsonError(409, '已有任务在运行');
+          return json(service.autoScrapeStatus());
+        } on LibraryServiceException catch (error) {
+          return jsonError(error.statusCode, error.message);
+        }
+      }),
+    );
+    router.get(
+      '/api/library/scrape/auto',
+      api.authed((req, user) async => json(service.autoScrapeStatus())),
+    );
+    router.post(
+      '/api/library/scrape/auto/cancel',
+      api.admin((req, user) async {
+        service.cancelAutoScrape();
+        return json(service.autoScrapeStatus());
+      }),
+    );
+
     router.post(
       '/api/library/scrape/apply-track',
       api.authed((req, user) async {

@@ -12,6 +12,8 @@ webMusic 按 GNU 通用公共许可证第 3 版发布（见 [LICENSE](LICENSE)�
 | [Archivo](https://github.com/Omnibus-Type/Archivo) 字体 | `assets/fonts/` | SIL 开放字体许可证 1.1，见 [assets/fonts/OFL.txt](assets/fonts/OFL.txt) |
 | [apple-like-waves](https://github.com/kmgcc/apple-like-waves) (Dart 移植 & 向量测试向量) | `lib/music/spectrum.dart`, `test/music/fixtures/alwave_short_pulse_6bands.json` | MIT，见[下文](#apple-like-waves-mit-许可证) |
 
+| [OpenCC](https://github.com/BYVoid/OpenCC) `TSCharacters` 字典（生成为 Dart 对照表） | `server/lib/services/scrape/zh_convert.dart` | Apache License 2.0 |
+
 ## 构建时链接
 
 | 组件 | 用途 | 许可证 |

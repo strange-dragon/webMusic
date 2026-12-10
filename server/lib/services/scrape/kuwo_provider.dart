@@ -1,0 +1,159 @@
+// Kuwo Music (酷我音乐) metadata for the scrape feature: songs, albums with
+// covers, and time-stamped lyrics. Only metadata is read.
+//
+// The search endpoint answers with a JavaScript object literal (single
+// quotes), not JSON, so it is read with a small tolerant parser.
+
+import 'dart:convert';
+
+import 'package:http/http.dart' as http;
+import 'package:logging/logging.dart';
+
+import '../musicbrainz_service.dart';
+import 'lyrics.dart';
+
+class KuwoProvider {
+  KuwoProvider({http.Client? client}) : _client = client ?? http.Client();
+
+  static const sourceId = 'kuwo';
+  static final _log = Logger('KuwoProvider');
+
+  final http.Client _client;
+
+  static const _headers = {
+    'User-Agent':
+        'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 '
+        '(KHTML, like Gecko) Chrome/124.0 Safari/537.36',
+  };
+
+  Future<String?> _get(Uri uri) async {
+    try {
+      final res = await _client
+          .get(uri, headers: _headers)
+          .timeout(const Duration(seconds: 12));
+      if (res.statusCode != 200) return null;
+      return utf8.decode(res.bodyBytes, allowMalformed: true);
+    } on Exception catch (e) {
+      _log.warning('Kuwo request $uri failed: $e');
+      return null;
+    }
+  }
+
+  static final _field = RegExp(r"'([A-Za-z_0-9]+)':'((?:[^'\\]|\\.)*)'");
+  static final _object = RegExp(r'\{[^{}]*\}');
+
+  /// The objects of the list named [key] in a Kuwo search answer, each as a
+  /// map of its string fields.
+  static List<Map<String, String>> _objects(String body, String key) {
+    final start = body.indexOf("'$key':[");
+    if (start < 0) return const [];
+    final out = <Map<String, String>>[];
+    for (final m in _object.allMatches(body, start)) {
+      final fields = <String, String>{};
+      for (final f in _field.allMatches(m.group(0)!)) {
+        fields[f.group(1)!] = _clean(f.group(2)!);
+      }
+      if (fields.isNotEmpty) out.add(fields);
+    }
+    return out;
+  }
+
+  static String _clean(String s) => s
+      .replaceAll('&nbsp;', ' ')
+      .replaceAll('&amp;', '&')
+      .replaceAll(r"\'", "'")
+      .replaceAll(r'\\', r'\')
+      .trim();
+
+  Uri _search(String query, String type, int count) => Uri.https(
+    'search.kuwo.cn',
+    '/r.s',
+    {
+      'all': query,
+      'ft': type,
+      'itemset': 'web_2013',
+      'client': 'kt',
+      'pn': '0',
+      'rn': '$count',
+      'rformat': 'json',
+      'encoding': 'utf8',
+    },
+  );
+
+  static int? _year(String? s) {
+    final m = RegExp(r'^(\d{4})').firstMatch(s ?? '');
+    final y = m == null ? null : int.tryParse(m.group(1)!);
+    return y != null && y >= 1900 && y <= 2100 ? y : null;
+  }
+
+  Future<List<ScrapedTrack>> searchTracks(String artist, String title) async {
+    final body = await _get(_search('$artist $title'.trim(), 'music', 20));
+    if (body == null) return const [];
+    final out = <ScrapedTrack>[];
+    for (final s in _objects(body, 'abslist')) {
+      final name = s['SONGNAME'] ?? s['NAME'] ?? '';
+      final rid = (s['MUSICRID'] ?? '').replaceFirst('MUSIC_', '');
+      if (name.isEmpty || rid.isEmpty) continue;
+      out.add(
+        ScrapedTrack(
+          id: rid,
+          title: name,
+          artist: (s['ARTIST'] ?? '').replaceAll(';', ' / '),
+          artistId: s['ARTISTID'],
+          album: (s['ALBUM'] ?? '').isEmpty ? null : s['ALBUM'],
+          albumId: (s['ALBUMID'] ?? '0') == '0' ? null : s['ALBUMID'],
+          source: sourceId,
+        ),
+      );
+    }
+    return out;
+  }
+
+  Future<List<ScrapedAlbum>> searchAlbums(String artist, String album) async {
+    final body = await _get(_search('$artist $album'.trim(), 'album', 20));
+    if (body == null) return const [];
+    final out = <ScrapedAlbum>[];
+    for (final a in _objects(body, 'albumlist')) {
+      final pic = a['hts_img'] ?? a['img'] ?? '';
+      out.add(
+        ScrapedAlbum(
+          id: a['albumid'] ?? a['id'] ?? '',
+          title: a['name'] ?? '',
+          artist: a['artist'] ?? '',
+          artistId: a['artistid'],
+          year: _year(a['pub']),
+          coverUrl: pic.isEmpty ? null : pic.replaceFirst('http://', 'https://'),
+          trackCount: int.tryParse(a['musiccnt'] ?? ''),
+          source: sourceId,
+        ),
+      );
+    }
+    return out.where((a) => a.id.isNotEmpty && a.title.isNotEmpty).toList();
+  }
+
+  /// Time-stamped lyrics of the song with this Kuwo id.
+  Future<ScrapedLyrics> lyrics(String songId) async {
+    final body = await _get(
+      Uri.http('m.kuwo.cn', '/newh5/singles/songinfoandlrc', {
+        'musicId': songId,
+      }),
+    );
+    if (body == null) return const ScrapedLyrics();
+    try {
+      final j = jsonDecode(body.trim());
+      final list = (((j as Map)['data'] as Map?)?['lrclist'] as List?) ?? const [];
+      final lines = <(double, String)>[];
+      for (final l in list) {
+        if (l is! Map) continue;
+        final t = double.tryParse('${l['time'] ?? ''}');
+        final text = '${l['lineLyric'] ?? ''}'.trim();
+        if (t != null && text.isNotEmpty) lines.add((t, text));
+      }
+      return ScrapedLyrics(lrc: ScrapedLyrics.fromTimedLines(lines));
+    } on FormatException {
+      return const ScrapedLyrics();
+    }
+  }
+
+  void dispose() => _client.close();
+}

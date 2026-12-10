@@ -769,6 +769,28 @@ class Api {
     return results.map((r) => ScrapedTrack.fromJson(r as Map<String, dynamic>)).toList();
   }
 
+  /// Identifies the audio file by its fingerprint (AcoustID). Throws with the
+  /// server's reason when the feature is not set up.
+  Future<List<ScrapedTrack>> identifyByFingerprint(String filePath) async {
+    final res = await _client.post(
+      uri('/api/library/scrape/fingerprint'),
+      headers: _jsonHeaders,
+      body: jsonEncode({'filePath': filePath}),
+    );
+    if (res.statusCode != 200) {
+      var message = '指纹识别失败';
+      try {
+        message = (jsonDecode(res.body) as Map)['error'] as String? ?? message;
+      } catch (_) {}
+      throw Exception(message);
+    }
+    final data = jsonDecode(res.body);
+    final results = data['results'] as List<dynamic>? ?? const [];
+    return [
+      for (final r in results) ScrapedTrack.fromJson(r as Map<String, dynamic>),
+    ];
+  }
+
   /// Searches MusicBrainz for albums matching the given artist and album title.
   Future<List<ScrapedAlbum>> searchMusicBrainzAlbum(String artist, String album) async {
     final res = await _client.post(
@@ -795,6 +817,35 @@ class Api {
     if (res.statusCode != 200) return false;
     final data = jsonDecode(res.body);
     return data['ok'] as bool? ?? false;
+  }
+
+  /// Starts a background scrape over the whole library (admin): `albums` or
+  /// `lyrics`. Throws when one is already running.
+  Future<Map<String, Object?>> startAutoScrape(String kind) async {
+    final r = await _send(
+      () => _client.post(
+        uri('/api/library/scrape/auto'),
+        headers: _jsonHeaders,
+        body: jsonEncode({'kind': kind}),
+      ),
+      '开始自动刮削',
+    );
+    return _decode(r, '开始自动刮削');
+  }
+
+  Future<Map<String, Object?>> autoScrapeStatus() async {
+    final r = await _send(
+      () => _client.get(uri('/api/library/scrape/auto')),
+      '读取自动刮削进度',
+    );
+    return _decode(r, '读取自动刮削进度');
+  }
+
+  Future<void> cancelAutoScrape() async {
+    await _send(
+      () => _client.post(uri('/api/library/scrape/auto/cancel')),
+      '停止自动刮削',
+    );
   }
 
   /// Applies scraped album metadata to all tracks in the album.

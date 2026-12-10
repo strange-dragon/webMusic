@@ -24,6 +24,11 @@ class ScrapeMetaStore {
   /// file path -> fields the scrape set on that track.
   final Map<String, Map<String, Object?>> entries = {};
 
+  /// When the automatic runs last tried an album / a song's lyrics (epoch ms),
+  /// so a run does not repeat lookups that found nothing.
+  final Map<String, int> albumsTried = {};
+  final Map<String, int> lyricsTried = {};
+
   void _load() {
     try {
       final file = File(path);
@@ -41,6 +46,16 @@ class ScrapeMetaStore {
       into('albums', albums);
       into('artists', artists);
       into('entries', entries);
+      void ints(String key, Map<String, int> out) {
+        final m = j['tried'] is Map ? (j['tried'] as Map)[key] : null;
+        if (m is! Map) return;
+        m.forEach((k, v) {
+          if (v is num) out['$k'] = v.toInt();
+        });
+      }
+
+      ints('albums', albumsTried);
+      ints('lyrics', lyricsTried);
     } catch (_) {
       // A damaged file just means no extras until the next scrape.
     }
@@ -50,7 +65,12 @@ class ScrapeMetaStore {
     try {
       final tmp = File('$path.tmp');
       tmp.writeAsStringSync(
-        jsonEncode({'albums': albums, 'artists': artists, 'entries': entries}),
+        jsonEncode({
+          'albums': albums,
+          'artists': artists,
+          'entries': entries,
+          'tried': {'albums': albumsTried, 'lyrics': lyricsTried},
+        }),
         flush: true,
       );
       tmp.renameSync(path);

@@ -30,6 +30,8 @@ Future<void> showScrapeTrackDialog(
     initialTitle: initialTitle,
     search: (artist, title) =>
         Api.instance.searchMusicBrainzTrack(artist, title),
+    // For files with missing or wrong tags that no text search can find.
+    fingerprint: () => Api.instance.identifyByFingerprint(filePath),
   );
   if (result != null) onApplied(result);
 }
@@ -62,6 +64,7 @@ Future<T?> _showScrapeDialog<T>({
   required String initialArtist,
   required String initialTitle,
   required Future<List<T>> Function(String artist, String title) search,
+  Future<List<T>> Function()? fingerprint,
 }) async {
   final l = context.l10n;
   final artistCtrl = TextEditingController(text: initialArtist);
@@ -84,6 +87,21 @@ Future<T?> _showScrapeDialog<T>({
       if (res.isEmpty) error.value = l.scrapeNoResults;
     } catch (e) {
       error.value = l.scrapeSearchFailed(e.toString());
+    } finally {
+      searching.value = false;
+    }
+  }
+
+  Future<void> doFingerprint() async {
+    searching.value = true;
+    error.value = null;
+    try {
+      final res = await fingerprint!();
+      results.value = res;
+      selected.value = null;
+      if (res.isEmpty) error.value = l.scrapeNoResults;
+    } catch (e) {
+      error.value = '$e'.replaceFirst('Exception: ', '');
     } finally {
       searching.value = false;
     }
@@ -139,6 +157,17 @@ Future<T?> _showScrapeDialog<T>({
                   onTap: busy ? null : doSearch,
                 ),
               ),
+              if (fingerprint != null) ...[
+                const SizedBox(width: 8),
+                ValueListenableBuilder<bool>(
+                  valueListenable: searching,
+                  builder: (_, busy, _) => Btn(
+                    label: '指纹识别',
+                    size: BtnSize.m,
+                    onTap: busy ? null : doFingerprint,
+                  ),
+                ),
+              ],
             ],
           ),
           const SizedBox(height: 8),

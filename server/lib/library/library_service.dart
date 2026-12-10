@@ -15,6 +15,8 @@ import '../library/local_index.dart';
 import '../library/local_source.dart';
 import '../services/cover_art_service.dart';
 import '../services/musicbrainz_service.dart';
+import '../services/acoustid_service.dart';
+import '../services/scrape/lyrics.dart';
 import '../services/scrape/scrape_hub.dart';
 import '../services/scrape_meta_store.dart';
 import '../src/config.dart';
@@ -265,6 +267,232 @@ class LibraryService {
     }
   }
 
+  // ── lyrics ──
+
+  Future<void> _writeAtomic(String path, String text) async {
+    final tmp = File('$path.tmp');
+    await tmp.writeAsString(text, flush: true);
+    await tmp.rename(path);
+  }
+
+  /// Keeps scraped lyrics in the data folder (music folders are usually
+  /// read-only). Plain text without time stamps is not stored: it cannot be
+  /// shown line by line.
+  Future<bool> _storeLyrics(String path, ScrapedLyrics lyrics) async {
+    if (lyrics.isEmpty || !lyrics.isTimed) return false;
+    await Directory(config.lyricsDir).create(recursive: true);
+    await _writeAtomic(
+      LocalSource.lyricsFileFor(config.lyricsDir, path, '.lrc'),
+      lyrics.lrc,
+    );
+    final trans = File(
+      LocalSource.lyricsFileFor(config.lyricsDir, path, '.trans.lrc'),
+    );
+    if (lyrics.translation.trim().isNotEmpty) {
+      await _writeAtomic(trans.path, lyrics.translation);
+    } else if (await trans.exists()) {
+      await trans.delete();
+    }
+    return true;
+  }
+
+  /// Fetches lyrics for the song at [path] and stores them. With [source] and
+  /// [songId] the lyrics of that exact result are taken; otherwise the song is
+  /// looked up by its title and artist.
+  Future<bool> scrapeLyrics(
+    String path, {
+    String? source,
+    String? songId,
+  }) async {
+    if (!await config.allowsPath(path)) {
+      throw const LibraryServiceException(403, '文件路径不在音乐目录内');
+    }
+    final entry = entryAt(path);
+    if (entry == null) {
+      throw const LibraryServiceException(404, '找不到对应的本地曲目');
+    }
+    final hub = ScrapeHub();
+    try {
+      final lyrics = (source != null && songId != null && songId.isNotEmpty)
+          ? await hub.lyrics(source, songId)
+          : await hub.findLyrics(
+              entry.artists.isEmpty ? '' : entry.artists.first,
+              entry.title,
+            );
+      return await _storeLyrics(path, lyrics);
+    } finally {
+      hub.dispose();
+    }
+  }
+
+  LocalEntry? entryAt(String path) =>
+      source.entries.where((e) => e.path == path).firstOrNull;
+
+  // ── audio fingerprint ──
+
+  /// Whether songs can be identified by their audio fingerprint, and if not,
+  /// why not.
+  Map<String, Object?> fingerprintStatus() {
+    final svc = AcoustIdService(apiKey: config.acoustIdKey);
+    try {
+      return {'available': svc.available, 'reason': svc.unavailableReason};
+    } finally {
+      svc.dispose();
+    }
+  }
+
+  /// Candidate songs for the file at [path], identified from its audio.
+  Future<List<ScrapedTrack>> identifyByFingerprint(String path) async {
+    if (!await config.allowsPath(path)) {
+      throw const LibraryServiceException(403, '文件路径不在音乐目录内');
+    }
+    final svc = AcoustIdService(apiKey: config.acoustIdKey);
+    try {
+      if (!svc.available) {
+        throw LibraryServiceException(501, '指纹识别不可用：${svc.unavailableReason}');
+      }
+      return await svc.identify(path);
+    } finally {
+      svc.dispose();
+    }
+  }
+
+  // ── automatic scraping of the whole library ──
+
+  Map<String, Object?> _auto = {'running': false};
+  bool _autoCancel = false;
+
+  /// Progress of the background run: running, kind, total, done, applied,
+  /// current, error.
+  Map<String, Object?> autoScrapeStatus() => Map.of(_auto);
+
+  void cancelAutoScrape() => _autoCancel = true;
+
+  /// Starts a background run over the library: `albums` looks up every album
+  /// that has no introduction or track list yet and applies a result only when
+  /// title and artist both match; `lyrics` fetches lyrics for songs that have
+  /// none. Returns false when a run is already going.
+  bool startAutoScrape(String kind) {
+    if (kind != 'albums' && kind != 'lyrics') {
+      throw const LibraryServiceException(400, '未知的任务类型');
+    }
+    if (_auto['running'] == true) return false;
+    _autoCancel = false;
+    _auto = {
+      'running': true,
+      'kind': kind,
+      'total': 0,
+      'done': 0,
+      'applied': 0,
+      'current': '',
+    };
+    unawaited(_runAuto(kind));
+    return true;
+  }
+
+  static const _retryAfterMs = 30 * 24 * 3600 * 1000;
+
+  Future<void> _runAuto(String kind) async {
+    final hub = ScrapeHub();
+    try {
+      if (kind == 'albums') {
+        await _autoAlbums(hub);
+      } else {
+        await _autoLyrics(hub);
+      }
+    } catch (e) {
+      _auto['error'] = '$e';
+    } finally {
+      hub.dispose();
+      meta.save();
+      _auto['running'] = false;
+      _auto['current'] = '';
+    }
+  }
+
+  Future<void> _autoAlbums(ScrapeHub hub) async {
+    final now = DateTime.now().millisecondsSinceEpoch;
+    final albums = {
+      for (final e in source.byAlbum.entries) e.key: List<LocalEntry>.of(e.value),
+    };
+    final todo = <String>[];
+    for (final id in albums.keys) {
+      final m = meta.albums[id];
+      final hasInfo =
+          m != null &&
+          ('${m['description'] ?? ''}'.isNotEmpty ||
+              (m['tracks'] is List && (m['tracks'] as List).isNotEmpty));
+      if (hasInfo) continue;
+      if (now - (meta.albumsTried[id] ?? 0) < _retryAfterMs) continue;
+      todo.add(id);
+    }
+    _auto['total'] = todo.length;
+    for (final id in todo) {
+      if (_autoCancel) break;
+      final first = albums[id]!.first;
+      final album = first.album;
+      final artist = first.albumArtist.isNotEmpty
+          ? first.albumArtist
+          : (first.artists.isEmpty ? '' : first.artists.first);
+      _auto['current'] = '$artist - $album';
+      meta.albumsTried[id] = now;
+      if (album.isNotEmpty && artist.isNotEmpty) {
+        try {
+          final results = await hub.searchAlbums(artist, album);
+          ScrapedAlbum? best;
+          var bestScore = 0.0;
+          for (final r in results) {
+            final score = hub.matchScore(album, artist, r.title, r.artist);
+            if (score > bestScore) {
+              best = r;
+              bestScore = score;
+            }
+          }
+          // Title and artist must both match (4 + at least 2).
+          if (best != null && bestScore >= 6) {
+            await applyScrapedAlbum(id, best);
+            _auto['applied'] = (_auto['applied'] as int) + 1;
+          }
+        } catch (_) {
+          // One album failing must not stop the run.
+        }
+      }
+      _auto['done'] = (_auto['done'] as int) + 1;
+      if ((_auto['done'] as int) % 10 == 0) meta.save();
+      await Future<void>.delayed(const Duration(milliseconds: 1200));
+    }
+  }
+
+  Future<void> _autoLyrics(ScrapeHub hub) async {
+    final now = DateTime.now().millisecondsSinceEpoch;
+    final todo = [
+      for (final e in List<LocalEntry>.of(source.entries))
+        if (now - (meta.lyricsTried[e.path] ?? 0) >= _retryAfterMs) e,
+    ];
+    _auto['total'] = todo.length;
+    for (final e in todo) {
+      if (_autoCancel) break;
+      final artist = e.artists.isEmpty ? '' : e.artists.first;
+      _auto['current'] = '$artist - ${e.title}';
+      try {
+        // Keep what the song already has (a .lrc file, scraped or embedded).
+        final have = await source.lyrics(e.path);
+        if (have.lrc.trim().isEmpty) {
+          meta.lyricsTried[e.path] = now;
+          final lyrics = await hub.findLyrics(artist, e.title);
+          if (await _storeLyrics(e.path, lyrics)) {
+            _auto['applied'] = (_auto['applied'] as int) + 1;
+          }
+          await Future<void>.delayed(const Duration(milliseconds: 400));
+        }
+      } catch (_) {
+        // Skip this song.
+      }
+      _auto['done'] = (_auto['done'] as int) + 1;
+      if ((_auto['done'] as int) % 20 == 0) meta.save();
+    }
+  }
+
   /// Re-applies what earlier scrapes changed, after the scanner rebuilt the
   /// entries from the tags on disk.
   void _applyOverrides() {
@@ -465,6 +693,14 @@ class LibraryService {
       saveLocalIndex(config.indexPath, source.entries);
     } catch (_) {}
     meta.save();
+    // Lyrics of the result the user picked (best effort).
+    try {
+      await scrapeLyrics(
+        filePath,
+        source: metadata.source,
+        songId: metadata.id,
+      ).timeout(const Duration(seconds: 15));
+    } catch (_) {}
     await _enrichBounded(
       source: metadata.source,
       albumId: updatedEntry.album.isEmpty

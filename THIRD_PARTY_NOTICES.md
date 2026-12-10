@@ -14,6 +14,8 @@ listed below, which remain under their own licenses.
 | [Archivo](https://github.com/Omnibus-Type/Archivo) font family | `assets/fonts/` | SIL Open Font License 1.1 — see [assets/fonts/OFL.txt](assets/fonts/OFL.txt) |
 | [apple-like-waves](https://github.com/kmgcc/apple-like-waves) (Dart port & golden vector fixture) | `lib/music/spectrum.dart`, `test/music/fixtures/alwave_short_pulse_6bands.json` | MIT — see [below](#apple-like-waves-mit-license) |
 
+| [OpenCC](https://github.com/BYVoid/OpenCC) `TSCharacters` dictionary (as a generated Dart table) | `server/lib/services/scrape/zh_convert.dart` | Apache License 2.0 |
+
 ## Linked at build time
 
 | Component | Used for | License |

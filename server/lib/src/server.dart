@@ -57,6 +57,7 @@ class YpmServer {
     final local = LocalSource(
       folders: config.musicDirs,
       cacheDir: config.coverCacheDir,
+      lyricsDir: config.lyricsDir,
     );
     final library = LibraryRoutes(config: config, source: local, db: db);
     final recovered = library.hydrate();

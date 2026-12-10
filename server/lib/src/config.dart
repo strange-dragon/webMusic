@@ -14,6 +14,7 @@ class ServerConfig {
     required this.webDir,
     required this.publicUrl,
     required this.repoUrl,
+    this.acoustIdKey = '',
   });
 
   factory ServerConfig.fromEnvironment() {
@@ -43,6 +44,9 @@ class ServerConfig {
       // without rebuilding the web bundle.
       repoUrl: (env['YPM_REPO_URL'] ?? 'https://github.com/strange-dragon/webMusic')
           .replaceAll(RegExp(r'/+$'), ''),
+      // Optional: an AcoustID application key (free at acoustid.org) turns on
+      // identifying songs by their audio fingerprint.
+      acoustIdKey: (env['YPM_ACOUSTID_KEY'] ?? '').trim(),
     );
   }
 
@@ -62,6 +66,9 @@ class ServerConfig {
   /// Source repository, without a trailing slash.
   final String repoUrl;
 
+  /// AcoustID application key; empty leaves fingerprint lookup off.
+  final String acoustIdKey;
+
   String get dbPath => p.join(dataDir, 'app.db');
   String get indexPath => p.join(dataDir, 'local_index.json');
   String get pluginDir => p.join(dataDir, 'plugins');
@@ -73,6 +80,10 @@ class ServerConfig {
   String get imageCacheDir => p.join(cacheDir, 'image');
   String get coverCacheDir => p.join(cacheDir, 'cover');
   String get logDir => p.join(dataDir, 'logs');
+
+  /// Lyrics fetched by the scrape feature. The music folders are usually
+  /// mounted read-only, so they cannot be written next to the songs.
+  String get lyricsDir => p.join(dataDir, 'lyrics');
   String get secretPath => p.join(dataDir, 'secret.key');
 
   /// True when [path] is inside one of the folders the server is allowed to
@@ -104,6 +115,7 @@ class ServerConfig {
       audioCacheDir,
       imageCacheDir,
       coverCacheDir,
+      lyricsDir,
       logDir,
     ]) {
       await Directory(dir).create(recursive: true);

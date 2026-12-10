@@ -40,6 +40,7 @@ services:
 - 音乐目录：把 `./music:/music:ro` 左侧改为 NAS 上的实际音乐路径（只读挂载）。
 - 数据目录：把 `./data:/data` 左侧改为 NAS 上的实际数据路径，**务必持久化并定期备份**。
 - 时区：把 `TZ: Asia/Taipei` 改为你的时区（如 `Asia/Shanghai`、`Asia/Singapore`、`UTC`）。
+- 指纹识别（可选）：到 <https://acoustid.org/new-application> 免费申请一个应用 Key，在 Compose 的 `environment` 里加一行 `YPM_ACOUSTID_KEY: "你的key"`。之后在“刮削歌曲”对话框里点“指纹识别”，就可以靠音频本身识别标签缺失或写错的歌曲。镜像内的指纹工具 `fpcalc` 只有 x86_64 版本；ARM 的 NAS 上此功能不可用。
 - 公开地址：配置反向代理 HTTPS 后，把 `YPM_PUBLIC_URL: ""` 改为完整地址（如 `https://music.example.com`），用于生成绝对链接。
 - 仓库地址：想指向自己的 fork 时，修改 `YPM_REPO_URL`。
 

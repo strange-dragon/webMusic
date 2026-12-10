@@ -43,7 +43,19 @@ const _coverExts = ['.jpg', '.jpeg', '.png', '.webp'];
 
 class LocalSource extends Source {
   /// [folders]: folders to scan; [cacheDir]: where covers extracted from tags are stored.
-  LocalSource({required this.folders, required this.cacheDir});
+  LocalSource({
+    required this.folders,
+    required this.cacheDir,
+    this.lyricsDir,
+  });
+
+  /// Where scraped lyrics are kept (see [lyricsFileFor]); null disables them.
+  final String? lyricsDir;
+
+  /// The file holding the scraped lyrics of the song at [path], with [suffix]
+  /// `.lrc` or `.trans.lrc`.
+  static String lyricsFileFor(String dir, String path, String suffix) =>
+      p.join(dir, '${sha1.convert(utf8.encode(path))}$suffix');
 
   /// Folders to scan. Mutable: the library can add or drop one at runtime.
   List<String> folders;
@@ -563,7 +575,10 @@ class LocalSource extends Source {
 
   /// Looks for a .lrc with the same name (and a .trans.lrc translation) first, then lyrics embedded in the tags.
   @override
-  Future<Lyrics> lyrics(String id) => Isolate.run(() {
+  Future<Lyrics> lyrics(String id) {
+    // Read in a local so the isolate closure does not capture `this`.
+    final scraped = lyricsDir;
+    return Isolate.run(() {
     final base = p.withoutExtension(id);
     final lrc = _readSidecar(base, '.lrc');
     if (lrc != null) {
@@ -571,6 +586,16 @@ class LocalSource extends Source {
         lrc: lrc,
         translation: _readSidecar(base, '.trans.lrc') ?? '',
       );
+    }
+    // Lyrics the scrape feature stored in the data folder.
+    if (scraped != null) {
+      final fetched = _readText(lyricsFileFor(scraped, id, '.lrc'));
+      if (fetched != null && fetched.trim().isNotEmpty) {
+        return Lyrics(
+          lrc: fetched,
+          translation: _readText(lyricsFileFor(scraped, id, '.trans.lrc')) ?? '',
+        );
+      }
     }
     final String embedded;
     try {
@@ -581,7 +606,8 @@ class LocalSource extends Source {
     // Embedded lyrics may be plain text (no timestamps); then treat it as having no line-by-line lyrics.
     if (parseLrc(embedded).isEmpty) return const Lyrics();
     return Lyrics(lrc: embedded);
-  });
+    });
+  }
 
   static String? _readSidecar(String base, String extension) {
     final exactPath = '$base$extension';

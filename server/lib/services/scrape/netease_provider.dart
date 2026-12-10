@@ -11,6 +11,7 @@ import 'package:logging/logging.dart';
 
 import '../enrich_service.dart';
 import '../musicbrainz_service.dart';
+import 'lyrics.dart';
 
 class NeteaseProvider {
   NeteaseProvider({http.Client? client}) : _client = client ?? http.Client();
@@ -194,6 +195,21 @@ class NeteaseProvider {
       // NetEase's generic placeholder avatar is not a picture of the artist.
       imageUrl: pic.contains('5639395138885805') ? '' : _pic(pic),
     );
+  }
+
+  /// Time-stamped lyrics (and the translation, when there is one).
+  Future<ScrapedLyrics> lyrics(String songId) async {
+    final j = await _request(
+      'GET',
+      '/api/song/lyric',
+      query: {'id': songId, 'lv': '-1', 'tv': '-1'},
+    );
+    String of(String key) {
+      final m = j?[key];
+      return m is Map ? '${m['lyric'] ?? ''}'.trim() : '';
+    }
+
+    return ScrapedLyrics(lrc: of('lrc'), translation: of('tlyric'));
   }
 
   /// Looks an artist up by name (used when the song came from another source).

@@ -12,6 +12,7 @@ import 'package:logging/logging.dart';
 
 import '../enrich_service.dart';
 import '../musicbrainz_service.dart';
+import 'lyrics.dart';
 
 class QqMusicProvider {
   QqMusicProvider({http.Client? client}) : _client = client ?? http.Client();
@@ -182,6 +183,21 @@ class QqMusicProvider {
     return AlbumInfo(
       description: '${data['desc'] ?? ''}'.trim(),
       tracks: tracks,
+    );
+  }
+
+  /// Time-stamped lyrics of the song with this mid (and the translation).
+  Future<ScrapedLyrics> lyrics(String songMid) async {
+    final j = await _json(
+      Uri.https('c.y.qq.com', '/lyric/fcgi-bin/fcg_query_lyric_new.fcg', {
+        'songmid': songMid,
+        'format': 'json',
+        'nobase64': '1',
+      }),
+    );
+    return ScrapedLyrics(
+      lrc: '${j?['lyric'] ?? ''}'.trim(),
+      translation: '${j?['trans'] ?? ''}'.trim(),
     );
   }
 

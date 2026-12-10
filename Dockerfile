@@ -25,7 +25,7 @@ RUN dart pub get
 # libc headers + a C compiler for QuickJS; sqlite is copied into the minimal
 # runtime because the server opens it through sqlite3's FFI.
 RUN apt-get update \
-    && apt-get install -y --no-install-recommends build-essential libsqlite3-0 \
+    && apt-get install -y --no-install-recommends build-essential libsqlite3-0 curl ca-certificates \
     && rm -rf /var/lib/apt/lists/* \
     && ./native/build.sh \
     && multiarch="$(gcc -print-multiarch)" \
@@ -34,6 +34,18 @@ RUN apt-get update \
     && ln -s libsqlite3.so.0 "/runtime/usr/lib/${multiarch}/libsqlite3.so" \
     && printf '%s\n' 'ypm:x:1000:1000:webMusic:/data:/usr/sbin/nologin' > /runtime/etc/passwd \
     && printf '%s\n' 'ypm:x:1000:' > /runtime/etc/group
+
+# Chromaprint's fpcalc computes the audio fingerprint used for the optional
+# AcoustID lookup (YPM_ACOUSTID_KEY). Upstream publishes a static build for
+# x86_64 only; elsewhere the file is simply absent and the feature stays off.
+RUN mkdir -p /out/bin \
+    && if [ "$(uname -m)" = "x86_64" ]; then \
+         curl -fsSL -o /tmp/fpcalc.tgz https://github.com/acoustid/chromaprint/releases/download/v1.5.1/chromaprint-fpcalc-1.5.1-linux-x86_64.tar.gz \
+         && echo "4d7433a7f778e5946d7225230681cbcd634e153316ecac87c538c33ac32387a5  /tmp/fpcalc.tgz" | sha256sum -c - \
+         && tar -xzf /tmp/fpcalc.tgz -C /tmp \
+         && cp /tmp/chromaprint-fpcalc-1.5.1-linux-x86_64/fpcalc /out/bin/fpcalc \
+         && chmod 755 /out/bin/fpcalc; \
+       fi
 
 RUN test -s /src/web/main.dart.js \
     && mkdir -p /out \
@@ -51,6 +63,7 @@ COPY --from=build /runtime/ /
 COPY --from=build --chown=1000:1000 /out/ypm_server /app/ypm_server
 COPY --from=build --chown=1000:1000 /src/server/native/out/libypm_qjs.so /app/libypm_qjs.so
 COPY --from=build --chown=1000:1000 /src/web /app/web
+COPY --from=build /out/bin /app/bin
 COPY --from=build --chown=1000:1000 /out/data /data
 COPY --from=build --chown=1000:1000 /out/music /music
 COPY --from=build /out/tmp /tmp

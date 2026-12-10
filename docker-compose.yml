@@ -30,5 +30,9 @@ services:
       # Absolute URL the browser uses, needed when a plugin or a media link has
       # to be handed out with a host. Empty means same origin as the request.
       YPM_PUBLIC_URL: ""
+      # Optional: an AcoustID application key (free at https://acoustid.org/new-application)
+      # enables identifying songs by audio fingerprint in the scrape dialog. Needs the
+      # x86_64 image, which ships Chromaprint's fpcalc.
+      # YPM_ACOUSTID_KEY: ""
       # Where "source code" and the update check point. Set to your fork.
       YPM_REPO_URL: "${YPM_REPO_URL:-https://github.com/strange-dragon/webMusic}"

@@ -8,23 +8,37 @@ import 'dart:async';
 
 import '../enrich_service.dart';
 import '../musicbrainz_service.dart';
+import 'kugou_provider.dart';
+import 'kuwo_provider.dart';
+import 'lyrics.dart';
+import 'migu_provider.dart';
 import 'netease_provider.dart';
 import 'qqmusic_provider.dart';
+import 'zh_convert.dart';
 
 class ScrapeHub {
   ScrapeHub({
     MusicBrainzService? musicBrainz,
     NeteaseProvider? netease,
     QqMusicProvider? qq,
+    KuwoProvider? kuwo,
+    MiguProvider? migu,
+    KugouProvider? kugou,
     EnrichService? enrich,
   }) : _mb = musicBrainz ?? MusicBrainzService(),
        _netease = netease ?? NeteaseProvider(),
        _qq = qq ?? QqMusicProvider(),
+       _kuwo = kuwo ?? KuwoProvider(),
+       _migu = migu ?? MiguProvider(),
+       _kugou = kugou ?? KugouProvider(),
        _enrich = enrich ?? EnrichService();
 
   final MusicBrainzService _mb;
   final NeteaseProvider _netease;
   final QqMusicProvider _qq;
+  final KuwoProvider _kuwo;
+  final MiguProvider _migu;
+  final KugouProvider _kugou;
   final EnrichService _enrich;
 
   static final _cjk = RegExp(r'[\u3040-\u30ff\u3400-\u9fff\uf900-\ufaff\uac00-\ud7af]');
@@ -32,8 +46,10 @@ class ScrapeHub {
   static bool hasCjk(String s) => _cjk.hasMatch(s);
 
   /// Lower-case without spaces and punctuation, so "Hello, World" == "helloworld".
-  static String _norm(String s) =>
-      s.toLowerCase().replaceAll(RegExp(r'[\s\p{P}\p{S}]+', unicode: true), '');
+  /// Traditional and simplified spellings compare equal.
+  static String _norm(String s) => toSimplified(
+    s,
+  ).toLowerCase().replaceAll(RegExp(r'[\s\p{P}\p{S}]+', unicode: true), '');
 
   static Future<List<T>> _guard<T>(Future<List<T>> f) => f
       .timeout(const Duration(seconds: 14), onTimeout: () => <T>[])
@@ -41,8 +57,8 @@ class ScrapeHub {
 
   /// Source order: Chinese-language queries ask the Chinese services first.
   List<String> _order(String text) => hasCjk(text)
-      ? const ['netease', 'qqmusic', 'musicbrainz']
-      : const ['musicbrainz', 'netease', 'qqmusic'];
+      ? const ['netease', 'qqmusic', 'kuwo', 'migu', 'kugou', 'musicbrainz']
+      : const ['musicbrainz', 'netease', 'qqmusic', 'migu', 'kuwo', 'kugou'];
 
   double _score(String wantTitle, String wantArtist, String title, String artist) {
     var s = 0.0;
@@ -67,11 +83,16 @@ class ScrapeHub {
 
   Future<List<ScrapedTrack>> searchTracks(String artist, String title) async {
     final order = _order('$artist $title');
+    // The Chinese services index simplified text; ask them in that form.
+    final sa = toSimplified(artist), st = toSimplified(title);
     final lists = await Future.wait([
       for (final id in order)
         _guard(switch (id) {
-          'netease' => _netease.searchTracks(artist, title),
-          'qqmusic' => _qq.searchTracks(artist, title),
+          'netease' => _netease.searchTracks(sa, st),
+          'qqmusic' => _qq.searchTracks(sa, st),
+          'kuwo' => _kuwo.searchTracks(sa, st),
+          'migu' => _migu.searchTracks(sa, st),
+          'kugou' => _kugou.searchTracks(sa, st),
           _ => _mb.searchRecordings(artist, title),
         }),
     ]);
@@ -89,11 +110,15 @@ class ScrapeHub {
 
   Future<List<ScrapedAlbum>> searchAlbums(String artist, String album) async {
     final order = _order('$artist $album');
+    final sa = toSimplified(artist), sb = toSimplified(album);
     final lists = await Future.wait([
       for (final id in order)
         _guard(switch (id) {
-          'netease' => _netease.searchAlbums(artist, album),
-          'qqmusic' => _qq.searchAlbums(artist, album),
+          'netease' => _netease.searchAlbums(sa, sb),
+          'qqmusic' => _qq.searchAlbums(sa, sb),
+          'kuwo' => _kuwo.searchAlbums(sa, sb),
+          'migu' => _migu.searchAlbums(sa, sb),
+          'kugou' => _kugou.searchAlbums(sa, sb),
           _ => _mb.searchReleaseGroups(artist, album),
         }),
     ]);
@@ -113,6 +138,7 @@ class ScrapeHub {
     return switch (source) {
       'netease' => _netease.albumInfo(id),
       'qqmusic' => _qq.albumInfo(id),
+      'kugou' => _kugou.albumInfo(id),
       'musicbrainz' => _enrich.albumInfo(id),
       _ => const AlbumInfo(),
     };
@@ -154,10 +180,59 @@ class ScrapeHub {
     return ArtistInfo(description: description, imageUrl: image);
   }
 
+  /// Lyrics of the song [id] of [source]; empty when the source has none.
+  Future<ScrapedLyrics> lyrics(String source, String id) async {
+    if (id.isEmpty) return const ScrapedLyrics();
+    try {
+      return switch (source) {
+        'netease' => await _netease.lyrics(id),
+        'qqmusic' => await _qq.lyrics(id),
+        'kuwo' => await _kuwo.lyrics(id),
+        'migu' => await _migu.lyrics(id),
+        _ => const ScrapedLyrics(),
+      };
+    } catch (_) {
+      return const ScrapedLyrics();
+    }
+  }
+
+  /// Finds time-stamped lyrics for a song by its title and artist: the best
+  /// matching result of each lyric source is tried in turn. A result must match
+  /// both title and artist, so a cover version's lyrics are not taken for the
+  /// original's.
+  Future<ScrapedLyrics> findLyrics(String artist, String title) async {
+    final sa = toSimplified(artist), st = toSimplified(title);
+    final found = await Future.wait([
+      _guard(_netease.searchTracks(sa, st)),
+      _guard(_qq.searchTracks(sa, st)),
+      _guard(_kuwo.searchTracks(sa, st)),
+      _guard(_migu.searchTracks(sa, st)),
+    ]);
+    for (final results in found) {
+      final ranked = [
+        for (final t in results) (t, _score(title, artist, t.title, t.artist)),
+      ]..sort((a, b) => b.$2.compareTo(a.$2));
+      // 4 = same title, 3 = same artist: both must match.
+      if (ranked.isEmpty || ranked.first.$2 < (artist.isEmpty ? 4 : 7)) continue;
+      final best = ranked.first.$1;
+      final l = await lyrics(best.source, best.id);
+      if (!l.isEmpty && l.isTimed) return l;
+    }
+    return const ScrapedLyrics();
+  }
+
+  /// How well a result matches the wanted title and artist (see [_score]);
+  /// 7 and above is an exact title and artist match.
+  double matchScore(String wantTitle, String wantArtist, String title, String artist) =>
+      _score(wantTitle, wantArtist, title, artist);
+
   void dispose() {
     _mb.dispose();
     _netease.dispose();
     _qq.dispose();
+    _kuwo.dispose();
+    _migu.dispose();
+    _kugou.dispose();
     _enrich.dispose();
   }
 }

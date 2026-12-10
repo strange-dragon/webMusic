@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'package:flutter/foundation.dart' show kIsWeb;
 import 'package:flutter/gestures.dart';
 import 'package:flutter/services.dart';
@@ -2233,11 +2234,130 @@ void _showLocalSettings(BuildContext context) {
               )
             else
               tx('曲库目录由 NAS 管理员统一管理', 12, w: w500, c: P.faint),
+            if (canManage) ...[
+              const SizedBox(height: 20),
+              const _AutoScrape(),
+            ],
           ],
         );
       },
     ),
   );
+}
+
+/// Buttons that scrape the whole library in the background (albums: cover,
+/// introduction and track list; lyrics), with progress.
+class _AutoScrape extends StatefulWidget {
+  const _AutoScrape();
+
+  @override
+  State<_AutoScrape> createState() => _AutoScrapeState();
+}
+
+class _AutoScrapeState extends State<_AutoScrape> {
+  Map<String, Object?> _status = const {};
+  Timer? _timer;
+  bool _wasRunning = false;
+
+  @override
+  void initState() {
+    super.initState();
+    unawaited(_poll());
+  }
+
+  @override
+  void dispose() {
+    _timer?.cancel();
+    super.dispose();
+  }
+
+  Future<void> _poll() async {
+    try {
+      final s = await Api.instance.autoScrapeStatus();
+      if (!mounted) return;
+      final running = s['running'] == true;
+      setState(() => _status = s);
+      // Show what the run changed.
+      if (_wasRunning && !running && ((s['applied'] as num?) ?? 0) > 0) {
+        unawaited(context.app.loadLibrary());
+      }
+      _wasRunning = running;
+      _timer?.cancel();
+      if (running) _timer = Timer(const Duration(seconds: 2), _poll);
+    } catch (_) {
+      // The next tap or visit tries again.
+    }
+  }
+
+  Future<void> _start(String kind) async {
+    try {
+      await Api.instance.startAutoScrape(kind);
+    } catch (_) {
+      // Already running: just follow its progress.
+    }
+    _wasRunning = true;
+    await _poll();
+  }
+
+  String _text() {
+    final s = _status;
+    final done = (s['done'] as num?)?.toInt() ?? 0;
+    final total = (s['total'] as num?)?.toInt() ?? 0;
+    final applied = (s['applied'] as num?)?.toInt() ?? 0;
+    final what = s['kind'] == 'lyrics' ? '歌词' : '专辑信息';
+    if (s['running'] == true) {
+      final current = '${s['current'] ?? ''}';
+      return '正在补全$what：$done / $total，已更新 $applied${current.isEmpty ? '' : '　$current'}';
+    }
+    if (s['error'] != null) return '自动刮削出错：${s['error']}';
+    if (done > 0) return '上次补全$what：处理 $done 项，更新 $applied 项';
+    return '';
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final running = _status['running'] == true;
+    final text = _text();
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Row(
+          children: [
+            Btn(
+              label: '自动刮削专辑信息',
+              icon: 'refresh',
+              size: BtnSize.s,
+              enabled: !running,
+              onTap: () => _start('albums'),
+            ),
+            const SizedBox(width: 8),
+            Btn(
+              label: '自动补全歌词',
+              icon: 'refresh',
+              size: BtnSize.s,
+              enabled: !running,
+              onTap: () => _start('lyrics'),
+            ),
+            if (running) ...[
+              const SizedBox(width: 8),
+              Btn(
+                label: '停止',
+                size: BtnSize.s,
+                onTap: () async {
+                  await Api.instance.cancelAutoScrape();
+                  await _poll();
+                },
+              ),
+            ],
+          ],
+        ),
+        if (text.isNotEmpty) ...[
+          const SizedBox(height: 8),
+          tx(text, 12, w: w500, c: P.faint),
+        ],
+      ],
+    );
+  }
 }
 
 /// A running plugin.
