@@ -40,20 +40,46 @@ class KuwoProvider {
   }
 
   static final _field = RegExp(r"'([A-Za-z_0-9]+)':'((?:[^'\\]|\\.)*)'");
-  static final _object = RegExp(r'\{[^{}]*\}');
 
   /// The objects of the list named [key] in a Kuwo search answer, each as a
-  /// map of its string fields.
-  static List<Map<String, String>> _objects(String body, String key) {
-    final start = body.indexOf("'$key':[");
+  /// map of its string fields. Songs carry nested objects (`'mvpayinfo':{...}`),
+  /// so the list is cut at the top level by counting braces, outside strings.
+  static List<Map<String, String>> parseObjects(String body, String key) {
+    final marker = "'$key':[";
+    final start = body.indexOf(marker);
     if (start < 0) return const [];
     final out = <Map<String, String>>[];
-    for (final m in _object.allMatches(body, start)) {
-      final fields = <String, String>{};
-      for (final f in _field.allMatches(m.group(0)!)) {
-        fields[f.group(1)!] = _clean(f.group(2)!);
+    var depth = 0;
+    var inString = false;
+    var objectStart = -1;
+    for (var i = start + marker.length; i < body.length; i++) {
+      final ch = body[i];
+      if (inString) {
+        if (ch == r'\') {
+          i++; // skip the escaped character
+        } else if (ch == "'") {
+          inString = false;
+        }
+        continue;
       }
-      if (fields.isNotEmpty) out.add(fields);
+      if (ch == "'") {
+        inString = true;
+      } else if (ch == '{') {
+        if (depth == 0) objectStart = i;
+        depth++;
+      } else if (ch == '}') {
+        depth--;
+        if (depth == 0 && objectStart >= 0) {
+          final fields = <String, String>{};
+          for (final f in _field.allMatches(body.substring(objectStart, i + 1))) {
+            fields[f.group(1)!] = _clean(f.group(2)!);
+          }
+          if (fields.isNotEmpty) out.add(fields);
+          objectStart = -1;
+        }
+      } else if (ch == ']' && depth == 0) {
+        break;
+      }
     }
     return out;
   }
@@ -90,7 +116,7 @@ class KuwoProvider {
     final body = await _get(_search('$artist $title'.trim(), 'music', 20));
     if (body == null) return const [];
     final out = <ScrapedTrack>[];
-    for (final s in _objects(body, 'abslist')) {
+    for (final s in parseObjects(body, 'abslist')) {
       final name = s['SONGNAME'] ?? s['NAME'] ?? '';
       final rid = (s['MUSICRID'] ?? '').replaceFirst('MUSIC_', '');
       if (name.isEmpty || rid.isEmpty) continue;
@@ -113,7 +139,7 @@ class KuwoProvider {
     final body = await _get(_search('$artist $album'.trim(), 'album', 20));
     if (body == null) return const [];
     final out = <ScrapedAlbum>[];
-    for (final a in _objects(body, 'albumlist')) {
+    for (final a in parseObjects(body, 'albumlist')) {
       final pic = a['hts_img'] ?? a['img'] ?? '';
       out.add(
         ScrapedAlbum(

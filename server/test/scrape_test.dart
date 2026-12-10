@@ -1,5 +1,6 @@
 import 'package:test/test.dart';
 import 'package:ypm_server/services/acoustid_service.dart';
+import 'package:ypm_server/services/scrape/kuwo_provider.dart';
 import 'package:ypm_server/services/scrape/lyrics.dart';
 import 'package:ypm_server/services/scrape/scrape_hub.dart';
 import 'package:ypm_server/services/scrape/zh_convert.dart';
@@ -63,5 +64,26 @@ void main() {
     expect(results.first.album, 'Album');
     expect(results.first.coverUrl, contains('release-group/rg-1'));
     expect(AcoustIdService.parse({'status': 'error'}), isEmpty);
+  });
+
+  test('Kuwo answers: songs with nested objects are read whole', () {
+    // Shape of a real answer: single quotes, &nbsp;, nested {...} per song.
+    const body =
+        "{'TOTAL':'2','abslist':["
+        "{'ARTIST':'周杰伦','ALBUM':'','ALBUMID':'0','MUSICRID':'MUSIC_51685512',"
+        "'NAME':'晴天&nbsp;(KTV版伴奏)','SONGNAME':'晴天&nbsp;(KTV版伴奏)',"
+        "'audiobookpayinfo':{'download':'0','play':'0'},'mvpayinfo':{'down':'0'},"
+        "'tail':'x'},"
+        "{'ARTIST':'周杰伦;方文山','ALBUM':'叶惠美','ALBUMID':'1293','MUSICRID':'MUSIC_5',"
+        "'SONGNAME':'晴天','info':'it\\'s fine'}"
+        "],'other':[{'ARTIST':'not in the list'}]}";
+    final songs = KuwoProvider.parseObjects(body, 'abslist');
+    expect(songs, hasLength(2));
+    expect(songs[0]['SONGNAME'], '晴天 (KTV版伴奏)');
+    expect(songs[0]['MUSICRID'], 'MUSIC_51685512');
+    expect(songs[0]['tail'], 'x');
+    expect(songs[1]['ALBUM'], '叶惠美');
+    expect(songs[1]['info'], "it's fine");
+    expect(KuwoProvider.parseObjects(body, 'missing'), isEmpty);
   });
 }

@@ -101,14 +101,18 @@ class MiguProvider {
     for (final a in list) {
       if (a is! Map) continue;
       final singers = (a['singers'] as List?) ?? const [];
+      // Albums name the artist in a plain `singer` string.
+      final singer = '${a['singer'] ?? ''}'.trim();
+      final date = RegExp(r'^(\d{4})').firstMatch('${a['publishDate'] ?? ''}');
       out.add(
         ScrapedAlbum(
           id: '${a['id']}',
           title: '${a['name'] ?? ''}',
-          artist: _names(singers),
+          artist: singer.isNotEmpty ? singer : _names(singers),
           artistId: singers.isNotEmpty && singers.first is Map
               ? '${(singers.first as Map)['id']}'
               : null,
+          year: date == null ? null : int.tryParse(date.group(1)!),
           coverUrl: _cover(a['imgItems']),
           source: sourceId,
         ),

@@ -121,13 +121,21 @@ class KugouProvider {
     for (var i = 0; i < list.length; i++) {
       final s = list[i];
       if (s is! Map) continue;
-      final name = '${s['songname'] ?? ''}'.trim();
+      // The name field differs between endpoints; as a last resort take it
+      // from "Artist - Title".
+      var name = '${s['songname'] ?? s['name'] ?? s['audio_name'] ?? ''}'.trim();
+      if (name.isEmpty) {
+        final file = '${s['filename'] ?? ''}';
+        final cut = file.indexOf(' - ');
+        name = (cut >= 0 ? file.substring(cut + 3) : file).trim();
+      }
       if (name.isEmpty) continue;
       tracks.add({
         'disc': 1,
         'number': i + 1,
         'title': name,
-        'durationMs': ((s['duration'] as num?)?.toInt() ?? 0) * 1000,
+        'durationMs':
+            (((s['duration'] ?? s['timelength']) as num?)?.toInt() ?? 0) * 1000,
       });
     }
     return AlbumInfo(description: description, tracks: tracks);

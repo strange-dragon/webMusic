@@ -38,19 +38,23 @@ class QqMusicProvider {
       : 'https://y.gtimg.cn/music/photo_new/T001R800x800M000$singerMid.jpg';
 
   Future<String?> _get(Uri uri) async {
-    try {
-      final res = await _client
-          .get(uri, headers: _headers)
-          .timeout(const Duration(seconds: 12));
-      if (res.statusCode != 200) {
+    // The endpoint sometimes answers 5xx for a moment; ask once more.
+    for (var attempt = 1; attempt <= 2; attempt++) {
+      try {
+        final res = await _client
+            .get(uri, headers: _headers)
+            .timeout(const Duration(seconds: 12));
+        if (res.statusCode == 200) {
+          return utf8.decode(res.bodyBytes, allowMalformed: true);
+        }
         _log.fine('QQ $uri -> ${res.statusCode}');
-        return null;
+        if (res.statusCode < 500) return null;
+      } on Exception catch (e) {
+        _log.warning('QQ request $uri failed: $e');
       }
-      return utf8.decode(res.bodyBytes, allowMalformed: true);
-    } on Exception catch (e) {
-      _log.warning('QQ request $uri failed: $e');
-      return null;
+      if (attempt == 1) await Future<void>.delayed(const Duration(milliseconds: 700));
     }
+    return null;
   }
 
   Future<Map<String, dynamic>?> _json(Uri uri) async {
