@@ -28,16 +28,24 @@ class KuwoProvider {
   };
 
   Future<String?> _get(Uri uri) async {
-    try {
-      final res = await _client
-          .get(uri, headers: _headers)
-          .timeout(const Duration(seconds: 12));
-      if (res.statusCode != 200) return null;
-      return utf8.decode(res.bodyBytes, allowMalformed: true);
-    } on Exception catch (e) {
-      _log.warning('Kuwo request $uri failed: $e');
-      return null;
+    // Kuwo now and then drops or delays a request; ask once more.
+    for (var attempt = 1; attempt <= 2; attempt++) {
+      try {
+        final res = await _client
+            .get(uri, headers: _headers)
+            .timeout(const Duration(seconds: 12));
+        if (res.statusCode == 200) {
+          return utf8.decode(res.bodyBytes, allowMalformed: true);
+        }
+        if (res.statusCode < 500) return null;
+      } on Exception catch (e) {
+        _log.warning('Kuwo request $uri failed: $e');
+      }
+      if (attempt == 1) {
+        await Future<void>.delayed(const Duration(milliseconds: 600));
+      }
     }
+    return null;
   }
 
   static final _field = RegExp(r"'([A-Za-z_0-9]+)':'((?:[^'\\]|\\.)*)'");
