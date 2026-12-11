@@ -276,6 +276,9 @@ class LocalSource extends Source {
         }
       }
     }
+    // No title in common means this is probably another edition; a matching
+    // track number alone proves nothing, so show the album as it is.
+    if (matched.isEmpty) return owned;
     for (var li = 0; li < listing.length; li++) {
       if (matched.containsKey(li)) continue;
       for (var ei = 0; ei < es.length; ei++) {
