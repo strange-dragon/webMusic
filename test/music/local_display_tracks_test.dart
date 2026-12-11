@@ -13,7 +13,7 @@ LocalEntry entry(String title, int number, {String album = '叶惠美'}) => Loca
   number: number,
   durationMs: 240000,
   cover: '',
-  modified: 0,
+  modified: DateTime.fromMillisecondsSinceEpoch(0),
   size: 1,
 );
 
