@@ -75,6 +75,7 @@ curl -H "Authorization: Bearer $YPM_API_TOKEN" \
 | 用户状态 | `/api/state/{key}` | 每用户隔离，适合偏好和小型 JSON 文档 |
 | 收藏 | `/api/favorites`, `/api/favorites/batch` | 服务端持久化 |
 | 本地曲库 | `/api/library`, `/api/library/search`, `/api/library/lyrics` | 文件扫描与索引由 NAS 执行 |
+| 刮削 | `/api/library/scrape/*` | 封面、简介、曲目表、歌词、指纹识别，见 [刮削](scraping.zh-CN.md) |
 | 媒体 | `/api/stream/{source}/{id}`, `/api/img` | 音频流支持单段 Range 与 HEAD；图片代理会校验公网目标并缓存；客户端负责实际解码和输出 |
 | 插件 | `/api/plugins/*` | 插件执行和音源解析在服务端；签名音源 URL 不会直接暴露给客户端，实际流经 `/api/stream/*`；需要 UI 确认或播放器状态的功能仍可能依赖客户端桥接 |
 | MCP | `/mcp` | 使用独立的 MCP Token，不是 REST API Token |

@@ -13,7 +13,7 @@ Web · NAS · Docker
 
 [English](README.md) | 简体中文
 
-[部署](#部署) · [功能](#功能) · [截图](#截图) · [安装插件](#安装插件) · [开发插件](#开发插件) · [功能限制](#功能限制) · [架构说明](docs/architecture.zh-CN.md) · [HTTP API](docs/api.zh-CN.md) · [从源码构建](#从源码构建)
+[部署](#部署) · [功能](#功能) · [截图](#截图) · [安装插件](#安装插件) · [开发插件](#开发插件) · [功能限制](#功能限制) · [架构说明](docs/architecture.zh-CN.md) · [HTTP API](docs/api.zh-CN.md) · [刮削](docs/scraping.zh-CN.md) · [从源码构建](#从源码构建)
 
 </div>
 
