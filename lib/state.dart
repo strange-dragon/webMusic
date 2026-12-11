@@ -36,7 +36,7 @@ import 'theme.dart';
 import 'ui.dart' show showToast;
 import 'widgets/scrape_dialog.dart';
 
-enum NpTab { lyrics, queue, similar, comments }
+enum NpTab { lyrics, queue, similar, comments, info }
 
 enum LyricMode { original, both, trans }
 

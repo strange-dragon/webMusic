@@ -12,6 +12,7 @@
 
 import 'dart:async';
 
+import 'package:flutter/foundation.dart' show visibleForTesting;
 import 'package:ypm_core/ypm_core.dart';
 
 import '../../backend/api.dart';
@@ -182,6 +183,10 @@ class LocalSource extends Source {
     ]);
   }
 
+  /// Replaces the scraped extras (see [_parseMeta]); for tests.
+  @visibleForTesting
+  void setMeta(Object? raw) => _parseMeta(raw);
+
   void _parseMeta(Object? raw) {
     final albums = <String, _AlbumMeta>{};
     final artists = <String, _ArtistMeta>{};
@@ -224,6 +229,16 @@ class LocalSource extends Source {
     }
     _albumMeta = albums;
     _artistMeta = artists;
+  }
+
+  /// Biography a scrape found for this artist; empty when there is none.
+  String artistBio(String id) => _artistMeta[id]?.description ?? '';
+
+  /// Picture a scrape found for this artist, as an image address; empty when
+  /// there is none.
+  String artistPicture(String id) {
+    final m = _artistMeta[id];
+    return m == null || m.image.isEmpty ? '' : _uri(m.image);
   }
 
   /// Artist with the picture and biography a scrape found, if any.

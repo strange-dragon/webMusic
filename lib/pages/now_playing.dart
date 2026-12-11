@@ -44,6 +44,12 @@ class NowPlayingPage extends StatelessWidget {
         padding: EdgeInsets.only(top: 232),
         child: _Lyrics(),
       );
+    } else if (tab == NpTab.info) {
+      body = Padding(
+        key: ValueKey('info-${t.key}'),
+        padding: const EdgeInsets.only(top: 228),
+        child: _InfoPanel(track: t),
+      );
     } else if (tab == NpTab.comments) {
       body = Padding(
         key: ValueKey('comments-${t.key}'),
@@ -410,6 +416,14 @@ class _TopBar extends StatelessWidget {
               enabled: !t.mv,
               onTap: () => app.setNpTab(NpTab.lyrics),
             ),
+            const SizedBox(width: 8),
+            CoverPill(
+              label: Localizations.localeOf(context).languageCode == 'zh'
+                  ? '信息'
+                  : 'Info',
+              active: app.npTab == NpTab.info,
+              onTap: () => app.setNpTab(NpTab.info),
+            ),
             if (app.canComments) ...[
               const SizedBox(width: 8),
               CoverPill(
@@ -589,6 +603,141 @@ class _BigInfo extends StatelessWidget {
             ),
           ),
         ],
+      ),
+    );
+  }
+}
+
+// ───────────── Song info ─────────────
+
+/// Credit lines that lyric files put first, e.g. "作词 : 方文山".
+final _creditPattern = RegExp(
+  r'^\s*(作词|作曲|编曲|制作人|制作|监制|混音|母带|演唱|词|曲|Lyrics?|Lyricist|'
+  r'Composer|Composed|Arranger|Arranged|Producer|Produced)(?:\s*by)?\s*[:：]\s*(.+?)\s*$',
+  caseSensitive: false,
+);
+
+List<(String, String)> _credits(List<LyricLine> lines) {
+  final out = <(String, String)>[];
+  for (final l in lines.take(16)) {
+    final m = _creditPattern.firstMatch(l.text);
+    if (m != null && !out.any((c) => c.$1 == m.group(1))) {
+      out.add((m.group(1)!, m.group(2)!));
+    }
+  }
+  return out;
+}
+
+/// The song's picture and what is known about it: credits from the lyrics,
+/// the album introduction, and the introduction of each artist. Songs have no
+/// introduction text of their own on any music service, so none is shown.
+class _InfoPanel extends StatelessWidget {
+  const _InfoPanel({required this.track});
+
+  final Track track;
+
+  @override
+  Widget build(BuildContext context) {
+    final app = context.app;
+    final zh = Localizations.localeOf(context).languageCode == 'zh';
+    final ref = track.ref;
+    final album = ref == null ? null : app.albumOf(ref.album.id);
+    final artists = ref?.artists ?? const [];
+    final credits = _credits(app.lyricLines);
+    final albumIntro = album?.description ?? '';
+
+    final children = <Widget>[];
+    void heading(String text) {
+      if (children.isNotEmpty) children.add(const SizedBox(height: 28));
+      children.add(tx(text, 13, w: w700, f: F.semi, c: wa(0.5)));
+      children.add(const SizedBox(height: 8));
+    }
+
+    // The song
+    final facts = [
+      for (final a in artists) a.name,
+      if (album != null && album.title.isNotEmpty) album.title,
+      if (album != null && album.year > 0) '${album.year}',
+    ];
+    heading(zh ? '歌曲' : 'Song');
+    children.add(tx(track.title, 22, w: w800, f: F.semi, c: white, lines: 2));
+    if (facts.isNotEmpty) {
+      children.add(const SizedBox(height: 4));
+      children.add(tx(facts.join(' · '), 14, w: w500, c: wa(0.7), lines: 2));
+    }
+    for (final (label, value) in credits) {
+      children.add(const SizedBox(height: 6));
+      children.add(tx('$label　$value', 14, w: w500, c: wa(0.8), lines: 2));
+    }
+
+    if (albumIntro.isNotEmpty) {
+      heading(zh ? '专辑简介' : 'About the album');
+      children.add(
+        ExpandableText(
+          text: albumIntro,
+          color: wa(0.8),
+          maxLines: 4,
+          maxWidth: 680,
+          maxOpenHeight: 240,
+        ),
+      );
+    }
+
+    var anyBio = false;
+    for (final a in artists.take(3)) {
+      final bio = app.local?.artistBio(a.id) ?? '';
+      if (bio.isEmpty) continue;
+      anyBio = true;
+      final picture = app.local?.artistPicture(a.id) ?? '';
+      heading(a.name);
+      children.add(
+        Row(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            if (picture.isNotEmpty) ...[
+              Cover(picture, w: 56, h: 56, r: 28),
+              const SizedBox(width: 14),
+            ],
+            Flexible(
+              child: ExpandableText(
+                text: bio,
+                color: wa(0.8),
+                maxLines: 4,
+                maxWidth: 620,
+                maxOpenHeight: 240,
+              ),
+            ),
+          ],
+        ),
+      );
+    }
+
+    if (albumIntro.isEmpty && !anyBio && credits.isEmpty) {
+      children.add(const SizedBox(height: 20));
+      children.add(
+        tx(
+          zh
+              ? '暂无更多介绍。在曲库里刮削这首歌所在的专辑后，这里会显示专辑和艺人的介绍。'
+              : 'No introduction yet. Scrape this song\'s album to add the album and artist introductions here.',
+          14,
+          w: w500,
+          c: wa(0.55),
+          lines: 3,
+        ),
+      );
+    }
+
+    return Align(
+      alignment: Alignment.topLeft,
+      child: SingleChildScrollView(
+        padding: const EdgeInsets.only(right: 40, bottom: 140),
+        child: ConstrainedBox(
+          constraints: const BoxConstraints(maxWidth: 720),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: children,
+          ),
+        ),
       ),
     );
   }

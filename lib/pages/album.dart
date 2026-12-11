@@ -170,6 +170,16 @@ class AlbumPage extends StatelessWidget {
                             ),
                           ],
                         ),
+                        // The introduction a scrape found: three lines, tap to
+                        // read it all.
+                        if (al.description.isNotEmpty) ...[
+                          const SizedBox(height: 20),
+                          ExpandableText(
+                            text: al.description,
+                            maxWidth: 400,
+                            maxOpenHeight: 200,
+                          ),
+                        ],
                       ],
                     ),
                   ),
@@ -290,9 +300,7 @@ String _footer(Album al, AppLocalizations l) {
       : al.year > 0
       ? l.albumReleasedIn(al.year)
       : '';
-  return [date, al.copyright, al.description]
-      .where((s) => s.isNotEmpty)
-      .join('\n');
+  return [date, al.copyright].where((s) => s.isNotEmpty).join('\n');
 }
 
 class _AlbumArtistAvatar extends StatefulWidget {
