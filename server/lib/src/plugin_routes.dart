@@ -29,6 +29,7 @@ import '../services/plugin_catalog_service.dart';
 import '../services/plugin_interaction_service.dart';
 import '../services/plugin_invocation_service.dart';
 import '../services/plugin_runtime_registry.dart';
+import '../services/plugin_store_service.dart';
 import 'package:ypm_core/ypm_core.dart' show Op, SourceError;
 import 'api.dart';
 import 'config.dart';
@@ -156,7 +157,20 @@ class PluginRoutes {
   /// Fetched but not installed packages by staging directory.
   final _staged = <String, PluginPackage>{};
 
+  /// What can be installed (official plugins and the `yesplaymusic-plugin`
+  /// topic on GitHub). Anyone signed in may look; installing is admin only.
+  final PluginStoreService store = PluginStoreService();
+
   void install(Router router, ApiRouter api) {
+    router.get(
+      '/api/plugins/store',
+      api.authed((req, user) async {
+        // Only an admin may force a refresh; the service still rate-limits it.
+        final refresh = user.isAdmin && req.url.queryParameters['refresh'] == '1';
+        return json((await store.load(refresh: refresh)).toJson());
+      }),
+    );
+
     router.post(
       '/api/plugins/list',
       api.authed((req, user) async => json(await _list(user.id, user.isAdmin))),
