@@ -2299,32 +2299,45 @@ class _AutoScrapeState extends State<_AutoScrape> {
     await _poll();
   }
 
-  String _text() {
+  String _text(BuildContext context) {
     final s = _status;
     final done = (s['done'] as num?)?.toInt() ?? 0;
     final total = (s['total'] as num?)?.toInt() ?? 0;
     final applied = (s['applied'] as num?)?.toInt() ?? 0;
-    final what = s['kind'] == 'lyrics' ? '歌词' : '专辑信息';
+    final what = s['kind'] == 'lyrics'
+        ? context.tr('歌词', 'lyrics')
+        : context.tr('专辑信息', 'album info');
     if (s['running'] == true) {
       final current = '${s['current'] ?? ''}';
-      return '正在补全$what：$done / $total，已更新 $applied${current.isEmpty ? '' : '　$current'}';
+      final tail = current.isEmpty ? '' : '  $current';
+      return context.tr(
+        '正在补全$what：$done / $total，已更新 $applied$tail',
+        'Filling in $what: $done / $total, $applied updated$tail',
+      );
     }
-    if (s['error'] != null) return '自动刮削出错：${s['error']}';
-    if (done > 0) return '上次补全$what：处理 $done 项，更新 $applied 项';
+    if (s['error'] != null) {
+      return context.tr('自动刮削出错：${s['error']}', 'Automatic scrape failed: ${s['error']}');
+    }
+    if (done > 0) {
+      return context.tr(
+        '上次补全$what：处理 $done 项，更新 $applied 项',
+        'Last run ($what): $done checked, $applied updated',
+      );
+    }
     return '';
   }
 
   @override
   Widget build(BuildContext context) {
     final running = _status['running'] == true;
-    final text = _text();
+    final text = _text(context);
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         Row(
           children: [
             Btn(
-              label: '自动刮削专辑信息',
+              label: context.tr('自动刮削专辑信息', 'Auto-scrape album info'),
               icon: 'refresh',
               size: BtnSize.s,
               enabled: !running,
@@ -2332,7 +2345,7 @@ class _AutoScrapeState extends State<_AutoScrape> {
             ),
             const SizedBox(width: 8),
             Btn(
-              label: '自动补全歌词',
+              label: context.tr('自动补全歌词', 'Auto-fill lyrics'),
               icon: 'refresh',
               size: BtnSize.s,
               enabled: !running,
@@ -2341,7 +2354,7 @@ class _AutoScrapeState extends State<_AutoScrape> {
             if (running) ...[
               const SizedBox(width: 8),
               Btn(
-                label: '停止',
+                label: context.tr('停止', 'Stop'),
                 size: BtnSize.s,
                 onTap: () async {
                   await Api.instance.cancelAutoScrape();

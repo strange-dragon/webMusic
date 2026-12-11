@@ -5,6 +5,14 @@ import 'app_localizations.dart';
 
 export 'app_localizations.dart';
 
+/// Short texts that are not in the arb files yet: Chinese for the Chinese
+/// locales, English for everything else.
+extension AppText on BuildContext {
+  bool get isChinese => Localizations.localeOf(this).languageCode == 'zh';
+
+  String tr(String zh, String en) => isChinese ? zh : en;
+}
+
 /// App language options (including "follow system").
 class AppLanguage {
   const AppLanguage({

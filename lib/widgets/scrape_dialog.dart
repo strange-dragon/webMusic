@@ -162,7 +162,7 @@ Future<T?> _showScrapeDialog<T>({
                 ValueListenableBuilder<bool>(
                   valueListenable: searching,
                   builder: (_, busy, _) => Btn(
-                    label: '指纹识别',
+                    label: context.tr('指纹识别', 'Identify by audio'),
                     size: BtnSize.m,
                     onTap: busy ? null : doFingerprint,
                   ),
@@ -346,7 +346,7 @@ class _ResultRow<T> extends StatelessWidget {
                 tx(_resultTitle(item), 14, w: w600),
                 const SizedBox(height: 2),
                 tx(
-                  _resultSubtitle(item),
+                  _resultSubtitle(item, context.isChinese),
                   12,
                   w: w500,
                   c: P.muted,
@@ -375,27 +375,30 @@ String _resultTitle<T>(T item) {
 }
 
 /// Brand names of the scrape sources, shown at the end of a result row.
-String _sourceLabel(String source) => switch (source) {
-  'netease' => '网易云',
-  'qqmusic' => 'QQ音乐',
+String _sourceLabel(String source, bool zh) => switch (source) {
+  'netease' => zh ? '网易云' : 'NetEase',
+  'qqmusic' => zh ? 'QQ音乐' : 'QQ Music',
+  'kuwo' => zh ? '酷我' : 'Kuwo',
+  'migu' => zh ? '咪咕' : 'Migu',
+  'kugou' => zh ? '酷狗' : 'Kugou',
   'musicbrainz' => 'MusicBrainz',
   _ => source,
 };
 
-String _resultSubtitle<T>(T item) {
+String _resultSubtitle<T>(T item, bool zh) {
   if (item is ScrapedTrack) {
     final parts = <String>[];
     if (item.artist.isNotEmpty) parts.add(item.artist);
     if (item.album?.isNotEmpty == true) parts.add(item.album!);
     if (item.year != null) parts.add('${item.year}');
-    parts.add(_sourceLabel(item.source));
+    parts.add(_sourceLabel(item.source, zh));
     return parts.join(' · ');
   }
   if (item is ScrapedAlbum) {
     final parts = <String>[];
     if (item.artist.isNotEmpty) parts.add(item.artist);
     if (item.year != null) parts.add('${item.year}');
-    parts.add(_sourceLabel(item.source));
+    parts.add(_sourceLabel(item.source, zh));
     return parts.join(' · ');
   }
   return '';

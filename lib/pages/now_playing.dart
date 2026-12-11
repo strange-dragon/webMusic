@@ -418,9 +418,7 @@ class _TopBar extends StatelessWidget {
             ),
             const SizedBox(width: 8),
             CoverPill(
-              label: Localizations.localeOf(context).languageCode == 'zh'
-                  ? '信息'
-                  : 'Info',
+              label: context.tr('信息', 'Info'),
               active: app.npTab == NpTab.info,
               onTap: () => app.setNpTab(NpTab.info),
             ),
@@ -639,7 +637,7 @@ class _InfoPanel extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final app = context.app;
-    final zh = Localizations.localeOf(context).languageCode == 'zh';
+    final zh = context.isChinese;
     final ref = track.ref;
     final album = ref == null ? null : app.albumOf(ref.album.id);
     final artists = ref?.artists ?? const [];
