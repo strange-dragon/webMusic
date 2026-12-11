@@ -157,7 +157,12 @@ class MiguProvider {
   /// Lyrics from the address stored in the track id by [searchTracks].
   Future<ScrapedLyrics> lyrics(String idOrUrl) async {
     final uri = Uri.tryParse(idOrUrl);
-    if (uri == null || uri.scheme != 'https' || !uri.host.endsWith('migu.cn')) {
+    // The address arrives from the browser: only Migu's own hosts qualify
+    // ("evilmigu.cn" must not pass a plain suffix test).
+    if (uri == null ||
+        uri.scheme != 'https' ||
+        uri.userInfo.isNotEmpty ||
+        !(uri.host == 'migu.cn' || uri.host.endsWith('.migu.cn'))) {
       return const ScrapedLyrics();
     }
     try {

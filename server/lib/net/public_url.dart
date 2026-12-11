@@ -23,7 +23,14 @@ class PublicUrlGuard {
   /// Should only be toggled in tests, never in production.
   static bool testAllowLoopback = false;
 
-  static Future<List<InternetAddress>> publicAddresses(String host) async {
+  /// Addresses of [host] that may be connected to. With [lan] false only the
+  /// public internet qualifies (no private LAN ranges, even when [allowLan] is
+  /// on): use that for addresses that came from the browser or from a remote
+  /// service, which have no business on the local network.
+  static Future<List<InternetAddress>> publicAddresses(
+    String host, {
+    bool lan = true,
+  }) async {
     final literal = InternetAddress.tryParse(host);
     final List<InternetAddress> addresses;
     try {
@@ -39,12 +46,19 @@ class PublicUrlGuard {
     if (testAllowLoopback) {
       return addresses.where((a) => a.isLoopback || isPublicAddress(a)).toList();
     }
-    return addresses.where(isAllowedAddress).toList();
+    return addresses.where((a) => isAllowedAddress(a, lan: lan)).toList();
   }
 
-  /// [isPublicAddress], plus private LAN addresses when [allowLan] is on.
-  static bool isAllowedAddress(InternetAddress address) =>
-      isPublicAddress(address) || (allowLan && isLanAddress(address));
+  /// [isPublicAddress], plus private LAN addresses when [allowLan] is on and
+  /// [lan] is true.
+  static bool isAllowedAddress(InternetAddress address, {bool lan = true}) =>
+      isPublicAddress(address) || (lan && allowLan && isLanAddress(address));
+
+  /// Whether a finished connection's remote end is acceptable (loopback only
+  /// in tests, see [testAllowLoopback]).
+  static bool peerAllowed(InternetAddress address, {bool lan = true}) =>
+      (testAllowLoopback && address.isLoopback) ||
+      isAllowedAddress(address, lan: lan);
 
   /// RFC 1918 IPv4 and unique-local IPv6 (also when IPv4-mapped).
   static bool isLanAddress(InternetAddress address) {
@@ -65,14 +79,14 @@ class PublicUrlGuard {
       (b[0] == 172 && b[1] >= 16 && b[1] <= 31) ||
       (b[0] == 192 && b[1] == 168);
 
-  static Future<bool> allows(Uri uri) async {
+  static Future<bool> allows(Uri uri, {bool lan = true}) async {
     if (!isSchemeAllowed(uri.scheme) ||
         uri.host.isEmpty ||
         uri.userInfo.isNotEmpty ||
         uri.hasFragment) {
       return false;
     }
-    return (await publicAddresses(uri.host)).isNotEmpty;
+    return (await publicAddresses(uri.host, lan: lan)).isNotEmpty;
   }
 
   static bool isSchemeAllowed(String scheme) =>
@@ -81,13 +95,13 @@ class PublicUrlGuard {
   /// Makes all HttpClient connections direct and pins each one to a validated
   /// DNS answer. The URI hostname is retained by HttpClient for the HTTP Host
   /// header, TLS SNI and certificate validation.
-  static void configurePinnedConnections(HttpClient client) {
+  static void configurePinnedConnections(HttpClient client, {bool lan = true}) {
     client.findProxy = (_) => 'DIRECT';
     client.connectionFactory = (uri, proxyHost, proxyPort) async {
       if (proxyHost != null || proxyPort != null) {
         throw const SocketException('Image proxy connections must be direct');
       }
-      final addresses = await publicAddresses(uri.host);
+      final addresses = await publicAddresses(uri.host, lan: lan);
       if (addresses.isEmpty) {
         throw const SocketException('Image host resolved to a non-public address');
       }
@@ -107,7 +121,7 @@ class PublicUrlGuard {
             return await SecureSocket.startConnect(
               address,
               uri.port,
-              onBadCertificate: (_) => allowLan && isLanAddress(address),
+              onBadCertificate: (_) => lan && allowLan && isLanAddress(address),
             );
           }
           return await Socket.startConnect(address, uri.port);

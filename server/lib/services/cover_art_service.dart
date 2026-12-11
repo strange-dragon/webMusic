@@ -10,6 +10,8 @@ import 'package:crypto/crypto.dart';
 import 'package:http/http.dart' as http;
 import 'package:logging/logging.dart';
 
+import '../net/public_url.dart';
+
 
 class CoverArtService {
   CoverArtService({
@@ -96,13 +98,13 @@ class CoverArtService {
       if (await hit.exists()) return hit.path;
     }
 
-    final res = await _get(uri);
-    if (res == null || res.bodyBytes.isEmpty) {
+    final res = await _fetchImage(uri);
+    if (res == null || res.bytes.isEmpty) {
       _log.warning('Failed to fetch cover from $url');
       return null;
     }
-    final mime = (res.headers['content-type'] ?? '').split(';').first.trim();
-    final ext = _extensions[mime] ?? _sniff(res.bodyBytes);
+    final mime = res.mime;
+    final ext = _extensions[mime] ?? _sniff(res.bytes);
     if (ext == null) {
       _log.warning('Not an image ($mime) from $url');
       return null;
@@ -110,10 +112,67 @@ class CoverArtService {
     await Directory(cacheDirectory).create(recursive: true);
     final file = File('$cacheDirectory/scraped-$key.$ext');
     final tmp = File('${file.path}.tmp');
-    await tmp.writeAsBytes(res.bodyBytes, flush: true);
+    await tmp.writeAsBytes(res.bytes, flush: true);
     await tmp.rename(file.path);
     _log.fine('Cover cached: ${file.path}');
     return file.path;
+  }
+
+  static const _maxImageBytes = 25 * 1024 * 1024;
+
+  /// Downloads an image address that did not come from this server: it may
+  /// have been sent by the browser or by a remote service. Nothing here may
+  /// reach this machine or the local network, so every hop is checked, the
+  /// redirects are followed by hand, the connection is pinned to the checked
+  /// address, and the size is capped.
+  Future<({List<int> bytes, String mime})?> _fetchImage(Uri start) async {
+    final client = HttpClient()
+      ..connectionTimeout = const Duration(seconds: 15)
+      ..idleTimeout = const Duration(seconds: 15);
+    PublicUrlGuard.configurePinnedConnections(client, lan: false);
+    try {
+      var current = start;
+      for (var hop = 0; hop <= 6; hop++) {
+        if (!await PublicUrlGuard.allows(current, lan: false)) {
+          _log.warning('Refused cover address: $current');
+          return null;
+        }
+        final request = await client.getUrl(current);
+        request.followRedirects = false;
+        request.headers.set('user-agent', _userAgent);
+        final response = await request.close().timeout(
+          const Duration(seconds: 20),
+        );
+        final peer = response.connectionInfo?.remoteAddress;
+        if (peer == null || !PublicUrlGuard.peerAllowed(peer, lan: false)) {
+          await response.drain<void>();
+          return null;
+        }
+        if (response.isRedirect) {
+          final location = response.headers.value('location');
+          await response.drain<void>();
+          if (location == null) return null;
+          current = current.resolve(location);
+          continue;
+        }
+        if (response.statusCode != 200) {
+          await response.drain<void>();
+          return null;
+        }
+        final bytes = <int>[];
+        await for (final chunk in response) {
+          bytes.addAll(chunk);
+          if (bytes.length > _maxImageBytes) return null;
+        }
+        return (bytes: bytes, mime: response.headers.contentType?.mimeType ?? '');
+      }
+      return null;
+    } on Exception catch (e) {
+      _log.warning('Cover download failed: $e');
+      return null;
+    } finally {
+      client.close(force: true);
+    }
   }
 
   static const _extensions = {
