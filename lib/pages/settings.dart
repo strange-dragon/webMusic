@@ -1746,8 +1746,8 @@ class _StoreViewState extends State<_StoreView> {
     final store = _store;
     // id -> installed version, for plugins that are on but also switched off.
     final installed = <String, String>{
-      for (final s in app.plugins) s.id: s.manifest.version,
-      for (final m in app.disabledPlugins.values) m.id: m.version,
+      for (final s in app.plugins) s.id: s.manifest.info.version,
+      for (final m in app.disabledPlugins.values) m.id: m.info.version,
     };
 
     // Nothing from the server (offline, or GitHub unreachable): the official
