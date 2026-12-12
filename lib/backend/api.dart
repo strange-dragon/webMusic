@@ -903,6 +903,7 @@ class StorePlugin {
     required this.stars,
     required this.updatedAt,
     this.iconUrl = '',
+    this.installedOrigin,
   });
 
   factory StorePlugin.fromJson(Map<String, dynamic> j) => StorePlugin(
@@ -919,6 +920,9 @@ class StorePlugin {
     stars: (j['stars'] as num?)?.toInt() ?? 0,
     updatedAt: '${j['updatedAt'] ?? ''}',
     iconUrl: '${j['iconUrl'] ?? ''}',
+    installedOrigin: j.containsKey('installedOrigin')
+        ? '${j['installedOrigin']}'
+        : null,
   );
 
   /// `owner/name` on GitHub.
@@ -931,6 +935,21 @@ class StorePlugin {
   final String id;
   final String name, description, author, version, minAppVersion, updatedAt;
   final String iconUrl;
+
+  /// Set when a plugin with this manifest id is installed on the server: where
+  /// that one came from (`owner/repo`, lower case), or empty when unknown.
+  /// Null when no plugin with this id is installed.
+  final String? installedOrigin;
+
+  /// This exact plugin is the installed one. Several community plugins share a
+  /// manifest id, so when the origin is known it must match the repository.
+  bool get isInstalled {
+    final origin = installedOrigin;
+    return origin != null && (origin.isEmpty || origin == repo.toLowerCase());
+  }
+
+  /// A different plugin with the same id is installed (it would be replaced).
+  bool get conflicts => installedOrigin != null && !isInstalled;
 
   /// The running app is new enough for this plugin.
   final bool compatible;

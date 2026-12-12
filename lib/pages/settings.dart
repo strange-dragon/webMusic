@@ -1798,7 +1798,7 @@ class _StoreViewState extends State<_StoreView> {
       for (final p in shown)
         _StoreCard(
           plugin: p,
-          installedVersion: installed[p.id],
+          installedVersion: p.isInstalled ? installed[p.id] : null,
           canManage: canManage,
         ),
       if (canManage && q.isEmpty) const _LinkInstallCard(),
@@ -1937,6 +1937,17 @@ class _StoreCard extends StatelessWidget {
         12,
         w: w500,
         c: P.faint,
+      );
+    } else if (p.conflicts) {
+      // Installing would replace another plugin that uses the same id.
+      action = Btn(
+        label: context.l10n.actionInstall,
+        size: BtnSize.s,
+        enabled: false,
+        tip: context.tr(
+          '已安装另一个同 ID 的插件（${p.installedOrigin}），请先卸载它',
+          'Another plugin with the same id is installed (${p.installedOrigin}); uninstall it first',
+        ),
       );
     } else if (!p.compatible) {
       action = Btn(

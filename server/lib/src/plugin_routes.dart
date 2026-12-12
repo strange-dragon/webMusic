@@ -38,7 +38,11 @@ import '../services/media_service.dart' show Origin;
 import '../services/plugin_stream_service.dart';
 
 class PluginRoutes {
-  PluginRoutes({required this.config, required this.db}) {
+  PluginRoutes({
+    required this.config,
+    required this.db,
+    PluginStoreService? store,
+  }) : store = store ?? PluginStoreService() {
     PluginSource.onAsk = _onPluginAsk;
     // Restore the server-wide UI language before any per-user runtime starts.
     final savedLanguage = db.readMeta(_pluginLanguageKey);
@@ -159,7 +163,13 @@ class PluginRoutes {
 
   /// What can be installed (official plugins and the `yesplaymusic-plugin`
   /// topic on GitHub). Anyone signed in may look; installing is admin only.
-  final PluginStoreService store = PluginStoreService();
+  final PluginStoreService store;
+
+  /// Where a plugin was installed from (`owner/repo`, lower case; empty when it
+  /// did not come from GitHub or was installed before this was recorded).
+  /// Several community plugins share one manifest id, so the id alone cannot
+  /// say which of them is installed.
+  static String _originKey(String id) => 'pluginOrigin:$id';
 
   void install(Router router, ApiRouter api) {
     router.get(
@@ -167,7 +177,17 @@ class PluginRoutes {
       api.authed((req, user) async {
         // Only an admin may force a refresh; the service still rate-limits it.
         final refresh = user.isAdmin && req.url.queryParameters['refresh'] == '1';
-        return json((await store.load(refresh: refresh)).toJson());
+        final result = (await store.load(refresh: refresh)).toJson();
+        // Mark what is installed, and where it came from.
+        final present = (await catalogService.discover()).presentIds;
+        for (final item in result['plugins'] as List) {
+          final entry = item as Map<String, Object?>;
+          final id = '${entry['id']}';
+          if (present.contains(id)) {
+            entry['installedOrigin'] = db.readMeta(_originKey(id)) ?? '';
+          }
+        }
+        return json(result);
       }),
     );
 
@@ -499,6 +519,11 @@ class PluginRoutes {
             );
             final grants = _programPermissions()..remove(pkg.manifest.id);
             db.writeMeta(_processPermissionKey, jsonEncode(grants.toList()..sort()));
+            final from = parseGitHub(pkg.origin);
+            db.writeMeta(
+              _originKey(pkg.manifest.id),
+              from == null ? '' : from.slug.toLowerCase(),
+            );
               _invalidateStreamCache();
             return json({'id': pkg.manifest.id, 'dir': dir});
           } on InstallError catch (e) {
@@ -560,6 +585,7 @@ class PluginRoutes {
           await _closePluginInstances(id);
           final grants = _programPermissions()..remove(id);
           db.writeMeta(_processPermissionKey, jsonEncode(grants.toList()..sort()));
+          db.writeMeta(_originKey(id), '');
           _invalidateStreamCache();
           try {
             await Directory(currentDir).delete(recursive: true);
