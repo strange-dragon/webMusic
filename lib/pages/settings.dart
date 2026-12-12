@@ -1452,8 +1452,6 @@ class _StorageState extends State<_Storage> {
 
 const _docsUrl =
     'https://github.com/qier222/YesPlayMusic/blob/main/docs/plugins.md';
-const _findPluginsUrl =
-    'https://github.com/search?q=topic%3Ayesplaymusic-plugin&type=repositories';
 
 void _openPluginsDir() {
   // Plugins live on the NAS. Copy the real path returned by the server; there
@@ -1557,13 +1555,6 @@ class _PluginsTabState extends State<_PluginsTab> {
               children: [
                 tx(context.l10n.settingsPlugins, 20, w: w700, f: F.semi),
                 const Spacer(),
-                Btn(
-                  label: context.l10n.pluginFind,
-                  icon: 'search',
-                  size: BtnSize.m,
-                  onTap: () => openExternal(_findPluginsUrl),
-                ),
-                const SizedBox(width: 8),
                 if (canManage)
                   Btn(
                     label: context.l10n.pluginInstallTitle,
@@ -1587,8 +1578,7 @@ class _PluginsTabState extends State<_PluginsTab> {
                 ),
                 const SizedBox(width: 32),
                 _TextTab(
-                  label: context.l10n.pluginTabOfficial,
-                  count: officialPlugins.length,
+                  label: context.tr('插件商店', 'Plugin store'),
                   selected: _official,
                   onTap: () => setState(() => _official = true),
                 ),
@@ -1612,7 +1602,7 @@ class _PluginsTabState extends State<_PluginsTab> {
             ),
             const SizedBox(height: 20),
             if (_official)
-              const _OfficialGrid()
+              const _StoreView()
             else
               for (var i = 0; i < cards.length; i += 2) ...[
                 if (i > 0) const SizedBox(height: 16),
@@ -1658,12 +1648,14 @@ class _PluginsTabState extends State<_PluginsTab> {
 class _TextTab extends StatelessWidget {
   const _TextTab({
     required this.label,
-    required this.count,
+    this.count,
     required this.selected,
     required this.onTap,
   });
   final String label;
-  final int count;
+
+  /// Shown after the label; null shows none.
+  final int? count;
   final bool selected;
   final VoidCallback onTap;
 
@@ -1679,11 +1671,358 @@ class _TextTab extends StatelessWidget {
           textBaseline: TextBaseline.alphabetic,
           children: [
             tx(label, 20, w: w700, f: F.semi, c: c),
-            const SizedBox(width: 6),
-            tx('$count', 13, w: w600, c: selected ? P.faint : c, tnum: true),
+            if (count != null) ...[
+              const SizedBox(width: 6),
+              tx('$count', 13, w: w600, c: selected ? P.faint : c, tnum: true),
+            ],
           ],
         );
       },
+    );
+  }
+}
+
+/// The plugin store: official plugins and the community plugins published on
+/// GitHub with the `yesplaymusic-plugin` topic, searchable, with install /
+/// update buttons. Installing opens the usual permission review first.
+class _StoreView extends StatefulWidget {
+  const _StoreView();
+
+  @override
+  State<_StoreView> createState() => _StoreViewState();
+}
+
+class _StoreViewState extends State<_StoreView> {
+  PluginStore? _store;
+  String? _failure;
+  var _loading = true;
+  final _query = TextEditingController();
+  final _focus = FocusNode();
+
+  @override
+  void initState() {
+    super.initState();
+    _query.addListener(() => setState(() {}));
+    _load();
+  }
+
+  @override
+  void dispose() {
+    _query.dispose();
+    _focus.dispose();
+    super.dispose();
+  }
+
+  Future<void> _load({bool refresh = false}) async {
+    setState(() => _loading = true);
+    try {
+      final store = await Api.instance.pluginStore(refresh: refresh);
+      if (!mounted) return;
+      setState(() {
+        _store = store;
+        _failure = null;
+        _loading = false;
+      });
+    } catch (e) {
+      if (!mounted) return;
+      setState(() {
+        _failure = '$e'.replaceFirst('Exception: ', '');
+        _loading = false;
+      });
+    }
+  }
+
+  bool _matches(StorePlugin p, String q) =>
+      q.isEmpty ||
+      p.name.toLowerCase().contains(q) ||
+      p.description.toLowerCase().contains(q) ||
+      p.author.toLowerCase().contains(q) ||
+      p.id.toLowerCase().contains(q);
+
+  @override
+  Widget build(BuildContext context) {
+    final app = context.app;
+    final canManage = Api.instance.user?.isAdmin ?? false;
+    final store = _store;
+    // id -> installed version, for plugins that are on but also switched off.
+    final installed = <String, String>{
+      for (final s in app.plugins) s.id: s.manifest.version,
+      for (final m in app.disabledPlugins.values) m.id: m.version,
+    };
+
+    // Nothing from the server (offline, or GitHub unreachable): the official
+    // plugins are still installable.
+    if (store == null) {
+      return Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          if (_loading)
+            tx(context.tr('正在读取插件列表…', 'Loading plugins…'), 13, w: w500, c: P.faint)
+          else ...[
+            Row(
+              children: [
+                Flexible(
+                  child: tx(
+                    context.tr(
+                      '无法读取插件商店（$_failure），下面只列出官方插件。',
+                      'Could not load the store ($_failure); only the official plugins are shown.',
+                    ),
+                    13,
+                    w: w500,
+                    c: P.faint,
+                    lines: 2,
+                  ),
+                ),
+                const SizedBox(width: 12),
+                Btn(
+                  label: context.tr('重试', 'Retry'),
+                  icon: 'refresh',
+                  size: BtnSize.s,
+                  onTap: _load,
+                ),
+              ],
+            ),
+            const SizedBox(height: 20),
+            const _OfficialGrid(),
+          ],
+        ],
+      );
+    }
+
+    final q = _query.text.trim().toLowerCase();
+    final shown = [
+      for (final p in store.plugins)
+        if (_matches(p, q)) p,
+    ];
+    final cards = <Widget>[
+      for (final p in shown)
+        _StoreCard(
+          plugin: p,
+          installedVersion: installed[p.id],
+          canManage: canManage,
+        ),
+      if (canManage && q.isEmpty) const _LinkInstallCard(),
+    ];
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Row(
+          children: [
+            Expanded(
+              child: FieldShell(
+                focus: _focus,
+                height: 44,
+                child: Row(
+                  children: [
+                    Ico('search', size: 16, color: P.faint),
+                    const SizedBox(width: 10),
+                    Expanded(
+                      child: InputBox(
+                        controller: _query,
+                        focusNode: _focus,
+                        placeholder: context.tr(
+                          '搜索插件（名称、说明、作者）',
+                          'Search plugins (name, description, author)',
+                        ),
+                        size: 14,
+                      ),
+                    ),
+                    if (_query.text.isNotEmpty)
+                      Tap(
+                        tip: context.l10n.actionClear,
+                        onTap: _query.clear,
+                        builder: (_, h, _) =>
+                            Ico('close', size: 16, color: h ? P.ink : P.muted),
+                      ),
+                  ],
+                ),
+              ),
+            ),
+            const SizedBox(width: 12),
+            Btn(
+              label: context.l10n.actionReload,
+              icon: 'refresh',
+              size: BtnSize.s,
+              enabled: !_loading,
+              onTap: () => _load(refresh: true),
+            ),
+          ],
+        ),
+        const SizedBox(height: 12),
+        tx(
+          context.tr(
+            '官方插件由 YesPlayMusic 提供；社区插件由第三方开发，未经审核，安装前请仔细查看它请求的权限。',
+            'Official plugins come from YesPlayMusic. Community plugins are written by third parties and are not reviewed: check the permissions they ask for before installing.',
+          ),
+          12,
+          w: w500,
+          c: P.faint,
+          lines: 2,
+        ),
+        if (store.error.isNotEmpty) ...[
+          const SizedBox(height: 6),
+          tx(
+            context.tr(
+              '社区插件列表可能不完整：${store.error}',
+              'The community list may be incomplete: ${store.error}',
+            ),
+            12,
+            w: w500,
+            c: P.faint,
+          ),
+        ],
+        const SizedBox(height: 20),
+        if (shown.isEmpty)
+          tx(
+            context.tr('没有找到匹配的插件。', 'No plugin matches.'),
+            14,
+            w: w500,
+            c: P.faint,
+          )
+        else
+          for (var i = 0; i < cards.length; i += 3) ...[
+            if (i > 0) const SizedBox(height: 16),
+            IntrinsicHeight(
+              child: Row(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  for (var j = i; j < i + 3; j++) ...[
+                    if (j > i) const SizedBox(width: 16),
+                    Expanded(
+                      child: j < cards.length ? cards[j] : const SizedBox.shrink(),
+                    ),
+                  ],
+                ],
+              ),
+            ),
+          ],
+      ],
+    );
+  }
+}
+
+class _StoreCard extends StatelessWidget {
+  const _StoreCard({
+    required this.plugin,
+    required this.installedVersion,
+    required this.canManage,
+  });
+
+  final StorePlugin plugin;
+
+  /// Version on the server, or null when the plugin is not installed.
+  final String? installedVersion;
+  final bool canManage;
+
+  @override
+  Widget build(BuildContext context) {
+    final p = plugin;
+    final have = installedVersion;
+    final update = have != null && compareVersions(p.version, have) > 0;
+    final Widget action;
+    if (have != null && !update) {
+      action = SizedBox(
+        height: 32,
+        child: Row(
+          children: [
+            Ico('check', size: 16, color: P.faint),
+            const SizedBox(width: 4),
+            tx(context.l10n.pluginTabInstalled, 13, w: w500, c: P.faint),
+          ],
+        ),
+      );
+    } else if (!canManage) {
+      action = tx(
+        context.tr('需 NAS 管理员安装', 'Ask the NAS admin to install'),
+        12,
+        w: w500,
+        c: P.faint,
+      );
+    } else if (!p.compatible) {
+      action = Btn(
+        label: context.l10n.actionInstall,
+        size: BtnSize.s,
+        enabled: false,
+        tip: context.tr(
+          '需要 ${p.minAppVersion} 及以上版本的应用',
+          'Needs app version ${p.minAppVersion} or newer',
+        ),
+      );
+    } else {
+      action = Btn(
+        label: update ? context.tr('更新', 'Update') : context.l10n.actionInstall,
+        size: BtnSize.s,
+        kind: BtnKind.primary,
+        onTap: () => showInstallPlugin(context, link: p.link),
+      );
+    }
+    final meta = [
+      if (p.stars > 0) '★ ${p.stars}',
+      versionLabel(p.version),
+      if (p.updatedAt.isNotEmpty) p.updatedAt,
+    ].where((s) => s.isNotEmpty).join(' · ');
+    return Container(
+      padding: const EdgeInsets.all(24),
+      decoration: squircle(24, color: P.surface),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Row(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              PluginIcon(
+                id: p.id,
+                name: p.name,
+                image: p.iconUrl.isEmpty
+                    ? null
+                    : Api.instance.imageUrl(p.iconUrl, size: 96),
+              ),
+              const Spacer(),
+              action,
+            ],
+          ),
+          const SizedBox(height: 20),
+          Row(
+            children: [
+              Flexible(child: tx(p.name, 16, w: w600, lines: 1)),
+              const SizedBox(width: 8),
+              tx(
+                p.official
+                    ? context.tr('官方', 'Official')
+                    : context.tr('社区', 'Community'),
+                11,
+                w: w600,
+                c: p.official ? accent : P.faint,
+              ),
+            ],
+          ),
+          const SizedBox(height: 4),
+          tx(p.description, 13, w: w500, c: P.faint, lines: 2),
+          const SizedBox(height: 10),
+          tx(
+            [
+              if (p.author.isNotEmpty) p.author,
+              if (meta.isNotEmpty) meta,
+            ].join(' · '),
+            12,
+            w: w500,
+            c: P.faint,
+            lines: 1,
+          ),
+          if (have != null && update) ...[
+            const SizedBox(height: 4),
+            tx(
+              context.tr(
+                '已安装 ${versionLabel(have)}，有新版本',
+                'Installed ${versionLabel(have)}, update available',
+              ),
+              12,
+              w: w500,
+              c: accent,
+            ),
+          ],
+        ],
+      ),
     );
   }
 }

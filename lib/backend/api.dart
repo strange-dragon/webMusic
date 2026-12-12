@@ -819,6 +819,18 @@ class Api {
     return data['ok'] as bool? ?? false;
   }
 
+  /// What can be installed: the official plugins and the community plugins
+  /// published on GitHub. [refresh] asks the server for a fresh list.
+  Future<PluginStore> pluginStore({bool refresh = false}) async {
+    final r = await _send(
+      () => _client.get(
+        uri('/api/plugins/store', refresh ? {'refresh': '1'} : null),
+      ),
+      '读取插件商店',
+    );
+    return PluginStore.fromJson(_decode(r, '读取插件商店'));
+  }
+
   /// Starts a background scrape over the whole library (admin): `albums` or
   /// `lyrics`. Throws when one is already running.
   Future<Map<String, Object?>> startAutoScrape(String kind) async {
@@ -874,3 +886,72 @@ class Api {
     ).toString();
   }
 }
+
+/// A plugin offered by the store.
+class StorePlugin {
+  const StorePlugin({
+    required this.repo,
+    required this.link,
+    required this.id,
+    required this.name,
+    required this.description,
+    required this.author,
+    required this.version,
+    required this.minAppVersion,
+    required this.compatible,
+    required this.official,
+    required this.stars,
+    required this.updatedAt,
+    this.iconUrl = '',
+  });
+
+  factory StorePlugin.fromJson(Map<String, dynamic> j) => StorePlugin(
+    repo: '${j['repo'] ?? ''}',
+    link: '${j['link'] ?? ''}',
+    id: '${j['id'] ?? ''}',
+    name: '${j['name'] ?? ''}',
+    description: '${j['description'] ?? ''}',
+    author: '${j['author'] ?? ''}',
+    version: '${j['version'] ?? ''}',
+    minAppVersion: '${j['minAppVersion'] ?? ''}',
+    compatible: j['compatible'] != false,
+    official: j['official'] == true,
+    stars: (j['stars'] as num?)?.toInt() ?? 0,
+    updatedAt: '${j['updatedAt'] ?? ''}',
+    iconUrl: '${j['iconUrl'] ?? ''}',
+  );
+
+  /// `owner/name` on GitHub.
+  final String repo;
+
+  /// Install link (the repository address).
+  final String link;
+
+  /// The id in the plugin's own manifest, which an installed plugin is matched by.
+  final String id;
+  final String name, description, author, version, minAppVersion, updatedAt;
+  final String iconUrl;
+
+  /// The running app is new enough for this plugin.
+  final bool compatible;
+  final bool official;
+  final int stars;
+}
+
+class PluginStore {
+  const PluginStore({required this.plugins, this.error = ''});
+
+  factory PluginStore.fromJson(Map<String, dynamic> j) => PluginStore(
+    plugins: [
+      for (final p in (j['plugins'] as List? ?? const []))
+        if (p is Map<String, dynamic>) StorePlugin.fromJson(p),
+    ],
+    error: '${j['error'] ?? ''}',
+  );
+
+  final List<StorePlugin> plugins;
+
+  /// Why the community part of the list may be missing; empty when complete.
+  final String error;
+}
+
