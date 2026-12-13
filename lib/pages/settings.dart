@@ -7,6 +7,7 @@ import 'package:flutter_svg/flutter_svg.dart';
 import 'package:path/path.dart' as p;
 
 import '../backend/api.dart';
+import '../plugin/store_status.dart';
 import '../l10n/l10n.dart';
 import 'server_path.dart';
 import '../log.dart';
@@ -1798,6 +1799,12 @@ class _StoreViewState extends State<_StoreView> {
       for (final p in shown)
         _StoreCard(
           plugin: p,
+          status: storeStatus(
+            installedVersion: installed[p.id],
+            installedOrigin: app.pluginUpdateOrigin(p.id),
+            link: p.link,
+            version: p.version,
+          ),
           installedVersion: installed[p.id],
           canManage: canManage,
         ),
@@ -1904,13 +1911,15 @@ class _StoreViewState extends State<_StoreView> {
 class _StoreCard extends StatelessWidget {
   const _StoreCard({
     required this.plugin,
+    required this.status,
     required this.installedVersion,
     required this.canManage,
   });
 
   final StorePlugin plugin;
+  final StoreStatus status;
 
-  /// Version on the server, or null when the plugin is not installed.
+  /// Version of the installed plugin with the same id, or null.
   final String? installedVersion;
   final bool canManage;
 
@@ -1918,9 +1927,10 @@ class _StoreCard extends StatelessWidget {
   Widget build(BuildContext context) {
     final p = plugin;
     final have = installedVersion;
-    final update = have != null && compareVersions(p.version, have) > 0;
+    final update = status == StoreStatus.updatable;
+    final replace = status == StoreStatus.otherSource;
     final Widget action;
-    if (have != null && !update) {
+    if (status == StoreStatus.installed) {
       action = SizedBox(
         height: 32,
         child: Row(
@@ -1950,7 +1960,11 @@ class _StoreCard extends StatelessWidget {
       );
     } else {
       action = Btn(
-        label: update ? context.tr('更新', 'Update') : context.l10n.actionInstall,
+        label: update
+            ? context.tr('更新', 'Update')
+            : replace
+            ? context.tr('替换', 'Replace')
+            : context.l10n.actionInstall,
         size: BtnSize.s,
         kind: BtnKind.primary,
         onTap: () => showInstallPlugin(context, link: p.link),
@@ -2009,6 +2023,19 @@ class _StoreCard extends StatelessWidget {
             c: P.faint,
             lines: 1,
           ),
+          if (have != null && replace) ...[
+            const SizedBox(height: 4),
+            tx(
+              context.tr(
+                '已安装另一个同 ID 的插件（${versionLabel(have)}），安装会替换它',
+                'A different plugin with the same id is installed (${versionLabel(have)}); installing replaces it',
+              ),
+              12,
+              w: w500,
+              c: P.faint,
+              lines: 2,
+            ),
+          ],
           if (have != null && update) ...[
             const SizedBox(height: 4),
             tx(
