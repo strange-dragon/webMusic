@@ -192,6 +192,14 @@ MenuSpec trackMenu(
             id: 'scrapeTrack',
             onTap: () => app.scrapeTrack(context, t),
           ),
+        // Take a song out of the album it was wrongly merged into.
+        if (r.source == 'local' && r.album.id.isNotEmpty)
+          MenuItem(
+            'close',
+            context.tr('移出专辑（设为单曲）', 'Take out of album (make a single)'),
+            id: 'detachTrack',
+            onTap: () => app.detachTrack(t),
+          ),
       ],
     ],
   );
@@ -267,6 +275,13 @@ MenuSpec albumMenu(BuildContext context, Album al) {
             l.actionScrapeAlbum,
             id: 'scrapeAlbum',
             onTap: () => app.scrapeAlbum(context, al),
+          ),
+        if (isLocal)
+          MenuItem(
+            'close',
+            context.tr('拆分为单曲', 'Split into singles'),
+            id: 'splitAlbum',
+            onTap: () => app.splitAlbum(al),
           ),
       ],
     ],

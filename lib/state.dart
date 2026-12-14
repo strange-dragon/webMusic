@@ -4333,8 +4333,12 @@ class AppState extends ChangeNotifier {
       initialArtist: t.artist,
       initialTitle: t.title,
       filePath: filePath,
-      onApplied: (metadata) async {
-        final ok = await Api.instance.applyScrapedTrack(filePath, metadata);
+      onApplied: (metadata, asSingle) async {
+        final ok = await Api.instance.applyScrapedTrack(
+          filePath,
+          metadata,
+          asSingle: asSingle,
+        );
         if (ok) {
           showToast(L.toastScrapeApplied);
           // Refresh the library to pick up the updated metadata
@@ -4344,6 +4348,37 @@ class AppState extends ChangeNotifier {
         }
       },
     );
+  }
+
+  /// Takes a local song out of its album: it stays in the library as a single.
+  Future<void> detachTrack(Track t) async {
+    if (t.ref == null || t.ref!.source != 'local') return;
+    try {
+      final n = await Api.instance.splitFromAlbum([t.ref!.id]);
+      showToast(
+        n > 0
+            ? trNow('已移出专辑', 'Taken out of its album')
+            : trNow('没有可移出的专辑', 'This song is not in an album'),
+      );
+      if (n > 0) await loadLibrary();
+    } catch (_) {
+      showToast(L.toastScrapeFailed);
+    }
+  }
+
+  /// Turns a local album into singles (for an album that is really a dump of
+  /// unrelated songs).
+  Future<void> splitAlbum(Album al) async {
+    try {
+      final n = await Api.instance.splitAlbum(al.id);
+      showToast(trNow('已拆分为 $n 首单曲', 'Split into $n singles'));
+      if (n > 0) {
+        await loadLibrary();
+        back();
+      }
+    } catch (_) {
+      showToast(L.toastScrapeFailed);
+    }
   }
 
   /// Opens the scrape dialog for a local album.
