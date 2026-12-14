@@ -264,6 +264,30 @@ class LibraryRoutes {
       }),
     );
 
+    // Take songs out of their album (they become singles): one album at once,
+    // or a list of files.
+    router.post(
+      '/api/library/scrape/detach',
+      api.authed((req, user) async {
+        try {
+          final data = jsonDecode(await req.readAsString()) as Map<String, dynamic>;
+          final albumId = data['albumId'] as String?;
+          final files = data['filePaths'];
+          final count = albumId != null && albumId.isNotEmpty
+              ? await service.splitAlbum(albumId)
+              : files is List
+              ? await service.splitFromAlbum([
+                  for (final f in files)
+                    if (f is String) f,
+                ])
+              : 0;
+          return json({'count': count});
+        } on LibraryServiceException catch (error) {
+          return jsonError(error.statusCode, error.message);
+        }
+      }),
+    );
+
     // Lyrics for one song: the exact result (source + id) or, without them,
     // a search by the song's title and artist.
     router.post(
@@ -336,7 +360,11 @@ class LibraryRoutes {
             musicBrainzId: metadata['musicBrainzId'] as String?,
             source: metadata['source'] as String? ?? 'musicbrainz',
           );
-          final ok = await service.applyScrapedTrack(filePath, scraped);
+          final ok = await service.applyScrapedTrack(
+            filePath,
+            scraped,
+            asSingle: data['asSingle'] == true,
+          );
           return json({'ok': ok});
         } on LibraryServiceException catch (error) {
           return jsonError(error.statusCode, error.message);

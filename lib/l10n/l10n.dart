@@ -5,6 +5,10 @@ import 'app_localizations.dart';
 
 export 'app_localizations.dart';
 
+/// [zh] for the Chinese UI languages, [en] for any other, for code that has no
+/// BuildContext (toasts raised from the app state).
+String trNow(String zh, String en) => L.localeName.startsWith('zh') ? zh : en;
+
 /// Short texts that are not in the arb files yet: Chinese for the Chinese
 /// locales, English for everything else.
 extension AppText on BuildContext {

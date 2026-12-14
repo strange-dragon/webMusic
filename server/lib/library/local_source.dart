@@ -404,7 +404,8 @@ class LocalSource extends Source {
   }
 
   Album _album(LocalEntry e, {bool withAlbumCover = false}) => e.album.isEmpty
-      ? const Album(id: '', name: '')
+      // No album: the song's own cover is all there is to show.
+      ? Album(id: '', name: '', imageUrl: _uri(e.cover))
       : Album(
           id: albumId(e),
           name: e.album,

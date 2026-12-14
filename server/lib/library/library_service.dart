@@ -8,6 +8,8 @@ import 'dart:async';
 import 'dart:convert';
 import 'dart:io';
 
+import 'package:meta/meta.dart';
+
 import 'package:path/path.dart' as p;
 import 'package:ypm_core/ypm_core.dart';
 
@@ -267,6 +269,60 @@ class LibraryService {
     }
   }
 
+  // ── songs without an album ──
+
+  /// Takes the songs at [paths] out of their albums. They stay in the library
+  /// as singles, each with its own cover. Remembered across rescans.
+  Future<int> splitFromAlbum(Iterable<String> paths) async {
+    var count = 0;
+    for (final path in paths) {
+      if (!await config.allowsPath(path)) continue;
+      final index = source.entries.indexWhere((e) => e.path == path);
+      if (index < 0) continue;
+      final e = source.entries[index];
+      if (e.album.isEmpty) continue;
+      source.entries[index] = LocalEntry(
+        path: e.path,
+        title: e.title,
+        artists: e.artists,
+        album: '',
+        albumArtist: '',
+        tagAlbumArtist: '',
+        year: e.year,
+        disc: e.disc,
+        number: e.number,
+        durationMs: e.durationMs,
+        cover: e.cover,
+        modified: e.modified,
+        size: e.size,
+      );
+      meta.entries.putIfAbsent(path, () => {}).addAll({
+        'album': '',
+        'albumArtist': '',
+        'tagAlbumArtist': '',
+      });
+      count++;
+    }
+    if (count > 0) {
+      source.rebuildIndexes();
+      try {
+        saveLocalIndex(config.indexPath, source.entries);
+      } catch (_) {}
+      meta.save();
+    }
+    return count;
+  }
+
+  /// Splits the whole album into singles (for albums that are really a dump of
+  /// unrelated songs).
+  Future<int> splitAlbum(String albumId) async {
+    final entries = source.byAlbum[albumId];
+    if (entries == null || entries.isEmpty) {
+      throw const LibraryServiceException(404, '找不到对应的专辑');
+    }
+    return splitFromAlbum([for (final e in entries) e.path]);
+  }
+
   // ── lyrics ──
 
   Future<void> _writeAtomic(String path, String text) async {
@@ -493,6 +549,10 @@ class LibraryService {
     }
   }
 
+  /// [_applyOverrides] for tests: simulates the end of a rescan.
+  @visibleForTesting
+  void applyOverrides() => _applyOverrides();
+
   /// Re-applies what earlier scrapes changed, after the scanner rebuilt the
   /// entries from the tags on disk.
   void _applyOverrides() {
@@ -506,6 +566,12 @@ class LibraryService {
       String str(String key, String fallback) {
         final v = o[key];
         return v is String && v.isNotEmpty ? v : fallback;
+      }
+
+      // A song taken out of its album has these set to "" on purpose.
+      String albumField(String key, String fallback) {
+        final v = o[key];
+        return v is String ? v : fallback;
       }
 
       int intOf(String key, int fallback) {
@@ -526,9 +592,9 @@ class LibraryService {
         path: e.path,
         title: str('title', e.title),
         artists: artists.isEmpty ? e.artists : artists,
-        album: str('album', e.album),
-        albumArtist: str('albumArtist', e.albumArtist),
-        tagAlbumArtist: str('tagAlbumArtist', e.tagAlbumArtist),
+        album: albumField('album', e.album),
+        albumArtist: albumField('albumArtist', e.albumArtist),
+        tagAlbumArtist: albumField('tagAlbumArtist', e.tagAlbumArtist),
         year: intOf('year', e.year),
         disc: intOf('disc', e.disc),
         number: intOf('number', e.number),
@@ -629,7 +695,24 @@ class LibraryService {
 
   /// Applies scraped track metadata to a local file.
   /// Updates the LocalEntry and persists the index.
-  Future<bool> applyScrapedTrack(String filePath, ScrapedTrack metadata) async {
+  ///
+  /// The song is attached to the album the result names: joined to the album
+  /// in the library when it already has one (see [_albumArtistFor]), otherwise
+  /// that album is created. A result without an album leaves the song's album
+  /// as it is.
+  ///
+  /// With [asSingle] the song is not attached to any album: it keeps the title,
+  /// artist, year, cover and lyrics of the result, but is taken out of its
+  /// current album (the one in its tags, or a wrong one it was merged into).
+  ///
+  /// [fetchExtras] false skips the lyrics and the introductions looked up
+  /// online afterwards (for tests).
+  Future<bool> applyScrapedTrack(
+    String filePath,
+    ScrapedTrack metadata, {
+    bool asSingle = false,
+    bool fetchExtras = true,
+  }) async {
     if (!await config.allowsPath(filePath)) {
       throw const LibraryServiceException(403, '文件路径不在音乐目录内');
     }
@@ -656,17 +739,37 @@ class LibraryService {
         coverService.dispose();
       }
     }
-    final albumArtist = entry.albumArtist.isNotEmpty
-        ? entry.albumArtist
-        : (metadata.artist.isNotEmpty ? metadata.artist : entry.albumArtist);
+    // "A / B" in a result is two artists; the first one is the album's artist.
+    final resultArtists = [
+      for (final a in metadata.artist.split(RegExp(r'\s*/\s*')))
+        if (a.trim().isNotEmpty) a.trim(),
+    ];
+    final resultAlbum = (metadata.album ?? '').trim();
+    final bind = !asSingle && resultAlbum.isNotEmpty;
+    final String album, albumArtist, tagAlbumArtist;
+    if (asSingle) {
+      album = albumArtist = tagAlbumArtist = '';
+    } else if (bind) {
+      album = resultAlbum;
+      albumArtist = _albumArtistFor(
+        resultAlbum,
+        resultArtists.isEmpty ? entry.albumArtist : resultArtists.first,
+        entry.path,
+      );
+      tagAlbumArtist = albumArtist;
+    } else {
+      // The result has no album: leave the song where it is.
+      album = entry.album;
+      albumArtist = entry.albumArtist;
+      tagAlbumArtist = entry.tagAlbumArtist;
+    }
     final updatedEntry = LocalEntry(
       path: entry.path,
       title: metadata.title,
-      artists: metadata.artist.isNotEmpty ? [metadata.artist] : entry.artists,
-      album: metadata.album ?? entry.album,
-      // Keep the album artist so the album id (artist + album) stays stable.
+      artists: resultArtists.isNotEmpty ? resultArtists : entry.artists,
+      album: album,
       albumArtist: albumArtist,
-      tagAlbumArtist: entry.tagAlbumArtist,
+      tagAlbumArtist: tagAlbumArtist,
       year: metadata.year ?? entry.year,
       disc: metadata.discNumber ?? entry.disc,
       number: metadata.trackNumber ?? entry.number,
@@ -681,8 +784,13 @@ class LibraryService {
     meta.entries[updatedEntry.path] = {
       'title': updatedEntry.title,
       'artists': updatedEntry.artists,
-      'album': updatedEntry.album,
-      'albumArtist': updatedEntry.albumArtist,
+      // An empty album is only remembered when it was asked for; otherwise
+      // tags added to the file later must still count.
+      if (bind || asSingle) ...{
+        'album': updatedEntry.album,
+        'albumArtist': updatedEntry.albumArtist,
+        'tagAlbumArtist': updatedEntry.tagAlbumArtist,
+      },
       'year': updatedEntry.year,
       'disc': updatedEntry.disc,
       'number': updatedEntry.number,
@@ -693,6 +801,7 @@ class LibraryService {
       saveLocalIndex(config.indexPath, source.entries);
     } catch (_) {}
     meta.save();
+    if (!fetchExtras) return true;
     // Lyrics of the result the user picked (best effort).
     try {
       await scrapeLyrics(
@@ -708,10 +817,47 @@ class LibraryService {
           : LocalSource.albumId(updatedEntry),
       sourceAlbumId: metadata.albumId ?? '',
       sourceArtistId: metadata.artistId ?? '',
-      artistName: metadata.artist,
+      artistName: resultArtists.isEmpty ? '' : resultArtists.first,
       entries: [updatedEntry],
     );
     return true;
+  }
+
+  static const _variousArtists = {
+    'variousartists',
+    'various',
+    'va',
+    '群星',
+    '华语群星',
+    '合辑',
+    '未知艺术家',
+    'unknownartist',
+  };
+
+  /// The album artist to file a song under when it joins [album] by [artist].
+  ///
+  /// If the library already has an album with that name that this song belongs
+  /// with (same album artist, or one of its songs is by [artist], or it is a
+  /// "Various Artists" collection), that album's own spelling is used, so the
+  /// album ids are equal and the song joins it. Otherwise it is [artist], which
+  /// starts a new album. A song's own current album is not considered: it may be
+  /// the wrong one it is being taken out of.
+  String _albumArtistFor(String album, String artist, String path) {
+    final wantAlbum = fold(album);
+    final wantArtist = fold(artist);
+    for (final group in source.byAlbum.values) {
+      final first = group.first;
+      if (fold(first.album) != wantAlbum) continue;
+      if (group.every((e) => e.path == path)) continue;
+      final albumArtist = fold(first.albumArtist);
+      final sameArtist =
+          albumArtist == wantArtist ||
+          group.any((e) => e.artists.any((a) => fold(a) == wantArtist));
+      if (sameArtist || _variousArtists.contains(albumArtist)) {
+        return first.albumArtist;
+      }
+    }
+    return artist;
   }
 
   /// Applies scraped album metadata to all tracks in the album.

@@ -805,18 +805,50 @@ class Api {
   }
 
   /// Applies scraped track metadata to a local file.
-  Future<bool> applyScrapedTrack(String filePath, ScrapedTrack metadata) async {
+  Future<bool> applyScrapedTrack(
+    String filePath,
+    ScrapedTrack metadata, {
+    bool asSingle = false,
+  }) async {
     final res = await _client.post(
       uri('/api/library/scrape/apply-track'),
       headers: _jsonHeaders,
       body: jsonEncode({
         'filePath': filePath,
         'metadata': metadata.toJson(),
+        'asSingle': asSingle,
       }),
     );
     if (res.statusCode != 200) return false;
     final data = jsonDecode(res.body);
     return data['ok'] as bool? ?? false;
+  }
+
+  /// Turns every song of the album into a single (an album that is really a
+  /// dump of unrelated songs). Returns how many songs were taken out.
+  Future<int> splitAlbum(String albumId) async {
+    final r = await _send(
+      () => _client.post(
+        uri('/api/library/scrape/detach'),
+        headers: _jsonHeaders,
+        body: jsonEncode({'albumId': albumId}),
+      ),
+      '拆分专辑',
+    );
+    return (_decode(r, '拆分专辑')['count'] as num?)?.toInt() ?? 0;
+  }
+
+  /// Takes the songs at [filePaths] out of their albums.
+  Future<int> splitFromAlbum(List<String> filePaths) async {
+    final r = await _send(
+      () => _client.post(
+        uri('/api/library/scrape/detach'),
+        headers: _jsonHeaders,
+        body: jsonEncode({'filePaths': filePaths}),
+      ),
+      '移出专辑',
+    );
+    return (_decode(r, '移出专辑')['count'] as num?)?.toInt() ?? 0;
   }
 
   /// What can be installed: the official plugins and the community plugins

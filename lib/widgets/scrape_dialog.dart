@@ -14,16 +14,20 @@ import '../ui.dart';
 
 /// Opens a scrape dialog for a track.
 /// [initialArtist] and [initialTitle] pre-fill the search fields.
-/// [onApplied] is called with the chosen metadata when the user confirms.
+/// [onApplied] is called with the chosen metadata when the user confirms, and
+/// whether the song is to stay out of albums ("as a single"). Otherwise the
+/// album in the result is used: joined if the library has it, created if not.
 Future<void> showScrapeTrackDialog(
   BuildContext context, {
   required String initialArtist,
   required String initialTitle,
   required String filePath,
-  required void Function(ScrapedTrack metadata) onApplied,
+  required void Function(ScrapedTrack metadata, bool asSingle) onApplied,
 }) async {
   final l = context.l10n;
+  final asSingle = ValueNotifier<bool>(false);
   final result = await _showScrapeDialog<ScrapedTrack>(
+    asSingle: asSingle,
     context: context,
     title: l.actionScrapeTrack,
     initialArtist: initialArtist,
@@ -33,7 +37,8 @@ Future<void> showScrapeTrackDialog(
     // For files with missing or wrong tags that no text search can find.
     fingerprint: () => Api.instance.identifyByFingerprint(filePath),
   );
-  if (result != null) onApplied(result);
+  if (result != null) onApplied(result, asSingle.value);
+  asSingle.dispose();
 }
 
 /// Opens a scrape dialog for an album.
@@ -65,6 +70,9 @@ Future<T?> _showScrapeDialog<T>({
   required String initialTitle,
   required Future<List<T>> Function(String artist, String title) search,
   Future<List<T>> Function()? fingerprint,
+
+  /// When given, a switch "keep as a single" is shown and its value is kept here.
+  ValueNotifier<bool>? asSingle,
 }) async {
   final l = context.l10n;
   final artistCtrl = TextEditingController(text: initialArtist);
@@ -210,6 +218,39 @@ Future<T?> _showScrapeDialog<T>({
               },
             ),
           ),
+          if (asSingle != null) ...[
+            const SizedBox(height: 12),
+            Row(
+              children: [
+                ValueListenableBuilder<bool>(
+                  valueListenable: asSingle,
+                  builder: (_, on, _) =>
+                      Toggle(value: on, onChanged: (v) => asSingle.value = v),
+                ),
+                const SizedBox(width: 10),
+                Expanded(
+                  child: ValueListenableBuilder<bool>(
+                    valueListenable: asSingle,
+                    builder: (_, on, _) => tx(
+                      on
+                          ? context.tr(
+                              '作为单曲：不绑定专辑，并从当前专辑中移出',
+                              'As a single: not in any album, and taken out of its current album',
+                            )
+                          : context.tr(
+                              '按结果识别专辑：本地已有就并入，没有就新建',
+                              'Use the album in the result: joined if you have it, created if not',
+                            ),
+                      12,
+                      w: w500,
+                      c: P.muted,
+                      lines: 2,
+                    ),
+                  ),
+                ),
+              ],
+            ),
+          ],
           const SizedBox(height: 16),
           Row(
             mainAxisAlignment: MainAxisAlignment.end,
