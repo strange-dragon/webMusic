@@ -108,10 +108,43 @@ String contentTypeFor(String path) {
   }
 }
 
+/// The address earlier builds registered a service worker under.
+const _legacyServiceWorker = 'flutter_service_worker.js';
+
+/// This app no longer uses a service worker, but browsers that registered one
+/// from an earlier build keep it, and it keeps answering with its cached copy of
+/// the old app: the page is never fetched again, so the code in index.html that
+/// removes the worker never runs and an upgrade looks like "nothing happened".
+/// A browser re-reads the worker's script from its address (bypassing the HTTP
+/// cache), so answering there with a worker that removes itself and the caches
+/// it owned, and reloads the open tabs, repairs those browsers without the user
+/// clearing anything.
+const _selfRemovingServiceWorker = '''
+// Intentionally empty of caching: this worker only removes itself.
+self.addEventListener('install', () => self.skipWaiting());
+self.addEventListener('activate', (event) => {
+  event.waitUntil((async () => {
+    for (const key of await caches.keys()) await caches.delete(key);
+    await self.registration.unregister();
+    const tabs = await self.clients.matchAll({ type: 'window', includeUncontrolled: true });
+    for (const tab of tabs) tab.navigate(tab.url);
+  })());
+});
+''';
+
 /// Serves [req] from the built web client in [root]. Unknown paths fall back to
 /// index.html so the client's own router handles deep links.
 Future<Response> serveWebAsset(Request req, String root) async {
   final rel = req.url.path.isEmpty ? 'index.html' : req.url.path;
+  if (rel == _legacyServiceWorker) {
+    return Response.ok(
+      _selfRemovingServiceWorker,
+      headers: {
+        'content-type': 'text/javascript; charset=utf-8',
+        'cache-control': 'no-cache, no-store, max-age=0',
+      },
+    );
+  }
   var file = File(p.join(root, p.normalize(rel)));
   if (!p.isWithin(root, file.path)) {
     return _text({'error': 'forbidden'}, 403);

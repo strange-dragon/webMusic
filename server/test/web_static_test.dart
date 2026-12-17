@@ -98,6 +98,21 @@ void main() {
     expect(plain.headers['etag'], isNot(zipped.headers['etag']));
   });
 
+  test('a service worker left by an earlier build is told to remove itself', () async {
+    // Even when the build still contains Flutter's own worker.
+    await File('${tmp.path}/flutter_service_worker.js')
+        .writeAsString('self.addEventListener("fetch", () => {}); // caches the app');
+    final res = await get('flutter_service_worker.js');
+    expect(res.statusCode, 200);
+    expect(res.headers['content-type'], startsWith('text/javascript'));
+    expect(res.headers['cache-control'], contains('no-store'));
+    final body = utf8.decode(await read(res));
+    expect(body, contains('registration.unregister()'));
+    expect(body, contains('caches.delete'));
+    expect(body, contains('navigate'));
+    expect(body, isNot(contains('"fetch"')), reason: 'it must not intercept requests');
+  });
+
   test('unknown deep links fall back to index.html', () async {
     final res = await get('library/albums/whatever');
     expect(res.statusCode, 200);

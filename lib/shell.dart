@@ -787,6 +787,7 @@ class _MiniPlayerState extends State<MiniPlayer> {
                     // is only shown for tracks without lyrics.
                     if (app.hasLyrics)
                       _CompactLyricSeg(
+                        key: const ValueKey('compact-lyrics'),
                         // What is left of the window after the controls and
                         // the gaps around them.
                         width:
@@ -1004,7 +1005,7 @@ class _IconSeg extends StatelessWidget {
 /// Compact bar: the lyrics of the current track, scrolling in sync with the
 /// song; the line being sung is centred and bold. Tapping opens Now Playing.
 class _CompactLyricSeg extends StatefulWidget {
-  const _CompactLyricSeg({required this.width, this.onDark = false});
+  const _CompactLyricSeg({super.key, required this.width, this.onDark = false});
 
   final double width;
   final bool onDark;
