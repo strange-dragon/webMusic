@@ -51,6 +51,19 @@ for (const target of targets) {
       null,
       { timeout: 60000 },
     );
+    assert.equal(await page.title(), 'webMusic', 'sign-in tab title');
+    const favicon = page.locator('link[rel="icon"]');
+    const iconUrl = await favicon.evaluate((link) => link.href);
+    const icon = await page.request.get(iconUrl);
+    assert.equal(icon.status(), 200, 'tab icon must be served');
+    assert.match(icon.headers()['content-type'] || '', /^image\/png\b/);
+    const iconBytes = await icon.body();
+    assert.deepEqual([iconBytes.readUInt32BE(16), iconBytes.readUInt32BE(20)],
+      [32, 32], 'tab icon dimensions');
+    const manifestUrl = await page.locator('link[rel="manifest"]').evaluate((link) => link.href);
+    const manifest = await (await page.request.get(manifestUrl)).json();
+    assert.equal(manifest.name, 'webMusic', 'installed web app name');
+    assert.equal(manifest.short_name, 'webMusic', 'installed web app short name');
 
     const unauthenticated = await page.evaluate(async () => {
       const response = await fetch('/api/me');
@@ -108,6 +121,13 @@ for (const target of targets) {
       }));
       throw error;
     }
+    assert.equal(await page.title(), 'webMusic', 'signed-in player tab title');
+    const miniBrand = await page.locator('iframe[title="mini player preview"]').evaluate((frame) => ({
+      title: frame.contentDocument.title,
+      icon: frame.contentDocument.querySelector('link[rel="icon"]')?.href,
+    }));
+    assert.equal(miniBrand.title, 'webMusic', 'idle mini-player window title');
+    assert.equal(miniBrand.icon, iconUrl, 'mini-player window icon');
     const preview = page.frameLocator('iframe[title="mini player preview"]');
     for (const selector of [
       '.title',

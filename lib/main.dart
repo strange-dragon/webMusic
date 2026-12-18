@@ -31,13 +31,16 @@ import 'state.dart';
 import 'theme.dart';
 import 'ui.dart';
 
+// The non-localized web brand also appears in index.html and manifest.json.
+const _appName = 'webMusic';
+
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
   await initializeVfs();
   await AudioEngine.init();
   AppLog.init('');
   AppLog.captureErrors();
-  AppLog.write('I', 'YesPlayMusic web client starting');
+  AppLog.write('I', '$_appName web client starting');
   await initializeDateFormatting();
   // The home page's date line is formatted for the UI language.
   final manifest = await AssetManifest.loadFromAssetBundle(rootBundle);
@@ -154,6 +157,7 @@ class _YesPlayMusicState extends State<YesPlayMusic> {
     }
     if (_needsConnection && !kIsWeb) {
       return WidgetsApp(
+        title: _appName,
         color: const Color(0xFF0B0B0D),
         debugShowCheckedModeBanner: false,
         supportedLocales: AppLocalizations.supportedLocales,
@@ -177,6 +181,7 @@ class _YesPlayMusicState extends State<YesPlayMusic> {
       // needs — Directionality, an Overlay for selection, MediaQuery — while
       // keeping the app's own look, which is not Material.
       return WidgetsApp(
+        title: _appName,
         color: const Color(0xFF0B0B0D),
         debugShowCheckedModeBanner: false,
         supportedLocales: AppLocalizations.supportedLocales,
@@ -267,7 +272,7 @@ class _AppState extends State<_App> {
   @override
   Widget build(BuildContext context) {
     return WidgetsApp(
-      title: 'YesPlayMusic',
+      title: _appName,
       color: const Color(0xFF0B0B0D),
       debugShowCheckedModeBanner: false,
       locale: state.locale,
@@ -311,7 +316,7 @@ class _Splash extends StatelessWidget {
     return Container(
       color: P.ground,
       alignment: Alignment.center,
-      child: tx('YesPlayMusic', 20, c: P.faint),
+      child: tx(_appName, 20, c: P.faint),
     );
   }
 }

@@ -21,6 +21,7 @@
 
   var WIDTH = 380;
   var HEIGHT = 220;
+  var appName = document.title || 'webMusic';
 
   // The app's own icon set, used as CSS masks so the glyphs are pixel-identical
   // to the ones in the player bar instead of hand-copied paths.
@@ -233,7 +234,15 @@
     var theme = state && state.theme ? state.theme : null;
     doc.head.innerHTML =
       '<meta charset="utf-8"><base href="' + base + '">' +
-      '<title>ypm</title><style>' + CSS + '</style>';
+      '<style>' + CSS + '</style>';
+    doc.title = appName;
+    // The popup has a separate document; use the main page's resolved icon URL.
+    var icon = document.querySelector('link[rel~="icon"]');
+    if (icon) {
+      var popupIcon = doc.importNode(icon, true);
+      popupIcon.href = icon.href;
+      doc.head.appendChild(popupIcon);
+    }
     doc.body.innerHTML = BODY;
     els = {
       body: doc.body,
@@ -498,7 +507,7 @@
     if (s.theme) applyTheme(s.theme);
     if (doc.body) {
       doc.body.classList.toggle('empty', !!s.empty);
-      doc.title = s.title ? s.title : 'ypm';
+      doc.title = s.title || appName;
     }
     setText(els.title, s.empty ? '\u2014' : s.title);
     setText(els.artist, s.empty ? '' : (s.artist || ''));
