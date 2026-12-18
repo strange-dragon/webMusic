@@ -1804,5 +1804,17 @@
     }
   },
   "storageCover": "封面 {size}",
-  "pluginAccountAdminOnly": "插件账号由 NAS 管理员统一管理"
+  "pluginAccountAdminOnly": "插件账号由 NAS 管理员统一管理",
+  "syncConflictTitle": "同步冲突",
+  "syncConflictNotice": "另一台设备已修改这份数据。本浏览器的草稿仍保留，可在「设置 → 通用」处理。",
+  "syncKeepLocal": "保留浏览器版本",
+  "@syncConflictTitle": {
+    "description": "Settings title shown when another device edited a queued document."
+  },
+  "@syncConflictNotice": {
+    "description": "Notification for a saved local draft blocked by a remote revision."
+  },
+  "@syncKeepLocal": {
+    "description": "Button explicitly preferring the local draft over the recorded remote revision."
+  }
 }

@@ -582,5 +582,8 @@
   "shortcutReplace": "置き換える",
   "shortcutConflictUsedBy": "「{action}」で使用中",
   "storageCover": "アートワーク {size}",
-  "pluginAccountAdminOnly": "プラグインのアカウントは NAS 管理者が管理します。"
+  "pluginAccountAdminOnly": "プラグインのアカウントは NAS 管理者が管理します。",
+  "syncConflictTitle": "同期の競合",
+  "syncConflictNotice": "別の端末がこのデータを変更しました。このブラウザーの下書きは保持されています。「設定 → 一般」で確認してください。",
+  "syncKeepLocal": "ブラウザー版を保持"
 }

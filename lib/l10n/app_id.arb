@@ -1777,5 +1777,8 @@
     }
   },
   "storageCover": "Artwork {size}",
-  "pluginAccountAdminOnly": "Plugin accounts are managed by the NAS administrator."
+  "pluginAccountAdminOnly": "Plugin accounts are managed by the NAS administrator.",
+  "syncConflictTitle": "Konflik sinkronisasi",
+  "syncConflictNotice": "Perangkat lain mengubah dokumen ini. Draf peramban disimpan. Tinjau di Pengaturan → Umum.",
+  "syncKeepLocal": "Simpan versi peramban"
 }

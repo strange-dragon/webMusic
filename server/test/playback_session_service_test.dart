@@ -175,4 +175,39 @@ void main() {
     expect(playback.readSession(userId).activeDeviceId, isNull);
     expect(playback.listDevices(userId), isEmpty);
   });
+
+  test(
+    'legacy stored state and a tokenless playback lease survive migration',
+    () {
+      const key = 'doc:prefs.json';
+      db.writeState(userId, key, {'volume': 17});
+      final old = playback.registerDevice(
+        userId,
+        name: 'Old client',
+        platform: 'android',
+      );
+      playback.claimPlayback(userId, old.id);
+      final command = playback.enqueueCommand(userId, 'next');
+      expect(playback.claimCommands(userId, old.id).single.id, command.id);
+
+      // Recreate the exact earlier column layout around existing real records.
+      db.run('DROP INDEX playback_devices_registration');
+      db.run('ALTER TABLE playback_devices DROP COLUMN registration_key');
+      db.run('ALTER TABLE playback_sessions DROP COLUMN lease_instance');
+      db.run('ALTER TABLE playback_commands DROP COLUMN target_instance');
+      db.run('ALTER TABLE state DROP COLUMN deleted');
+      db.run('ALTER TABLE state DROP COLUMN revision');
+      final config = db.config;
+      db.close();
+      db = Db.open(config);
+      playback = PlaybackSessionService(db);
+
+      final restored = db.readStateVersion(userId, key);
+      expect(restored.present, isTrue);
+      expect(restored.revision, 1);
+      expect(restored.value, {'volume': 17});
+      expect(playback.ownsLease(userId, old.id, ''), isTrue);
+      expect(playback.completeCommand(userId, old.id, command.id), isTrue);
+    },
+  );
 }

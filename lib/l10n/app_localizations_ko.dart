@@ -2119,4 +2119,14 @@ class AppLocalizationsKo extends AppLocalizations {
 
   @override
   String get pluginAccountAdminOnly => '플러그인 계정은 NAS 관리자가 관리합니다.';
+
+  @override
+  String get syncConflictTitle => '동기화 충돌';
+
+  @override
+  String get syncConflictNotice =>
+      '다른 기기에서 이 문서를 변경했습니다. 브라우저 초안은 보존됩니다. 설정 → 일반에서 확인하세요.';
+
+  @override
+  String get syncKeepLocal => '브라우저 버전 유지';
 }

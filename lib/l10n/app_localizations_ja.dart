@@ -2120,4 +2120,14 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get pluginAccountAdminOnly => 'プラグインのアカウントは NAS 管理者が管理します。';
+
+  @override
+  String get syncConflictTitle => '同期の競合';
+
+  @override
+  String get syncConflictNotice =>
+      '別の端末がこのデータを変更しました。このブラウザーの下書きは保持されています。「設定 → 一般」で確認してください。';
+
+  @override
+  String get syncKeepLocal => 'ブラウザー版を保持';
 }

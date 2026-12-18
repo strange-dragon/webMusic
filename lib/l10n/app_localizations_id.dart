@@ -2169,4 +2169,14 @@ class AppLocalizationsId extends AppLocalizations {
   @override
   String get pluginAccountAdminOnly =>
       'Plugin accounts are managed by the NAS administrator.';
+
+  @override
+  String get syncConflictTitle => 'Konflik sinkronisasi';
+
+  @override
+  String get syncConflictNotice =>
+      'Perangkat lain mengubah dokumen ini. Draf peramban disimpan. Tinjau di Pengaturan → Umum.';
+
+  @override
+  String get syncKeepLocal => 'Simpan versi peramban';
 }

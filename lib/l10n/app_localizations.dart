@@ -3783,6 +3783,24 @@ abstract class AppLocalizations {
   /// In zh, this message translates to:
   /// **'插件账号由 NAS 管理员统一管理'**
   String get pluginAccountAdminOnly;
+
+  /// Settings title shown when another device edited a queued document.
+  ///
+  /// In zh, this message translates to:
+  /// **'同步冲突'**
+  String get syncConflictTitle;
+
+  /// Notification for a saved local draft blocked by a remote revision.
+  ///
+  /// In zh, this message translates to:
+  /// **'另一台设备已修改这份数据。本浏览器的草稿仍保留，可在「设置 → 通用」处理。'**
+  String get syncConflictNotice;
+
+  /// Button explicitly preferring the local draft over the recorded remote revision.
+  ///
+  /// In zh, this message translates to:
+  /// **'保留浏览器版本'**
+  String get syncKeepLocal;
 }
 
 class _AppLocalizationsDelegate

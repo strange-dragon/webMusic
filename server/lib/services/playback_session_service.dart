@@ -129,6 +129,9 @@ class PlaybackSessionService {
 
   int _now() => DateTime.now().millisecondsSinceEpoch;
 
+  static bool validInstance(String id) =>
+      RegExp(r'^[A-Za-z0-9_-]{16,64}$').hasMatch(id);
+
   String _id() {
     final bytes = List<int>.generate(24, (_) => _random.nextInt(256));
     return base64Url.encode(bytes).replaceAll('=', '');
@@ -138,6 +141,7 @@ class PlaybackSessionService {
     int userId, {
     required String name,
     required String platform,
+    String? registrationKey,
   }) {
     final cleanName = name.trim();
     final cleanPlatform = platform.trim();
@@ -153,6 +157,19 @@ class PlaybackSessionService {
         '设备平台标识长度必须为 1–32 个字符',
       );
     }
+    if (registrationKey != null) {
+      if (!validInstance(registrationKey)) {
+        throw const PlaybackSessionError(
+          'invalid_registration_key',
+          '无效的设备注册标识',
+        );
+      }
+      final existing = db.query(
+        'SELECT * FROM playback_devices WHERE user_id = ? AND registration_key = ?',
+        [userId, registrationKey],
+      );
+      if (existing.isNotEmpty) return PlaybackDevice.fromRow(existing.first);
+    }
     final now = _now();
     final device = PlaybackDevice(
       id: _id(),
@@ -162,9 +179,17 @@ class PlaybackSessionService {
       lastSeenAt: now,
     );
     db.run(
-      'INSERT INTO playback_devices(id,user_id,name,platform,created_at,last_seen_at) '
-      'VALUES(?,?,?,?,?,?)',
-      [device.id, userId, device.name, device.platform, now, now],
+      'INSERT INTO playback_devices(id,user_id,name,platform,created_at,last_seen_at,registration_key) '
+      'VALUES(?,?,?,?,?,?,?)',
+      [
+        device.id,
+        userId,
+        device.name,
+        device.platform,
+        now,
+        now,
+        registrationKey,
+      ],
     );
     return device;
   }
@@ -232,23 +257,36 @@ class PlaybackSessionService {
     );
   }
 
+  bool ownsLease(int userId, String deviceId, String instance) => db.query(
+    'SELECT 1 FROM playback_sessions WHERE user_id = ? AND active_device_id = ? '
+    'AND lease_instance = ? AND lease_expires_at > ?',
+    [userId, deviceId, instance, _now()],
+  ).isNotEmpty;
+
+  void _requireLease(int userId, String deviceId, String instance) {
+    if (!ownsLease(userId, deviceId, instance)) {
+      throw const PlaybackSessionError('device_not_active', '当前页面没有有效的播放控制权');
+    }
+  }
+
   PlaybackSessionState claimPlayback(
     int userId,
     String deviceId, {
     bool takeover = false,
+    String instance = '',
   }) {
     _requireDevice(userId, deviceId);
     final now = _now();
     db.tx(() {
       final rows = db.query(
-        'SELECT active_device_id, lease_expires_at FROM playback_sessions WHERE user_id = ?',
+        'SELECT active_device_id, lease_instance, lease_expires_at FROM playback_sessions WHERE user_id = ?',
         [userId],
       );
       if (rows.isNotEmpty) {
         final active = rows.first['active_device_id'] as String?;
         final lease = rows.first['lease_expires_at'] as int;
         if (active != null &&
-            active != deviceId &&
+            (active != deviceId || rows.first['lease_instance'] != instance) &&
             lease > now &&
             !takeover) {
           throw const PlaybackSessionError(
@@ -258,14 +296,15 @@ class PlaybackSessionService {
         }
       }
       db.run(
-        'INSERT INTO playback_sessions(user_id,active_device_id,lease_expires_at,revision,snapshot_json,updated_at) '
-        "VALUES(?,?,?,?,?,?) ON CONFLICT(user_id) DO UPDATE SET "
-        'active_device_id=excluded.active_device_id, '
+        'INSERT INTO playback_sessions(user_id,active_device_id,lease_instance,lease_expires_at,revision,snapshot_json,updated_at) '
+        'VALUES(?,?,?,?,?,?,?) ON CONFLICT(user_id) DO UPDATE SET '
+        'active_device_id=excluded.active_device_id, lease_instance=excluded.lease_instance, '
         'lease_expires_at=excluded.lease_expires_at, '
         'updated_at=excluded.updated_at',
         [
           userId,
           deviceId,
+          instance,
           now + leaseDuration.inMilliseconds,
           0,
           jsonEncode(const PlaybackQueueSnapshot().toJson()),
@@ -280,7 +319,11 @@ class PlaybackSessionService {
     return readSession(userId);
   }
 
-  PlaybackSessionState heartbeat(int userId, String deviceId) {
+  PlaybackSessionState heartbeat(
+    int userId,
+    String deviceId, {
+    String instance = '',
+  }) {
     _requireDevice(userId, deviceId);
     final now = _now();
     db.run(
@@ -289,19 +332,30 @@ class PlaybackSessionService {
     );
     db.run(
       'UPDATE playback_sessions SET lease_expires_at = ?, updated_at = ? '
-      'WHERE user_id = ? AND active_device_id = ?',
-      [now + leaseDuration.inMilliseconds, now, userId, deviceId],
+      'WHERE user_id = ? AND active_device_id = ? AND lease_instance = ? AND lease_expires_at > ?',
+      [
+        now + leaseDuration.inMilliseconds,
+        now,
+        userId,
+        deviceId,
+        instance,
+        now,
+      ],
     );
     return readSession(userId);
   }
 
-  PlaybackSessionState releasePlayback(int userId, String deviceId) {
+  PlaybackSessionState releasePlayback(
+    int userId,
+    String deviceId, {
+    String instance = '',
+  }) {
     _requireDevice(userId, deviceId);
     final now = _now();
     db.run(
-      'UPDATE playback_sessions SET active_device_id = NULL, lease_expires_at = 0, updated_at = ? '
-      'WHERE user_id = ? AND active_device_id = ?',
-      [now, userId, deviceId],
+      "UPDATE playback_sessions SET active_device_id = NULL, lease_instance = '', lease_expires_at = 0, updated_at = ? "
+      'WHERE user_id = ? AND active_device_id = ? AND lease_instance = ?',
+      [now, userId, deviceId, instance],
     );
     return readSession(userId);
   }
@@ -311,23 +365,17 @@ class PlaybackSessionService {
     String deviceId,
     PlaybackQueueSnapshot snapshot, {
     required int expectedRevision,
+    String instance = '',
   }) {
     _requireDevice(userId, deviceId);
     final now = _now();
     db.tx(() {
-      final rows = db.query(
-        'SELECT active_device_id, lease_expires_at, revision FROM playback_sessions WHERE user_id = ?',
-        [userId],
-      );
-      if (rows.isEmpty ||
-          rows.first['active_device_id'] != deviceId ||
-          (rows.first['lease_expires_at'] as int) <= now) {
-        throw const PlaybackSessionError(
-          'device_not_active',
-          '当前设备没有有效的播放控制权',
-        );
-      }
-      final revision = rows.first['revision'] as int;
+      _requireLease(userId, deviceId, instance);
+      final revision =
+          db.query('SELECT revision FROM playback_sessions WHERE user_id = ?', [
+                userId,
+              ]).first['revision']
+              as int;
       if (revision != expectedRevision) {
         throw const PlaybackSessionError(
           'revision_conflict',
@@ -368,11 +416,14 @@ class PlaybackSessionService {
     final target = session.activeDeviceId;
     final now = _now();
     if (target == null || session.leaseExpiresAt <= now) {
-      throw const PlaybackSessionError(
-        'no_active_device',
-        '当前没有在线的播放设备',
-      );
+      throw const PlaybackSessionError('no_active_device', '当前没有在线的播放设备');
     }
+    final instance =
+        db.query(
+              'SELECT lease_instance FROM playback_sessions WHERE user_id = ?',
+              [userId],
+            ).first['lease_instance']
+            as String;
     final item = PlaybackCommand(
       id: _id(),
       command: command,
@@ -381,12 +432,13 @@ class PlaybackSessionService {
       expiresAt: now + commandTtl.inMilliseconds,
     );
     db.run(
-      'INSERT INTO playback_commands(id,user_id,target_device_id,command,payload_json,status,created_at,expires_at) '
-      "VALUES(?,?,?,?,?,'pending',?,?)",
+      'INSERT INTO playback_commands(id,user_id,target_device_id,target_instance,command,payload_json,status,created_at,expires_at) '
+      "VALUES(?,?,?,?,?,?,'pending',?,?)",
       [
         item.id,
         userId,
         target,
+        instance,
         command,
         jsonEncode(payload),
         item.createdAt,
@@ -400,27 +452,17 @@ class PlaybackSessionService {
     int userId,
     String deviceId, {
     int limit = 20,
+    String instance = '',
   }) {
     _requireDevice(userId, deviceId);
     final now = _now();
     final claimed = <PlaybackCommand>[];
     db.tx(() {
-      final session = db.query(
-        'SELECT active_device_id, lease_expires_at FROM playback_sessions WHERE user_id = ?',
-        [userId],
-      );
-      if (session.isEmpty ||
-          session.first['active_device_id'] != deviceId ||
-          (session.first['lease_expires_at'] as int) <= now) {
-        throw const PlaybackSessionError(
-          'device_not_active',
-          '当前设备没有有效的播放控制权',
-        );
-      }
+      _requireLease(userId, deviceId, instance);
       final rows = db.query(
-        'SELECT * FROM playback_commands WHERE user_id = ? AND target_device_id = ? '
+        'SELECT * FROM playback_commands WHERE user_id = ? AND target_device_id = ? AND target_instance = ? '
         "AND status = 'pending' AND expires_at > ? ORDER BY created_at LIMIT ?",
-        [userId, deviceId, now, limit.clamp(1, 50).toInt()],
+        [userId, deviceId, instance, now, limit.clamp(1, 50).toInt()],
       );
       for (final row in rows) {
         db.run(
@@ -451,24 +493,15 @@ class PlaybackSessionService {
     String deviceId,
     String commandId, {
     Map<String, Object?> result = const {},
+    String instance = '',
   }) {
     _requireDevice(userId, deviceId);
     final now = _now();
-    final session = db.query(
-      'SELECT active_device_id, lease_expires_at FROM playback_sessions WHERE user_id = ?',
-      [userId],
-    );
-    if (session.isEmpty ||
-        session.first['active_device_id'] != deviceId ||
-        (session.first['lease_expires_at'] as int) <= now) {
-      throw const PlaybackSessionError(
-        'device_not_active',
-        '当前设备没有有效的播放控制权',
-      );
-    }
+    _requireLease(userId, deviceId, instance);
     final changed = db.query(
-      "SELECT id FROM playback_commands WHERE id = ? AND user_id = ? AND target_device_id = ? AND status = 'claimed'",
-      [commandId, userId, deviceId],
+      "SELECT id FROM playback_commands WHERE id = ? AND user_id = ? AND target_device_id = ? "
+      "AND target_instance = ? AND status = 'claimed'",
+      [commandId, userId, deviceId, instance],
     );
     if (changed.isEmpty) return false;
     db.run(

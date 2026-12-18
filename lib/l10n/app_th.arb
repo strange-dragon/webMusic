@@ -1777,5 +1777,8 @@
     }
   },
   "storageCover": "Artwork {size}",
-  "pluginAccountAdminOnly": "Plugin accounts are managed by the NAS administrator."
+  "pluginAccountAdminOnly": "Plugin accounts are managed by the NAS administrator.",
+  "syncConflictTitle": "การซิงค์ขัดแย้งกัน",
+  "syncConflictNotice": "อุปกรณ์อื่นแก้ไขเอกสารนี้แล้ว ฉบับร่างในเบราว์เซอร์ยังอยู่ ตรวจสอบได้ที่การตั้งค่า → ทั่วไป",
+  "syncKeepLocal": "ใช้เวอร์ชันจากเบราว์เซอร์"
 }

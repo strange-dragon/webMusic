@@ -582,5 +582,8 @@
   "shortcutReplace": "取代",
   "shortcutConflictUsedBy": "已用於「{action}」",
   "storageCover": "封面 {size}",
-  "pluginAccountAdminOnly": "外掛帳號由 NAS 管理員統一管理"
+  "pluginAccountAdminOnly": "外掛帳號由 NAS 管理員統一管理",
+  "syncConflictTitle": "同步衝突",
+  "syncConflictNotice": "另一部裝置已更改這份資料。此瀏覽器的草稿仍保留，可在「設定 → 一般」處理。",
+  "syncKeepLocal": "保留瀏覽器版本"
 }

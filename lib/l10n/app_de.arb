@@ -582,5 +582,8 @@
   "shortcutReplace": "Ersetzen",
   "shortcutConflictUsedBy": "Belegt durch „{action}“",
   "storageCover": "Cover {size}",
-  "pluginAccountAdminOnly": "Plugin-Konten werden vom NAS-Administrator verwaltet."
+  "pluginAccountAdminOnly": "Plugin-Konten werden vom NAS-Administrator verwaltet.",
+  "syncConflictTitle": "Synchronisierungskonflikt",
+  "syncConflictNotice": "Ein anderes Gerät hat dieses Dokument geändert. Der Browserentwurf bleibt erhalten. Prüfe ihn unter Einstellungen → Allgemein.",
+  "syncKeepLocal": "Browserversion behalten"
 }

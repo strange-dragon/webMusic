@@ -709,5 +709,8 @@
   "shortcutReplace": "Replace",
   "shortcutConflictUsedBy": "Used by “{action}”",
   "storageCover": "Artwork {size}",
-  "pluginAccountAdminOnly": "Plugin accounts are managed by the NAS administrator."
+  "pluginAccountAdminOnly": "Plugin accounts are managed by the NAS administrator.",
+  "syncConflictTitle": "Sync conflict",
+  "syncConflictNotice": "Another device changed this document. The browser draft was kept. Review it in Settings → General.",
+  "syncKeepLocal": "Keep browser version"
 }

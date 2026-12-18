@@ -1777,5 +1777,8 @@
     }
   },
   "storageCover": "Artwork {size}",
-  "pluginAccountAdminOnly": "Plugin accounts are managed by the NAS administrator."
+  "pluginAccountAdminOnly": "Plugin accounts are managed by the NAS administrator.",
+  "syncConflictTitle": "Xung đột đồng bộ",
+  "syncConflictNotice": "Thiết bị khác đã sửa tài liệu này. Bản nháp trên trình duyệt được giữ lại. Xem trong Cài đặt → Chung.",
+  "syncKeepLocal": "Giữ bản trên trình duyệt"
 }

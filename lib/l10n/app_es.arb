@@ -582,5 +582,8 @@
   "shortcutReplace": "Reemplazar",
   "shortcutConflictUsedBy": "Usado por «{action}»",
   "storageCover": "Portadas {size}",
-  "pluginAccountAdminOnly": "Las cuentas de los plugins las administra el administrador del NAS."
+  "pluginAccountAdminOnly": "Las cuentas de los plugins las administra el administrador del NAS.",
+  "syncConflictTitle": "Conflicto de sincronización",
+  "syncConflictNotice": "Otro dispositivo modificó este documento. Se conservó el borrador del navegador. Revísalo en Ajustes → General.",
+  "syncKeepLocal": "Conservar versión del navegador"
 }

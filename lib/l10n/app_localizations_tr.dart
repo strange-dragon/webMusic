@@ -2156,4 +2156,14 @@ class AppLocalizationsTr extends AppLocalizations {
   @override
   String get pluginAccountAdminOnly =>
       'Plugin accounts are managed by the NAS administrator.';
+
+  @override
+  String get syncConflictTitle => 'Eşitleme çakışması';
+
+  @override
+  String get syncConflictNotice =>
+      'Bu belge başka bir cihazda değiştirildi. Tarayıcı taslağı korundu. Ayarlar → Genel bölümünden inceleyin.';
+
+  @override
+  String get syncKeepLocal => 'Tarayıcı sürümünü koru';
 }

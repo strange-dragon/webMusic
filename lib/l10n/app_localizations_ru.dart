@@ -2164,4 +2164,14 @@ class AppLocalizationsRu extends AppLocalizations {
   @override
   String get pluginAccountAdminOnly =>
       'Учётными записями плагинов управляет администратор NAS.';
+
+  @override
+  String get syncConflictTitle => 'Конфликт синхронизации';
+
+  @override
+  String get syncConflictNotice =>
+      'Другое устройство изменило этот документ. Черновик в браузере сохранён. Проверьте его в разделе «Настройки → Общие».';
+
+  @override
+  String get syncKeepLocal => 'Сохранить версию браузера';
 }

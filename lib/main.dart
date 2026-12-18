@@ -89,12 +89,9 @@ class _YesPlayMusicState extends State<YesPlayMusic> {
       }
       final u = await Api.instance.me();
       if (u != null) {
-        await Store.instance.restoreDocuments(u.id, const [
-          'doc:prefs.json',
-          'doc:player.json',
-          'doc:search_history.json',
-        ]);
-        Store.instance.syncToServer = true;
+        if (!await Store.instance.restoreDocuments(u.id, Store.documentKeys)) {
+          return;
+        }
       }
       if (!mounted) return;
       setState(() {
@@ -115,12 +112,9 @@ class _YesPlayMusicState extends State<YesPlayMusic> {
   }
 
   Future<void> _onSignedIn(ApiUser u) async {
-    await Store.instance.restoreDocuments(u.id, const [
-      'doc:prefs.json',
-      'doc:player.json',
-      'doc:search_history.json',
-    ]);
-    Store.instance.syncToServer = true;
+    if (!await Store.instance.restoreDocuments(u.id, Store.documentKeys)) {
+      return;
+    }
     if (mounted) {
       setState(() {
         _user = u;
@@ -131,7 +125,7 @@ class _YesPlayMusicState extends State<YesPlayMusic> {
   }
 
   void _onSignedOut() {
-    Store.instance.syncToServer = false;
+    Store.instance.deactivate();
     if (!kIsWeb) unawaited(NativeConnection.instance.clear());
     setState(() {
       _user = null;
@@ -219,22 +213,35 @@ class _AppState extends State<_App> {
   late final _media = MediaSession(state);
   late final AppLifecycleListener _lifecycle;
   StreamSubscription<bool>? _sessionWatch;
+  StreamSubscription<void>? _syncWatch;
 
   @override
   void initState() {
     super.initState();
-    Store.instance.userId = widget.user.id;
-    Store.instance.syncToServer = true;
     state.addListener(_onState);
     _keys.attach();
     _media.attach();
     pip.attach(state);
-    _lifecycle = AppLifecycleListener(onResume: state.onAppResume);
+    _lifecycle = AppLifecycleListener(
+      onResume: () {
+        state.onAppResume();
+        unawaited(Store.instance.flush());
+      },
+      onHide: state.persistPlaybackResume,
+    );
     state.initLocalLibrary();
     state.loadPlugins().then((_) {
       state.startPlaybackSync();
       return state.startMcpIfEnabled();
     });
+    void reportConflicts() {
+      if (mounted && Store.instance.conflicts.isNotEmpty) {
+        showToast(L.syncConflictNotice);
+      }
+    }
+
+    _syncWatch = Store.instance.changes.listen((_) => reportConflicts());
+    WidgetsBinding.instance.addPostFrameCallback((_) => reportConflicts());
     _sessionWatch = Api.instance.authChanges.listen((ok) {
       if (!ok && mounted) widget.onSignedOut();
     });
@@ -260,6 +267,7 @@ class _AppState extends State<_App> {
   @override
   void dispose() {
     _sessionWatch?.cancel();
+    _syncWatch?.cancel();
     state.removeListener(_onState);
     _keys.detach();
     _media.detach();

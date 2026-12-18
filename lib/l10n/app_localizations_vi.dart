@@ -2154,4 +2154,14 @@ class AppLocalizationsVi extends AppLocalizations {
   @override
   String get pluginAccountAdminOnly =>
       'Plugin accounts are managed by the NAS administrator.';
+
+  @override
+  String get syncConflictTitle => 'Xung đột đồng bộ';
+
+  @override
+  String get syncConflictNotice =>
+      'Thiết bị khác đã sửa tài liệu này. Bản nháp trên trình duyệt được giữ lại. Xem trong Cài đặt → Chung.';
+
+  @override
+  String get syncKeepLocal => 'Giữ bản trên trình duyệt';
 }

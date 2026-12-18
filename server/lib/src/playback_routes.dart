@@ -22,11 +22,16 @@ class PlaybackRoutes {
       '/api/playback/devices',
       api.authed((req, user) async {
         final body = await readJson(req);
+        final registrationKey = body['registrationKey'];
+        if (registrationKey != null && registrationKey is! String) {
+          return jsonError(400, '无效的设备注册标识');
+        }
         try {
           final device = service.registerDevice(
             user.id,
             name: '${body['name'] ?? ''}',
             platform: '${body['platform'] ?? ''}',
+            registrationKey: registrationKey as String?,
           );
           return json({'device': device.toJson()}, status: 201);
         } on PlaybackSessionError catch (e) {
@@ -50,12 +55,15 @@ class PlaybackRoutes {
       api.authed((req, user) async {
         final body = await readJson(req);
         try {
+          final id = req.params['id']!;
+          final instance = _instance(req);
           final session = service.claimPlayback(
             user.id,
-            req.params['id']!,
+            id,
+            instance: instance,
             takeover: body['takeover'] == true,
           );
-          return json({'session': session.toJson()});
+          return _leaseReply(user.id, id, instance, session);
         } on PlaybackSessionError catch (e) {
           return _error(e);
         }
@@ -66,9 +74,14 @@ class PlaybackRoutes {
       '/api/playback/devices/<id>/heartbeat',
       api.authed((req, user) async {
         try {
-          return json({
-            'session': service.heartbeat(user.id, req.params['id']!).toJson(),
-          });
+          final id = req.params['id']!;
+          final instance = _instance(req);
+          return _leaseReply(
+            user.id,
+            id,
+            instance,
+            service.heartbeat(user.id, id, instance: instance),
+          );
         } on PlaybackSessionError catch (e) {
           return _error(e);
         }
@@ -79,9 +92,14 @@ class PlaybackRoutes {
       '/api/playback/devices/<id>/release',
       api.authed((req, user) async {
         try {
-          return json({
-            'session': service.releasePlayback(user.id, req.params['id']!).toJson(),
-          });
+          final id = req.params['id']!;
+          final instance = _instance(req);
+          return _leaseReply(
+            user.id,
+            id,
+            instance,
+            service.releasePlayback(user.id, id, instance: instance),
+          );
         } on PlaybackSessionError catch (e) {
           return _error(e);
         }
@@ -118,6 +136,7 @@ class PlaybackRoutes {
                   deviceId,
                   snapshot,
                   expectedRevision: expected.toInt(),
+                  instance: _instance(req),
                 )
                 .toJson(),
           });
@@ -162,6 +181,7 @@ class PlaybackRoutes {
                 user.id,
                 req.params['id']!,
                 limit: limit,
+                instance: _instance(req),
               ))
                 item.toJson(),
             ],
@@ -185,6 +205,7 @@ class PlaybackRoutes {
             user.id,
             req.params['id']!,
             req.params['commandId']!,
+            instance: _instance(req),
             result: rawResult is Map
                 ? rawResult.cast<String, Object?>()
                 : const {},
@@ -199,6 +220,28 @@ class PlaybackRoutes {
       }),
     );
   }
+
+  String _instance(Request request) {
+    final instance = request.headers['x-ypm-playback-instance'];
+    if (instance == null)
+      return ''; // Legacy native clients use their device ID.
+    if (!PlaybackSessionService.validInstance(instance)) {
+      throw const PlaybackSessionError('invalid_instance', '无效的播放页面标识');
+    }
+    return instance;
+  }
+
+  Response _leaseReply(
+    int userId,
+    String id,
+    String instance,
+    PlaybackSessionState session,
+  ) => json({
+    'session': {
+      ...session.toJson(),
+      'ownsLease': service.ownsLease(userId, id, instance),
+    },
+  });
 
   Response _error(PlaybackSessionError error) {
     final status = switch (error.code) {

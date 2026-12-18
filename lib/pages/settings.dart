@@ -7,6 +7,7 @@ import 'package:flutter_svg/flutter_svg.dart';
 import 'package:path/path.dart' as p;
 
 import '../backend/api.dart';
+import '../backend/store.dart';
 import '../plugin/store_status.dart';
 import '../l10n/l10n.dart';
 import 'server_path.dart';
@@ -181,6 +182,56 @@ class _SettingsPageState extends State<SettingsPage> {
   }
 }
 
+class _StateConflicts extends StatelessWidget {
+  const _StateConflicts();
+
+  @override
+  Widget build(BuildContext context) {
+    final store = Store.instance;
+    final l = context.l10n;
+    return StreamBuilder<void>(
+      stream: store.changes,
+      builder: (context, _) {
+        final conflicts = store.conflicts;
+        if (conflicts.isEmpty) return const SizedBox.shrink();
+        return Padding(
+          padding: const EdgeInsets.only(bottom: 28),
+          child: _Section(
+            title: l.syncConflictTitle,
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                tx(l.syncConflictNotice, 13, c: P.muted, lines: 4),
+                const SizedBox(height: 12),
+                for (final key in conflicts)
+                  Padding(
+                    padding: const EdgeInsets.only(bottom: 8),
+                    child: Wrap(
+                      spacing: 12,
+                      crossAxisAlignment: WrapCrossAlignment.center,
+                      children: [
+                        tx(switch (key) {
+                          Store.playerKey => l.settingsPlayback,
+                          'doc:search_history.json' => l.capHistory,
+                          _ => l.settingsGeneral,
+                        }, 13),
+                        Btn(
+                          label: l.syncKeepLocal,
+                          size: BtnSize.s,
+                          onTap: () => unawaited(store.keepLocal(key)),
+                        ),
+                      ],
+                    ),
+                  ),
+              ],
+            ),
+          ),
+        );
+      },
+    );
+  }
+}
+
 class _GeneralTab extends StatelessWidget {
   const _GeneralTab({super.key});
 
@@ -195,6 +246,7 @@ class _GeneralTab extends StatelessWidget {
           Expanded(
             child: Column(
               children: [
+                const _StateConflicts(),
                 _Section(
                   title: l.settingsAppearance,
                   child: const _Appearance(),

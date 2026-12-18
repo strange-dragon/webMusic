@@ -2108,6 +2108,15 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get pluginAccountAdminOnly => '插件账号由 NAS 管理员统一管理';
+
+  @override
+  String get syncConflictTitle => '同步冲突';
+
+  @override
+  String get syncConflictNotice => '另一台设备已修改这份数据。本浏览器的草稿仍保留，可在「设置 → 通用」处理。';
+
+  @override
+  String get syncKeepLocal => '保留浏览器版本';
 }
 
 /// The translations for Chinese, using the Han script (`zh_Hant`).
@@ -4128,4 +4137,13 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
 
   @override
   String get pluginAccountAdminOnly => '外掛帳號由 NAS 管理員統一管理';
+
+  @override
+  String get syncConflictTitle => '同步衝突';
+
+  @override
+  String get syncConflictNotice => '另一部裝置已更改這份資料。此瀏覽器的草稿仍保留，可在「設定 → 一般」處理。';
+
+  @override
+  String get syncKeepLocal => '保留瀏覽器版本';
 }

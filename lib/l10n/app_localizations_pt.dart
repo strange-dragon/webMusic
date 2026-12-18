@@ -2166,4 +2166,14 @@ class AppLocalizationsPt extends AppLocalizations {
   @override
   String get pluginAccountAdminOnly =>
       'Plugin accounts are managed by the NAS administrator.';
+
+  @override
+  String get syncConflictTitle => 'Conflito de sincronização';
+
+  @override
+  String get syncConflictNotice =>
+      'Outro dispositivo alterou este documento. O rascunho do navegador foi preservado. Confira em Configurações → Geral.';
+
+  @override
+  String get syncKeepLocal => 'Manter versão do navegador';
 }

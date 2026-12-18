@@ -276,8 +276,48 @@ for (const target of targets) {
     assert.deepEqual(badAssets, [], 'browser must not receive failed app assets');
     assert.deepEqual(pageErrors, [], 'browser must not raise uncaught page errors');
 
+    // Two tabs in one authenticated browser represent the same registered
+    // device, but only the tab that owns the page lease may poll commands.
+    const ownsHeartbeat = (tab, ownsLease) => tab.waitForResponse(async (response) => {
+      const path = new URL(response.url()).pathname;
+      if (!path.match(/^\/api\/v1\/playback\/devices\/[^/]+\/heartbeat$/) || !response.ok()) {
+        return false;
+      }
+      return (await response.json()).session?.ownsLease === ownsLease;
+    }, { timeout: 45000 });
+    const owner = await ownsHeartbeat(page, true);
+    const otherTab = await context.newPage();
+    let passivePolls = 0;
+    otherTab.on('request', (request) => {
+      if (/\/playback\/devices\/[^/]+\/commands$/.test(new URL(request.url()).pathname)) {
+        passivePolls++;
+      }
+    });
+    const passiveHeartbeat = ownsHeartbeat(otherTab, false);
+    await otherTab.goto(baseUrl + '/', { waitUntil: 'domcontentloaded' });
+    const passive = await passiveHeartbeat;
+    assert.equal(owner.url(), passive.url(), 'tabs must share the registered browser device');
+    const { ['x-ypm-playback-instance']: ownerId, ['x-ypm-account']: account } =
+      await owner.request().allHeaders();
+    const otherId = (await passive.request().allHeaders())['x-ypm-playback-instance'];
+    assert.ok(ownerId && otherId, 'each page must present a lease instance');
+    assert.notEqual(ownerId, otherId, 'page instances are distinct');
+    await page.waitForResponse((response) =>
+      response.ok() && /\/playback\/devices\/[^/]+\/commands$/.test(new URL(response.url()).pathname)
+    );
+    assert.equal(passivePolls, 0, 'passive page must not consume commands');
+
+    // Release only after both pages are gone, so the next browser engine can
+    // claim without waiting for the previous engine's lease to expire.
+    await otherTab.close();
+    await page.close();
+    const released = await context.request.post(owner.url().replace(/heartbeat$/, 'release'), {
+      headers: { 'x-ypm-account': account, 'x-ypm-playback-instance': ownerId },
+    });
+    assert.equal(released.status(), 200, 'release the browser test lease');
+
     console.log('  browser version: ' + browser.version());
-    console.log('  PASS app boot, authentication, PiP, WAV decoding, Web Audio graph, Media Session');
+    console.log('  PASS app boot, authentication, PiP, WAV decoding, Web Audio graph, Media Session, two-tab lease');
     console.log('  capabilities: ' + JSON.stringify(capabilities));
     await context.close();
   } finally {

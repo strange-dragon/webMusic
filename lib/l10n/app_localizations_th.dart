@@ -2141,4 +2141,14 @@ class AppLocalizationsTh extends AppLocalizations {
   @override
   String get pluginAccountAdminOnly =>
       'Plugin accounts are managed by the NAS administrator.';
+
+  @override
+  String get syncConflictTitle => 'การซิงค์ขัดแย้งกัน';
+
+  @override
+  String get syncConflictNotice =>
+      'อุปกรณ์อื่นแก้ไขเอกสารนี้แล้ว ฉบับร่างในเบราว์เซอร์ยังอยู่ ตรวจสอบได้ที่การตั้งค่า → ทั่วไป';
+
+  @override
+  String get syncKeepLocal => 'ใช้เวอร์ชันจากเบราว์เซอร์';
 }

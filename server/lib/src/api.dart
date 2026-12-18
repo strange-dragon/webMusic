@@ -136,6 +136,10 @@ class ApiRouter {
     return (Request req) async {
       final user = auth.userFor(req);
       if (user == null) return jsonError(401, '未登录或登录已过期');
+      final account = req.headers['x-ypm-account'];
+      if (account != null && account != user.id.toString()) {
+        return jsonError(409, '登录账号已更改', code: 'account_changed');
+      }
       return handler(req, user);
     };
   }
@@ -325,7 +329,11 @@ class ApiRouter {
     router.get(
       '/api/state/<key>',
       authed((req, user) async {
-        final value = state.read(user.id, req.params['key']!);
+        final key = req.params['key']!;
+        if (req.url.queryParameters['versioned'] == '1') {
+          return json(_stateVersion(user.id, key));
+        }
+        final value = state.read(user.id, key);
         if (value == null) return Response(204);
         return json({'value': value});
       }),
@@ -334,27 +342,76 @@ class ApiRouter {
     router.put(
       '/api/state/<key>',
       authed((req, user) async {
-        final key = req.params['key']!;
-        if (key.length > 128) {
-          return jsonError(400, '键名过长', code: 'bad_request');
-        }
         final body = await readJson(req);
-        final raw = jsonEncode(body['value']);
-        if (raw.length > maxStateBytes) {
+        if (jsonEncode(body['value']).length > maxStateBytes) {
           return jsonError(413, '文档过大，超过 $maxStateBytes 字节上限');
         }
-        state.write(user.id, key, body['value']);
-        return json(const {'ok': true});
+        return _writeState(req, user.id, body['value']);
       }),
     );
 
     router.delete(
       '/api/state/<key>',
       authed((req, user) async {
-        state.delete(user.id, req.params['key']!);
-        return json(const {'ok': true});
+        return _writeState(req, user.id, null, deleted: true);
       }),
     );
+  }
+
+  Map<String, Object?> _stateVersion(int id, String key) {
+    final doc = db.readStateVersion(id, key);
+    return {
+      'value': doc.value,
+      'revision': doc.revision,
+      'present': doc.present,
+    };
+  }
+
+  Response _writeState(
+    Request req,
+    int id,
+    Object? value, {
+    bool deleted = false,
+  }) {
+    final key = req.params['key']!;
+    if (key.length > 128) return jsonError(400, '键名过长', code: 'bad_request');
+    final versioned = req.url.queryParameters['versioned'] == '1';
+    final expected = int.tryParse(req.headers['x-ypm-state-revision'] ?? '');
+    if (versioned &&
+        (expected == null ||
+            expected < 0 ||
+            req.headers['x-ypm-account'] == null)) {
+      return jsonError(400, '需要账号和状态版本');
+    }
+    if (versioned && req.url.pathSegments.last == 'doc:player.json') {
+      final devices = db.query(
+        'SELECT 1 FROM playback_sessions WHERE user_id = ? AND active_device_id = ? '
+        'AND lease_instance = ? AND lease_expires_at > ?',
+        [
+          id,
+          req.headers['x-ypm-playback-device'],
+          req.headers['x-ypm-playback-instance'],
+          DateTime.now().millisecondsSinceEpoch,
+        ],
+      );
+      if (devices.isEmpty) {
+        return jsonError(409, '当前页面没有有效的播放控制权', code: 'device_not_active');
+      }
+    }
+    var conflict = false;
+    db.tx(() {
+      if (versioned && db.readStateVersion(id, key).revision != expected) {
+        conflict = true;
+        return;
+      }
+      if (deleted) {
+        state.delete(id, key);
+      } else {
+        state.write(id, key, value);
+      }
+    });
+    if (conflict) return jsonError(409, '该文档已在其他设备上更新', code: 'state_conflict');
+    return json(versioned ? _stateVersion(id, key) : const {'ok': true});
   }
 
   static bool _secureRequest(Request req) {

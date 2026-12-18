@@ -77,6 +77,8 @@ class Db {
         PRIMARY KEY (user_id, key)
       );
     ''');
+    _ensureColumn('state', 'revision', 'INTEGER NOT NULL DEFAULT 1');
+    _ensureColumn('state', 'deleted', 'INTEGER NOT NULL DEFAULT 0');
     _db.execute('''
       CREATE TABLE IF NOT EXISTS library (
         path TEXT PRIMARY KEY,
@@ -148,10 +150,33 @@ class Db {
         result_json TEXT
       );
     ''');
+    _ensureColumn(
+      'playback_sessions',
+      'lease_instance',
+      "TEXT NOT NULL DEFAULT ''",
+    );
+    _ensureColumn(
+      'playback_commands',
+      'target_instance',
+      "TEXT NOT NULL DEFAULT ''",
+    );
+    _ensureColumn('playback_devices', 'registration_key', 'TEXT');
+    _db.execute(
+      'CREATE UNIQUE INDEX IF NOT EXISTS playback_devices_registration '
+      'ON playback_devices(user_id, registration_key) WHERE registration_key IS NOT NULL',
+    );
     _db.execute(
       'CREATE INDEX IF NOT EXISTS playback_commands_target '
       'ON playback_commands(target_device_id, status, created_at)',
     );
+  }
+
+  void _ensureColumn(String table, String column, String definition) {
+    if (!_db
+        .select('PRAGMA table_info($table)')
+        .any((row) => row['name'] == column)) {
+      _db.execute('ALTER TABLE $table ADD COLUMN $column $definition');
+    }
   }
 
   // ── users ──
@@ -180,35 +205,60 @@ class Db {
 
   // ── user state (JSON documents) ──
 
-  Object? readState(int userId, String key) {
+  Object? readState(int userId, String key) =>
+      readStateVersion(userId, key).value;
+
+  ({Object? value, int revision, bool present}) readStateVersion(
+    int userId,
+    String key,
+  ) {
     final rows = query(
-      'SELECT value FROM state WHERE user_id = ? AND key = ?',
+      'SELECT value, revision, deleted FROM state WHERE user_id = ? AND key = ?',
       [userId, key],
     );
-    if (rows.isEmpty) return null;
+    if (rows.isEmpty) return (value: null, revision: 0, present: false);
+    final row = rows.first;
+    final revision = row['revision'] as int;
+    if (row['deleted'] == 1)
+      return (value: null, revision: revision, present: false);
     try {
-      return jsonDecode(rows.first['value'] as String);
-    } catch (_) {
-      return null;
+      return (
+        value: jsonDecode(row['value'] as String),
+        revision: revision,
+        present: true,
+      );
+    } on FormatException {
+      return (value: null, revision: revision, present: false);
     }
   }
 
   void writeState(int userId, String key, Object? value) {
+    _saveState(userId, key, value, deleted: false);
+  }
+
+  void deleteState(int userId, String key) {
+    if (!readStateVersion(userId, key).present) return;
+    _saveState(userId, key, null, deleted: true);
+  }
+
+  void _saveState(
+    int userId,
+    String key,
+    Object? value, {
+    required bool deleted,
+  }) {
     run(
-      'INSERT INTO state(user_id, key, value, updated_at) VALUES(?,?,?,?) '
+      'INSERT INTO state(user_id, key, value, updated_at, deleted) VALUES(?,?,?,?,?) '
       'ON CONFLICT(user_id, key) DO UPDATE SET value = excluded.value, '
-      'updated_at = excluded.updated_at',
+      'updated_at = excluded.updated_at, deleted = excluded.deleted, revision = state.revision + 1',
       [
         userId,
         key,
         jsonEncode(value),
         DateTime.now().millisecondsSinceEpoch,
+        deleted ? 1 : 0,
       ],
     );
-  }
-
-  void deleteState(int userId, String key) {
-    run('DELETE FROM state WHERE user_id = ? AND key = ?', [userId, key]);
   }
 
   // ── favourites (liked songs) ──

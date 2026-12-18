@@ -14,14 +14,29 @@ import 'package:ypm_core/ypm_core.dart' show PlaybackQueueSnapshot;
 
 /// A failure the UI can show as-is. [status] is 0 for network errors.
 class ApiException implements Exception {
-  ApiException(this.status, this.message);
+  ApiException(this.status, this.message, {this.code});
   final int status;
   final String message;
+  final String? code;
 
   bool get unauthorized => status == 401;
 
   @override
   String toString() => message;
+}
+
+class StateDocument {
+  const StateDocument(this.revision, this.present, this.value);
+  final int revision;
+  final bool present;
+  final Object? value;
+
+  factory StateDocument.fromJson(Map<String, Object?> json) {
+    final revision = json['revision'];
+    final present = json['present'];
+    if (revision is! int || present is! bool) throw ApiException(0, '状态版本不可用');
+    return StateDocument(revision, present, json['value']);
+  }
 }
 
 /// Signed-in user as reported by /api/me.
@@ -177,6 +192,8 @@ class Api {
 
   /// Session state, refreshed from /api/me. Null until the first probe.
   ApiUser? user;
+  int _sessionVersion = 0;
+  int get sessionVersion => _sessionVersion;
 
   bool get signedIn => user != null && user!.id != 0;
 
@@ -203,6 +220,7 @@ class Api {
     Future<http.Response> Function() run,
     String what,
   ) async {
+    final sessionAtStart = _sessionVersion;
     http.Response r;
     try {
       r = await run().timeout(_timeout);
@@ -212,7 +230,7 @@ class Api {
       throw ApiException(0, '$what: 无法连接服务端（$e）');
     }
     if (r.statusCode == 401) {
-      _clearUser();
+      if (_sessionVersion == sessionAtStart) _clearUser();
       throw ApiException(401, '$what: 未登录或登录已过期');
     }
     return r;
@@ -220,13 +238,18 @@ class Api {
 
   Never _fail(http.Response r, String what) {
     String msg = '';
+    String? code;
     try {
       final j = jsonDecode(utf8.decode(r.bodyBytes));
-      if (j is Map) msg = '${j['error'] ?? j['message'] ?? ''}';
+      if (j is Map) {
+        msg = '${j['error'] ?? j['message'] ?? ''}';
+        if (j['code'] is String) code = j['code'] as String;
+      }
     } catch (_) {}
     throw ApiException(
       r.statusCode,
       msg.isEmpty ? '$what: HTTP ${r.statusCode}' : msg,
+      code: code,
     );
   }
 
@@ -240,6 +263,7 @@ class Api {
   void _clearUser() {
     if (user == null) return;
     user = null;
+    _sessionVersion++;
     _authChanges.add(false);
   }
 
@@ -247,9 +271,13 @@ class Api {
   Future<Map<String, Object?>> getJson(
     String path, {
     Map<String, String>? query,
+    Map<String, String>? headers,
   }) async {
     final r = await _send(
-      () => _client.get(uri(path, query), headers: _jsonHeaders),
+      () => _client.get(
+        uri(path, query),
+        headers: {..._jsonHeaders, ...?headers},
+      ),
       path,
     );
     return _decode(r, path);
@@ -268,10 +296,32 @@ class Api {
     return _decode(r, path);
   }
 
+  Future<Map<String, Object?>> _postScoped(
+    String path,
+    Object? body,
+    Map<String, String> headers,
+  ) async {
+    final r = await _send(
+      () => _client.post(
+        uri(path),
+        headers: {..._jsonHeaders, ...headers},
+        body: body == null ? null : jsonEncode(body),
+      ),
+      path,
+    );
+    return _decode(r, path);
+  }
+
+  Map<String, String> _playbackHeaders({String? instance, int? account}) => {
+    'x-ypm-playback-instance': ?instance,
+    if (account != null) 'x-ypm-account': '$account',
+  };
+
   // ---------------------------------------------------------------- session
 
   /// Fetches the current session. Returns null when nobody is signed in.
   Future<ApiUser?> me() async {
+    final atStart = _sessionVersion;
     final http.Response r;
     try {
       r = await _send(
@@ -283,12 +333,16 @@ class Api {
       if (e.unauthorized) return null;
       rethrow;
     }
+    if (_sessionVersion != atStart) return user;
     final j = _decode(r, '读取账号');
     final u = j['user'];
     final parsed = u is Map<String, Object?> ? ApiUser.fromJson(u) : null;
     final changed = parsed?.id != user?.id;
     user = parsed;
-    if (changed) _authChanges.add(parsed != null);
+    if (changed) {
+      _sessionVersion++;
+      _authChanges.add(parsed != null);
+    }
     return parsed;
   }
 
@@ -306,6 +360,7 @@ class Api {
     if (u is! Map<String, Object?>) _fail(r, '登录');
     final parsed = ApiUser.fromJson(u);
     user = parsed;
+    _sessionVersion++;
     _authChanges.add(true);
     return parsed;
   }
@@ -374,48 +429,63 @@ class Api {
 
   // ---------------------------------------------------------------- state KV
 
-  /// Per-user JSON blobs (prefs, player state, search history…).
-  Future<Object?> readState(String key) async {
-    final r = await _send(
-      () => _client.get(uri('/api/state/${Uri.encodeComponent(key)}')),
-      '读取设置',
+  String _statePath(String key) => '/api/state/${Uri.encodeComponent(key)}';
+
+  Future<StateDocument> readStateDocument(int account, String key) async {
+    final j = await getJson(
+      _statePath(key),
+      query: {'versioned': '1'},
+      headers: {'x-ypm-account': '$account'},
     );
-    if (r.statusCode == 204 || r.bodyBytes.isEmpty) return null;
-    final j = _decode(r, '读取设置');
-    return j['value'];
+    return StateDocument.fromJson(j);
+  }
+
+  Future<StateDocument> saveStateDocument(
+    int account,
+    String key,
+    int expectedRevision, {
+    required String? draft,
+    ({String device, String instance})? playback,
+  }) async {
+    final path = _statePath(key);
+    final headers = {
+      ..._jsonHeaders,
+      'x-ypm-account': '$account',
+      'x-ypm-state-revision': '$expectedRevision',
+      if (playback != null) ...{
+        'x-ypm-playback-device': playback.device,
+        'x-ypm-playback-instance': playback.instance,
+      },
+    };
+    final endpoint = uri(path, {'versioned': '1'});
+    final r = await _send(
+      () => draft == null
+          ? _client.delete(endpoint, headers: headers)
+          : _client.put(
+              endpoint,
+              headers: headers,
+              body: jsonEncode({'value': jsonDecode(draft)}),
+            ),
+      path,
+    );
+    return StateDocument.fromJson(_decode(r, path));
   }
 
   /// PUT returning decoded JSON, used by versioned stateful APIs.
-  Future<Map<String, Object?>> putJson(String path, Object? body) async {
+  Future<Map<String, Object?>> putJson(
+    String path,
+    Object? body, {
+    Map<String, String>? headers,
+  }) async {
     final r = await _send(
       () => _client.put(
         uri(path),
-        headers: _jsonHeaders,
+        headers: {..._jsonHeaders, ...?headers},
         body: jsonEncode(body),
       ),
       path,
     );
     return _decode(r, path);
-  }
-
-  Future<void> writeState(String key, Object? value) async {
-    final r = await _send(
-      () => _client.put(
-        uri('/api/state/${Uri.encodeComponent(key)}'),
-        headers: _jsonHeaders,
-        body: jsonEncode({'value': value}),
-      ),
-      '保存设置',
-    );
-    if (r.statusCode >= 400) _fail(r, '保存设置');
-  }
-
-  Future<void> deleteState(String key) async {
-    final r = await _send(
-      () => _client.delete(uri('/api/state/${Uri.encodeComponent(key)}')),
-      '删除设置',
-    );
-    if (r.statusCode >= 400) _fail(r, '删除设置');
   }
 
   Future<Map<String, Object?>> pluginUiDialog(String id, String session) =>
@@ -589,8 +659,11 @@ class Api {
 
   // --------------------------------------------------------- playback session
 
-  Future<List<Map<String, Object?>>> playbackDevices() async {
-    final j = await getJson('/api/v1/playback/devices');
+  Future<List<Map<String, Object?>>> playbackDevices({int? account}) async {
+    final j = await getJson(
+      '/api/v1/playback/devices',
+      headers: _playbackHeaders(account: account),
+    );
     final raw = j['devices'];
     return [
       if (raw is List)
@@ -602,11 +675,14 @@ class Api {
   Future<Map<String, Object?>> registerPlaybackDevice({
     required String name,
     required String platform,
+    String? registrationKey,
+    int? account,
   }) async {
-    final j = await postJson('/api/v1/playback/devices', {
+    final j = await _postScoped('/api/v1/playback/devices', {
       'name': name,
       'platform': platform,
-    });
+      'registrationKey': ?registrationKey,
+    }, _playbackHeaders(account: account));
     final device = j['device'];
     return device is Map ? device.cast<String, Object?>() : const {};
   }
@@ -623,26 +699,41 @@ class Api {
   Future<Map<String, Object?>> claimPlaybackDevice(
     String id, {
     bool takeover = false,
+    String? instance,
+    int? account,
   }) async {
-    final j = await postJson(
+    final j = await _postScoped(
       '/api/v1/playback/devices/${Uri.encodeComponent(id)}/claim',
       {'takeover': takeover},
+      _playbackHeaders(instance: instance, account: account),
     );
     final session = j['session'];
     return session is Map ? session.cast<String, Object?>() : const {};
   }
 
-  Future<Map<String, Object?>> heartbeatPlaybackDevice(String id) async {
-    final j = await postJson(
+  Future<Map<String, Object?>> heartbeatPlaybackDevice(
+    String id, {
+    String? instance,
+    int? account,
+  }) async {
+    final j = await _postScoped(
       '/api/v1/playback/devices/${Uri.encodeComponent(id)}/heartbeat',
+      null,
+      _playbackHeaders(instance: instance, account: account),
     );
     final session = j['session'];
     return session is Map ? session.cast<String, Object?>() : const {};
   }
 
-  Future<Map<String, Object?>> releasePlaybackDevice(String id) async {
-    final j = await postJson(
+  Future<Map<String, Object?>> releasePlaybackDevice(
+    String id, {
+    String? instance,
+    int? account,
+  }) async {
+    final j = await _postScoped(
       '/api/v1/playback/devices/${Uri.encodeComponent(id)}/release',
+      null,
+      _playbackHeaders(instance: instance, account: account),
     );
     final session = j['session'];
     return session is Map ? session.cast<String, Object?>() : const {};
@@ -658,12 +749,14 @@ class Api {
     required String deviceId,
     required int expectedRevision,
     required PlaybackQueueSnapshot snapshot,
+    String? instance,
+    int? account,
   }) async {
     final j = await putJson('/api/v1/playback/session', {
       'deviceId': deviceId,
       'expectedRevision': expectedRevision,
       'snapshot': snapshot.toJson(),
-    });
+    }, headers: _playbackHeaders(instance: instance, account: account));
     final session = j['session'];
     return session is Map ? session.cast<String, Object?>() : const {};
   }
@@ -683,10 +776,13 @@ class Api {
   Future<List<Map<String, Object?>>> pollPlaybackCommands(
     String deviceId, {
     int limit = 20,
+    String? instance,
+    int? account,
   }) async {
     final j = await getJson(
       '/api/v1/playback/devices/${Uri.encodeComponent(deviceId)}/commands',
       query: {'limit': '$limit'},
+      headers: _playbackHeaders(instance: instance, account: account),
     );
     final raw = j['commands'];
     return [
@@ -700,11 +796,14 @@ class Api {
     String deviceId,
     String commandId, {
     Map<String, Object?> result = const {},
+    String? instance,
+    int? account,
   }) async {
-    await postJson(
+    await _postScoped(
       '/api/v1/playback/devices/${Uri.encodeComponent(deviceId)}/commands/'
       '${Uri.encodeComponent(commandId)}/complete',
       {'result': result},
+      _playbackHeaders(instance: instance, account: account),
     );
   }
 

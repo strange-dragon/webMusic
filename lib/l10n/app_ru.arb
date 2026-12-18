@@ -582,5 +582,8 @@
   "shortcutReplace": "Заменить",
   "shortcutConflictUsedBy": "Занято: «{action}»",
   "storageCover": "Обложки {size}",
-  "pluginAccountAdminOnly": "Учётными записями плагинов управляет администратор NAS."
+  "pluginAccountAdminOnly": "Учётными записями плагинов управляет администратор NAS.",
+  "syncConflictTitle": "Конфликт синхронизации",
+  "syncConflictNotice": "Другое устройство изменило этот документ. Черновик в браузере сохранён. Проверьте его в разделе «Настройки → Общие».",
+  "syncKeepLocal": "Сохранить версию браузера"
 }

@@ -582,5 +582,8 @@
   "shortcutReplace": "Remplacer",
   "shortcutConflictUsedBy": "Utilisé par « {action} »",
   "storageCover": "Pochettes {size}",
-  "pluginAccountAdminOnly": "Les comptes des plugins sont gérés par l’administrateur du NAS."
+  "pluginAccountAdminOnly": "Les comptes des plugins sont gérés par l’administrateur du NAS.",
+  "syncConflictTitle": "Conflit de synchronisation",
+  "syncConflictNotice": "Un autre appareil a modifié ce document. Le brouillon du navigateur est conservé. Consultez-le dans Réglages → Général.",
+  "syncKeepLocal": "Garder la version du navigateur"
 }

@@ -1777,5 +1777,8 @@
     }
   },
   "storageCover": "Artwork {size}",
-  "pluginAccountAdminOnly": "Plugin accounts are managed by the NAS administrator."
+  "pluginAccountAdminOnly": "Plugin accounts are managed by the NAS administrator.",
+  "syncConflictTitle": "Conflito de sincronização",
+  "syncConflictNotice": "Outro dispositivo alterou este documento. O rascunho do navegador foi preservado. Confira em Configurações → Geral.",
+  "syncKeepLocal": "Manter versão do navegador"
 }

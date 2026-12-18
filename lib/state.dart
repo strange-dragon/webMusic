@@ -2,12 +2,13 @@ import 'dart:async';
 import 'dart:math' as math;
 import 'dart:convert';
 
-import 'package:flutter/foundation.dart' show listEquals;
+import 'package:flutter/foundation.dart' show listEquals, kIsWeb;
 import 'package:flutter/services.dart' show Clipboard, ClipboardData;
 import 'package:flutter/widgets.dart';
 import 'package:path/path.dart' as p;
 
 import 'backend/api.dart';
+import 'backend/store.dart';
 import 'backend/playback_sync.dart';
 import 'backend/vfs.dart';
 import 'cover_color.dart';
@@ -62,6 +63,11 @@ class AppState extends ChangeNotifier {
 
   Timer? _trimTimer;
   bool _disposed = false;
+  final int _storeOwner = Store.instance.userId;
+
+  bool get _canPersistQueue =>
+      Store.instance.userId == _storeOwner &&
+      (!kIsWeb || _storeOwner <= 0 || _playbackSync?.mayPersistQueue == true);
 
   @override
   void notifyListeners() {
@@ -1213,7 +1219,8 @@ class AppState extends ChangeNotifier {
     }
   }
 
-  static void _savePrefs(Map<String, Object?> change) {
+  void _savePrefs(Map<String, Object?> change) {
+    if (Store.instance.userId != _storeOwner) return;
     try {
       writeDoc(_prefsPath(), jsonEncode({..._prefs(), ...change}));
     } catch (e) {
@@ -1949,6 +1956,7 @@ class AppState extends ChangeNotifier {
   }
 
   void _saveSearchHistory() {
+    if (Store.instance.userId != _storeOwner) return;
     try {
       writeDoc(
         _historyPath(),
@@ -2093,6 +2101,7 @@ class AppState extends ChangeNotifier {
       onCommand: _applyPlaybackCommand,
     );
     _playbackSync = sync;
+    Store.instance.playerAuthority = () => sync.stateAuthority;
     pos.addListener(sync.scheduleSnapshot);
     unawaited(sync.start());
   }
@@ -2179,13 +2188,18 @@ class AppState extends ChangeNotifier {
     }
   }
 
+  void persistPlaybackResume() {
+    _playerSave?.cancel();
+    _savePlayer();
+  }
+
   void _savePlayerSoon() {
     if (_playerSave?.isActive ?? false) return;
     _playerSave = Timer(const Duration(seconds: 2), _savePlayer);
   }
 
   void _savePlayer() {
-    if (!hasQueue) return;
+    if (!hasQueue || !_canPersistQueue) return;
     final real = [
       for (final t in queue)
         if (t.ref != null) t,
@@ -3337,7 +3351,7 @@ class AppState extends ChangeNotifier {
     // Otherwise the next launch would restore the queue from before it was cleared
     _playerSave?.cancel();
     _playerSaved = '';
-    deleteDoc(_playerPath());
+    if (_canPersistQueue) deleteDoc(_playerPath());
     notifyListeners();
   }
 
