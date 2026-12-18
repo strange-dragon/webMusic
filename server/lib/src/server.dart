@@ -104,10 +104,10 @@ class YpmServer {
     final self = YpmServer._(http, config, db, auth, library, plugins, mcp);
     self.firstPassword = firstPassword;
 
-    // Nothing in the index yet: walk the folders in the background so a fresh
-    // container has something to show without anyone pressing "rescan".
-    if (recovered == 0) {
-      _log.info('曲库索引为空，开始首次扫描 ${config.musicDirs.join(', ')}');
+    // First use, or a directory change interrupted before its index was saved.
+    // Start in the background so clients can observe progress on either path.
+    if (recovered == 0 || library.service.foldersNeedScan) {
+      _log.info('开始后台扫描 ${config.musicDirs.join(', ')}');
       unawaited(
         library
             .scan()
@@ -128,6 +128,7 @@ class YpmServer {
   Future<void> stop() async {
     await _http.close(force: true);
     mcp.close();
+    await library.service.stopScan();
     await plugins.stop();
     db.close();
   }

@@ -499,9 +499,9 @@ class Api {
     return _decode(r, '读取曲库');
   }
 
-  Future<void> cancelLibraryScan() async {
+  Future<void> cancelLibraryScan(int id) async {
     final r = await _send(
-      () => _client.post(uri('/api/library/scan/cancel')),
+      () => _client.post(uri('/api/library/scan/cancel', {'id': '$id'})),
       '取消曲库扫描',
     );
     if (r.statusCode >= 400) _fail(r, '取消曲库扫描');
@@ -518,37 +518,27 @@ class Api {
   Future<Map<String, Object?>> rescanLibrary({bool full = false}) async {
     final r = await _send(
       () => _client.post(
-        uri('/api/library/scan', {'full': full ? '1' : '0'}),
+        uri('/api/library/scan', {'async': '1', 'full': full ? '1' : '0'}),
       ),
       '扫描曲库',
     );
     return _decode(r, '扫描曲库');
   }
 
-  /// Adds a folder on the server to the library. The path is a path *on the
-  /// server* — the browser picks it from what the container can see.
-  Future<void> addLibraryFolder(String path) async {
+  /// Changes a NAS-side folder and starts or joins an index task.
+  Future<Map<String, Object?>> changeLibraryFolder(
+    String path, {
+    required bool remove,
+  }) async {
     final r = await _send(
       () => _client.post(
-        uri('/api/library/folders'),
+        uri('/api/library/folders', {'async': '1'}),
         headers: _jsonHeaders,
-        body: jsonEncode({'path': path}),
+        body: jsonEncode({'path': path, 'remove': remove}),
       ),
-      '添加曲库目录',
+      remove ? '移除曲库目录' : '添加曲库目录',
     );
-    if (r.statusCode >= 400) _fail(r, '添加曲库目录');
-  }
-
-  Future<void> removeLibraryFolder(String path) async {
-    final r = await _send(
-      () => _client.post(
-        uri('/api/library/folders'),
-        headers: _jsonHeaders,
-        body: jsonEncode({'path': path, 'remove': true}),
-      ),
-      '移除曲库目录',
-    );
-    if (r.statusCode >= 400) _fail(r, '移除曲库目录');
+    return _decode(r, remove ? '移除曲库目录' : '添加曲库目录');
   }
 
   // ------------------------------------------------------------ favourites

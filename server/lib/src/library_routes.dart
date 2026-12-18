@@ -58,6 +58,10 @@ class LibraryRoutes {
       api.admin((req, user) async {
         try {
           final full = req.url.queryParameters['full'] == '1';
+          if (req.url.queryParameters['async'] == '1') {
+            final status = service.startScan(full: full);
+            return json(status, status: status['scanning'] == true ? 202 : 200);
+          }
           return json(await service.requestScan(full: full));
         } on LibraryServiceException catch (error) {
           return jsonError(error.statusCode, error.message);
@@ -67,7 +71,12 @@ class LibraryRoutes {
 
     router.post(
       '/api/library/scan/cancel',
-      api.admin((req, user) async => json(service.cancelScan())),
+      api.admin((req, user) async {
+        final rawId = req.url.queryParameters['id'];
+        final id = rawId == null ? null : int.tryParse(rawId);
+        if (rawId != null && id == null) return jsonError(400, '扫描编号无效');
+        return json(service.cancelScan(id: id));
+      }),
     );
 
     router.post(
@@ -76,12 +85,13 @@ class LibraryRoutes {
         if (!user.isAdmin) return jsonError(403, '需要管理员权限');
         final body = await readJson(req);
         try {
-          return json(
-            await service.updateFolder(
-              '${body['path'] ?? ''}',
-              remove: body['remove'] == true,
-            ),
-          );
+          final path = '${body['path'] ?? ''}';
+          final remove = body['remove'] == true;
+          if (req.url.queryParameters['async'] == '1') {
+            final status = service.changeFolder(path, remove: remove);
+            return json(status, status: status['scanning'] == true ? 202 : 200);
+          }
+          return json(await service.updateFolder(path, remove: remove));
         } on LibraryServiceException catch (error) {
           return jsonError(error.statusCode, error.message);
         }

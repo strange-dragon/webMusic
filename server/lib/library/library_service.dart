@@ -8,6 +8,7 @@ import 'dart:async';
 import 'dart:convert';
 import 'dart:io';
 
+import 'package:logging/logging.dart';
 import 'package:meta/meta.dart';
 
 import 'package:path/path.dart' as p;
@@ -29,6 +30,16 @@ class LibraryServiceException implements Exception {
 
   final int statusCode;
   final String message;
+}
+
+class _ScanJob {
+  _ScanJob(this.id);
+
+  final int id;
+  final done = Completer<void>();
+  bool full = false;
+  bool repeatFull = false;
+  String outcome = 'running';
 }
 
 class LibraryService {
@@ -54,17 +65,27 @@ class LibraryService {
     p.join(config.dataDir, 'scrape_meta.json'),
   );
 
-  bool _scanning = false;
+  _ScanJob? _job;
+  var _folderRevision = 0;
+  var _scanId = 0;
+  var _stopping = false;
   int _parsed = 0;
   DateTime? _scannedAt;
   DateTime? _lastScanRequestAt;
   List<String> _unreadable = const [];
 
+  static final _log = Logger('LibraryService');
   static const _foldersKey = 'musicFolders';
+  static const _indexedFoldersKey = 'musicIndexedFolders';
   static const _scanRequestCooldown = Duration(seconds: 30);
 
   int get trackCount => source.trackCount;
-  bool get scanning => _scanning;
+  bool get scanning => _job?.outcome == 'running';
+
+  /// Resume folder changes interrupted by a restart, even with a cached index.
+  bool get foldersNeedScan =>
+      db.readMeta(_foldersKey) != null &&
+      db.readMeta(_indexedFoldersKey) != jsonEncode(config.musicDirs);
 
   List<String>? _readStoredFolders() {
     try {
@@ -80,9 +101,6 @@ class LibraryService {
       return null;
     }
   }
-
-  void _saveFolders() =>
-      db.writeMeta(_foldersKey, jsonEncode(config.musicDirs));
 
   /// Restores the persisted index without touching the music folders.
   int hydrate() {
@@ -103,83 +121,158 @@ class LibraryService {
     'parsed': _parsed,
     'unreadable': _unreadable,
     'scannedAt': _scannedAt?.toIso8601String() ?? '',
-    'scanning': _scanning,
+    'scanning': scanning,
+    'scanId': _job?.id ?? 0,
+    'outcome': _job?.outcome ?? 'idle',
+    if (_job?.outcome == 'failed') 'error': '曲库扫描失败，请查看服务端日志',
     'meta': meta.clientJson(),
   };
 
   Map<String, Object?> scanStatus() => {
-    'scanning': _scanning,
+    'scanning': scanning,
+    'scanId': _job?.id ?? 0,
+    'outcome': _job?.outcome ?? 'idle',
+    if (_job?.outcome == 'failed') 'error': '曲库扫描失败，请查看服务端日志',
     'parsed': _parsed,
     'tracks': source.trackCount,
     'unreadable': _unreadable,
     'scannedAt': _scannedAt?.toIso8601String() ?? '',
   };
 
-  /// Applies the API's opportunistic scan cooldown policy.
-  ///
-  /// Automatic scans inside the cooldown return the current index. An explicit
-  /// full scan remains rate-limited and is reported to the transport adapter.
-  Future<Map<String, Object?>> requestScan({bool full = false}) async {
-    if (_scanning) {
-      return libraryPayload()..['skipped'] = 'scan_in_progress';
+  /// Starts a scan without holding the HTTP connection open until it finishes.
+  Map<String, Object?> startScan({bool full = false}) {
+    if (scanning) {
+      _ensureScan(full: full);
+      return scanStatus();
     }
     final now = DateTime.now();
     final last = _lastScanRequestAt;
     if (last != null && now.difference(last) < _scanRequestCooldown) {
-      if (!full) return libraryPayload()..['skipped'] = 'cooldown';
+      if (!full) return scanStatus()..['skipped'] = 'cooldown';
       throw const LibraryServiceException(429, '扫描请求过于频繁，请稍后再试');
     }
     _lastScanRequestAt = now;
-    try {
-      return await scan(full: full);
-    } on ScanCancelled {
-      return libraryPayload()..['cancelled'] = true;
-    }
+    _ensureScan(full: full);
+    return scanStatus();
   }
 
-  /// Scans and persists the index. [full] forces every tag to be re-read.
-  Future<Map<String, Object?>> scan({bool full = false}) async {
-    if (_scanning) {
-      return libraryPayload()..['skipped'] = 'scan_in_progress';
+  /// Compatibility for clients that still request a synchronous response.
+  Future<Map<String, Object?>> requestScan({bool full = false}) async {
+    final status = startScan(full: full);
+    if (status['skipped'] != null) {
+      return libraryPayload()..['skipped'] = status['skipped'];
     }
-    _scanning = true;
-    _parsed = 0;
+    return _finished(_job!);
+  }
+
+  /// Internal scan used at startup; can join an already running task.
+  Future<Map<String, Object?>> scan({bool full = false}) =>
+      _finished(_ensureScan(full: full));
+
+  _ScanJob _ensureScan({required bool full, bool foldersChanged = false}) {
+    if (_stopping) {
+      throw const LibraryServiceException(503, '服务正在停止');
+    }
+    if (scanning) {
+      final job = _job!;
+      job.repeatFull |= foldersChanged || (full && !job.full);
+      return job;
+    }
+    final job = _job = _ScanJob(++_scanId);
+    unawaited(_runScan(job, full: full));
+    return job;
+  }
+
+  Future<void> _runScan(_ScanJob job, {required bool full}) async {
+    job.full = full;
     try {
-      await source.scan(
-        cached: loadLocalIndex(config.indexPath),
-        forceFull: full,
-        onProgress: (count) => _parsed = count,
-      );
-      _applyOverrides();
-      try {
-        saveLocalIndex(config.indexPath, source.entries);
-      } catch (_) {
-        // A read-only data dir keeps the in-memory scan usable until restart.
-      }
-      _unreadable = source.unreadable;
-      _scannedAt = DateTime.now();
-      return libraryPayload();
+      bool cancelled;
+      do {
+        final folderRevision = _folderRevision;
+        _parsed = 0;
+        job.repeatFull = false;
+        cancelled = false;
+        try {
+          await source.scan(
+            cached: loadLocalIndex(config.indexPath),
+            forceFull: job.full,
+            onProgress: (count) => _parsed = count,
+          );
+        } on ScanCancelled {
+          cancelled = true;
+        }
+        if (!cancelled &&
+            !job.repeatFull &&
+            folderRevision == _folderRevision) {
+          _applyOverrides();
+          try {
+            saveLocalIndex(config.indexPath, source.entries);
+            db.writeMeta(_indexedFoldersKey, jsonEncode(config.musicDirs));
+          } catch (_) {
+            // A read-only data dir keeps the in-memory scan usable until restart.
+          }
+          _unreadable = source.unreadable;
+          _scannedAt = DateTime.now();
+        }
+        job.full = true;
+      } while (job.repeatFull && !_stopping);
+      job.outcome = cancelled ? 'cancelled' : 'complete';
+    } catch (error, stackTrace) {
+      _log.warning('Library scan failed', error, stackTrace);
+      job.outcome = 'failed';
     } finally {
-      _scanning = false;
+      job.done.complete();
     }
   }
 
-  Map<String, Object?> cancelScan() {
-    if (_scanning) source.cancelScan();
-    return {'ok': true, 'scanning': _scanning};
+  Future<Map<String, Object?>> _finished(_ScanJob job) async {
+    await job.done.future;
+    if (job.outcome == 'failed') {
+      throw const LibraryServiceException(500, '曲库扫描失败，请查看服务端日志');
+    }
+    return libraryPayload()..['cancelled'] = job.outcome == 'cancelled';
   }
 
-  /// Adds or removes a server-side music folder and performs a full rescan.
+  Map<String, Object?> cancelScan({int? id}) {
+    if (scanning && (id == null || _job!.id == id)) {
+      // A pending folder edit must still be indexed, even when stopping this walk.
+      if (foldersNeedScan) _job!.repeatFull = true;
+      source.cancelScan();
+    }
+    return {'ok': true, ...scanStatus()};
+  }
+
+  Future<void> stopScan() async {
+    _stopping = true;
+    if (scanning) {
+      source.cancelScan();
+      await _job!.done.future;
+    }
+  }
+
+  /// Applies the directory change and queues a scan with the latest folders.
+  Map<String, Object?> changeFolder(String rawPath, {required bool remove}) {
+    _changeFolder(rawPath, remove: remove);
+    return scanStatus();
+  }
+
   Future<Map<String, Object?>> updateFolder(
     String rawPath, {
     required bool remove,
   }) async {
+    final job = _changeFolder(rawPath, remove: remove);
+    return job == null ? libraryPayload() : _finished(job);
+  }
+
+  _ScanJob? _changeFolder(String rawPath, {required bool remove}) {
     if (rawPath.trim().isEmpty) {
       throw const LibraryServiceException(400, '请填写服务端目录');
     }
     final path = p.normalize(p.absolute(rawPath.trim()));
+    final List<String> updated;
     if (remove) {
-      config.musicDirs = [
+      if (!config.musicDirs.contains(path)) return scanning ? _job : null;
+      updated = [
         for (final folder in config.musicDirs)
           if (folder != path) folder,
       ];
@@ -187,22 +280,18 @@ class LibraryService {
       if (!Directory(path).existsSync()) {
         throw LibraryServiceException(400, '服务端没有这个目录：$path');
       }
-      if (!config.musicDirs.contains(path)) {
-        // A new parent folder replaces any existing folders nested inside it.
-        config.musicDirs = [
-          for (final folder in config.musicDirs)
-            if (!p.isWithin(path, folder)) folder,
-          path,
-        ];
-      }
+      if (config.musicDirs.contains(path)) return scanning ? _job : null;
+      // A new parent folder replaces any existing folders nested inside it.
+      updated = [
+        for (final folder in config.musicDirs)
+          if (!p.isWithin(path, folder)) folder,
+        path,
+      ];
     }
-    source.folders = config.musicDirs;
-    _saveFolders();
-    try {
-      return await scan(full: true);
-    } on ScanCancelled {
-      return libraryPayload()..['cancelled'] = true;
-    }
+    db.writeMeta(_foldersKey, jsonEncode(updated));
+    config.musicDirs = source.folders = updated;
+    _folderRevision++;
+    return _ensureScan(full: true, foldersChanged: true);
   }
 
   /// Resolves a requested cover only when it belongs to a configured music root.

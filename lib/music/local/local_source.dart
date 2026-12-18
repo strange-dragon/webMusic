@@ -98,12 +98,18 @@ class LocalSource extends Source {
   int lastScanParsedCount = 0;
 
   bool _cancelled = false;
+  int? _cancellableJob;
+  void Function(int files)? onScanProgress;
 
-  /// Stops the server-side disk walk, then lets the pending request unwind.
+  /// Stops only this view's wait; other pages or users can keep following it.
+  void stopWaiting() => _cancelled = true;
+
+  /// Cancels the explicitly requested NAS scan, not a startup or folder scan.
   void cancelScan() {
-    _cancelled = true;
-    if (Api.instance.user?.isAdmin ?? false) {
-      unawaited(Api.instance.cancelLibraryScan().catchError((_) {}));
+    stopWaiting();
+    final job = _cancellableJob;
+    if (job != null && (Api.instance.user?.isAdmin ?? false)) {
+      unawaited(Api.instance.cancelLibraryScan(job).catchError((_) {}));
     }
   }
 
@@ -122,49 +128,68 @@ class LocalSource extends Source {
     _index(list);
   }
 
-  /// Asks the server to scan, then takes the index it sends back. The server
-  /// streams progress through the same call, so [onProgress] still drives the
-  /// spinner.
+  /// Starts or joins a NAS scan, then fetches its completed index.
   Future<void> scan({
     void Function(int files)? onProgress,
     Duration stall = const Duration(seconds: 30),
     bool forceFull = false,
   }) async {
-    _cancelled = false;
-    onProgress?.call(0);
-    var requestFinished = false;
-    final request = Api.instance.rescanLibrary(full: forceFull);
-    final polling = () async {
-      while (!requestFinished && !_cancelled) {
-        await Future<void>.delayed(const Duration(milliseconds: 400));
-        if (requestFinished || _cancelled) break;
-        try {
-          final status = await Api.instance.libraryScanStatus();
-          final parsed = (status['parsed'] as num?)?.toInt();
-          if (parsed != null) onProgress?.call(parsed);
-        } catch (_) {
-          // Progress is advisory; the scan request owns the final result.
-        }
-      }
-    }();
+    final status = await Api.instance.rescanLibrary(full: forceFull);
+    _checkWaiting();
+    if (forceFull && status['scanning'] == true) {
+      _cancellableJob = status['scanId'] as int?;
+    }
     try {
-      final j = await request;
-      if (_cancelled || j['cancelled'] == true) throw ScanCancelled();
-      _absorb(j);
-      if (_cancelled) throw ScanCancelled();
-      onProgress?.call(_entries.length);
+      await _loadCompleted(status, onProgress: onProgress);
     } finally {
-      requestFinished = true;
-      await polling;
+      _cancellableJob = null;
     }
   }
 
-  /// Takes the index the server already holds, without walking the disk again.
-  /// This is the fast path at startup: a container that scanned last week
-  /// answers in a few milliseconds.
-  Future<void> load() async {
-    final j = await Api.instance.library();
-    _absorb(j);
+  /// The NAS updates the directory and indexes it itself; do not rescan again.
+  Future<void> changeFolder(String path, {required bool remove}) async {
+    final status = await Api.instance.changeLibraryFolder(path, remove: remove);
+    await _loadCompleted(status);
+  }
+
+  /// Takes the already-built index, or follows a scan that is still running.
+  /// Reading scan progress does not require administrator access.
+  Future<void> load() async => _loadCompleted(await Api.instance.library());
+
+  void _checkWaiting() {
+    if (_cancelled) throw ScanCancelled();
+  }
+
+  Future<void> _loadCompleted(
+    Map<String, Object?> status, {
+    void Function(int files)? onProgress,
+  }) async {
+    final progress = onProgress ?? onScanProgress;
+    while (true) {
+      _checkWaiting();
+      final hasIndex = status['tracks'] is List;
+      if (status['scanning'] == true) {
+        final parsed = status['parsed'] as int?;
+        if (parsed != null) progress?.call(parsed);
+        await Future<void>.delayed(const Duration(milliseconds: 400));
+        _checkWaiting();
+        status = await Api.instance.libraryScanStatus();
+        continue;
+      }
+      if (status['cancelled'] == true || status['outcome'] == 'cancelled') {
+        // A reader can still use the last successful index.
+        if (onProgress != null) throw ScanCancelled();
+      }
+      if (status['outcome'] == 'failed' && (onProgress != null || !hasIndex)) {
+        throw ApiException(500, '${status['error']}');
+      }
+      if (hasIndex) {
+        _absorb(status);
+        progress?.call(_entries.length);
+        return;
+      }
+      status = await Api.instance.library();
+    }
   }
 
   void _absorb(Map<String, Object?> j) {

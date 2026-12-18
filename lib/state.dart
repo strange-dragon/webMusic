@@ -289,10 +289,8 @@ class AppState extends ChangeNotifier {
   /// only passes new ones on to the server, which owns the actual scan.
   List<String> musicFolders = const [];
 
-  /// Hydrates the local library, then runs an incremental scan only when local
-  /// mode is active at startup (plugin mode defers it until local mode is
-  /// entered). Both the index and the scan live on the server, so this is one
-  /// round trip rather than a walk over a disk the browser can't see.
+  /// Loads the server's index on entering local mode. If a NAS scan is
+  /// already running, follows its progress until the new index is available.
   Future<void> initLocalLibrary() async {
     if (localMode) {
       _localDeferred = false;
@@ -306,32 +304,20 @@ class AppState extends ChangeNotifier {
   /// There is nothing to read synchronously here any more.
   void hydrateLocalLibrary() {}
 
-  /// Adds a music folder and runs an incremental scan. Not added if it's already in the list (or inside an existing folder).
+  /// Adds a music folder and follows the resulting server scan.
   Future<void> addMusicFolder(String dir) async {
     dir = p.normalize(dir);
     if (musicFolders.any((f) => f == dir || p.isWithin(f, dir))) {
       showToast(L.sourceFolderAlreadyScanned);
       return;
     }
-    try {
-      await Api.instance.addLibraryFolder(dir);
-    } catch (e) {
-      showToast('$e');
-      return;
-    }
-    if (await loadLibrary(forceFull: true) && !hasLibrary) {
+    if (await loadLibrary(folderChange: (dir, false)) && !hasLibrary) {
       showToast(L.sourceNoMusicFound);
     }
   }
 
   Future<void> removeMusicFolder(String dir) async {
-    try {
-      await Api.instance.removeLibraryFolder(dir);
-    } catch (e) {
-      showToast('$e');
-      return;
-    }
-    await loadLibrary(forceFull: true);
+    await loadLibrary(folderChange: (dir, true));
   }
 
   /// Manual "Rescan": forces a full tag & cover re-read and shows a message if still empty.
@@ -349,15 +335,24 @@ class AppState extends ChangeNotifier {
   Future<bool> loadLibrary({
     List<String>? folders,
     bool forceFull = false,
+    (String, bool)? folderChange,
   }) async {
     final gen = ++_scanGen;
-    _scanSrc?.cancelScan();
+    _scanSrc?.stopWaiting();
     scanning = true;
     scanProgress = 0;
     notifyListeners();
     try {
-      return await _scanLocal(folders, gen, forceFull: forceFull);
+      return await _scanLocal(
+        folders,
+        gen,
+        forceFull: forceFull,
+        folderChange: folderChange,
+      );
     } on ScanCancelled {
+      return false;
+    } on ApiException catch (error) {
+      if (gen == _scanGen) showToast('$error');
       return false;
     } finally {
       if (gen == _scanGen) {
@@ -415,7 +410,8 @@ class AppState extends ChangeNotifier {
   Future<bool> _scanLocal(
     List<String>? folders,
     int gen, {
-    bool forceFull = false,
+    required bool forceFull,
+    required (String, bool)? folderChange,
   }) async {
     final src = localSourceFactory(folders);
     _scanSrc = src;
@@ -429,15 +425,14 @@ class AppState extends ChangeNotifier {
       }
     }
 
-    // Startup asks for the index the server already has; only an explicit
-    // "rescan" (or an empty library) walks the disk again.
-    if (forceFull) {
+    src.onScanProgress = progress;
+    // Startup follows any scan already under way instead of starting it again.
+    if (folderChange case (final path, final remove)) {
+      await src.changeFolder(path, remove: remove);
+    } else if (forceFull) {
       await src.scan(forceFull: true, onProgress: progress);
     } else {
       await src.load();
-      if (src.entries.isEmpty && (Api.instance.user?.isAdmin ?? false)) {
-        await src.scan(onProgress: progress);
-      }
     }
     if (gen != _scanGen) return false;
     _localSynced = true;
@@ -4435,7 +4430,7 @@ class AppState extends ChangeNotifier {
     }
     _pluginDialogQueue.clear();
     _scanGen++;
-    _scanSrc?.cancelScan();
+    _scanSrc?.stopWaiting();
     _pluginGen++; // plugins being auto-restarted aren't put back
     mcp.stop(notify: false);
     _trimTimer?.cancel();
