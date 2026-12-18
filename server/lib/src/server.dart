@@ -80,7 +80,7 @@ class YpmServer {
       config: config,
       libraryStats: library.stats,
     ).install(router, api);
-    plugins.install(router, api);
+    plugins.install(router, api, media: media, localCover: library.service.cover);
     PlaybackRoutes(PlaybackSessionService(db)).install(router, api);
     final mcp = McpRoutes(db, publicUrl: config.publicUrl);
     mcp.install(router, api);

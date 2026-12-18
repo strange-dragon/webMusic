@@ -37,6 +37,7 @@ import 'package:ypm_core/ypm_core.dart' show Op, SourceError;
 import 'api.dart';
 import 'config.dart';
 import 'db.dart';
+import 'media.dart' show MediaRoutes;
 import '../services/media_service.dart' show Origin;
 import '../services/plugin_stream_service.dart';
 
@@ -100,11 +101,11 @@ class PluginRoutes {
       final id = args['itemId'] as String? ?? '';
       switch (op) {
         case 'localLibrary.page':
-          return library.page(args);
+          return library.page(args, plugin.manifest.id);
         case 'localLibrary.album':
-          return library.album(id);
+          return library.album(id, plugin.manifest.id);
         case 'localLibrary.artist':
-          return library.artist(id);
+          return library.artist(id, plugin.manifest.id);
         case 'localLibrary.stream':
           final stream = await library.stream(id);
           return {'url': stream.url, 'type': stream.type,
@@ -207,7 +208,43 @@ class PluginRoutes {
   /// topic on GitHub). Anyone signed in may look; installing is admin only.
   final PluginStoreService store = PluginStoreService();
 
-  void install(Router router, ApiRouter api) {
+  void install(
+    Router router,
+    ApiRouter api, {
+    MediaRoutes? media,
+    Future<(File, String)> Function(String)? localCover,
+  }) {
+    if (media != null && localCover != null) {
+      router.get(
+        '/api/plugins/<id>/local-cover/<coverId>',
+        api.authed((req, user) async {
+          final plugin = _find(req.params['id']!, user.id);
+          if (plugin == null || !_libraryAllowed(plugin)) {
+            return jsonError(404, '找不到本地封面');
+          }
+          try {
+            final id = Uri.decodeComponent(req.params['coverId'] ?? '');
+            final path = _localLibrary?.coverPath(id);
+            if (path == null) return jsonError(404, '找不到本地封面');
+            final (file, _) = await localCover(path);
+            final type = await PluginLocalLibrary.coverContentType(file);
+            if (type == null) return jsonError(404, '找不到本地封面');
+            // The user may revoke a capability while the filesystem check is
+            // pending. Recheck before beginning a response.
+            if (!_libraryAllowed(plugin)) return jsonError(404, '找不到本地封面');
+            final response = await media.serveFile(req, file, contentType: type);
+            return response.change(headers: {
+              'cache-control': 'private, no-store',
+              'x-content-type-options': 'nosniff',
+            });
+          } catch (_) {
+            // A missing/invalid cover is an ordinary placeholder, not a
+            // filesystem error or path to expose in the plugin-facing route.
+            return jsonError(404, '找不到本地封面');
+          }
+        }),
+      );
+    }
     router.get(
       '/api/plugins/store',
       api.authed((req, user) async {

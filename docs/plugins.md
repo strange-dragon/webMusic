@@ -591,4 +591,6 @@ Declare `permissions.localLibrary: true` and ask the NAS administrator to grant 
 - `await host.localLibrary.album(id)` and `artist(id)`: use IDs from the results, not paths. Detail responses are capped at 500 tracks.
 - `await host.localLibrary.stream(trackId)`: return this AudioStream as-is from the plugin's `stream` export. The internal reference is resolved by webMusic's existing same-origin, authenticated, Range-capable media transport; it is not a fetch URL.
 
+Tracks and albums with indexed art have a same-origin `imageUrl`. The route uses an opaque ID and rechecks the signed-in session and plugin grant; it returns no image when the existing index has no cover.
+
 The API reads the NAS library already indexed by webMusic, does not scan or write files, and does not grant access to filesystem paths, session data or credentials. Only install trusted plugins: they receive the displayed song metadata after a grant. Other runtimes and server accounts keep their own plugin settings and sessions.

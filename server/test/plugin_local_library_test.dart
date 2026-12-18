@@ -1,5 +1,6 @@
 import 'dart:convert';
 import 'dart:io';
+import 'dart:typed_data';
 
 import 'package:http/http.dart' as http;
 import 'package:path/path.dart' as p;
@@ -8,12 +9,65 @@ import 'package:shelf_router/shelf_router.dart';
 import 'package:test/test.dart';
 import 'package:ypm_core/ypm_core.dart';
 import 'package:ypm_server/library/local_source.dart';
+import 'package:ypm_server/library/library_service.dart';
 import 'package:ypm_server/src/api.dart';
 import 'package:ypm_server/src/auth.dart';
 import 'package:ypm_server/src/config.dart';
 import 'package:ypm_server/src/db.dart';
 import 'package:ypm_server/src/media.dart';
 import 'package:ypm_server/src/plugin_routes.dart';
+
+final _png = base64Decode(
+  'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mNkYAAAAAYAAjCB0C8AAAAASUVORK5CYII=',
+);
+
+List<int> _number(int value, [Endian endian = Endian.big]) =>
+    (ByteData(4)..setUint32(0, value, endian)).buffer.asUint8List();
+
+List<int> _embeddedTaggedFlac() {
+  final info = ByteData(34)
+    ..setUint16(0, 4096)
+    ..setUint16(2, 4096)
+    ..setUint64(10, (44100 << 44) | (1 << 41) | (15 << 36) | (269 * 44100));
+  final tags = [
+    for (final text in [
+      'TITLE=晴天',
+      'ARTIST=周杰伦',
+      'ALBUM=叶惠美',
+      'ALBUMARTIST=周杰伦',
+      'DATE=2003',
+    ])
+      utf8.encode(text),
+  ];
+  final comment = [
+    ..._number(0, Endian.little),
+    ..._number(tags.length, Endian.little),
+    for (final tag in tags) ...[..._number(tag.length, Endian.little), ...tag],
+  ];
+  final picture = [
+    ..._number(3),
+    ..._number(9),
+    ...ascii.encode('image/png'),
+    ..._number(0),
+    ..._number(1),
+    ..._number(1),
+    ..._number(8),
+    ..._number(0),
+    ..._number(_png.length),
+    ..._png,
+  ];
+  List<int> block(int type, List<int> content) => [
+    type,
+    ..._number(content.length).skip(1),
+    ...content,
+  ];
+  return [
+    ...ascii.encode('fLaC'),
+    ...block(0, info.buffer.asUint8List()),
+    ...block(4, comment),
+    ...block(0x80 | 6, picture),
+  ];
+}
 
 void main() {
   test('QuickJS local library: explicit admin grant, sanitized metadata and authenticated byte-range playback', () async {
@@ -22,9 +76,8 @@ void main() {
     final root = p.join(tmp.path, 'separate-nas-root');
     final file = File(p.join(root, 'private-file-name.flac'));
     await file.parent.create();
-    await file.writeAsBytes(utf8.encode('fLaC123456789'));
-    final cover = File(p.join(root, 'cover.png'));
-    await cover.writeAsBytes([1, 2, 3]);
+    final audio = _embeddedTaggedFlac();
+    await file.writeAsBytes(audio);
 
     final config = ServerConfig(
       host: '127.0.0.1',
@@ -38,22 +91,15 @@ void main() {
     );
     await config.prepare();
     final source = LocalSource(folders: [root], cacheDir: config.coverCacheDir);
-    await source.hydrate([
-      LocalEntry(
-        path: file.path,
-        title: '晴天',
-        artists: ['周杰伦'],
-        album: '叶惠美',
-        albumArtist: '周杰伦',
-        year: 2003,
-        disc: 1,
-        number: 3,
-        durationMs: 269000,
-        cover: cover.path,
-        modified: DateTime.utc(2026),
-        size: await file.length(),
-      ),
-    ]);
+    await source.scan();
+    final scanned = source.entries.single;
+    expect(scanned.title, '晴天');
+    expect(
+      scanned.cover,
+      isNotEmpty,
+      reason: 'the native NAS scanner extracted the embedded image',
+    );
+    expect(await File(scanned.cover).readAsBytes(), _png);
 
     const ops = '''
       export async function library(args) {
@@ -122,8 +168,10 @@ void main() {
     api.install(router);
     final plugins = PluginRoutes(config: config, db: db, localSource: source);
     addTearDown(plugins.stop);
-    plugins.install(router, api);
-    MediaRoutes(config: config, resolve: plugins.resolve).install(router, api);
+    final media = MediaRoutes(config: config, resolve: plugins.resolve);
+    final library = LibraryService(config: config, source: source, db: db);
+    plugins.install(router, api, media: media, localCover: library.cover);
+    media.install(router, api);
     final server = await shelf_io.serve(
       router,
       InternetAddress.loopbackIPv4,
@@ -175,7 +223,7 @@ void main() {
 
     final listed = await ask(userCookie, 'library', {'kind': 'tracks'});
     expect(listed.body, isNot(contains(file.path)));
-    expect(listed.body, isNot(contains(cover.path)));
+    expect(listed.body, isNot(contains(scanned.cover)));
     expect(listed.body, isNot(contains('file:')));
     final row = (datum(listed)['tracks'] as List).single as Map;
     expect(row['id'], matches(r'^local:nas:[0-9a-f]{64}$'));
@@ -188,6 +236,40 @@ void main() {
             as Map;
     expect(album['name'], '叶惠美');
     expect(album['id'], row['album']['id']);
+    final coverUrl = album['imageUrl'] as String;
+    expect(row['album']['imageUrl'], coverUrl);
+    expect(coverUrl, startsWith('/api/plugins/$pluginId/local-cover/'));
+    expect(Uri.parse(coverUrl).hasAuthority, isFalse);
+    expect(coverUrl, isNot(contains(root)));
+    expect((await client.get(base.resolve(coverUrl))).statusCode, 401);
+    expect(
+      (await client.get(
+        base.resolve(
+          coverUrl.replaceFirst('/$pluginId/', '/fixture-ungranted/'),
+        ),
+        headers: {'cookie': userCookie},
+      )).statusCode,
+      404,
+    );
+    final coverResponse = await client.get(
+      base.resolve(coverUrl),
+      headers: {'cookie': userCookie},
+    );
+    expect(coverResponse.statusCode, 200, reason: coverResponse.body);
+    expect(coverResponse.headers['content-type'], 'image/png');
+    expect(coverResponse.headers['cache-control'], 'private, no-store');
+    expect(coverResponse.bodyBytes, _png);
+    final cacheFile = File(scanned.cover);
+    await cacheFile.writeAsString('<svg xmlns="http://www.w3.org/2000/svg"/>');
+    expect(
+      (await client.get(
+        base.resolve(coverUrl),
+        headers: {'cookie': userCookie},
+      )).statusCode,
+      404,
+    );
+    await cacheFile.writeAsBytes(_png);
+
     expect(
       datum(
         await ask(userCookie, 'album', {'id': album['id']}),
@@ -243,7 +325,7 @@ void main() {
     );
     expect(range.statusCode, 206, reason: range.body);
     expect(range.headers['content-type'], 'audio/flac');
-    expect(range.body, 'LaC1');
+    expect(range.bodyBytes, audio.sublist(1, 5));
     final compressed = File(p.join(root, 'compressed-fixture.mp3'));
     await compressed.writeAsBytes([0x49, 0x44, 0x33, 0x00]);
     await source.hydrate([
@@ -252,15 +334,21 @@ void main() {
         ...source.entries.single.toJson(),
         'path': compressed.path,
         'title': 'Compressed fixture',
+        'album': '',
+        'albumArtist': '',
+        'tagAlbumArtist': '',
+        'cover': '',
         'size': await compressed.length(),
       }),
     ]);
     final tracks =
         datum(await ask(userCookie, 'library', {'kind': 'tracks'}))['tracks']
             as List;
-    final mp3Id = tracks.singleWhere(
+    final missingCover = tracks.singleWhere(
       (entry) => entry['name'] == 'Compressed fixture',
-    )['id'];
+    );
+    expect(missingCover['album']['imageUrl'], isNull);
+    final mp3Id = missingCover['id'];
     final mp3Stream = datum(
       await ask(userCookie, 'stream', {'id': mp3Id, 'quality': 'high'}),
     );
@@ -276,6 +364,13 @@ void main() {
         headers: {'cookie': userCookie},
       )).statusCode,
       isNot(200),
+    );
+    expect(
+      (await client.get(
+        base.resolve(coverUrl),
+        headers: {'cookie': userCookie},
+      )).statusCode,
+      404,
     );
     expect(
       datum(await ask(adminCookie, 'library', {'kind': 'tracks'}))['tracks'],

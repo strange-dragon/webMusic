@@ -22,6 +22,8 @@ class PluginLocalLibrary {
   List<String> _roots = const [];
   final _tracks = <String, LocalEntry>{};
   final _albums = <String, List<LocalEntry>>{};
+  final _covers = <String, String>{};
+  final _albumCovers = <String, String>{};
   final _artists = <String, ({String name, List<LocalEntry> tracks})>{};
 
   String _id(String prefix, String raw) =>
@@ -43,11 +45,16 @@ class PluginLocalLibrary {
     _roots = roots;
     _tracks.clear();
     _albums.clear();
+    _covers.clear();
+    _albumCovers.clear();
     _artists.clear();
     for (final entry in source.entries) {
       if (!roots.any((root) => p.isWithin(root, p.normalize(entry.path))))
         continue;
       _tracks[_trackId(entry)] = entry;
+      if (_supportedCover(entry.cover)) {
+        _covers[_coverId(entry.cover)] = entry.cover;
+      }
       _albums.putIfAbsent(_albumId(entry), () => []).add(entry);
       for (final name in {
         ...entry.artists,
@@ -60,41 +67,107 @@ class PluginLocalLibrary {
         artist.tracks.add(entry);
       }
     }
-    for (final group in _albums.values) {
+    for (final MapEntry(key: id, value: group) in _albums.entries) {
       group.sort((a, b) {
         final disc = a.disc.compareTo(b.disc);
         return disc == 0 ? a.number.compareTo(b.number) : disc;
       });
+      if (group.first.album.isNotEmpty) {
+        for (final entry in group) {
+          if (!_supportedCover(entry.cover)) continue;
+          _albumCovers[id] = _coverId(entry.cover);
+          break;
+        }
+      }
     }
   }
+
+  static bool _supportedCover(String path) => const {
+    '.jpg',
+    '.jpeg',
+    '.png',
+    '.webp',
+  }.contains(p.extension(path).toLowerCase());
+
+  /// Recognise only the same local formats as the index; never serve a
+  /// misleading extension or act as a general file-download endpoint.
+  static Future<String?> coverContentType(File file) async {
+    final input = await file.open();
+    try {
+      final size = await input.length();
+      if (size < 12 || size > 8 * 1024 * 1024) return null;
+      final head = await input.read(12);
+      bool starts(List<int> bytes, [int offset = 0]) {
+        if (head.length < offset + bytes.length) return false;
+        for (var i = 0; i < bytes.length; i++) {
+          if (head[offset + i] != bytes[i]) return false;
+        }
+        return true;
+      }
+
+      if (starts(const [0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a])) {
+        return 'image/png';
+      }
+      if (starts(const [0xff, 0xd8, 0xff])) return 'image/jpeg';
+      if (starts(const [0x52, 0x49, 0x46, 0x46]) &&
+          starts(const [0x57, 0x45, 0x42, 0x50], 8)) {
+        return 'image/webp';
+      }
+      return null;
+    } finally {
+      await input.close();
+    }
+  }
+
+  String _coverId(String path) => _id('local-cover', path);
+
+  String? coverPath(String id) {
+    _refresh();
+    return _covers[id];
+  }
+
+  String _coverUrl(String pluginId, String coverId) =>
+      '/api/plugins/${Uri.encodeComponent(pluginId)}/local-cover/${Uri.encodeComponent(coverId)}';
 
   Map<String, Object?> _artist(String name) => {
     'id': _artistId(name),
     'name': name,
   };
 
-  Map<String, Object?> _album(LocalEntry e, [int? count]) => {
-    'id': _albumId(e),
-    'name': e.album.isEmpty ? '未知专辑' : e.album,
-    'artists': [
-      if (e.albumArtist.isNotEmpty)
-        _artist(e.albumArtist)
-      else if (e.artists.isNotEmpty)
-        _artist(e.artists.first),
-    ],
-    if (e.year > 0) 'released': '${e.year}',
-    if (count != null) 'trackCount': count,
-  };
+  Map<String, Object?> _album(
+    LocalEntry e,
+    String pluginId, {
+    int? count,
+    bool songCover = false,
+  }) {
+    final id = _albumId(e);
+    final coverId = songCover && _supportedCover(e.cover)
+        ? _coverId(e.cover)
+        : _albumCovers[id];
+    return {
+      'id': id,
+      'name': e.album.isEmpty ? '未知专辑' : e.album,
+      'artists': [
+        if (e.albumArtist.isNotEmpty)
+          _artist(e.albumArtist)
+        else if (e.artists.isNotEmpty)
+          _artist(e.artists.first),
+      ],
+      if (coverId != null) 'imageUrl': _coverUrl(pluginId, coverId),
+      if (e.year > 0) 'released': '${e.year}',
+      if (count != null) 'trackCount': count,
+    };
+  }
 
-  Map<String, Object?> _track(LocalEntry e) => {
+  Map<String, Object?> _track(LocalEntry e, String pluginId) => {
     'id': _trackId(e),
     'name': e.title,
     'artists': e.artists.map(_artist).toList(),
-    'album': _album(e),
+    'album': _album(e, pluginId, songCover: true),
     'duration': e.durationMs,
   };
 
-  Map<String, Object?> page(Map<String, Object?> args) {
+  Map<String, Object?> page(Map<String, Object?> args, String pluginId) {
     _refresh();
     final kind = args['kind'];
     final offset = args['offset'] ?? 0;
@@ -133,7 +206,7 @@ class PluginLocalLibrary {
         _tracks.values.where(
           (e) => hit([e.title, e.album, ...e.artists].join(' ')),
         ),
-        _track,
+        (entry) => _track(entry, pluginId),
       ),
       'albums' => result(
         _albums.values.where(
@@ -141,7 +214,7 @@ class PluginLocalLibrary {
               hit(es.first.album.isEmpty ? '未知专辑' : es.first.album) ||
               hit(es.first.albumArtist),
         ),
-        (es) => _album(es.first, es.length),
+        (es) => _album(es.first, pluginId, count: es.length),
       ),
       'artists' => result(
         _artists.values.where((a) => hit(a.name)),
@@ -151,27 +224,31 @@ class PluginLocalLibrary {
     };
   }
 
-  Map<String, Object?> album(String id) {
+  Map<String, Object?> album(String id, String pluginId) {
     _refresh();
     final es = _albums[id];
     if (es == null) throw StateError('找不到本地专辑');
     return {
-      'album': _album(es.first, es.length),
-      'tracks': es.take(500).map(_track).toList(),
+      'album': _album(es.first, pluginId, count: es.length),
+      'tracks': es.take(500).map((entry) => _track(entry, pluginId)).toList(),
     };
   }
 
-  Map<String, Object?> artist(String id) {
+  Map<String, Object?> artist(String id, String pluginId) {
     _refresh();
     final record = _artists[id];
     if (record == null) throw StateError('找不到本地歌手');
     final ids = record.tracks.map(_albumId).toSet();
     return {
       'artist': _artist(record.name),
-      'tracks': record.tracks.take(500).map(_track).toList(),
+      'tracks': record.tracks
+          .take(500)
+          .map((entry) => _track(entry, pluginId))
+          .toList(),
       'albums': [
         for (final id in ids.take(200))
-          if (_albums[id] case final es?) _album(es.first, es.length),
+          if (_albums[id] case final es?)
+            _album(es.first, pluginId, count: es.length),
       ],
       'related': <Object?>[],
     };

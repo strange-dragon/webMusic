@@ -595,4 +595,6 @@ throw e;
 - `await host.localLibrary.album(id)`、`artist(id)`：传入列表返回的不透明 ID，不传文件路径。详情最多返回 500 条曲目。
 - `await host.localLibrary.stream(trackId)`：将 AudioStream 原样用作插件的 `stream` 返回值。其内部引用不是可抓取的 URL，由 webMusic 原有的同源、鉴权及支持 Range 的媒体接口解析。
 
+已索引封面的歌曲和专辑会返回同源 `imageUrl`。图片接口只识别不透明 ID，并检查登录状态和该插件的授权；没有封面则显示占位。
+
 接口只读 webMusic 已索引的 NAS 曲库，不会扫描、写文件，也不会向插件提供文件路径、会话或凭据。只授权信任的插件，授权后插件可以读取展示用的歌曲元数据。各 NAS 账号的插件设置和登录态依然独立。
