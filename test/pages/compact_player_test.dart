@@ -58,8 +58,17 @@ void main() {
   Finder tapTip(String tip) =>
       inBar(find.byWidgetPredicate((w) => w is Tap && w.tip == tip));
 
+  // The bar is hidden unless the queue has a song with a source (`ref`), as
+  // every song in the real app has.
   void playPlainTrack() => app.playList(const [
-    Track(title: '歌', artist: '手', album: '专', cover: '', seconds: 200),
+    Track(
+      title: '歌',
+      artist: '手',
+      album: '专',
+      cover: '',
+      seconds: 200,
+      ref: m.Track(id: 'p-1', name: '歌', source: 'test', duration: 200000),
+    ),
   ]);
 
   testWidgets('800 px: previous, play and next are there; the volume is hidden', (t) async {
