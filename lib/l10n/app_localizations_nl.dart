@@ -2182,4 +2182,15 @@ class AppLocalizationsNl extends AppLocalizations {
 
   @override
   String get syncKeepLocal => 'Browserversie behouden';
+
+  @override
+  String get pluginPermLocalLibrary => 'NAS-muziekbibliotheek lezen';
+
+  @override
+  String get pluginPermLocalLibraryInstall =>
+      'Standaard uit. Geef na installatie toegang in de plug-ininstellingen.';
+
+  @override
+  String get pluginPermLocalLibraryDetail =>
+      'Hiermee kan de plug-in geïndexeerde nummers tonen en afspelen zonder toegang tot bestanden of een terminal.';
 }

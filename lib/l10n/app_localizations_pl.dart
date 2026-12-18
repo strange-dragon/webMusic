@@ -2184,4 +2184,15 @@ class AppLocalizationsPl extends AppLocalizations {
 
   @override
   String get syncKeepLocal => 'Zachowaj wersję z przeglądarki';
+
+  @override
+  String get pluginPermLocalLibrary => 'Odczyt biblioteki muzycznej NAS';
+
+  @override
+  String get pluginPermLocalLibraryInstall =>
+      'Domyślnie wyłączone. Przyznaj dostęp po instalacji w ustawieniach wtyczki.';
+
+  @override
+  String get pluginPermLocalLibraryDetail =>
+      'Pozwala wyświetlać i odtwarzać zindeksowane utwory bez dostępu do plików ani terminala.';
 }

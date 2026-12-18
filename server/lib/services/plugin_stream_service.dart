@@ -11,6 +11,7 @@ import 'package:ypm_core/ypm_core.dart' show AudioStream, Op;
 import '../plugin/plugin_source.dart';
 import 'media_service.dart';
 import 'plugin_runtime_registry.dart';
+import 'plugin_local_library.dart';
 
 class PreparedPluginStream {
   const PreparedPluginStream(this.stream, this.origin, this.expiresAt);
@@ -26,12 +27,14 @@ class PluginStreamService {
   PluginStreamService({
     required this.runtimes,
     required this.findPlugin,
+    this.resolveLocal,
     this.cacheTtl = const Duration(minutes: 1),
     this.maxCachedStreams = 512,
   });
 
   final PluginRuntimeRegistry runtimes;
   final PluginLookup findPlugin;
+  final Future<FileOrigin?> Function(PluginSource, String)? resolveLocal;
   final Duration cacheTtl;
   final int maxCachedStreams;
 
@@ -99,7 +102,13 @@ class PluginStreamService {
     if (uri == null) throw StateError('插件返回了无效音源地址');
 
     final Origin origin;
-    if (uri.scheme == 'file') {
+    if (uri.scheme == PluginLocalLibrary.streamScheme) {
+      // An internal reference is not a URL to fetch. Resolve it against the
+      // index under the current runtime's grant, never against an arbitrary path.
+      final file = await resolveLocal?.call(plugin, uri.path);
+      if (file == null) throw StateError('本地曲目不可用或插件没有曲库权限');
+      origin = file;
+    } else if (uri.scheme == 'file') {
       final file = File(uri.toFilePath());
       if (!await file.exists()) throw StateError('插件音源文件不存在');
       origin = FileOrigin(file, stream.type);
@@ -126,6 +135,9 @@ class PluginStreamService {
       origin,
       DateTime.now().add(cacheTtl),
     );
+    // Check current grants, configured roots and file existence on every local
+    // media request; only upstream URLs are allowed to reuse cached origins.
+    if (uri.scheme == PluginLocalLibrary.streamScheme) return prepared;
     _cache.removeWhere((_, item) => !item.expiresAt.isAfter(DateTime.now()));
     if (_cache.length >= maxCachedStreams) {
       _cache.remove(_cache.keys.first);

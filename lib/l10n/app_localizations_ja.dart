@@ -2130,4 +2130,15 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get syncKeepLocal => 'ブラウザー版を保持';
+
+  @override
+  String get pluginPermLocalLibrary => 'NASの音楽ライブラリを読み取る';
+
+  @override
+  String get pluginPermLocalLibraryInstall =>
+      '既定ではオフです。インストール後にプラグイン設定でアクセスを許可できます。';
+
+  @override
+  String get pluginPermLocalLibraryDetail =>
+      'インデックス済みの楽曲の表示と再生を許可します。ファイルやターミナルへのアクセスは許可しません。';
 }

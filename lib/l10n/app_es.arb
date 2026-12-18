@@ -585,5 +585,8 @@
   "pluginAccountAdminOnly": "Las cuentas de los plugins las administra el administrador del NAS.",
   "syncConflictTitle": "Conflicto de sincronización",
   "syncConflictNotice": "Otro dispositivo modificó este documento. Se conservó el borrador del navegador. Revísalo en Ajustes → General.",
-  "syncKeepLocal": "Conservar versión del navegador"
+  "syncKeepLocal": "Conservar versión del navegador",
+  "pluginPermLocalLibrary": "Leer la biblioteca musical del NAS",
+  "pluginPermLocalLibraryInstall": "Desactivado por defecto. Concede acceso en los ajustes del complemento tras instalarlo.",
+  "pluginPermLocalLibraryDetail": "Permite mostrar y reproducir canciones indexadas sin acceso a archivos ni a la terminal."
 }

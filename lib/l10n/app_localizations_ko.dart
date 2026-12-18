@@ -2129,4 +2129,15 @@ class AppLocalizationsKo extends AppLocalizations {
 
   @override
   String get syncKeepLocal => '브라우저 버전 유지';
+
+  @override
+  String get pluginPermLocalLibrary => 'NAS 음악 라이브러리 읽기';
+
+  @override
+  String get pluginPermLocalLibraryInstall =>
+      '기본적으로 꺼져 있습니다. 설치 후 플러그인 설정에서 권한을 부여하세요.';
+
+  @override
+  String get pluginPermLocalLibraryDetail =>
+      '색인된 곡을 표시하고 재생할 수 있습니다. 파일이나 터미널 접근 권한은 부여하지 않습니다.';
 }

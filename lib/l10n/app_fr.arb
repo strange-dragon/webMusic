@@ -585,5 +585,8 @@
   "pluginAccountAdminOnly": "Les comptes des plugins sont gérés par l’administrateur du NAS.",
   "syncConflictTitle": "Conflit de synchronisation",
   "syncConflictNotice": "Un autre appareil a modifié ce document. Le brouillon du navigateur est conservé. Consultez-le dans Réglages → Général.",
-  "syncKeepLocal": "Garder la version du navigateur"
+  "syncKeepLocal": "Garder la version du navigateur",
+  "pluginPermLocalLibrary": "Lire la bibliothèque musicale du NAS",
+  "pluginPermLocalLibraryInstall": "Désactivé par défaut. Accordez l’accès dans les réglages de l’extension après installation.",
+  "pluginPermLocalLibraryDetail": "Permet de lister et lire les titres indexés, sans accès aux fichiers ni au terminal."
 }

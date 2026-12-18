@@ -585,5 +585,8 @@
   "pluginAccountAdminOnly": "プラグインのアカウントは NAS 管理者が管理します。",
   "syncConflictTitle": "同期の競合",
   "syncConflictNotice": "別の端末がこのデータを変更しました。このブラウザーの下書きは保持されています。「設定 → 一般」で確認してください。",
-  "syncKeepLocal": "ブラウザー版を保持"
+  "syncKeepLocal": "ブラウザー版を保持",
+  "pluginPermLocalLibrary": "NASの音楽ライブラリを読み取る",
+  "pluginPermLocalLibraryInstall": "既定ではオフです。インストール後にプラグイン設定でアクセスを許可できます。",
+  "pluginPermLocalLibraryDetail": "インデックス済みの楽曲の表示と再生を許可します。ファイルやターミナルへのアクセスは許可しません。"
 }

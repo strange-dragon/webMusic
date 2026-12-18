@@ -1780,5 +1780,8 @@
   "pluginAccountAdminOnly": "Plugin accounts are managed by the NAS administrator.",
   "syncConflictTitle": "Xung đột đồng bộ",
   "syncConflictNotice": "Thiết bị khác đã sửa tài liệu này. Bản nháp trên trình duyệt được giữ lại. Xem trong Cài đặt → Chung.",
-  "syncKeepLocal": "Giữ bản trên trình duyệt"
+  "syncKeepLocal": "Giữ bản trên trình duyệt",
+  "pluginPermLocalLibrary": "Đọc thư viện nhạc trên NAS",
+  "pluginPermLocalLibraryInstall": "Mặc định tắt. Sau khi cài đặt, hãy cấp quyền trong cài đặt plugin.",
+  "pluginPermLocalLibraryDetail": "Cho phép liệt kê và phát các bài đã lập chỉ mục mà không cấp quyền truy cập tệp hay thiết bị đầu cuối."
 }

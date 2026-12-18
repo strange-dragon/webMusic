@@ -948,6 +948,7 @@ class PluginSource extends Source {
     final u = Uri.tryParse(s.url);
     final ok = switch (u?.scheme) {
       'http' || 'https' => true,
+      'webmusic-local' => manifest.localLibrary,
       // Audio bundled with or downloaded by the plugin is allowed; other local files aren't.
       'file' => _ownsFile(u!.toFilePath()),
       _ => false,

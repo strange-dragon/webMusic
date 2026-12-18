@@ -2151,4 +2151,15 @@ class AppLocalizationsTh extends AppLocalizations {
 
   @override
   String get syncKeepLocal => 'ใช้เวอร์ชันจากเบราว์เซอร์';
+
+  @override
+  String get pluginPermLocalLibrary => 'อ่านคลังเพลงบน NAS';
+
+  @override
+  String get pluginPermLocalLibraryInstall =>
+      'ปิดไว้ตามค่าเริ่มต้น หลังติดตั้งให้อนุญาตในการตั้งค่าปลั๊กอิน';
+
+  @override
+  String get pluginPermLocalLibraryDetail =>
+      'ให้ปลั๊กอินแสดงและเล่นเพลงที่ทำดัชนีไว้ โดยไม่อนุญาตให้เข้าถึงไฟล์หรือเทอร์มินัล';
 }

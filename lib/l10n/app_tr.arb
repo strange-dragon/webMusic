@@ -1780,5 +1780,8 @@
   "pluginAccountAdminOnly": "Plugin accounts are managed by the NAS administrator.",
   "syncConflictTitle": "Eşitleme çakışması",
   "syncConflictNotice": "Bu belge başka bir cihazda değiştirildi. Tarayıcı taslağı korundu. Ayarlar → Genel bölümünden inceleyin.",
-  "syncKeepLocal": "Tarayıcı sürümünü koru"
+  "syncKeepLocal": "Tarayıcı sürümünü koru",
+  "pluginPermLocalLibrary": "NAS müzik kitaplığını oku",
+  "pluginPermLocalLibraryInstall": "Varsayılan olarak kapalıdır. Kurulumdan sonra eklenti ayarlarından erişim verin.",
+  "pluginPermLocalLibraryDetail": "Eklenti, dosyalara veya terminale erişmeden dizine eklenen parçaları listeleyip çalabilir."
 }

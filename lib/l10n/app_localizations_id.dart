@@ -2179,4 +2179,15 @@ class AppLocalizationsId extends AppLocalizations {
 
   @override
   String get syncKeepLocal => 'Simpan versi peramban';
+
+  @override
+  String get pluginPermLocalLibrary => 'Baca pustaka musik NAS';
+
+  @override
+  String get pluginPermLocalLibraryInstall =>
+      'Nonaktif secara bawaan. Berikan akses di pengaturan plugin setelah pemasangan.';
+
+  @override
+  String get pluginPermLocalLibraryDetail =>
+      'Mengizinkan plugin menampilkan dan memutar lagu terindeks tanpa akses ke berkas atau terminal.';
 }

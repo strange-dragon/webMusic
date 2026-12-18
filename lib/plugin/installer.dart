@@ -90,7 +90,8 @@ bool permissionsGrow(PluginManifest current, PluginManifest next) {
       !programs.contains('*') && next.process.any((x) => !programs.contains(x));
   final player = current.player.toSet();
   final playerAccess = next.player.any((x) => !player.contains(x));
-  return net || proc || next.ipc.any((x) => !ipc.contains(x)) || playerAccess;
+  return net || proc || next.ipc.any((x) => !ipc.contains(x)) || playerAccess ||
+      (next.localLibrary && !current.localLibrary);
 }
 
 /// A downloaded-but-not-yet-installed plugin, staged on the server.

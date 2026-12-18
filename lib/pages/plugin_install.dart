@@ -439,6 +439,14 @@ class _InstallFlowState extends State<_InstallFlow> {
                       ),
                     ),
                   ],
+                  if (mf.localLibrary) ...[
+                    const SizedBox(height: 18),
+                    PermRow(
+                      icon: 'music',
+                      title: l.pluginPermLocalLibrary,
+                      detail: l.pluginPermLocalLibraryInstall,
+                    ),
+                  ],
                   if (mf.ipc.isNotEmpty) ...[
                     const SizedBox(height: 18),
                     PermRow(

@@ -585,5 +585,8 @@
   "pluginAccountAdminOnly": "Plugin-Konten werden vom NAS-Administrator verwaltet.",
   "syncConflictTitle": "Synchronisierungskonflikt",
   "syncConflictNotice": "Ein anderes Gerät hat dieses Dokument geändert. Der Browserentwurf bleibt erhalten. Prüfe ihn unter Einstellungen → Allgemein.",
-  "syncKeepLocal": "Browserversion behalten"
+  "syncKeepLocal": "Browserversion behalten",
+  "pluginPermLocalLibrary": "NAS-Musikbibliothek lesen",
+  "pluginPermLocalLibraryInstall": "Standardmäßig aus. Erteile den Zugriff nach der Installation in den Plugin-Einstellungen.",
+  "pluginPermLocalLibraryDetail": "Das Plugin kann indizierte Titel anzeigen und abspielen, aber nicht auf Dateien oder ein Terminal zugreifen."
 }

@@ -1816,5 +1816,17 @@
   },
   "@syncKeepLocal": {
     "description": "Button explicitly preferring the local draft over the recorded remote revision."
+  },
+  "pluginPermLocalLibrary": "读取 NAS 本地曲库",
+  "pluginPermLocalLibraryInstall": "默认关闭。安装后可在插件设置中授权。",
+  "pluginPermLocalLibraryDetail": "允许此插件显示和播放已索引的歌曲，但不授予文件或终端访问权限。",
+  "@pluginPermLocalLibrary": {
+    "description": "Name of the optional plugin permission to read the NAS music index."
+  },
+  "@pluginPermLocalLibraryInstall": {
+    "description": "Installation prompt detail explaining individually authorized NAS library access."
+  },
+  "@pluginPermLocalLibraryDetail": {
+    "description": "Plugin setting description explaining that NAS library access is scoped and read-only."
   }
 }

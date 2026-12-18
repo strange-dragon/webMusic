@@ -2182,4 +2182,15 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get syncKeepLocal => 'Conservar versión del navegador';
+
+  @override
+  String get pluginPermLocalLibrary => 'Leer la biblioteca musical del NAS';
+
+  @override
+  String get pluginPermLocalLibraryInstall =>
+      'Desactivado por defecto. Concede acceso en los ajustes del complemento tras instalarlo.';
+
+  @override
+  String get pluginPermLocalLibraryDetail =>
+      'Permite mostrar y reproducir canciones indexadas sin acceso a archivos ni a la terminal.';
 }

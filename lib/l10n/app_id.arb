@@ -1780,5 +1780,8 @@
   "pluginAccountAdminOnly": "Plugin accounts are managed by the NAS administrator.",
   "syncConflictTitle": "Konflik sinkronisasi",
   "syncConflictNotice": "Perangkat lain mengubah dokumen ini. Draf peramban disimpan. Tinjau di Pengaturan → Umum.",
-  "syncKeepLocal": "Simpan versi peramban"
+  "syncKeepLocal": "Simpan versi peramban",
+  "pluginPermLocalLibrary": "Baca pustaka musik NAS",
+  "pluginPermLocalLibraryInstall": "Nonaktif secara bawaan. Berikan akses di pengaturan plugin setelah pemasangan.",
+  "pluginPermLocalLibraryDetail": "Mengizinkan plugin menampilkan dan memutar lagu terindeks tanpa akses ke berkas atau terminal."
 }

@@ -71,6 +71,10 @@ class _PluginSettingsState extends State<_PluginSettings> {
   bool get _canManage => Api.instance.user?.isAdmin ?? false;
   late bool _programs;
   late bool _savedPrograms;
+  bool _localLibrary = false;
+  bool _savedLocalLibrary = false;
+  String get _localLibraryPermission =>
+      '/api/plugins/${Uri.encodeComponent(_mf.id)}/local-library-permission';
   late final bool _updatable = context.appRead.canCheckPluginUpdate(_mf.id);
   late bool _autoUpdate = context.appRead.autoUpdatePlugins.contains(_mf.id);
   bool _loadingSettings = false;
@@ -116,7 +120,7 @@ class _PluginSettingsState extends State<_PluginSettings> {
     _programs = widget.running?.allowPrograms ?? false;
     _savedPrograms = _programs;
     _serverSettingsLoaded = !_canManage ||
-        (_items.isEmpty && _mf.process.isEmpty);
+        (_items.isEmpty && _mf.process.isEmpty && !_mf.localLibrary);
     if (_canManage && !_serverSettingsLoaded) {
       _loadServerSettings();
     }
@@ -131,8 +135,11 @@ class _PluginSettingsState extends State<_PluginSettings> {
       final programs = _mf.process.isEmpty
           ? false
           : await Api.instance.pluginProcessPermission(_mf.id);
+      final localLibrary = _mf.localLibrary &&
+          (await Api.instance.getJson(_localLibraryPermission))['enabled'] == true;
       if (!mounted) return;
       setState(() {
+        _localLibrary = _savedLocalLibrary = localLibrary;
         _saved = values;
         _values = _defaultValues(values);
         _programs = programs;
@@ -184,6 +191,10 @@ class _PluginSettingsState extends State<_PluginSettings> {
       }
       if (_canManage && _programs != _savedPrograms) {
         await app.setAllowPrograms(_mf.id, _programs);
+      }
+      if (_canManage && _localLibrary != _savedLocalLibrary) {
+        await Api.instance.postJson(_localLibraryPermission, {'enabled': _localLibrary});
+        await app.loadPlugins();
       }
       if (_autoUpdate != app.autoUpdatePlugins.contains(_mf.id)) {
         app.setAutoUpdatePlugin(_mf.id, _autoUpdate);
@@ -370,6 +381,20 @@ class _PluginSettingsState extends State<_PluginSettings> {
                         value: _programs,
                         onChanged: _canManage && _serverSettingsLoaded
                             ? (v) => setState(() => _programs = v)
+                            : null,
+                      ),
+                    ),
+                  ],
+                  if (_mf.localLibrary && _canManage) ...[
+                    const SizedBox(height: 16),
+                    PermRow(
+                      icon: 'music',
+                      title: l.pluginPermLocalLibrary,
+                      detail: l.pluginPermLocalLibraryDetail,
+                      trailing: Toggle(
+                        value: _localLibrary,
+                        onChanged: _serverSettingsLoaded
+                            ? (v) => setState(() => _localLibrary = v)
                             : null,
                       ),
                     ),

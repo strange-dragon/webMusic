@@ -1780,5 +1780,8 @@
   "pluginAccountAdminOnly": "Plugin accounts are managed by the NAS administrator.",
   "syncConflictTitle": "การซิงค์ขัดแย้งกัน",
   "syncConflictNotice": "อุปกรณ์อื่นแก้ไขเอกสารนี้แล้ว ฉบับร่างในเบราว์เซอร์ยังอยู่ ตรวจสอบได้ที่การตั้งค่า → ทั่วไป",
-  "syncKeepLocal": "ใช้เวอร์ชันจากเบราว์เซอร์"
+  "syncKeepLocal": "ใช้เวอร์ชันจากเบราว์เซอร์",
+  "pluginPermLocalLibrary": "อ่านคลังเพลงบน NAS",
+  "pluginPermLocalLibraryInstall": "ปิดไว้ตามค่าเริ่มต้น หลังติดตั้งให้อนุญาตในการตั้งค่าปลั๊กอิน",
+  "pluginPermLocalLibraryDetail": "ให้ปลั๊กอินแสดงและเล่นเพลงที่ทำดัชนีไว้ โดยไม่อนุญาตให้เข้าถึงไฟล์หรือเทอร์มินัล"
 }

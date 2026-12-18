@@ -2174,4 +2174,15 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get syncKeepLocal => 'Сохранить версию браузера';
+
+  @override
+  String get pluginPermLocalLibrary => 'Читать музыкальную библиотеку NAS';
+
+  @override
+  String get pluginPermLocalLibraryInstall =>
+      'По умолчанию отключено. После установки разрешите доступ в настройках плагина.';
+
+  @override
+  String get pluginPermLocalLibraryDetail =>
+      'Плагин может показывать и воспроизводить проиндексированные треки без доступа к файлам или терминалу.';
 }

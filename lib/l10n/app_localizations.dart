@@ -3801,6 +3801,24 @@ abstract class AppLocalizations {
   /// In zh, this message translates to:
   /// **'保留浏览器版本'**
   String get syncKeepLocal;
+
+  /// Name of the optional plugin permission to read the NAS music index.
+  ///
+  /// In zh, this message translates to:
+  /// **'读取 NAS 本地曲库'**
+  String get pluginPermLocalLibrary;
+
+  /// Installation prompt detail explaining individually authorized NAS library access.
+  ///
+  /// In zh, this message translates to:
+  /// **'默认关闭。安装后可在插件设置中授权。'**
+  String get pluginPermLocalLibraryInstall;
+
+  /// Plugin setting description explaining that NAS library access is scoped and read-only.
+  ///
+  /// In zh, this message translates to:
+  /// **'允许此插件显示和播放已索引的歌曲，但不授予文件或终端访问权限。'**
+  String get pluginPermLocalLibraryDetail;
 }
 
 class _AppLocalizationsDelegate

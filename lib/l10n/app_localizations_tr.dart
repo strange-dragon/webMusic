@@ -2166,4 +2166,15 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String get syncKeepLocal => 'Tarayıcı sürümünü koru';
+
+  @override
+  String get pluginPermLocalLibrary => 'NAS müzik kitaplığını oku';
+
+  @override
+  String get pluginPermLocalLibraryInstall =>
+      'Varsayılan olarak kapalıdır. Kurulumdan sonra eklenti ayarlarından erişim verin.';
+
+  @override
+  String get pluginPermLocalLibraryDetail =>
+      'Eklenti, dosyalara veya terminale erişmeden dizine eklenen parçaları listeleyip çalabilir.';
 }

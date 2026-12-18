@@ -585,5 +585,8 @@
   "pluginAccountAdminOnly": "外掛帳號由 NAS 管理員統一管理",
   "syncConflictTitle": "同步衝突",
   "syncConflictNotice": "另一部裝置已更改這份資料。此瀏覽器的草稿仍保留，可在「設定 → 一般」處理。",
-  "syncKeepLocal": "保留瀏覽器版本"
+  "syncKeepLocal": "保留瀏覽器版本",
+  "pluginPermLocalLibrary": "讀取 NAS 本機音樂庫",
+  "pluginPermLocalLibraryInstall": "預設關閉。安裝後可在外掛設定中授權。",
+  "pluginPermLocalLibraryDetail": "允許此外掛顯示和播放已建立索引的歌曲，但不授予檔案或終端機存取權限。"
 }

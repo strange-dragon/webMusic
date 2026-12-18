@@ -2187,4 +2187,15 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get syncKeepLocal => 'Browserversion behalten';
+
+  @override
+  String get pluginPermLocalLibrary => 'NAS-Musikbibliothek lesen';
+
+  @override
+  String get pluginPermLocalLibraryInstall =>
+      'Standardmäßig aus. Erteile den Zugriff nach der Installation in den Plugin-Einstellungen.';
+
+  @override
+  String get pluginPermLocalLibraryDetail =>
+      'Das Plugin kann indizierte Titel anzeigen und abspielen, aber nicht auf Dateien oder ein Terminal zugreifen.';
 }

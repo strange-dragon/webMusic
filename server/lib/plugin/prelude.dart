@@ -425,6 +425,14 @@ g.host = Object.freeze({
   t: (text) => sync("t", { text: String(text) }),
   setting: (key) => sync("setting", { key: String(key) }),
   openURL: (url) => { sync("openURL", { url: String(url) }); },
+  // Only the NAS host exposes this capability; desktop hosts ignore its manifest field.
+  localLibrary: Object.freeze({
+    available: () => later("localLibrary.available", {}).promise,
+    page: (args) => later("localLibrary.page", args || {}).promise,
+    album: (id) => later("localLibrary.album", {itemId: String(id)}).promise,
+    artist: (id) => later("localLibrary.artist", {itemId: String(id)}).promise,
+    stream: (id) => later("localLibrary.stream", {itemId: String(id)}).promise,
+  }),
   player: Object.freeze({
     current: () => later("player.current", {}).promise,
     lyrics: () => later("player.lyrics", {}).promise,

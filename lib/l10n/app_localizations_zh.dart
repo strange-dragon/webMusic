@@ -2117,6 +2117,15 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get syncKeepLocal => '保留浏览器版本';
+
+  @override
+  String get pluginPermLocalLibrary => '读取 NAS 本地曲库';
+
+  @override
+  String get pluginPermLocalLibraryInstall => '默认关闭。安装后可在插件设置中授权。';
+
+  @override
+  String get pluginPermLocalLibraryDetail => '允许此插件显示和播放已索引的歌曲，但不授予文件或终端访问权限。';
 }
 
 /// The translations for Chinese, using the Han script (`zh_Hant`).
@@ -4146,4 +4155,14 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
 
   @override
   String get syncKeepLocal => '保留瀏覽器版本';
+
+  @override
+  String get pluginPermLocalLibrary => '讀取 NAS 本機音樂庫';
+
+  @override
+  String get pluginPermLocalLibraryInstall => '預設關閉。安裝後可在外掛設定中授權。';
+
+  @override
+  String get pluginPermLocalLibraryDetail =>
+      '允許此外掛顯示和播放已建立索引的歌曲，但不授予檔案或終端機存取權限。';
 }

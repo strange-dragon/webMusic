@@ -35,6 +35,7 @@ class PluginManifest {
     this.process = const [],
     this.ipc = const [],
     this.player = const [],
+    this.localLibrary = false,
     this.description = '',
     this.author = '',
     this.icon = '',
@@ -46,6 +47,7 @@ class PluginManifest {
   String get id => info.id;
   final String main, minAppVersion;
   final List<String> network, process, ipc, player;
+  final bool localLibrary;
 
   /// One or two sentences shown on the plugin card; optional.
   final String description, author;
@@ -134,6 +136,7 @@ class PluginManifest {
           : strings(perms['process']),
       ipc: strings(perms['ipc']),
       player: player(perms['player']),
+      localLibrary: perms['localLibrary'] == true,
       description: j['description'] is String
           ? (j['description'] as String).trim()
           : '',

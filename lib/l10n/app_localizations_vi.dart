@@ -2164,4 +2164,15 @@ class AppLocalizationsVi extends AppLocalizations {
 
   @override
   String get syncKeepLocal => 'Giữ bản trên trình duyệt';
+
+  @override
+  String get pluginPermLocalLibrary => 'Đọc thư viện nhạc trên NAS';
+
+  @override
+  String get pluginPermLocalLibraryInstall =>
+      'Mặc định tắt. Sau khi cài đặt, hãy cấp quyền trong cài đặt plugin.';
+
+  @override
+  String get pluginPermLocalLibraryDetail =>
+      'Cho phép liệt kê và phát các bài đã lập chỉ mục mà không cấp quyền truy cập tệp hay thiết bị đầu cuối.';
 }

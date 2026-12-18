@@ -712,5 +712,8 @@
   "pluginAccountAdminOnly": "Plugin accounts are managed by the NAS administrator.",
   "syncConflictTitle": "Sync conflict",
   "syncConflictNotice": "Another device changed this document. The browser draft was kept. Review it in Settings → General.",
-  "syncKeepLocal": "Keep browser version"
+  "syncKeepLocal": "Keep browser version",
+  "pluginPermLocalLibrary": "Read NAS music library",
+  "pluginPermLocalLibraryInstall": "Off by default. Grant access in the plugin settings after installing.",
+  "pluginPermLocalLibraryDetail": "Allows this plugin to list and play indexed songs, without access to files or a terminal."
 }

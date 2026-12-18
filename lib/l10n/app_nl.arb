@@ -1780,5 +1780,8 @@
   "pluginAccountAdminOnly": "Plugin accounts are managed by the NAS administrator.",
   "syncConflictTitle": "Synchronisatieconflict",
   "syncConflictNotice": "Een ander apparaat heeft dit document gewijzigd. Het browserconcept is bewaard. Bekijk het in Instellingen → Algemeen.",
-  "syncKeepLocal": "Browserversie behouden"
+  "syncKeepLocal": "Browserversie behouden",
+  "pluginPermLocalLibrary": "NAS-muziekbibliotheek lezen",
+  "pluginPermLocalLibraryInstall": "Standaard uit. Geef na installatie toegang in de plug-ininstellingen.",
+  "pluginPermLocalLibraryDetail": "Hiermee kan de plug-in geïndexeerde nummers tonen en afspelen zonder toegang tot bestanden of een terminal."
 }

@@ -253,6 +253,11 @@ class PluginRuntime {
       'storage.set' => _storeSet(args['key'] as String, args['value']),
       'storage.remove' => _storeSet(args['key'] as String, null),
       'cache.invalidate' => _cacheInvalidate(args),
+      'localLibrary.available' => _localLibraryAsk(op, args),
+      'localLibrary.page' => _localLibraryAsk(op, args),
+      'localLibrary.album' => _localLibraryAsk(op, args),
+      'localLibrary.artist' => _localLibraryAsk(op, args),
+      'localLibrary.stream' => _localLibraryAsk(op, args),
       'player.current' => _playerAsk(args, 'state'),
       'player.lyrics' => _playerAsk(args, 'lyrics'),
       'ui.toast' => _uiToast(args),
@@ -335,6 +340,15 @@ class PluginRuntime {
     if (paths != null && paths.isEmpty) return null;
     ask('cache.invalidate', {'paths': paths}).ignore();
     return null;
+  }
+
+  Object? _localLibraryAsk(String op, Map<String, Object?> args) {
+    final ask = onAsk;
+    if (!manifest.localLibrary || ask == null) {
+      if (op == 'localLibrary.available') return _later(args, () async => false);
+      throw HostError('host.localLibrary permission is not available');
+    }
+    return _later(args, () => ask(op, args));
   }
 
   /// Read-only player snapshots are assembled by the authenticated browser session.

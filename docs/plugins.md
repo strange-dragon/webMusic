@@ -581,3 +581,14 @@ Plugins stuck in an infinite loop are stopped. The reason is shown in Settings.
   - Linux: run `yesplaymusic` in a terminal
 - After changing plugin code, click Reload in Settings → Plugins.
 - Load failures (invalid `plugin.json`, syntax errors in the entry module, an unmet `minAppVersion`, etc.) are shown on the plugin card in Settings.
+
+### Read-only NAS local library (webMusic only)
+
+Declare `permissions.localLibrary: true` and ask the NAS administrator to grant **Read NAS local library** in the plugin settings. It is off by default; an update requesting it for the first time must be reviewed. Desktop YesPlayMusic ignores this optional field and does not offer this host API.
+
+- `await host.localLibrary.available()`: check the current runtime's read grant.
+- `await host.localLibrary.page({kind, offset, limit, query})`: read indexed `tracks`, `albums` or `artists`; `limit` is 1–200 and defaults to 30. Omit `query` for browsing. Returns the selected kind, `total` and `more`.
+- `await host.localLibrary.album(id)` and `artist(id)`: use IDs from the results, not paths. Detail responses are capped at 500 tracks.
+- `await host.localLibrary.stream(trackId)`: return this AudioStream as-is from the plugin's `stream` export. The internal reference is resolved by webMusic's existing same-origin, authenticated, Range-capable media transport; it is not a fetch URL.
+
+The API reads the NAS library already indexed by webMusic, does not scan or write files, and does not grant access to filesystem paths, session data or credentials. Only install trusted plugins: they receive the displayed song metadata after a grant. Other runtimes and server accounts keep their own plugin settings and sessions.

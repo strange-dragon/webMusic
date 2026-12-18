@@ -61,7 +61,7 @@ class YpmServer {
     );
     final library = LibraryRoutes(config: config, source: local, db: db);
     final recovered = library.hydrate();
-    final plugins = PluginRoutes(config: config, db: db);
+    final plugins = PluginRoutes(config: config, db: db, localSource: local);
     final media = MediaRoutes(
       config: config,
       resolve: (userId, source, id, quality) async =>

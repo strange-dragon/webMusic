@@ -176,7 +176,7 @@ bool permissionsGrow(PluginManifest current, PluginManifest next) {
   final proc =
       !programs.contains('*') && next.process.any((x) => !programs.contains(x));
   final localIpc = next.ipc.any((x) => !ipc.contains(x));
-  return net || proc || localIpc;
+  return net || proc || localIpc || (next.localLibrary && !current.localLibrary);
 }
 
 const _maxBytes = 50 * 1024 * 1024;

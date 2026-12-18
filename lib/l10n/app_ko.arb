@@ -585,5 +585,8 @@
   "pluginAccountAdminOnly": "플러그인 계정은 NAS 관리자가 관리합니다.",
   "syncConflictTitle": "동기화 충돌",
   "syncConflictNotice": "다른 기기에서 이 문서를 변경했습니다. 브라우저 초안은 보존됩니다. 설정 → 일반에서 확인하세요.",
-  "syncKeepLocal": "브라우저 버전 유지"
+  "syncKeepLocal": "브라우저 버전 유지",
+  "pluginPermLocalLibrary": "NAS 음악 라이브러리 읽기",
+  "pluginPermLocalLibraryInstall": "기본적으로 꺼져 있습니다. 설치 후 플러그인 설정에서 권한을 부여하세요.",
+  "pluginPermLocalLibraryDetail": "색인된 곡을 표시하고 재생할 수 있습니다. 파일이나 터미널 접근 권한은 부여하지 않습니다."
 }

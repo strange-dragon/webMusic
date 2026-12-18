@@ -16,12 +16,15 @@
 
 import 'dart:convert';
 import 'dart:io';
+import 'dart:math';
 
 import 'package:path/path.dart' as p;
 import 'package:shelf/shelf.dart';
 import 'package:shelf_router/shelf_router.dart';
 
 import '../plugin/installer.dart';
+import '../library/local_source.dart';
+import '../services/plugin_local_library.dart';
 import '../plugin/locale.dart';
 import '../plugin/manifest.dart';
 import '../plugin/plugin_source.dart';
@@ -38,7 +41,17 @@ import '../services/media_service.dart' show Origin;
 import '../services/plugin_stream_service.dart';
 
 class PluginRoutes {
-  PluginRoutes({required this.config, required this.db}) {
+  PluginRoutes({required this.config, required this.db, LocalSource? localSource}) {
+    if (localSource != null) {
+      const key = 'pluginLocalLibraryOpaqueIdKey';
+      final saved = db.readMeta(key);
+      final random = Random.secure();
+      final bytes = saved == null
+          ? List<int>.generate(32, (_) => random.nextInt(256))
+          : base64Url.decode(saved);
+      if (saved == null) db.writeMeta(key, base64Url.encode(bytes));
+      _localLibrary = PluginLocalLibrary(localSource, config, bytes);
+    }
     PluginSource.onAsk = _onPluginAsk;
     // Restore the server-wide UI language before any per-user runtime starts.
     final savedLanguage = db.readMeta(_pluginLanguageKey);
@@ -51,6 +64,8 @@ class PluginRoutes {
   final Db db;
   static const _processPermissionKey = 'pluginProcessPermissions';
   static const _pluginLanguageKey = 'pluginLanguage';
+  static const _localLibraryKey = 'pluginLocalLibraryPermissions';
+  PluginLocalLibrary? _localLibrary;
   final PluginInteractionService interactions = PluginInteractionService();
   // Runtime state is keyed by plugin ID + account ID. Installation and
   // permission changes still coordinate all instances of a plugin.
@@ -60,6 +75,8 @@ class PluginRoutes {
   late final PluginStreamService streams = PluginStreamService(
     runtimes: runtimes,
     findPlugin: _find,
+    resolveLocal: (plugin, id) async =>
+        _libraryAllowed(plugin) ? _localLibrary!.resolve(id) : null,
   );
   late final PluginInvocationService invocations = PluginInvocationService(
     interactions: interactions,
@@ -75,6 +92,26 @@ class PluginRoutes {
     String op,
     Map<String, Object?> args,
   ) async {
+    if (op.startsWith('localLibrary.')) {
+      final allowed = _libraryAllowed(plugin);
+      if (op == 'localLibrary.available') return allowed;
+      if (!allowed) throw StateError('请让管理员为此插件开启 NAS 本地曲库读取权限');
+      final library = _localLibrary!;
+      final id = args['itemId'] as String? ?? '';
+      switch (op) {
+        case 'localLibrary.page':
+          return library.page(args);
+        case 'localLibrary.album':
+          return library.album(id);
+        case 'localLibrary.artist':
+          return library.artist(id);
+        case 'localLibrary.stream':
+          final stream = await library.stream(id);
+          return {'url': stream.url, 'type': stream.type,
+            'quality': stream.quality, 'size': stream.size};
+      }
+      throw StateError('不支持的曲库操作');
+    }
     if (op == 'player.current' || op == 'player.lyrics') {
       final permission = op == 'player.current' ? 'state' : 'lyrics';
       if (!plugin.manifest.player.contains(permission)) {
@@ -140,9 +177,18 @@ class PluginRoutes {
 
   void _invalidateStreamCache() => streams.invalidate();
 
-  Set<String> _programPermissions() {
+  bool _libraryAllowed(PluginSource plugin) =>
+      _localLibrary != null &&
+      plugin.manifest.localLibrary &&
+      runtimes.isCurrent(plugin) &&
+      plugin.stopped == null &&
+      _permissions(_localLibraryKey).contains(plugin.manifest.id);
+
+  Set<String> _programPermissions() => _permissions(_processPermissionKey);
+
+  Set<String> _permissions(String key) {
     try {
-      final raw = db.readMeta(_processPermissionKey);
+      final raw = db.readMeta(key);
       final value = raw == null ? null : jsonDecode(raw);
       return {
         for (final id in (value is List ? value : const []))
@@ -332,6 +378,37 @@ class PluginRoutes {
     );
 
     router.get(
+      '/api/plugins/<id>/local-library-permission',
+      api.admin((req, user) async {
+        final id = req.params['id']!;
+        if (_dirForId(id) == null) return jsonError(404, '插件不存在');
+        return json({'enabled': _permissions(_localLibraryKey).contains(id)});
+      }),
+    );
+    router.post(
+      '/api/plugins/<id>/local-library-permission',
+      api.admin((req, user) async {
+        final id = req.params['id']!;
+        final rawEnabled = (await readJson(req))['enabled'];
+        if (rawEnabled is! bool) return jsonError(400, 'enabled 必须是布尔值');
+        final enabled = rawEnabled;
+        return _withPluginLock(id, () async {
+          final dir = _dirForId(id);
+          if (dir == null) return jsonError(404, '插件不存在');
+          final mf = parseManifest(await File(p.join(dir, 'plugin.json')).readAsString());
+          if (!mf.localLibrary || _localLibrary == null) {
+            return jsonError(400, '该插件没有声明 NAS 本地曲库权限');
+          }
+          final grants = _permissions(_localLibraryKey);
+          enabled ? grants.add(id) : grants.remove(id);
+          db.writeMeta(_localLibraryKey, jsonEncode(grants.toList()..sort()));
+          _invalidateStreamCache();
+          return json({'enabled': enabled});
+        });
+      }),
+    );
+
+    router.get(
       '/api/plugins/<id>/process-permission',
       api.admin((req, user) async {
         final id = req.params['id']!;
@@ -490,6 +567,13 @@ class PluginRoutes {
             return jsonError(400, '要替换的目录不在 plugins/ 下');
           }
           _staged.remove(token);
+          final previousDir = _dirForId(pkg.manifest.id);
+          PluginManifest? oldManifest;
+          if (previousDir != null) {
+            try {
+              oldManifest = parseManifest(await File(p.join(previousDir, 'plugin.json')).readAsString());
+            } catch (_) {}
+          }
           await _closePluginInstances(pkg.manifest.id);
           try {
             final dir = await installPlugin(
@@ -499,7 +583,15 @@ class PluginRoutes {
             );
             final grants = _programPermissions()..remove(pkg.manifest.id);
             db.writeMeta(_processPermissionKey, jsonEncode(grants.toList()..sort()));
-              _invalidateStreamCache();
+            if (oldManifest == null || !oldManifest.localLibrary ||
+                !pkg.manifest.localLibrary || pkg.origin.isEmpty ||
+                oldManifest.repository.isEmpty ||
+                oldManifest.repository != pkg.manifest.repository ||
+                !sameOrigin(pkg.origin, oldManifest.repository)) {
+              final libraryGrants = _permissions(_localLibraryKey)..remove(pkg.manifest.id);
+              db.writeMeta(_localLibraryKey, jsonEncode(libraryGrants.toList()..sort()));
+            }
+            _invalidateStreamCache();
             return json({'id': pkg.manifest.id, 'dir': dir});
           } on InstallError catch (e) {
             await pkg.discard();
@@ -560,6 +652,8 @@ class PluginRoutes {
           await _closePluginInstances(id);
           final grants = _programPermissions()..remove(id);
           db.writeMeta(_processPermissionKey, jsonEncode(grants.toList()..sort()));
+          final libraryGrants = _permissions(_localLibraryKey)..remove(id);
+          db.writeMeta(_localLibraryKey, jsonEncode(libraryGrants.toList()..sort()));
           _invalidateStreamCache();
           try {
             await Directory(currentDir).delete(recursive: true);

@@ -585,3 +585,14 @@ throw e;
   - Linux：在终端运行 `yesplaymusic`
 - 改了插件代码后，在 设置 → 插件 里点「重新加载」。
 - 插件加载失败（`plugin.json` 写错、入口模块语法错误、`minAppVersion` 不满足等）的原因会显示在设置页的插件卡片上。
+
+### NAS 本地曲库只读接口（仅 webMusic）
+
+声明 `permissions.localLibrary: true`，请 NAS 管理员在插件设置开启「读取 NAS 本地曲库」。默认关闭；首次申请该权限的更新需要人工确认。YesPlayMusic 桌面版忽略此字段，也不会提供该宿主 API。
+
+- `await host.localLibrary.available()`：检查当前插件是否获授权。
+- `await host.localLibrary.page({kind, offset, limit, query})`：分页读取已索引的 `tracks`、`albums` 或 `artists`；`limit` 允许 1–200，默认 30；不传 `query` 则浏览全部。返回对应分类以及 `total`、`more`。
+- `await host.localLibrary.album(id)`、`artist(id)`：传入列表返回的不透明 ID，不传文件路径。详情最多返回 500 条曲目。
+- `await host.localLibrary.stream(trackId)`：将 AudioStream 原样用作插件的 `stream` 返回值。其内部引用不是可抓取的 URL，由 webMusic 原有的同源、鉴权及支持 Range 的媒体接口解析。
+
+接口只读 webMusic 已索引的 NAS 曲库，不会扫描、写文件，也不会向插件提供文件路径、会话或凭据。只授权信任的插件，授权后插件可以读取展示用的歌曲元数据。各 NAS 账号的插件设置和登录态依然独立。
