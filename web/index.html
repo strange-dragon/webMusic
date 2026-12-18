@@ -57,24 +57,26 @@
        app so the bridge exists by the time Flutter's first frame runs. -->
   <script src="pip.js"></script>
   <script>
-    // Earlier builds registered a service worker that keeps serving its cached
-    // main.dart.js, which makes an upgrade look like "nothing happened" no
-    // matter how often the page is reloaded. Drop it once — only when one is
-    // actually registered — together with the asset caches it owned.
-    try {
-      if ('serviceWorker' in navigator) {
-        navigator.serviceWorker.getRegistrations().then(function (regs) {
-          if (!regs.length) return;
-          Promise.all(regs.map(function (r) { return r.unregister(); }))
-            .then(function () {
-              if (!window.caches) return;
-              caches.keys().then(function (keys) {
-                keys.forEach(function (k) { caches.delete(k); });
-              });
-            });
-        });
-      }
-    } catch (e) {}
+    // Remove only the legacy Flutter worker registered for this installation.
+    // Flutter's old cache names were shared across an origin, so leave caches
+    // alone; their names are not evidence that webMusic owns them.
+    if ('serviceWorker' in navigator) {
+      const scope = new URL('.', document.baseURI).href;
+      const worker = new URL('flutter_service_worker.js', scope);
+      navigator.serviceWorker.getRegistrations().then((registrations) => {
+        for (const registration of registrations) {
+          if (registration.scope !== scope) continue;
+          const workers = [registration.active, registration.waiting, registration.installing]
+            .filter(Boolean);
+          if (workers.length && workers.every(({ scriptURL }) => {
+            const script = new URL(scriptURL);
+            return script.origin === worker.origin && script.pathname === worker.pathname;
+          })) {
+            registration.unregister().catch(() => {});
+          }
+        }
+      }).catch(() => {});
+    }
   </script>
   <script>
     {{flutter_js}}
