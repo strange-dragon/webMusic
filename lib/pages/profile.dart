@@ -6,8 +6,10 @@ import '../data.dart';
 import '../l10n/l10n.dart';
 import '../menus.dart';
 import '../plugin/plugin_source.dart';
+
 import 'package:ypm_core/ypm_core.dart' as m;
 import 'package:ypm_core/ypm_core.dart' hide Album, LyricLine, Track;
+
 import '../state.dart';
 import '../theme.dart';
 import '../ui.dart';
@@ -403,8 +405,10 @@ class _TopSongs extends StatelessWidget {
                           );
                     return Tap(
                       onDoubleTap: off ? null : play,
-                      onMenu: (p) =>
-                          showMenu(context, p, trackMenu(context, t)),
+                      songMenu: true,
+                      onMenu: t.ref == null
+                          ? null
+                          : (p) => showMenu(context, p, trackMenu(context, t)),
                       builder: (_, h, _) => AnimatedContainer(
                         duration: fast,
                         width: 636,

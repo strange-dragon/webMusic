@@ -11,6 +11,15 @@ import '../library/local_source.dart';
 import '../src/config.dart';
 import 'media_service.dart';
 
+/// Canonical target scoped to a current granted NAS library runtime.
+typedef NasScrapeTarget = ({
+  String value,
+  String title,
+  String artist,
+  String revision,
+  bool Function() stillCurrent,
+});
+
 class PluginLocalLibrary {
   PluginLocalLibrary(this.source, this.config, List<int> key)
     : _mac = Hmac(sha256, key);
@@ -356,6 +365,65 @@ class PluginLocalLibrary {
       'albumMore': ids.length > albumPage.offset + albums.length,
       'related': <Object?>[],
     };
+  }
+
+  Future<NasScrapeTarget?> scrapeTarget(
+    String kind,
+    String id,
+    String pluginId,
+    String scope, {
+    String? revision,
+  }) async {
+    _refresh();
+    final isTrack = kind == 'track';
+    final tracks = isTrack
+        ? [if (_tracks[id] case final entry?) entry]
+        : kind == 'album'
+        ? _albums[id] ?? const <LocalEntry>[]
+        : const <LocalEntry>[];
+    if (tracks.isEmpty) return null;
+    final first = tracks.first;
+    if (!isTrack &&
+        (first.album.isEmpty ||
+            tracks.any(
+              (entry) =>
+                  LocalSource.albumId(entry) != LocalSource.albumId(first),
+            ))) {
+      return null;
+    }
+    String current;
+    try {
+      current = _checkedDetailRevision(
+        {if (revision != null) 'detailRevision': revision},
+        pluginId: pluginId,
+        scope: scope,
+        kind: 'scrape-$kind',
+        id: id,
+      );
+    } on StateError {
+      return null;
+    }
+    final generation = _detailGeneration;
+    bool stillCurrent() {
+      _refresh();
+      return _detailGeneration == generation;
+    }
+
+    // The menu looks up one current representative. Applying a whole album
+    // requires every member to resolve inside actual configured music roots.
+    for (final entry in revision == null ? [first] : tracks) {
+      if (await resolve(_trackId(entry)) == null || !stillCurrent())
+        return null;
+    }
+    return (
+      value: isTrack ? first.path : LocalSource.albumId(first),
+      title: isTrack ? first.title : first.album,
+      artist: isTrack || first.albumArtist.isEmpty
+          ? (first.artists.firstOrNull ?? '')
+          : first.albumArtist,
+      revision: current,
+      stillCurrent: stillCurrent,
+    );
   }
 
   Future<AudioStream> stream(String id) async {

@@ -714,9 +714,7 @@ class _InfoPanel extends StatelessWidget {
       children.add(const SizedBox(height: 20));
       children.add(
         tx(
-          zh
-              ? '暂无更多介绍。在曲库里刮削这首歌所在的专辑后，这里会显示专辑和艺人的介绍。'
-              : 'No introduction yet. Scrape this song\'s album to add the album and artist introductions here.',
+          zh ? '暂无更多介绍。在曲库里刮削这首歌所在的专辑后，这里会显示专辑和艺人的介绍。' : 'No introduction yet. Scrape this song\'s album to add the album and artist introductions here.',
           14,
           w: w500,
           c: wa(0.55),
@@ -1187,7 +1185,10 @@ class _NpRow extends StatelessWidget {
     final t = track;
     return Tap(
       onDoubleTap: onTap,
-      onMenu: (p) => showMenu(context, p, trackMenu(context, t)),
+      songMenu: true,
+      onMenu: t.ref == null
+          ? null
+          : (p) => showMenu(context, p, trackMenu(context, t)),
       builder: (_, h, _) => AnimatedContainer(
         duration: fast,
         // 10 on every side of the cover: 45 + 10 × 2

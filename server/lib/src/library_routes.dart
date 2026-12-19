@@ -13,14 +13,26 @@ import 'package:ypm_core/ypm_core.dart';
 import '../library/local_source.dart';
 import '../library/library_service.dart';
 import '../services/musicbrainz_service.dart';
+import '../services/plugin_local_library.dart' show NasScrapeTarget;
 import 'api.dart';
 import 'config.dart';
 import 'db.dart';
 import 'media.dart';
 
+typedef NasScrapeLookup = Future<NasScrapeTarget?> Function(
+  int user,
+  String source,
+  String kind,
+  String id,
+  String? revision,
+);
+
 class LibraryRoutes {
-  LibraryRoutes({required ServerConfig config, required LocalSource source, required Db db})
-    : service = LibraryService(config: config, source: source, db: db);
+  LibraryRoutes({
+    required ServerConfig config,
+    required LocalSource source,
+    required Db db,
+  }) : service = LibraryService(config: config, source: source, db: db);
 
   static final _log = Logger('LibraryRoutes');
 
@@ -42,7 +54,75 @@ class LibraryRoutes {
     return FileOrigin(file, audioTypes[ext] ?? 'mp3');
   }
 
-  void install(Router router, ApiRouter api, MediaRoutes media) {
+  void install(
+    Router router,
+    ApiRouter api,
+    MediaRoutes media, {
+    NasScrapeLookup? nasScrape,
+  }) {
+    Future<NasScrapeTarget?> lookup(
+      int userId,
+      String kind,
+      Object? source,
+      Object? id,
+      String? revision,
+    ) async {
+      if (source is! String ||
+          source.isEmpty ||
+          source.length > 128 ||
+          id is! String ||
+          id.length > 100 ||
+          (kind != 'track' && kind != 'album'))
+        return null;
+      if (nasScrape == null) return null;
+      return nasScrape(userId, source, kind, id, revision);
+    }
+
+    if (nasScrape != null) {
+      router.get(
+        '/api/library/scrape/nas-target',
+        api.authed((req, user) async {
+          final args = req.url.queryParameters;
+          final target = await lookup(
+            user.id,
+            args['kind'] ?? '',
+            args['source'],
+            args['id'],
+            null,
+          );
+          if (target == null) return jsonError(404, '找不到对应的本地曲目或专辑');
+          return json({
+            'title': target.title,
+            'artist': target.artist,
+            'revision': target.revision,
+          }).change(headers: {'cache-control': 'private, no-store'});
+        }),
+      );
+    }
+
+    Future<NasScrapeTarget> authorizedTarget(
+      int userId,
+      String kind,
+      Object? raw,
+    ) async {
+      if (raw is! Map) throw const LibraryServiceException(400, '请求格式错误');
+      final revision = raw['revision'];
+      if (revision is! String || revision.isEmpty || revision.length > 100) {
+        throw const LibraryServiceException(400, '请求格式错误');
+      }
+      final target = await lookup(
+        userId,
+        kind,
+        raw['source'],
+        raw['id'],
+        revision,
+      );
+      if (target == null) {
+        throw const LibraryServiceException(404, '找不到对应的本地曲目或专辑');
+      }
+      return target;
+    }
+
     router.get(
       '/api/library',
       api.authed((req, user) async => json(service.libraryPayload())),
@@ -116,7 +196,8 @@ class LibraryRoutes {
       '/api/library/search',
       api.authed((req, user) async {
         final kind = SearchKind.values.firstWhere(
-          (value) => value.name == (req.url.queryParameters['kind'] ?? 'tracks'),
+          (value) =>
+              value.name == (req.url.queryParameters['kind'] ?? 'tracks'),
           orElse: () => SearchKind.tracks,
         );
         final offset =
@@ -135,9 +216,7 @@ class LibraryRoutes {
       '/api/library/lyrics',
       api.authed((req, user) async {
         try {
-          return json(
-            await service.lyrics(req.url.queryParameters['p'] ?? ''),
-          );
+          return json(await service.lyrics(req.url.queryParameters['p'] ?? ''));
         } on LibraryServiceException catch (error) {
           return jsonError(error.statusCode, error.message);
         }
@@ -209,7 +288,9 @@ class LibraryRoutes {
           _log.fine('Scrape search track: artist="$artist" title="$title"');
           final results = await service.scrapeSearchTracks(artist, title);
           _log.fine('Scrape search track returned ${results.length} results');
-          return json({'results': [for (final r in results) r.toJson()]});
+          return json({
+            'results': [for (final r in results) r.toJson()],
+          });
         } on LibraryServiceException catch (error) {
           return jsonError(error.statusCode, error.message);
         }
@@ -247,7 +328,9 @@ class LibraryRoutes {
           _log.fine('Scrape search album: artist="$artist" album="$album"');
           final results = await service.scrapeSearchAlbums(artist, album);
           _log.fine('Scrape search album returned ${results.length} results');
-          return json({'results': [for (final r in results) r.toJson()]});
+          return json({
+            'results': [for (final r in results) r.toJson()],
+          });
         } on LibraryServiceException catch (error) {
           return jsonError(error.statusCode, error.message);
         }
@@ -263,11 +346,15 @@ class LibraryRoutes {
       '/api/library/scrape/fingerprint',
       api.authed((req, user) async {
         try {
-          final data = jsonDecode(await req.readAsString()) as Map<String, dynamic>;
+          final data =
+              jsonDecode(await req.readAsString()) as Map<String, dynamic>;
           final path = data['filePath'] as String?;
-          if (path == null || path.isEmpty) return jsonError(400, '缺少 filePath');
+          if (path == null || path.isEmpty)
+            return jsonError(400, '缺少 filePath');
           final results = await service.identifyByFingerprint(path);
-          return json({'results': [for (final r in results) r.toJson()]});
+          return json({
+            'results': [for (final r in results) r.toJson()],
+          });
         } on LibraryServiceException catch (error) {
           return jsonError(error.statusCode, error.message);
         }
@@ -280,7 +367,8 @@ class LibraryRoutes {
       '/api/library/scrape/detach',
       api.authed((req, user) async {
         try {
-          final data = jsonDecode(await req.readAsString()) as Map<String, dynamic>;
+          final data =
+              jsonDecode(await req.readAsString()) as Map<String, dynamic>;
           final albumId = data['albumId'] as String?;
           final files = data['filePaths'];
           final count = albumId != null && albumId.isNotEmpty
@@ -304,9 +392,11 @@ class LibraryRoutes {
       '/api/library/scrape/lyrics',
       api.authed((req, user) async {
         try {
-          final data = jsonDecode(await req.readAsString()) as Map<String, dynamic>;
+          final data =
+              jsonDecode(await req.readAsString()) as Map<String, dynamic>;
           final path = data['filePath'] as String?;
-          if (path == null || path.isEmpty) return jsonError(400, '缺少 filePath');
+          if (path == null || path.isEmpty)
+            return jsonError(400, '缺少 filePath');
           final found = await service.scrapeLyrics(
             path,
             source: data['source'] as String?,
@@ -324,7 +414,8 @@ class LibraryRoutes {
       '/api/library/scrape/auto',
       api.admin((req, user) async {
         try {
-          final data = jsonDecode(await req.readAsString()) as Map<String, dynamic>;
+          final data =
+              jsonDecode(await req.readAsString()) as Map<String, dynamic>;
           final started = service.startAutoScrape('${data['kind'] ?? ''}');
           if (!started) return jsonError(409, '已有任务在运行');
           return json(service.autoScrapeStatus());
@@ -351,7 +442,10 @@ class LibraryRoutes {
         try {
           final body = await req.readAsString();
           final data = jsonDecode(body) as Map<String, dynamic>;
-          final filePath = data['filePath'] as String?;
+          final target = data.containsKey('nasTarget')
+              ? await authorizedTarget(user.id, 'track', data['nasTarget'])
+              : null;
+          final filePath = target?.value ?? data['filePath'] as String?;
           final metadata = data['metadata'] as Map<String, dynamic>?;
           if (filePath == null || filePath.isEmpty || metadata == null) {
             return jsonError(400, '缺少 filePath 或 metadata');
@@ -374,6 +468,7 @@ class LibraryRoutes {
             filePath,
             scraped,
             asSingle: data['asSingle'] == true,
+            stillCurrent: target?.stillCurrent,
           );
           return json({'ok': ok});
         } on LibraryServiceException catch (error) {
@@ -390,7 +485,10 @@ class LibraryRoutes {
         try {
           final body = await req.readAsString();
           final data = jsonDecode(body) as Map<String, dynamic>;
-          final albumId = data['albumId'] as String?;
+          final target = data.containsKey('nasTarget')
+              ? await authorizedTarget(user.id, 'album', data['nasTarget'])
+              : null;
+          final albumId = target?.value ?? data['albumId'] as String?;
           final metadata = data['metadata'] as Map<String, dynamic>?;
           if (albumId == null || albumId.isEmpty || metadata == null) {
             return jsonError(400, '缺少 albumId 或 metadata');
@@ -406,7 +504,11 @@ class LibraryRoutes {
             trackCount: metadata['trackCount'] as int?,
             source: metadata['source'] as String? ?? 'musicbrainz',
           );
-          final count = await service.applyScrapedAlbum(albumId, scraped);
+          final count = await service.applyScrapedAlbum(
+            albumId,
+            scraped,
+            stillCurrent: target?.stillCurrent,
+          );
           return json({'ok': true, 'updated': count});
         } on LibraryServiceException catch (error) {
           return jsonError(error.statusCode, error.message);

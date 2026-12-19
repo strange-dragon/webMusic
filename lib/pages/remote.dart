@@ -320,7 +320,10 @@ class _TrackRow extends StatelessWidget {
 
     return Tap(
       onDoubleTap: off ? null : play,
-      onMenu: (p) => showMenu(context, p, trackMenu(context, t)),
+      songMenu: true,
+      onMenu: t.ref == null
+          ? null
+          : (p) => showMenu(context, p, trackMenu(context, t)),
       builder: (_, h, _) => AnimatedContainer(
         duration: fast,
         height: 58,
@@ -368,6 +371,8 @@ class _TrackRow extends StatelessWidget {
                 ),
               ),
               const SizedBox(width: 12),
+              if (t.ref != null)
+                SongMoreButton(menu: () => trackMenu(context, t)),
               if (t.seconds > 0) tx(t.dur, 13, w: w600, c: P.faint, tnum: true),
             ],
           ),

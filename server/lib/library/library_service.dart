@@ -339,7 +339,10 @@ class LibraryService {
   }
 
   /// Searches every scrape source (NetEase, QQ Music, MusicBrainz) for tracks.
-  Future<List<ScrapedTrack>> scrapeSearchTracks(String artist, String title) async {
+  Future<List<ScrapedTrack>> scrapeSearchTracks(
+    String artist,
+    String title,
+  ) async {
     final hub = ScrapeHub();
     try {
       return await hub.searchTracks(artist, title);
@@ -349,7 +352,10 @@ class LibraryService {
   }
 
   /// Searches every scrape source for albums.
-  Future<List<ScrapedAlbum>> scrapeSearchAlbums(String artist, String album) async {
+  Future<List<ScrapedAlbum>> scrapeSearchAlbums(
+    String artist,
+    String album,
+  ) async {
     final hub = ScrapeHub();
     try {
       return await hub.searchAlbums(artist, album);
@@ -558,7 +564,8 @@ class LibraryService {
   Future<void> _autoAlbums(ScrapeHub hub) async {
     final now = DateTime.now().millisecondsSinceEpoch;
     final albums = {
-      for (final e in source.byAlbum.entries) e.key: List<LocalEntry>.of(e.value),
+      for (final e in source.byAlbum.entries)
+        e.key: List<LocalEntry>.of(e.value),
     };
     final todo = <String>[];
     for (final id in albums.keys) {
@@ -801,6 +808,7 @@ class LibraryService {
     ScrapedTrack metadata, {
     bool asSingle = false,
     bool fetchExtras = true,
+    bool Function()? stillCurrent,
   }) async {
     if (!await config.allowsPath(filePath)) {
       throw const LibraryServiceException(403, '文件路径不在音乐目录内');
@@ -868,6 +876,9 @@ class LibraryService {
       size: entry.size,
     );
     final idx = source.entries.indexWhere((e) => e.path == filePath);
+    if (stillCurrent?.call() == false) {
+      throw const LibraryServiceException(409, '曲库已更新，请重新打开菜单');
+    }
     if (idx < 0) return false;
     source.entries[idx] = updatedEntry;
     meta.entries[updatedEntry.path] = {
@@ -950,7 +961,11 @@ class LibraryService {
   }
 
   /// Applies scraped album metadata to all tracks in the album.
-  Future<int> applyScrapedAlbum(String albumId, ScrapedAlbum metadata) async {
+  Future<int> applyScrapedAlbum(
+    String albumId,
+    ScrapedAlbum metadata, {
+    bool Function()? stillCurrent,
+  }) async {
     final albumEntries = source.byAlbum[albumId];
     if (albumEntries == null || albumEntries.isEmpty) {
       throw const LibraryServiceException(404, '找不到对应的专辑');
@@ -971,6 +986,9 @@ class LibraryService {
       } finally {
         coverService.dispose();
       }
+    }
+    if (stillCurrent?.call() == false) {
+      throw const LibraryServiceException(409, '曲库已更新，请重新打开菜单');
     }
     var updated = 0;
     final result = <LocalEntry>[];

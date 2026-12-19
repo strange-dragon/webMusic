@@ -1,8 +1,11 @@
 import 'package:flutter/widgets.dart';
 
+import 'backend/api.dart';
 import 'data.dart';
 import 'l10n/l10n.dart';
+
 import 'package:ypm_core/ypm_core.dart' show Op;
+
 import 'pages/common.dart' show askName;
 import 'state.dart';
 import 'ui.dart';
@@ -55,6 +58,35 @@ MenuSpec trackMenu(
             hide: m.hide,
           ),
         );
+  }
+  if (r.id.startsWith('local:nas:') && r.source != 'local') {
+    final pluginItems = more?.then<MenuMore?>(
+      (value) => value,
+      onError: (Object _) => null,
+    );
+    more = () async {
+      final target = await Api.instance.nasScrapeTarget(
+        r.source,
+        'track',
+        r.id,
+      );
+      final plugin = await pluginItems;
+      return (
+        groups: [
+          ...?plugin?.groups,
+          if (target != null)
+            [
+              MenuItem(
+                'search',
+                l.actionScrapeTrack,
+                id: 'scrapeTrack',
+                onTap: () => app.scrapeTrack(context, t, nasTarget: target),
+              ),
+            ],
+        ],
+        hide: plugin?.hide ?? <String>{},
+      );
+    }();
   }
   return MenuSpec(
     title: t.title,
@@ -239,7 +271,30 @@ MenuSpec albumMenu(BuildContext context, Album al) {
       : null;
   final saved = app.savedAlbums.contains(al.id);
   final isLocal = al.id.startsWith('al:');
+  final pluginAlbum = src == null ? '' : al.id.substring(i + 1);
+  final more = src == null || !pluginAlbum.startsWith('local-album:nas:')
+      ? null
+      : Api.instance
+            .nasScrapeTarget(src.id, 'album', pluginAlbum)
+            .then<MenuMore>(
+              (target) => (
+                groups: [
+                  if (target != null)
+                    [
+                      MenuItem(
+                        'search',
+                        l.actionScrapeAlbum,
+                        id: 'scrapeAlbum',
+                        onTap: () =>
+                            app.scrapeAlbum(context, al, nasTarget: target),
+                      ),
+                    ],
+                ],
+                hide: <String>{},
+              ),
+            );
   return MenuSpec(
+    more: more,
     title: al.title,
     subtitle: al.artist,
     cover: al.cover,

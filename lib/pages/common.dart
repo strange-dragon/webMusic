@@ -11,7 +11,9 @@ import '../cover_color.dart';
 import '../l10n/l10n.dart';
 import '../music/live_spectrum.dart';
 import '../music/spectrum.dart';
+
 import 'package:ypm_core/ypm_core.dart';
+
 import '../state.dart';
 import '../theme.dart';
 import '../ui.dart';
@@ -20,6 +22,58 @@ import '../ui.dart';
 void menuBelow(BuildContext context, MenuSpec spec) {
   final box = context.findRenderObject() as RenderBox;
   showMenu(context, box.localToGlobal(Offset(0, box.size.height + 6)), spec);
+}
+
+/// Always reachable by mouse, touch or keyboard (unlike a hover-only action).
+class SongMoreButton extends StatefulWidget {
+  const SongMoreButton({super.key, required this.menu});
+  final MenuSpec Function() menu;
+  @override
+  State<SongMoreButton> createState() => _SongMoreButtonState();
+}
+
+class _SongMoreButtonState extends State<SongMoreButton> {
+  bool focused = false;
+
+  @override
+  Widget build(BuildContext context) {
+    void open() => menuBelow(context, widget.menu());
+    return FocusableActionDetector(
+      onShowFocusHighlight: (v) => setState(() => focused = v),
+      shortcuts: const {
+        SingleActivator(LogicalKeyboardKey.enter): ActivateIntent(),
+        SingleActivator(LogicalKeyboardKey.space): ActivateIntent(),
+      },
+      actions: {
+        ActivateIntent: CallbackAction<ActivateIntent>(
+          onInvoke: (_) {
+            open();
+            return null;
+          },
+        ),
+      },
+      child: Tap(
+        tip: context.l10n.actionMore,
+        onTap: open,
+        builder: (_, hover, pressed) => Container(
+          width: 40,
+          height: 40,
+          alignment: Alignment.center,
+          decoration: squircle(
+            10,
+            color: focused || hover || pressed
+                ? P.surface
+                : const Color(0x00000000),
+          ),
+          child: Ico(
+            'more',
+            size: 20,
+            color: focused || hover ? P.ink : P.muted,
+          ),
+        ),
+      ),
+    );
+  }
 }
 
 /// Standard round icon button (secondary style; the icon turns the theme color when on).

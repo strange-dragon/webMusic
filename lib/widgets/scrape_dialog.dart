@@ -21,7 +21,7 @@ Future<void> showScrapeTrackDialog(
   BuildContext context, {
   required String initialArtist,
   required String initialTitle,
-  required String filePath,
+  required String? filePath,
   required void Function(ScrapedTrack metadata, bool asSingle) onApplied,
 }) async {
   final l = context.l10n;
@@ -35,7 +35,9 @@ Future<void> showScrapeTrackDialog(
     search: (artist, title) =>
         Api.instance.searchMusicBrainzTrack(artist, title),
     // For files with missing or wrong tags that no text search can find.
-    fingerprint: () => Api.instance.identifyByFingerprint(filePath),
+    fingerprint: filePath == null
+        ? null
+        : () => Api.instance.identifyByFingerprint(filePath),
   );
   if (result != null) onApplied(result, asSingle.value);
   asSingle.dispose();
@@ -255,11 +257,7 @@ Future<T?> _showScrapeDialog<T>({
           Row(
             mainAxisAlignment: MainAxisAlignment.end,
             children: [
-              Btn(
-                label: l.actionCancel,
-                size: BtnSize.m,
-                onTap: close,
-              ),
+              Btn(label: l.actionCancel, size: BtnSize.m, onTap: close),
               const SizedBox(width: 8),
               ValueListenableBuilder<T?>(
                 valueListenable: selected,
@@ -372,8 +370,8 @@ class _ResultRow<T> extends StatelessWidget {
         color: isSelected
             ? (P.dark ? wa(0.10) : ba(0.06))
             : (hover || pressed
-                ? (P.dark ? wa(0.06) : ba(0.04))
-                : const Color(0x00000000)),
+                  ? (P.dark ? wa(0.06) : ba(0.04))
+                  : const Color(0x00000000)),
       ),
       child: Row(
         children: [
@@ -395,8 +393,7 @@ class _ResultRow<T> extends StatelessWidget {
               ],
             ),
           ),
-          if (isSelected)
-            Ico('check-circle', size: 20, color: accent),
+          if (isSelected) Ico('check-circle', size: 20, color: accent),
         ],
       ),
     ),

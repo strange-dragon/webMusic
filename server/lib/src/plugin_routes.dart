@@ -33,7 +33,9 @@ import '../services/plugin_interaction_service.dart';
 import '../services/plugin_invocation_service.dart';
 import '../services/plugin_runtime_registry.dart';
 import '../services/plugin_store_service.dart';
+
 import 'package:ypm_core/ypm_core.dart' show Op, SourceError;
+
 import 'api.dart';
 import 'config.dart';
 import 'db.dart';
@@ -42,7 +44,11 @@ import '../services/media_service.dart' show Origin;
 import '../services/plugin_stream_service.dart';
 
 class PluginRoutes {
-  PluginRoutes({required this.config, required this.db, LocalSource? localSource}) {
+  PluginRoutes({
+    required this.config,
+    required this.db,
+    LocalSource? localSource,
+  }) {
     if (localSource != null) {
       const key = 'pluginLocalLibraryOpaqueIdKey';
       final saved = db.readMeta(key);
@@ -74,8 +80,9 @@ class PluginRoutes {
   // Runtime state is keyed by plugin ID + account ID. Installation and
   // permission changes still coordinate all instances of a plugin.
   final PluginRuntimeRegistry runtimes = PluginRuntimeRegistry();
-  late final PluginCatalogService catalogService =
-      PluginCatalogService(pluginDirectory: config.pluginDir);
+  late final PluginCatalogService catalogService = PluginCatalogService(
+    pluginDirectory: config.pluginDir,
+  );
   late final PluginStreamService streams = PluginStreamService(
     runtimes: runtimes,
     findPlugin: _find,
@@ -106,13 +113,27 @@ class PluginRoutes {
         case 'localLibrary.page':
           return library.page(args, plugin.manifest.id);
         case 'localLibrary.album':
-          return library.album(id, plugin.manifest.id, args, _detailScope(plugin));
+          return library.album(
+            id,
+            plugin.manifest.id,
+            args,
+            _detailScope(plugin),
+          );
         case 'localLibrary.artist':
-          return library.artist(id, plugin.manifest.id, args, _detailScope(plugin));
+          return library.artist(
+            id,
+            plugin.manifest.id,
+            args,
+            _detailScope(plugin),
+          );
         case 'localLibrary.stream':
           final stream = await library.stream(id);
-          return {'url': stream.url, 'type': stream.type,
-            'quality': stream.quality, 'size': stream.size};
+          return {
+            'url': stream.url,
+            'type': stream.type,
+            'quality': stream.quality,
+            'size': stream.size,
+          };
       }
       throw StateError('不支持的曲库操作');
     }
@@ -160,7 +181,9 @@ class PluginRoutes {
       } else if (raw is List && raw.every((x) => x is String)) {
         final paths = raw.cast<String>();
         plugin.queueCacheInvalidation(paths);
-        if (paths.any((path) => path == 'stream' || path.startsWith('stream/'))) {
+        if (paths.any(
+          (path) => path == 'stream' || path.startsWith('stream/'),
+        )) {
           _invalidateStreamCache();
         }
       } else {
@@ -171,11 +194,7 @@ class PluginRoutes {
     if (op != 'signInPrompt') {
       throw StateError('$op is not available in the NAS web edition');
     }
-    interactions.publishSignInPrompt(
-      plugin.manifest.id,
-      plugin.userId,
-      args,
-    );
+    interactions.publishSignInPrompt(plugin.manifest.id, plugin.userId, args);
     return null;
   }
 
@@ -194,6 +213,37 @@ class PluginRoutes {
       plugin.stopped == null &&
       _permissions(_localLibraryKey).contains(plugin.manifest.id);
 
+  Future<NasScrapeTarget?> resolveNasScrapeTarget(
+    int userId,
+    String source,
+    String kind,
+    String id,
+    String? revision,
+  ) async {
+    final plugin = _find(source, userId);
+    if (plugin == null || !_libraryAllowed(plugin)) return null;
+    final scope = _detailScope(plugin);
+    final target = await _localLibrary!.scrapeTarget(
+      kind,
+      id,
+      source,
+      scope,
+      revision: revision,
+    );
+    bool stillCurrent() =>
+        _libraryAllowed(plugin) &&
+        _detailScope(plugin) == scope &&
+        (target?.stillCurrent() ?? false);
+    if (target == null || !stillCurrent()) return null;
+    return (
+      value: target.value,
+      title: target.title,
+      artist: target.artist,
+      revision: target.revision,
+      stillCurrent: stillCurrent,
+    );
+  }
+
   Set<String> _programPermissions() => _permissions(_processPermissionKey);
 
   Set<String> _permissions(String key) {
@@ -208,7 +258,6 @@ class PluginRoutes {
       return {};
     }
   }
-
 
   /// Fetched but not installed packages by staging directory.
   final _staged = <String, PluginPackage>{};
@@ -241,11 +290,17 @@ class PluginRoutes {
             // The user may revoke a capability while the filesystem check is
             // pending. Recheck before beginning a response.
             if (!_libraryAllowed(plugin)) return jsonError(404, '找不到本地封面');
-            final response = await media.serveFile(req, file, contentType: type);
-            return response.change(headers: {
-              'cache-control': 'private, no-store',
-              'x-content-type-options': 'nosniff',
-            });
+            final response = await media.serveFile(
+              req,
+              file,
+              contentType: type,
+            );
+            return response.change(
+              headers: {
+                'cache-control': 'private, no-store',
+                'x-content-type-options': 'nosniff',
+              },
+            );
           } catch (_) {
             // A missing/invalid cover is an ordinary placeholder, not a
             // filesystem error or path to expose in the plugin-facing route.
@@ -258,7 +313,8 @@ class PluginRoutes {
       '/api/plugins/store',
       api.authed((req, user) async {
         // Only an admin may force a refresh; the service still rate-limits it.
-        final refresh = user.isAdmin && req.url.queryParameters['refresh'] == '1';
+        final refresh =
+            user.isAdmin && req.url.queryParameters['refresh'] == '1';
         return json((await store.load(refresh: refresh)).toJson());
       }),
     );
@@ -327,7 +383,8 @@ class PluginRoutes {
             ? params.cast<String, Object?>()
             : null;
         final rawUiSession = body['uiSession'];
-        final uiSession = rawUiSession is String &&
+        final uiSession =
+            rawUiSession is String &&
                 rawUiSession.length >= 16 &&
                 rawUiSession.length <= 128
             ? rawUiSession
@@ -336,15 +393,15 @@ class PluginRoutes {
           return jsonError(400, '缺少歌曲 ID');
         }
         final result = await invocations.invoke(
-            source: s,
-            userId: user.id,
-            op: op,
-            params: typedParams,
-            uiSession: uiSession,
-          );
-          if (result.signInConflict) {
-            return jsonError(409, '这个音乐源正在另一个登录流程中');
-          }
+          source: s,
+          userId: user.id,
+          op: op,
+          params: typedParams,
+          uiSession: uiSession,
+        );
+        if (result.signInConflict) {
+          return jsonError(409, '这个音乐源正在另一个登录流程中');
+        }
         return json(result.toJson());
       }),
     );
@@ -370,8 +427,12 @@ class PluginRoutes {
         final body = await readJson(req);
         final session = body['session'];
         final id = body['id'];
-        if (session is! String || session.length < 16 || session.length > 128 ||
-            id is! String || id.isEmpty || id.length > 32) {
+        if (session is! String ||
+            session.length < 16 ||
+            session.length > 128 ||
+            id is! String ||
+            id.isEmpty ||
+            id.length > 32) {
           return jsonError(400, '无效的 UI 对话请求');
         }
         final kind = body['kind'] ?? 'dialog';
@@ -441,14 +502,17 @@ class PluginRoutes {
         return _withPluginLock(id, () async {
           final dir = _dirForId(id);
           if (dir == null) return jsonError(404, '插件不存在');
-          final mf = parseManifest(await File(p.join(dir, 'plugin.json')).readAsString());
+          final mf = parseManifest(
+            await File(p.join(dir, 'plugin.json')).readAsString(),
+          );
           if (!mf.localLibrary || _localLibrary == null) {
             return jsonError(400, '该插件没有声明 NAS 本地曲库权限');
           }
           final grants = _permissions(_localLibraryKey);
           final changed = enabled ? grants.add(id) : grants.remove(id);
           db.writeMeta(_localLibraryKey, jsonEncode(grants.toList()..sort()));
-          if (changed) _libraryGrantGeneration.update(id, (n) => n + 1, ifAbsent: () => 1);
+          if (changed)
+            _libraryGrantGeneration.update(id, (n) => n + 1, ifAbsent: () => 1);
           _invalidateStreamCache();
           return json({'enabled': enabled});
         });
@@ -481,7 +545,10 @@ class PluginRoutes {
           }
           final grants = _programPermissions();
           enabled ? grants.add(id) : grants.remove(id);
-          db.writeMeta(_processPermissionKey, jsonEncode(grants.toList()..sort()));
+          db.writeMeta(
+            _processPermissionKey,
+            jsonEncode(grants.toList()..sort()),
+          );
           await _closePluginInstances(id);
           _invalidateStreamCache();
           try {
@@ -518,8 +585,13 @@ class PluginRoutes {
     // NAS-wide, so this route also broadcasts to every running plugin isolate.
     router.post(
       '/api/plugins/<id>/language',
-      api.admin((req, user) =>
-          _setRuntimeLanguage(req, pluginId: req.params['id'], userId: user.id)),
+      api.admin(
+        (req, user) => _setRuntimeLanguage(
+          req,
+          pluginId: req.params['id'],
+          userId: user.id,
+        ),
+      ),
     );
 
     router.get(
@@ -549,7 +621,8 @@ class PluginRoutes {
           if (!p.isWithin(
             Directory(s.dir).resolveSymbolicLinksSync(),
             file.resolveSymbolicLinksSync(),
-          )) return jsonError(404, '图标文件不存在');
+          ))
+            return jsonError(404, '图标文件不存在');
         } on FileSystemException {
           return jsonError(404, '图标文件不存在');
         }
@@ -618,7 +691,9 @@ class PluginRoutes {
           PluginManifest? oldManifest;
           if (previousDir != null) {
             try {
-              oldManifest = parseManifest(await File(p.join(previousDir, 'plugin.json')).readAsString());
+              oldManifest = parseManifest(
+                await File(p.join(previousDir, 'plugin.json')).readAsString(),
+              );
             } catch (_) {}
           }
           await _closePluginInstances(pkg.manifest.id);
@@ -629,14 +704,23 @@ class PluginRoutes {
               replace: replace.isEmpty ? null : replace,
             );
             final grants = _programPermissions()..remove(pkg.manifest.id);
-            db.writeMeta(_processPermissionKey, jsonEncode(grants.toList()..sort()));
-            if (oldManifest == null || !oldManifest.localLibrary ||
-                !pkg.manifest.localLibrary || pkg.origin.isEmpty ||
+            db.writeMeta(
+              _processPermissionKey,
+              jsonEncode(grants.toList()..sort()),
+            );
+            if (oldManifest == null ||
+                !oldManifest.localLibrary ||
+                !pkg.manifest.localLibrary ||
+                pkg.origin.isEmpty ||
                 oldManifest.repository.isEmpty ||
                 oldManifest.repository != pkg.manifest.repository ||
                 !sameOrigin(pkg.origin, oldManifest.repository)) {
-              final libraryGrants = _permissions(_localLibraryKey)..remove(pkg.manifest.id);
-              db.writeMeta(_localLibraryKey, jsonEncode(libraryGrants.toList()..sort()));
+              final libraryGrants = _permissions(_localLibraryKey)
+                ..remove(pkg.manifest.id);
+              db.writeMeta(
+                _localLibraryKey,
+                jsonEncode(libraryGrants.toList()..sort()),
+              );
             }
             _invalidateStreamCache();
             return json({'id': pkg.manifest.id, 'dir': dir});
@@ -698,9 +782,15 @@ class PluginRoutes {
           }
           await _closePluginInstances(id);
           final grants = _programPermissions()..remove(id);
-          db.writeMeta(_processPermissionKey, jsonEncode(grants.toList()..sort()));
+          db.writeMeta(
+            _processPermissionKey,
+            jsonEncode(grants.toList()..sort()),
+          );
           final libraryGrants = _permissions(_localLibraryKey)..remove(id);
-          db.writeMeta(_localLibraryKey, jsonEncode(libraryGrants.toList()..sort()));
+          db.writeMeta(
+            _localLibraryKey,
+            jsonEncode(libraryGrants.toList()..sort()),
+          );
           _invalidateStreamCache();
           try {
             await Directory(currentDir).delete(recursive: true);
@@ -713,7 +803,8 @@ class PluginRoutes {
             final usersRoot = Directory(p.join(config.pluginDataDir, 'users'));
             if (await usersRoot.exists()) {
               for (final entry in usersRoot.listSync(followLinks: false)) {
-                if (entry is! Directory || FileSystemEntity.isLinkSync(entry.path)) {
+                if (entry is! Directory ||
+                    FileSystemEntity.isLinkSync(entry.path)) {
                   continue;
                 }
                 final userData = Directory(p.join(entry.path, id));
@@ -761,7 +852,10 @@ class PluginRoutes {
 
   /// Resolves an online track through the server-side plugin host.
   Future<Origin?> resolve(
-    int userId, String source, String id, String quality,
+    int userId,
+    String source,
+    String id,
+    String quality,
   ) => streams.resolve(userId, source, id, quality);
 
   // ── helpers ──
@@ -787,7 +881,8 @@ class PluginRoutes {
     String? pluginId,
     int? userId,
   }) async {
-    if (pluginId != null && (userId == null || _find(pluginId, userId) == null)) {
+    if (pluginId != null &&
+        (userId == null || _find(pluginId, userId) == null)) {
       return jsonError(404, '插件未运行');
     }
     final body = await readJson(req);
@@ -810,15 +905,23 @@ class PluginRoutes {
     final root = Directory(config.pluginDir);
     if (!root.existsSync()) return null;
     for (final entry in root.listSync(followLinks: false)) {
-      if (entry is! Directory || FileSystemEntity.isLinkSync(entry.path)) continue;
-      try { if (pluginIdIn(entry.path) == id) return entry.path; } catch (_) {}
+      if (entry is! Directory || FileSystemEntity.isLinkSync(entry.path))
+        continue;
+      try {
+        if (pluginIdIn(entry.path) == id) return entry.path;
+      } catch (_) {}
     }
     return null;
   }
 
-  String _userDataRoot(int userId) => p.join(config.pluginDataDir, 'users', '$userId');
+  String _userDataRoot(int userId) =>
+      p.join(config.pluginDataDir, 'users', '$userId');
 
-  Future<String> _prepareUserData(int userId, bool isAdmin, String pluginId) async {
+  Future<String> _prepareUserData(
+    int userId,
+    bool isAdmin,
+    String pluginId,
+  ) async {
     final root = _userDataRoot(userId);
     if (isAdmin) {
       final legacy = Directory(p.join(config.pluginDataDir, pluginId));
@@ -833,14 +936,13 @@ class PluginRoutes {
 
   PluginSource? _find(String id, int userId) => runtimes.find(id, userId);
 
-  void _putRunning(String id, int userId, PluginSource source, bool allowPrograms) {
-    runtimes.register(
-      id,
-      userId,
-      source,
-      allowPrograms,
-      onStopped: _onStopped,
-    );
+  void _putRunning(
+    String id,
+    int userId,
+    PluginSource source,
+    bool allowPrograms,
+  ) {
+    runtimes.register(id, userId, source, allowPrograms, onStopped: _onStopped);
   }
 
   Future<void> _closePluginInstances(String id) async {
@@ -878,7 +980,8 @@ class PluginRoutes {
         final wantPrograms = _programPermissions().contains(id);
         if (source != null &&
             (source.dir != dir ||
-                runtimes.requestedProgramPermission(id, userId) != wantPrograms ||
+                runtimes.requestedProgramPermission(id, userId) !=
+                    wantPrograms ||
                 source.stopped != null)) {
           await source.close();
           source = null;
@@ -940,8 +1043,7 @@ class PluginRoutes {
     // availability. Text/password settings stay server-side and are admin-only.
     'settings': {
       for (final setting in s.manifest.info.settings)
-        if (setting.type == 'boolean')
-          setting.key: s.setting(setting.key),
+        if (setting.type == 'boolean') setting.key: s.setting(setting.key),
     },
     'allowPrograms': s.allowPrograms,
     if (s.stopped != null) 'stopped': s.stopped,
@@ -976,12 +1078,13 @@ class PluginRoutes {
     }
   }
 
-  static String _iconType(String path) => switch (p.extension(path).toLowerCase()) {
-    '.png' => 'image/png',
-    '.jpg' || '.jpeg' => 'image/jpeg',
-    '.webp' => 'image/webp',
-    '.gif' => 'image/gif',
-    '.svg' => 'image/svg+xml',
-    _ => 'application/octet-stream',
-  };
+  static String _iconType(String path) =>
+      switch (p.extension(path).toLowerCase()) {
+        '.png' => 'image/png',
+        '.jpg' || '.jpeg' => 'image/jpeg',
+        '.webp' => 'image/webp',
+        '.gif' => 'image/gif',
+        '.svg' => 'image/svg+xml',
+        _ => 'application/octet-stream',
+      };
 }

@@ -74,13 +74,23 @@ class YpmServer {
     SystemRoutes(config).install(router);
 
     api.install(router);
-    library.install(router, api, media);
+    library.install(
+      router,
+      api,
+      media,
+      nasScrape: plugins.resolveNasScrapeTarget,
+    );
     media.install(router, api);
     CacheRoutes(
       config: config,
       libraryStats: library.stats,
     ).install(router, api);
-    plugins.install(router, api, media: media, localCover: library.service.cover);
+    plugins.install(
+      router,
+      api,
+      media: media,
+      localCover: library.service.cover,
+    );
     PlaybackRoutes(PlaybackSessionService(db)).install(router, api);
     final mcp = McpRoutes(db, publicUrl: config.publicUrl);
     mcp.install(router, api);
@@ -146,7 +156,6 @@ class YpmServer {
       };
     };
   }
-
 
   static Future<Response> _notFound(Request req, ServerConfig config) async {
     final path = req.url.path;

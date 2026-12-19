@@ -177,6 +177,15 @@ class ScrapedAlbum {
   };
 }
 
+/// A host-approved NAS target; never contains a filesystem path.
+typedef NasScrapeTarget = ({
+  String source,
+  String id,
+  String revision,
+  String title,
+  String artist,
+});
+
 class Api {
   Api._();
   static final Api instance = Api._();
@@ -409,7 +418,10 @@ class Api {
   }
 
   Future<List<ApiUser>> users() async {
-    final r = await _send(() => _client.get(uri('/api/users'), headers: _jsonHeaders), '读取用户');
+    final r = await _send(
+      () => _client.get(uri('/api/users'), headers: _jsonHeaders),
+      '读取用户',
+    );
     final j = _decode(r, '读取用户');
     final list = j['users'];
     if (list is! List) return const [];
@@ -502,16 +514,13 @@ class Api {
     String kind = 'dialog',
     Map<String, Object?>? snapshot,
   }) async {
-    await postJson(
-      '/api/plugins/${Uri.encodeComponent(id)}/ui-dialog/answer',
-      {
-        'session': session,
-        'id': requestId,
-        'kind': kind,
-        if (kind == 'dialog') 'confirmed': confirmed,
-        'snapshot': ?snapshot,
-      },
-    );
+    await postJson('/api/plugins/${Uri.encodeComponent(id)}/ui-dialog/answer', {
+      'session': session,
+      'id': requestId,
+      'kind': kind,
+      if (kind == 'dialog') 'confirmed': confirmed,
+      'snapshot': ?snapshot,
+    });
   }
 
   Future<Map<String, Object?>> pluginSignInPrompt(String id) async {
@@ -519,9 +528,7 @@ class Api {
   }
 
   Future<void> initializePluginLanguage(String language) async {
-    await postJson('/api/plugins/language/initialize', {
-      'language': language,
-    });
+    await postJson('/api/plugins/language/initialize', {'language': language});
   }
 
   /// Sets the shared plugin runtime language on the NAS.
@@ -629,11 +636,7 @@ class Api {
     bool on, {
     Map<String, Object?>? track,
   }) async {
-    await postJson('/api/favorites', {
-      'key': key,
-      'on': on,
-      'track': ?track,
-    });
+    await postJson('/api/favorites', {'key': key, 'on': on, 'track': ?track});
   }
 
   /// Which of [keys] are liked (one request for a whole list of hearts).
@@ -837,7 +840,10 @@ class Api {
   /// Returns true on success.
   Future<bool> setAlbumCover(String albumId, String coverPath) async {
     final res = await _client.post(
-      uri('/api/library/cover/set', {'albumId': albumId, 'coverPath': coverPath}),
+      uri('/api/library/cover/set', {
+        'albumId': albumId,
+        'coverPath': coverPath,
+      }),
       headers: _jsonHeaders,
     );
     if (res.statusCode != 200) return false;
@@ -846,16 +852,24 @@ class Api {
   }
 
   /// Searches MusicBrainz for tracks matching the given artist and title.
-  Future<List<ScrapedTrack>> searchMusicBrainzTrack(String artist, String title) async {
+  Future<List<ScrapedTrack>> searchMusicBrainzTrack(
+    String artist,
+    String title,
+  ) async {
     final res = await _client.post(
-      uri('/api/library/scrape/search-track', {'artist': artist, 'title': title}),
+      uri('/api/library/scrape/search-track', {
+        'artist': artist,
+        'title': title,
+      }),
       headers: _jsonHeaders,
     );
     if (res.statusCode != 200) return [];
     final data = jsonDecode(res.body);
     final results = data['results'] as List<dynamic>?;
     if (results == null) return [];
-    return results.map((r) => ScrapedTrack.fromJson(r as Map<String, dynamic>)).toList();
+    return results
+        .map((r) => ScrapedTrack.fromJson(r as Map<String, dynamic>))
+        .toList();
   }
 
   /// Identifies the audio file by its fingerprint (AcoustID). Throws with the
@@ -881,29 +895,84 @@ class Api {
   }
 
   /// Searches MusicBrainz for albums matching the given artist and album title.
-  Future<List<ScrapedAlbum>> searchMusicBrainzAlbum(String artist, String album) async {
+  Future<List<ScrapedAlbum>> searchMusicBrainzAlbum(
+    String artist,
+    String album,
+  ) async {
     final res = await _client.post(
-      uri('/api/library/scrape/search-album', {'artist': artist, 'album': album}),
+      uri('/api/library/scrape/search-album', {
+        'artist': artist,
+        'album': album,
+      }),
       headers: _jsonHeaders,
     );
     if (res.statusCode != 200) return [];
     final data = jsonDecode(res.body);
     final results = data['results'] as List<dynamic>?;
     if (results == null) return [];
-    return results.map((r) => ScrapedAlbum.fromJson(r as Map<String, dynamic>)).toList();
+    return results
+        .map((r) => ScrapedAlbum.fromJson(r as Map<String, dynamic>))
+        .toList();
   }
+
+  Future<NasScrapeTarget?> nasScrapeTarget(
+    String source,
+    String kind,
+    String id,
+  ) async {
+    final session = _sessionVersion;
+    try {
+      final res = await _client
+          .get(
+            uri('/api/library/scrape/nas-target', {
+              'source': source,
+              'kind': kind,
+              'id': id,
+            }),
+            headers: _jsonHeaders,
+          )
+          .timeout(const Duration(seconds: 2));
+      if (session != _sessionVersion || res.statusCode != 200) return null;
+      final data = jsonDecode(res.body);
+      if (data is! Map ||
+          data['revision'] is! String ||
+          data['title'] is! String ||
+          data['artist'] is! String) {
+        return null;
+      }
+      return (
+        source: source,
+        id: id,
+        revision: data['revision'] as String,
+        title: data['title'] as String,
+        artist: data['artist'] as String,
+      );
+    } catch (_) {
+      return null;
+    }
+  }
+
+  static Map<String, String> _nasScrapeRef(NasScrapeTarget target) => {
+    'source': target.source,
+    'id': target.id,
+    'revision': target.revision,
+  };
 
   /// Applies scraped track metadata to a local file.
   Future<bool> applyScrapedTrack(
     String filePath,
     ScrapedTrack metadata, {
     bool asSingle = false,
+    NasScrapeTarget? nasTarget,
   }) async {
     final res = await _client.post(
       uri('/api/library/scrape/apply-track'),
       headers: _jsonHeaders,
       body: jsonEncode({
-        'filePath': filePath,
+        if (nasTarget == null)
+          'filePath': filePath
+        else
+          'nasTarget': _nasScrapeRef(nasTarget),
         'metadata': metadata.toJson(),
         'asSingle': asSingle,
       }),
@@ -982,12 +1051,19 @@ class Api {
   }
 
   /// Applies scraped album metadata to all tracks in the album.
-  Future<int> applyScrapedAlbum(String albumId, ScrapedAlbum metadata) async {
+  Future<int> applyScrapedAlbum(
+    String albumId,
+    ScrapedAlbum metadata, {
+    NasScrapeTarget? nasTarget,
+  }) async {
     final res = await _client.post(
       uri('/api/library/scrape/apply-album'),
       headers: _jsonHeaders,
       body: jsonEncode({
-        'albumId': albumId,
+        if (nasTarget == null)
+          'albumId': albumId
+        else
+          'nasTarget': _nasScrapeRef(nasTarget),
         'metadata': metadata.toJson(),
       }),
     );
@@ -1075,4 +1151,3 @@ class PluginStore {
   /// Why the community part of the list may be missing; empty when complete.
   final String error;
 }
-

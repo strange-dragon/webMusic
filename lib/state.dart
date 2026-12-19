@@ -15,15 +15,19 @@ import 'cover_color.dart';
 import 'data.dart';
 import 'l10n/l10n.dart';
 import 'music/local/local_source.dart';
+
 import 'package:ypm_core/ypm_core.dart' as lrc;
+
 import 'cache/audio_cache.dart';
 import 'cache/image_cache.dart';
 import 'cache/requests.dart';
 import 'cache/swr.dart';
 import 'comments.dart';
 import 'mcp/mcp_server.dart';
+
 import 'package:ypm_core/ypm_core.dart' as m;
 import 'package:ypm_core/ypm_core.dart' hide Album, LyricLine, Track;
+
 import 'music/player.dart';
 import 'music/native_playback_controls.dart';
 import 'music/replay_gain.dart';
@@ -410,8 +414,9 @@ class AppState extends ChangeNotifier {
   }
 
   /// Test seam for the browser-owned local library source.
-  static LocalSource Function(List<String>? folders) localSourceFactory =
-      (folders) => LocalSource(folders: folders ?? const []);
+  static LocalSource Function(List<String>? folders) localSourceFactory = (
+    folders,
+  ) => LocalSource(folders: folders ?? const []);
 
   Future<bool> _scanLocal(
     List<String>? folders,
@@ -1026,7 +1031,8 @@ class AppState extends ChangeNotifier {
     Map<String, Object?> options,
   ) async {
     if (_disposed) return false;
-    if (_pluginDialogQueue.where((p) => identical(p.owner, plugin)).length >= 2 ||
+    if (_pluginDialogQueue.where((p) => identical(p.owner, plugin)).length >=
+            2 ||
         _pluginDialogQueue.length >= 5) {
       return false;
     }
@@ -1410,7 +1416,7 @@ class AppState extends ChangeNotifier {
         year: a.year ?? 0,
         released: DateTime.tryParse(a.released),
         copyright: a.copyright,
-          description: a.description,
+        description: a.description,
         spine: 42,
         artistRoute: first == null || first.id.isEmpty
             ? ''
@@ -1775,7 +1781,7 @@ class AppState extends ChangeNotifier {
         added: DateTime.tryParse(a.added)?.toLocal(),
         released: DateTime.tryParse(a.released),
         copyright: a.copyright,
-          description: a.description,
+        description: a.description,
         // Track count unknown: spread the spine width by id within the design's 42–64
         spine: 42 + (a.id.hashCode % 23).abs().toDouble(),
         artistRoute: first == null || first.id.isEmpty
@@ -2107,7 +2113,10 @@ class AppState extends ChangeNotifier {
   }
 
   PlaybackQueueSnapshot _playbackSnapshot() {
-    final real = [for (final t in queue) if (t.ref != null) t];
+    final real = [
+      for (final t in queue)
+        if (t.ref != null) t,
+    ];
     final original = _unshuffled;
     final currentIsRemote = track.ref != null;
     final unshuffled = shuffle && original != null
@@ -4011,9 +4020,11 @@ class AppState extends ChangeNotifier {
           !source.can(Op.lyricsChanged)) {
         continue;
       }
-      source.lyricsChanged(snapshot).catchError(
-        (Object e) => debugPrint('lyricsChanged ${source.id}: $e'),
-      );
+      source
+          .lyricsChanged(snapshot)
+          .catchError(
+            (Object e) => debugPrint('lyricsChanged ${source.id}: $e'),
+          );
     }
   }
 
@@ -4078,8 +4089,7 @@ class AppState extends ChangeNotifier {
       return;
     }
     final src = sources[ref.source];
-    bool current() =>
-        track.key == t.key && identical(sources[ref.source], src);
+    bool current() => track.key == t.key && identical(sources[ref.source], src);
     try {
       final l = src == null || !src.can(Op.lyrics)
           ? const m.Lyrics()
@@ -4334,24 +4344,38 @@ class AppState extends ChangeNotifier {
   }
 
   /// Opens the scrape dialog for a local track.
-  Future<void> scrapeTrack(BuildContext context, Track t) async {
-    if (t.ref == null || t.ref!.source != 'local') return;
-    final filePath = t.ref!.id; // For local tracks, the ref id is the file path
+  Future<void> scrapeTrack(
+    BuildContext context,
+    Track t, {
+    NasScrapeTarget? nasTarget,
+  }) async {
+    final ref = t.ref;
+    if (ref == null ||
+        (nasTarget == null && ref.source != 'local') ||
+        (nasTarget != null &&
+            (ref.source != nasTarget.source || ref.id != nasTarget.id))) {
+      return;
+    }
+    final filePath = nasTarget == null ? ref.id : null;
     await showScrapeTrackDialog(
       context,
-      initialArtist: t.artist,
-      initialTitle: t.title,
+      initialArtist: nasTarget?.artist ?? t.artist,
+      initialTitle: nasTarget?.title ?? t.title,
       filePath: filePath,
       onApplied: (metadata, asSingle) async {
         final ok = await Api.instance.applyScrapedTrack(
-          filePath,
+          filePath ?? '',
           metadata,
           asSingle: asSingle,
+          nasTarget: nasTarget,
         );
         if (ok) {
           showToast(L.toastScrapeApplied);
-          // Refresh the library to pick up the updated metadata
-          await loadLibrary();
+          if (nasTarget == null) {
+            await loadLibrary();
+          } else {
+            _reloadNasScrapeSource(nasTarget.source);
+          }
         } else {
           showToast(L.toastScrapeFailed);
         }
@@ -4391,23 +4415,46 @@ class AppState extends ChangeNotifier {
   }
 
   /// Opens the scrape dialog for a local album.
-  Future<void> scrapeAlbum(BuildContext context, Album al) async {
+  Future<void> scrapeAlbum(
+    BuildContext context,
+    Album al, {
+    NasScrapeTarget? nasTarget,
+  }) async {
     final albumId = al.id;
+    if (nasTarget != null &&
+        albumId != '@${nasTarget.source}/${nasTarget.id}') {
+      return;
+    }
     await showScrapeAlbumDialog(
       context,
-      initialArtist: al.artist,
-      initialAlbum: al.title,
+      initialArtist: nasTarget?.artist ?? al.artist,
+      initialAlbum: nasTarget?.title ?? al.title,
       albumId: albumId,
       onApplied: (metadata) async {
-        final count = await Api.instance.applyScrapedAlbum(albumId, metadata);
+        final count = await Api.instance.applyScrapedAlbum(
+          albumId,
+          metadata,
+          nasTarget: nasTarget,
+        );
         if (count > 0) {
           showToast(L.toastScrapeApplied);
-          await loadLibrary();
+          if (nasTarget == null) {
+            await loadLibrary();
+          } else {
+            _reloadNasScrapeSource(nasTarget.source);
+          }
         } else {
           showToast(L.toastScrapeFailed);
         }
       },
     );
+  }
+
+  void _reloadNasScrapeSource(String source) {
+    _libraries.remove(source);
+    _remoteAlbums.removeWhere((id, _) => id.startsWith('@$source/'));
+    cache.invalidateWhere((key) => key.startsWith('$source@'));
+    notifyListeners();
   }
 
   // ───── MCP Server ─────

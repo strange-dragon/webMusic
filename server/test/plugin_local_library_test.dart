@@ -16,6 +16,7 @@ import 'package:ypm_server/src/auth.dart';
 import 'package:ypm_server/src/config.dart';
 import 'package:ypm_server/src/db.dart';
 import 'package:ypm_server/src/media.dart';
+import 'package:ypm_server/src/library_routes.dart';
 import 'package:ypm_server/src/plugin_routes.dart';
 
 final _png = base64Decode(
@@ -311,6 +312,11 @@ void main() {
     final media = MediaRoutes(config: config, resolve: plugins.resolve);
     final library = LibraryService(config: config, source: source, db: db);
     plugins.install(router, api, media: media, localCover: library.cover);
+    LibraryRoutes(
+      config: config,
+      source: source,
+      db: db,
+    ).install(router, api, media, nasScrape: plugins.resolveNasScrapeTarget);
     media.install(router, api);
     final server = await shelf_io.serve(
       router,
@@ -527,6 +533,133 @@ void main() {
     );
     expect(mp3Stream['type'], 'mp3');
     expect(mp3Stream['quality'], 'original');
+    Future<http.Response> scrapeTarget(
+      String? cookie,
+      String sourceId,
+      String kind,
+      Object? id,
+    ) => client.get(
+      base
+          .resolve('/api/library/scrape/nas-target')
+          .replace(
+            queryParameters: {'source': sourceId, 'kind': kind, 'id': '$id'},
+          ),
+      headers: {if (cookie != null) 'cookie': cookie},
+    );
+    final trackTarget = await scrapeTarget(
+      userCookie,
+      pluginId,
+      'track',
+      row['id'],
+    );
+    expect(trackTarget.statusCode, 200, reason: trackTarget.body);
+    expect(trackTarget.headers['cache-control'], 'private, no-store');
+    final target = jsonDecode(trackTarget.body) as Map;
+    expect(target.keys, unorderedEquals(['title', 'artist', 'revision']));
+    expect(target['title'], '晴天');
+    expect(trackTarget.body, isNot(contains(root)));
+    final albumTarget = await scrapeTarget(
+      userCookie,
+      pluginId,
+      'album',
+      album['id'],
+    );
+    expect(albumTarget.statusCode, 200, reason: albumTarget.body);
+    expect((jsonDecode(albumTarget.body) as Map)['title'], '叶惠美');
+    expect(
+      (await scrapeTarget(null, pluginId, 'track', row['id'])).statusCode,
+      401,
+    );
+    expect(
+      (await scrapeTarget(userCookie, pluginId, 'track', file.path)).statusCode,
+      404,
+    );
+    expect(
+      (await scrapeTarget(
+        userCookie,
+        pluginId,
+        'track',
+        'net-song-123',
+      )).statusCode,
+      404,
+    );
+    expect(
+      (await scrapeTarget(
+        userCookie,
+        'fixture-ungranted',
+        'track',
+        row['id'],
+      )).statusCode,
+      404,
+    );
+    expect(
+      (await scrapeTarget(
+        userCookie,
+        pluginId,
+        'album',
+        missingCover['album']['id'],
+      )).statusCode,
+      404,
+    );
+
+    const apply = '/api/library/scrape/apply-track';
+    final payload = {
+      'nasTarget': {
+        'source': pluginId,
+        'id': row['id'],
+        'revision': target['revision'],
+      },
+      'metadata': {'title': 'Must not be applied', 'artist': 'Fixture'},
+    };
+    expect((await post(apply, adminCookie, payload)).statusCode, 404);
+    expect(
+      (await post(apply, userCookie, {
+        ...payload,
+        'nasTarget': {...(payload['nasTarget'] as Map), 'id': file.path},
+      })).statusCode,
+      404,
+    );
+    expect(source.entries.first.title, '晴天');
+    // Explicit application exercises the same service used by the native
+    // library. The synthetic provider and blank artist require no network.
+    final applied = await post(apply, userCookie, {
+      ...payload,
+      'metadata': {
+        'id': 'fixture-track',
+        'source': 'fixture-provider',
+        'title': 'Locally enriched',
+        'artist': '',
+      },
+    });
+    expect(applied.statusCode, 200, reason: applied.body);
+    expect(jsonDecode(applied.body), {'ok': true});
+    expect(source.entries.first.title, 'Locally enriched');
+    // Applying the same preflight token after rebuilding the index is stale.
+    expect((await post(apply, userCookie, payload)).statusCode, 404);
+    final refreshedAlbum = await scrapeTarget(
+      userCookie,
+      pluginId,
+      'album',
+      album['id'],
+    );
+    expect(refreshedAlbum.statusCode, 200, reason: refreshedAlbum.body);
+    final albumApplied = await post(
+      '/api/library/scrape/apply-album',
+      userCookie,
+      {
+        'nasTarget': {
+          'source': pluginId,
+          'id': album['id'],
+          'revision': (jsonDecode(refreshedAlbum.body) as Map)['revision'],
+        },
+        'metadata': {'title': 'Enriched album', 'artist': ''},
+      },
+    );
+    expect(albumApplied.statusCode, 200, reason: albumApplied.body);
+    expect(jsonDecode(albumApplied.body), {'ok': true, 'updated': 1});
+    expect(source.entries.first.album, 'Enriched album');
+    expect(source.entries.last.album, isEmpty);
+
     expect(
       (await post(grant, adminCookie, {'enabled': false})).statusCode,
       200,
@@ -549,5 +682,11 @@ void main() {
       datum(await ask(adminCookie, 'library', {'kind': 'tracks'}))['tracks'],
       isEmpty,
     );
+    expect((await post(apply, userCookie, payload)).statusCode, 404);
+    expect(
+      (await scrapeTarget(userCookie, pluginId, 'track', row['id'])).statusCode,
+      404,
+    );
+    expect(source.entries.first.title, 'Locally enriched');
   });
 }

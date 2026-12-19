@@ -1,6 +1,11 @@
 // Common widgets: hover, press: Tap, PressScale.
 
+import 'package:flutter/rendering.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
+
+import 'claim_song_menu_stub.dart'
+    if (dart.library.js_interop) 'claim_song_menu_web.dart';
 
 import '../theme.dart';
 import 'menu.dart';
@@ -32,6 +37,7 @@ class Tap extends StatefulWidget {
     required this.builder,
     this.onTap,
     this.onMenu,
+    this.songMenu = false,
     this.tip,
     this.tipOnCover = false,
     this.cursor = SystemMouseCursors.click,
@@ -55,6 +61,7 @@ class Tap extends StatefulWidget {
   final VoidCallback? onTap;
   final VoidCallback? onDoubleTap;
   final void Function(Offset global)? onMenu;
+  final bool songMenu;
   final String? tip;
   final bool tipOnCover;
   final MouseCursor cursor;
@@ -62,6 +69,23 @@ class Tap extends StatefulWidget {
 
   @override
   State<Tap> createState() => _TapState();
+}
+
+// The native contextmenu event may precede Flutter's buffered pointer packet.
+// Give the DOM listener the same synchronous, z-ordered hit test as a tap.
+class _SongMenuRegion extends SingleChildRenderObjectWidget {
+  const _SongMenuRegion({required super.child});
+
+  @override
+  RenderProxyBox createRenderObject(BuildContext context) => _SongMenuBox();
+}
+
+class _SongMenuBox extends RenderProxyBox {}
+
+bool _hitSongMenu(double x, double y, int viewId) {
+  final hit = HitTestResult();
+  RendererBinding.instance.hitTestInView(hit, Offset(x, y), viewId);
+  return hit.path.any((e) => e.target is _SongMenuBox);
 }
 
 class _TapState extends State<Tap> {
@@ -105,12 +129,19 @@ class _TapState extends State<Tap> {
       onSecondaryTapUp: widget.onMenu == null
           ? null
           : (d) {
+              if (widget.songMenu && HardwareKeyboard.instance.isShiftPressed) {
+                return;
+              }
               widget.onMenu!(d.globalPosition);
               // Keep this row's hover style while the menu is open
               menuOwner.value = this;
             },
       child: widget.builder(context, _hover || _owned, _pressed),
     );
+    if (widget.songMenu && widget.onMenu != null) {
+      installSongMenuHitTest(_hitSongMenu);
+      child = _SongMenuRegion(child: child);
+    }
     // Only the bottom player (inside TipScope) shows button tooltips
     if (widget.tip != null && TipScope.enabled(context)) {
       child = TipAnchor(
@@ -128,6 +159,7 @@ class _TapState extends State<Tap> {
     );
     // Screen readers: tappable things are buttons, and their inner text merges into the button name (icon buttons use the tooltip)
     if (widget.onTap == null && widget.onMenu == null) return child;
+    if (widget.songMenu) return child; // Preserve distinct row controls.
     return MergeSemantics(
       child: Semantics(
         button: widget.toggled == null,

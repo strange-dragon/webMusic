@@ -10,7 +10,9 @@ import '../data.dart';
 import '../l10n/l10n.dart';
 import 'server_path.dart';
 import '../menus.dart';
+
 import 'package:ypm_core/ypm_core.dart' hide Album, LyricLine, Track;
+
 import '../state.dart';
 import '../theme.dart';
 import '../ui.dart';
@@ -1472,7 +1474,10 @@ class _SongRowView extends StatelessWidget {
     void play() => playing ? app.togglePlay() : onPlay();
     return Tap(
       onDoubleTap: play,
-      onMenu: (p) => showMenu(context, p, trackMenu(context, track)),
+      songMenu: true,
+      onMenu: track.ref == null
+          ? null
+          : (p) => showMenu(context, p, trackMenu(context, track)),
       builder: (_, h, _) => AnimatedContainer(
         duration: fast,
         height: 52,
@@ -1524,6 +1529,8 @@ class _SongRowView extends StatelessWidget {
             Expanded(
               child: tx(s.added, 13, w: w500, c: P.faint),
             ),
+            if (track.ref != null)
+              SongMoreButton(menu: () => trackMenu(context, track)),
             // Same as the album page: a heart appears on hover, liked songs always show a red heart
             AnimatedOpacity(
               duration: fast,

@@ -425,7 +425,10 @@ class _AlbumTrackRow extends StatelessWidget {
         current ? app.togglePlay() : app.playAlbum(album.id, start: playIndex);
     return Tap(
       onDoubleTap: play,
-      onMenu: (p) => showMenu(context, p, trackMenu(context, track)),
+      songMenu: true,
+      onMenu: track.ref == null
+          ? null
+          : (p) => showMenu(context, p, trackMenu(context, track)),
       builder: (_, h, _) => AnimatedContainer(
         duration: fast,
         height: 46,
@@ -479,6 +482,8 @@ class _AlbumTrackRow extends StatelessWidget {
               ),
               const SizedBox(width: 8),
             ],
+            if (track.ref != null)
+              SongMoreButton(menu: () => trackMenu(context, track)),
             tx(track.dur, 13, w: w600, c: _faint, tnum: true),
           ],
         ),

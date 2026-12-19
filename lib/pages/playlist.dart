@@ -6,7 +6,9 @@ import '../cover_color.dart';
 import '../data.dart';
 import '../l10n/l10n.dart';
 import '../menus.dart';
+
 import 'package:ypm_core/ypm_core.dart' hide Album, LyricLine, Track;
+
 import '../state.dart';
 import '../theme.dart';
 import '../ui.dart';
@@ -544,11 +546,19 @@ class _PlRowView extends StatelessWidget {
     void play() => current ? app.togglePlay() : onPlay();
     return Tap(
       onDoubleTap: off ? null : play,
-      onMenu: (p) => showMenu(
-        context,
-        p,
-        trackMenu(context, track, playlist: playlist, onRemoved: onRemoved),
-      ),
+      songMenu: true,
+      onMenu: track.ref == null
+          ? null
+          : (p) => showMenu(
+              context,
+              p,
+              trackMenu(
+                context,
+                track,
+                playlist: playlist,
+                onRemoved: onRemoved,
+              ),
+            ),
       builder: (_, h, _) => AnimatedContainer(
         duration: fast,
         height: 52,
@@ -604,6 +614,15 @@ class _PlRowView extends StatelessWidget {
               HeartSmall(liked: liked, onTap: () => app.toggleLike(track)),
               const SizedBox(width: 8),
             ],
+            if (track.ref != null)
+              SongMoreButton(
+                menu: () => trackMenu(
+                  context,
+                  track,
+                  playlist: playlist,
+                  onRemoved: onRemoved,
+                ),
+              ),
             tx(r.dur, 13, w: w600, c: P.faint, tnum: true),
           ],
         ),

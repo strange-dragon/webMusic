@@ -4,8 +4,10 @@ import 'package:flutter/widgets.dart';
 import '../data.dart';
 import '../l10n/l10n.dart';
 import '../menus.dart';
+
 import 'package:ypm_core/ypm_core.dart' as m;
 import 'package:ypm_core/ypm_core.dart' hide Album, LyricLine, Track;
+
 import '../state.dart';
 import '../theme.dart';
 import '../ui.dart';
@@ -728,7 +730,10 @@ class _SongRow extends StatelessWidget {
 
     return Tap(
       onDoubleTap: play,
-      onMenu: (p) => showMenu(context, p, trackMenu(context, t)),
+      songMenu: true,
+      onMenu: t.ref == null
+          ? null
+          : (p) => showMenu(context, p, trackMenu(context, t)),
       builder: (_, h, _) => AnimatedContainer(
         duration: const Duration(milliseconds: 100),
         height: 56,
