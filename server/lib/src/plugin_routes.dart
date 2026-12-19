@@ -103,9 +103,9 @@ class PluginRoutes {
         case 'localLibrary.page':
           return library.page(args, plugin.manifest.id);
         case 'localLibrary.album':
-          return library.album(id, plugin.manifest.id);
+          return library.album(id, plugin.manifest.id, args);
         case 'localLibrary.artist':
-          return library.artist(id, plugin.manifest.id);
+          return library.artist(id, plugin.manifest.id, args);
         case 'localLibrary.stream':
           final stream = await library.stream(id);
           return {'url': stream.url, 'type': stream.type,

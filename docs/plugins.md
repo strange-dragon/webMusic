@@ -588,7 +588,7 @@ Declare `permissions.localLibrary: true` and ask the NAS administrator to grant 
 
 - `await host.localLibrary.available()`: check the current runtime's read grant.
 - `await host.localLibrary.page({kind, offset, limit, query})`: read indexed `tracks`, `albums` or `artists`; `limit` is 1–200 and defaults to 30. Omit `query` for browsing. Returns the selected kind, `total` and `more`.
-- `await host.localLibrary.album(id)` and `artist(id)`: use IDs from the results, not paths. Detail responses are capped at 500 tracks.
+- `await host.localLibrary.album(id, options)` and `artist(id, options)`: use opaque IDs from the results, not paths. Optional `trackOffset` (default 0) and `trackLimit` (1–500, default 500) page tracks; results include `trackTotal` and `trackMore`. Artist results additionally take `albumOffset` and `albumLimit` (1–200, default 200) and report `albumTotal` and `albumMore`. Existing single-argument calls still receive the same first page.
 - `await host.localLibrary.stream(trackId)`: return this AudioStream as-is from the plugin's `stream` export. The internal reference is resolved by webMusic's existing same-origin, authenticated, Range-capable media transport; it is not a fetch URL.
 
 Tracks and albums with indexed art have a same-origin `imageUrl`. The route uses an opaque ID and rechecks the signed-in session and plugin grant; it returns no image when the existing index has no cover.

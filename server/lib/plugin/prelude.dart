@@ -429,8 +429,8 @@ g.host = Object.freeze({
   localLibrary: Object.freeze({
     available: () => later("localLibrary.available", {}).promise,
     page: (args) => later("localLibrary.page", args || {}).promise,
-    album: (id) => later("localLibrary.album", {itemId: String(id)}).promise,
-    artist: (id) => later("localLibrary.artist", {itemId: String(id)}).promise,
+    album: (id, options) => later("localLibrary.album", {...options, itemId: String(id)}).promise,
+    artist: (id, options) => later("localLibrary.artist", {...options, itemId: String(id)}).promise,
     stream: (id) => later("localLibrary.stream", {itemId: String(id)}).promise,
   }),
   player: Object.freeze({

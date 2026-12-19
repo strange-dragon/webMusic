@@ -10,6 +10,7 @@ import 'package:test/test.dart';
 import 'package:ypm_core/ypm_core.dart';
 import 'package:ypm_server/library/local_source.dart';
 import 'package:ypm_server/library/library_service.dart';
+import 'package:ypm_server/services/plugin_local_library.dart';
 import 'package:ypm_server/src/api.dart';
 import 'package:ypm_server/src/auth.dart';
 import 'package:ypm_server/src/config.dart';
@@ -70,6 +71,99 @@ List<int> _embeddedTaggedFlac() {
 }
 
 void main() {
+  test(
+    'large detail pages preserve legacy limits, totals, order and roots',
+    () async {
+      final tmp = await Directory.systemTemp.createTemp('webmusic_detail_');
+      addTearDown(() => tmp.delete(recursive: true));
+      final root = p.join(tmp.path, 'music');
+      final config = ServerConfig(
+        host: '127.0.0.1',
+        port: 0,
+        dataDir: tmp.path,
+        musicDir: root,
+        musicDirs: [root],
+        webDir: tmp.path,
+        publicUrl: '',
+        repoUrl: '',
+      );
+      final source = LocalSource(folders: [root], cacheDir: tmp.path);
+      LocalEntry entry(String folder, int i, String album) => LocalEntry(
+        path: p.join(folder, '$i.flac'),
+        title: 'Track $i',
+        artists: ['Singer'],
+        album: album,
+        albumArtist: 'Singer',
+        year: 2000,
+        disc: 1,
+        number: i,
+        durationMs: 1000,
+        cover: p.join(root, 'cover.png'),
+        modified: DateTime.utc(2026),
+      );
+      await source.hydrate([
+        for (var i = 0; i < 501; i++) entry(root, i, 'Longest'),
+        for (var i = 501; i < 702; i++) entry(root, i, 'Album $i'),
+        entry(tmp.path, 3000, 'Outside'),
+      ]);
+      final library = PluginLocalLibrary(source, config, List.filled(32, 1));
+      const plugin = 'test';
+      final albumMatch = library.page({
+        'kind': 'albums',
+        'query': 'longest',
+      }, plugin);
+      expect(albumMatch['total'], 1);
+      final albumId =
+          ((albumMatch['albums'] as List).single as Map)['id'] as String;
+      final first = library.album(albumId, plugin);
+      expect(first['tracks'], hasLength(500));
+      expect(first['trackTotal'], 501);
+      expect(first['trackMore'], true);
+      final tail = library.album(albumId, plugin, {
+        'trackOffset': 500,
+        'trackLimit': 10,
+      });
+      expect((tail['tracks'] as List).single['name'], 'Track 500');
+      expect(tail['trackMore'], false);
+      expect(
+        () => library.album(albumId, plugin, {'trackLimit': 501}),
+        throwsStateError,
+      );
+      expect(
+        () => library.album(albumId, plugin, {'trackOffset': -1}),
+        throwsStateError,
+      );
+      final artistMatch = library.page({'kind': 'artists'}, plugin);
+      final artistId =
+          ((artistMatch['artists'] as List).single as Map)['id'] as String;
+      final artist = library.artist(artistId, plugin);
+      expect(artist['tracks'], hasLength(500));
+      expect(artist['trackTotal'], 702);
+      expect(artist['albums'], hasLength(200));
+      expect(artist['albumTotal'], 202);
+      expect(artist['albumMore'], true);
+      final last = library.artist(artistId, plugin, {
+        'trackOffset': 702,
+        'albumOffset': 200,
+      });
+      expect(last['albums'], hasLength(2));
+      expect(last['albumMore'], false);
+      expect(last['tracks'], isEmpty);
+      final browse = library.page({
+        'kind': 'tracks',
+        'offset': 700,
+        'limit': 2,
+      }, plugin);
+      expect(browse['total'], 702);
+      expect(browse['tracks'], hasLength(2));
+      expect(browse['more'], false);
+      expect(
+        library.page({'kind': 'albums', 'query': 'Outside'}, plugin)['total'],
+        0,
+      );
+    },
+  );
+
   test('QuickJS local library: explicit admin grant, sanitized metadata and authenticated byte-range playback', () async {
     final tmp = await Directory.systemTemp.createTemp('webmusic_nas_bridge_');
     addTearDown(() async => tmp.delete(recursive: true));
@@ -106,7 +200,7 @@ void main() {
         return (await host.localLibrary.available()) ? host.localLibrary.page(args) : {tracks: []};
       }
       export async function search(args) { return host.localLibrary.page(args); }
-      export async function album({id}) { return host.localLibrary.album(id); }
+      export async function album({id, options}) { return host.localLibrary.album(id, options); }
       export async function artist({id}) { return host.localLibrary.artist(id); }
       export async function stream({id}) {
         return host.localLibrary.stream(id);
@@ -287,8 +381,17 @@ void main() {
       )['tracks'].single['id'],
       row['id'],
     );
-    // The repo-independent fixture verifies search without calling any music provider.
+    // The repo-independent fixture verifies paging and search without any provider.
     if (actual == null) {
+      final end = datum(
+        await ask(userCookie, 'album', {
+          'id': album['id'],
+          'options': {'trackOffset': 1, 'trackLimit': 1},
+        }),
+      );
+      expect(end['trackTotal'], 1);
+      expect(end['trackMore'], false);
+      expect(end['tracks'], isEmpty);
       expect(
         datum(
           await ask(userCookie, 'search', {'query': '叶惠美', 'kind': 'tracks'}),

@@ -26,6 +26,10 @@ class PluginLocalLibrary {
   final _albumCovers = <String, String>{};
   final _artists = <String, ({String name, List<LocalEntry> tracks})>{};
 
+  List<LocalEntry> _trackRows = const [];
+  List<List<LocalEntry>> _albumRows = const [];
+  List<({String name, List<LocalEntry> tracks})> _artistRows = const [];
+
   String _id(String prefix, String raw) =>
       '$prefix:nas:${_mac.convert(utf8.encode('$prefix\u0000$raw'))}';
   String _trackId(LocalEntry e) => _id('local', e.path);
@@ -80,6 +84,9 @@ class PluginLocalLibrary {
         }
       }
     }
+    _trackRows = _tracks.values.toList(growable: false);
+    _albumRows = _albums.values.toList(growable: false);
+    _artistRows = _artists.values.toList(growable: false);
   }
 
   static bool _supportedCover(String path) => const {
@@ -188,6 +195,14 @@ class PluginLocalLibrary {
       Iterable<T> items,
       Map<String, Object?> Function(T) format,
     ) {
+      if (items is List<T>) {
+        final rows = items.skip(offset).take(limit).map(format).toList();
+        return {
+          kind as String: rows,
+          'total': items.length,
+          'more': items.length > offset + rows.length,
+        };
+      }
       final rows = <Map<String, Object?>>[];
       var total = 0;
       for (final item in items) {
@@ -203,53 +218,99 @@ class PluginLocalLibrary {
 
     return switch (kind) {
       'tracks' => result(
-        _tracks.values.where(
-          (e) => hit([e.title, e.album, ...e.artists].join(' ')),
-        ),
+        needle.isEmpty
+            ? _trackRows
+            : _trackRows.where(
+                (e) => hit([e.title, e.album, ...e.artists].join(' ')),
+              ),
         (entry) => _track(entry, pluginId),
       ),
       'albums' => result(
-        _albums.values.where(
-          (es) =>
-              hit(es.first.album.isEmpty ? '未知专辑' : es.first.album) ||
-              hit(es.first.albumArtist),
-        ),
+        needle.isEmpty
+            ? _albumRows
+            : _albumRows.where(
+                (es) =>
+                    hit(es.first.album.isEmpty ? '未知专辑' : es.first.album) ||
+                    hit(es.first.albumArtist),
+              ),
         (es) => _album(es.first, pluginId, count: es.length),
       ),
       'artists' => result(
-        _artists.values.where((a) => hit(a.name)),
+        needle.isEmpty ? _artistRows : _artistRows.where((a) => hit(a.name)),
         (a) => _artist(a.name),
       ),
       _ => throw StateError('不支持的曲库分类'),
     };
   }
 
-  Map<String, Object?> album(String id, String pluginId) {
+  ({int offset, int limit}) _window(
+    Map<String, Object?> args,
+    String prefix,
+    int cap,
+  ) {
+    final offset = args['${prefix}Offset'] ?? 0;
+    final limit = args['${prefix}Limit'] ?? cap;
+    if (offset is! int ||
+        offset < 0 ||
+        limit is! int ||
+        limit < 1 ||
+        limit > cap) {
+      throw StateError('参数无效');
+    }
+    return (offset: offset, limit: limit);
+  }
+
+  Map<String, Object?> album(
+    String id,
+    String pluginId, [
+    Map<String, Object?> args = const {},
+  ]) {
     _refresh();
     final es = _albums[id];
     if (es == null) throw StateError('找不到本地专辑');
+    final page = _window(args, 'track', 500);
+    final tracks = es
+        .skip(page.offset)
+        .take(page.limit)
+        .map((entry) => _track(entry, pluginId))
+        .toList();
     return {
       'album': _album(es.first, pluginId, count: es.length),
-      'tracks': es.take(500).map((entry) => _track(entry, pluginId)).toList(),
+      'tracks': tracks,
+      'trackTotal': es.length,
+      'trackMore': es.length > page.offset + tracks.length,
     };
   }
 
-  Map<String, Object?> artist(String id, String pluginId) {
+  Map<String, Object?> artist(
+    String id,
+    String pluginId, [
+    Map<String, Object?> args = const {},
+  ]) {
     _refresh();
     final record = _artists[id];
     if (record == null) throw StateError('找不到本地歌手');
+    final trackPage = _window(args, 'track', 500);
+    final albumPage = _window(args, 'album', 200);
     final ids = record.tracks.map(_albumId).toSet();
+    final tracks = record.tracks
+        .skip(trackPage.offset)
+        .take(trackPage.limit)
+        .map((entry) => _track(entry, pluginId))
+        .toList();
+    final albums = [
+      for (final id in ids.skip(albumPage.offset).take(albumPage.limit))
+        if (_albums[id] case final es?)
+          _album(es.first, pluginId, count: es.length),
+    ];
     return {
       'artist': _artist(record.name),
-      'tracks': record.tracks
-          .take(500)
-          .map((entry) => _track(entry, pluginId))
-          .toList(),
-      'albums': [
-        for (final id in ids.take(200))
-          if (_albums[id] case final es?)
-            _album(es.first, pluginId, count: es.length),
-      ],
+      'tracks': tracks,
+      'trackTotal': record.tracks.length,
+      'trackMore': record.tracks.length > trackPage.offset + tracks.length,
+      'albums': albums,
+      'albumTotal': ids.length,
+      'albumMore': ids.length > albumPage.offset + albums.length,
       'related': <Object?>[],
     };
   }
