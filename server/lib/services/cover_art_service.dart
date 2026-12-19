@@ -9,21 +9,20 @@ import 'dart:io';
 import 'package:crypto/crypto.dart';
 import 'package:http/http.dart' as http;
 import 'package:logging/logging.dart';
+import 'package:ypm_core/ypm_core.dart' show coverArtArchiveThumbnailUrl;
 
 import '../net/public_url.dart';
 
-
 class CoverArtService {
-  CoverArtService({
-    required this.cacheDirectory,
-    http.Client? client,
-  }) : _client = client ?? http.Client();
+  CoverArtService({required this.cacheDirectory, http.Client? client})
+    : _client = client ?? http.Client();
 
   final String cacheDirectory;
   final http.Client _client;
   static final _log = Logger('CoverArtService');
 
-  static const _userAgent = 'webMusic/3.0 (https://github.com/strange-dragon/webMusic)';
+  static const _userAgent =
+      'webMusic/3.0 (https://github.com/strange-dragon/webMusic)';
   static const _mbBase = 'https://musicbrainz.org/ws/2';
   static const _caaGroupBase = 'https://coverartarchive.org/release-group';
 
@@ -50,11 +49,14 @@ class CoverArtService {
 
   /// Searches MusicBrainz for a release group matching artist + album.
   Future<String?> _searchReleaseGroup(String artist, String album) async {
-    final query = Uri.parse('$_mbBase/release-group').replace(queryParameters: {
-      'query': 'releasegroup:"${_escape(album)}" AND artist:"${_escape(artist)}"',
-      'fmt': 'json',
-      'limit': '5',
-    });
+    final query = Uri.parse('$_mbBase/release-group').replace(
+      queryParameters: {
+        'query':
+            'releasegroup:"${_escape(album)}" AND artist:"${_escape(artist)}"',
+        'fmt': 'json',
+        'limit': '5',
+      },
+    );
 
     final res = await _get(query);
     if (res == null) return null;
@@ -78,6 +80,21 @@ class CoverArtService {
     final url = await lookupCoverUrl(artist, album);
     if (url == null) return null;
     return fetchAndCacheFromUrl(url);
+  }
+
+  /// Resolves the cover of a result the user chose. For CAA the only fallback
+  /// is a smaller copy of the same artwork, not a new artist/title search.
+  Future<String?> fetchScrapedCover(
+    String url, {
+    required String artist,
+    required String album,
+  }) async {
+    final original = await fetchAndCacheFromUrl(url);
+    if (original != null) return original;
+    final thumbnail = coverArtArchiveThumbnailUrl(url, size: 500);
+    return thumbnail == null
+        ? fetchAndCacheCover(artist, album)
+        : fetchAndCacheFromUrl(thumbnail);
   }
 
   /// Downloads [url] (redirects are followed; CoverArt Archive redirects to
@@ -164,7 +181,10 @@ class CoverArtService {
           bytes.addAll(chunk);
           if (bytes.length > _maxImageBytes) return null;
         }
-        return (bytes: bytes, mime: response.headers.contentType?.mimeType ?? '');
+        return (
+          bytes: bytes,
+          mime: response.headers.contentType?.mimeType ?? '',
+        );
       }
       return null;
     } on Exception catch (e) {
@@ -193,8 +213,14 @@ class CoverArtService {
       return 'png';
     }
     if (b.length > 12 &&
-        b[0] == 0x52 && b[1] == 0x49 && b[2] == 0x46 && b[3] == 0x46 &&
-        b[8] == 0x57 && b[9] == 0x45 && b[10] == 0x42 && b[11] == 0x50) {
+        b[0] == 0x52 &&
+        b[1] == 0x49 &&
+        b[2] == 0x46 &&
+        b[3] == 0x46 &&
+        b[8] == 0x57 &&
+        b[9] == 0x45 &&
+        b[10] == 0x42 &&
+        b[11] == 0x50) {
       return 'webp';
     }
     return null;
@@ -211,11 +237,15 @@ class CoverArtService {
           return res;
         }
         if (res.statusCode == 503) {
-          _log.warning('CoverArt rate limited (503), retrying in ${attempt}s...');
+          _log.warning(
+            'CoverArt rate limited (503), retrying in ${attempt}s...',
+          );
           await Future.delayed(Duration(seconds: attempt));
           continue;
         }
-        _log.warning('CoverArt request failed with status ${res.statusCode}: $uri');
+        _log.warning(
+          'CoverArt request failed with status ${res.statusCode}: $uri',
+        );
         return null;
       } on Exception catch (e) {
         _log.warning('CoverArt request failed (attempt $attempt): $e');

@@ -825,13 +825,11 @@ class LibraryService {
         cacheDirectory: config.coverCacheDir,
       );
       try {
-        coverPath = await coverService.fetchAndCacheFromUrl(trackCoverUrl);
-        if (coverPath == null && (metadata.album ?? '').isNotEmpty) {
-          coverPath = await coverService.fetchAndCacheCover(
-            metadata.artist,
-            metadata.album!,
-          );
-        }
+        coverPath = await coverService.fetchScrapedCover(
+          trackCoverUrl,
+          artist: metadata.artist,
+          album: metadata.album ?? '',
+        );
       } finally {
         coverService.dispose();
       }
@@ -978,10 +976,10 @@ class LibraryService {
         cacheDirectory: config.coverCacheDir,
       );
       try {
-        coverPath = await coverService.fetchAndCacheFromUrl(albumCoverUrl);
-        coverPath ??= await coverService.fetchAndCacheCover(
-          metadata.artist,
-          metadata.title,
+        coverPath = await coverService.fetchScrapedCover(
+          albumCoverUrl,
+          artist: metadata.artist,
+          album: metadata.title,
         );
       } finally {
         coverService.dispose();

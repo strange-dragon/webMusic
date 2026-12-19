@@ -6,6 +6,7 @@
 import 'dart:async';
 
 import 'package:flutter/widgets.dart';
+import 'package:ypm_core/ypm_core.dart' show coverArtArchiveThumbnailUrl;
 
 import '../backend/api.dart';
 import '../l10n/l10n.dart';
@@ -449,14 +450,25 @@ class _ResultCover extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    if (coverUrl.isEmpty) {
-      return Container(
-        width: 48,
-        height: 48,
-        decoration: squircle(8, color: P.raised),
-        child: const Ico('music', size: 24, color: Color(0x80FFFFFF)),
-      );
-    }
-    return Cover(coverUrl, w: 48, h: 48, r: 8);
+    final placeholder = Container(
+      width: 48,
+      height: 48,
+      decoration: squircle(8, color: P.raised),
+      child: const Ico('music', size: 24, color: Color(0x80FFFFFF)),
+    );
+    if (coverUrl.isEmpty) return placeholder;
+    final original = Cover(
+      coverUrl,
+      w: 48,
+      h: 48,
+      r: 8,
+      unavailable: placeholder,
+    );
+    // CAA can have the original but no thumbnail. Fetch the original only for
+    // that visible row on thumbnail failure, through the same image proxy.
+    final thumbnail = coverArtArchiveThumbnailUrl(coverUrl, size: 250);
+    return thumbnail == null
+        ? original
+        : Cover(thumbnail, w: 48, h: 48, r: 8, unavailable: original);
   }
 }

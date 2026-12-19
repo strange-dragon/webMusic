@@ -3,6 +3,7 @@
 /// Must never import `dart:io`, `dart:ffi` or Flutter.
 library;
 
+export 'src/cover_art_archive.dart';
 export 'src/eq.dart';
 export 'src/local_entry.dart';
 export 'src/lrc.dart';

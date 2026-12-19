@@ -60,11 +60,20 @@ class Ico extends StatelessWidget {
 
 /// A cover clipped with rounded corners.
 class Cover extends StatelessWidget {
-  const Cover(this.id, {super.key, this.w, this.h, this.r = 8, this.scale = 1});
+  const Cover(
+    this.id, {
+    super.key,
+    this.w,
+    this.h,
+    this.r = 8,
+    this.scale = 1,
+    this.unavailable,
+  });
   final String id;
   final double? w, h;
   final double r;
   final double scale;
+  final Widget? unavailable;
 
   @override
   Widget build(BuildContext context) {
@@ -79,7 +88,7 @@ class Cover extends StatelessWidget {
       filterQuality: FilterQuality.medium,
       gaplessPlayback: true,
       errorBuilder: (_, _, _) =>
-          Container(width: w, height: h, color: P.raised),
+          unavailable ?? Container(width: w, height: h, color: P.raised),
     );
     if (scale != 1) img = Transform.scale(scale: scale, child: img);
     final child = SizedBox(width: w, height: h, child: img);
