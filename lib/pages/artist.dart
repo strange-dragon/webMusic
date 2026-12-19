@@ -48,11 +48,14 @@ class ArtistData {
     this.similar = const [],
     this.menu,
     this.bio = '',
+    this.trackContinuation,
+    this.albumContinuation,
   });
   final String name, avatar;
 
   /// Short biography shown under the name; empty if unknown.
   final String bio;
+  final Widget? trackContinuation, albumContinuation;
   final bool following;
 
   /// Follow / unfollow; null when the source doesn't support it, hiding the follow button.
@@ -172,6 +175,8 @@ class _ArtistPageState extends State<ArtistPage> {
                   const SizedBox(height: 48),
                   if (d.latest != null || d.hot.isNotEmpty)
                     FadeIn(delay: 60, child: _Top(data: d)),
+                  if (d.trackContinuation case final continuation?)
+                    continuation,
                   if (tabs.isNotEmpty) ...[
                     const SizedBox(height: 36),
                     SizedBox(
@@ -265,6 +270,8 @@ class _ArtistPageState extends State<ArtistPage> {
                       ),
                     ),
                   ],
+                  if (d.albumContinuation case final continuation?)
+                    continuation,
                   if (d.similar.isNotEmpty) ...[
                     const SizedBox(height: 40),
                     SectionTitle(context.l10n.artistSimilar),

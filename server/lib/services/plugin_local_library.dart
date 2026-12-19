@@ -1,6 +1,7 @@
 // Read-only projection of the NAS index for explicitly authorised plugins.
 import 'dart:convert';
 import 'dart:io';
+import 'dart:math';
 
 import 'package:crypto/crypto.dart';
 import 'package:path/path.dart' as p;
@@ -20,6 +21,11 @@ class PluginLocalLibrary {
   final Hmac _mac;
   Map<String, List<LocalEntry>>? _revision;
   List<String> _roots = const [];
+  final String _detailEpoch = List.generate(
+    4,
+    (_) => Random.secure().nextInt(1 << 30).toRadixString(36),
+  ).join('.');
+  int _detailGeneration = 0;
   final _tracks = <String, LocalEntry>{};
   final _albums = <String, List<LocalEntry>>{};
   final _covers = <String, String>{};
@@ -46,6 +52,7 @@ class PluginLocalLibrary {
       return;
     }
     _revision = revision;
+    _detailGeneration++;
     _roots = roots;
     _tracks.clear();
     _albums.clear();
@@ -260,15 +267,41 @@ class PluginLocalLibrary {
     return (offset: offset, limit: limit);
   }
 
+  String _checkedDetailRevision(
+    Map<String, Object?> args, {
+    required String pluginId,
+    required String scope,
+    required String kind,
+    required String id,
+  }) {
+    final revision = _id(
+      'local-detail',
+      jsonEncode([_detailEpoch, _detailGeneration, pluginId, scope, kind, id]),
+    );
+    final requested = args['detailRevision'];
+    if (requested != null && requested != revision) {
+      throw StateError('local-detail-stale: 本地曲库已更新，请重新打开详情');
+    }
+    return revision;
+  }
+
   Map<String, Object?> album(
     String id,
     String pluginId, [
     Map<String, Object?> args = const {},
+    String scope = '',
   ]) {
     _refresh();
+    final page = _window(args, 'track', 500);
+    final detailRevision = _checkedDetailRevision(
+      args,
+      pluginId: pluginId,
+      scope: scope,
+      kind: 'album',
+      id: id,
+    );
     final es = _albums[id];
     if (es == null) throw StateError('找不到本地专辑');
-    final page = _window(args, 'track', 500);
     final tracks = es
         .skip(page.offset)
         .take(page.limit)
@@ -276,6 +309,7 @@ class PluginLocalLibrary {
         .toList();
     return {
       'album': _album(es.first, pluginId, count: es.length),
+      'detailRevision': detailRevision,
       'tracks': tracks,
       'trackTotal': es.length,
       'trackMore': es.length > page.offset + tracks.length,
@@ -286,12 +320,20 @@ class PluginLocalLibrary {
     String id,
     String pluginId, [
     Map<String, Object?> args = const {},
+    String scope = '',
   ]) {
     _refresh();
-    final record = _artists[id];
-    if (record == null) throw StateError('找不到本地歌手');
     final trackPage = _window(args, 'track', 500);
     final albumPage = _window(args, 'album', 200);
+    final detailRevision = _checkedDetailRevision(
+      args,
+      pluginId: pluginId,
+      scope: scope,
+      kind: 'artist',
+      id: id,
+    );
+    final record = _artists[id];
+    if (record == null) throw StateError('找不到本地歌手');
     final ids = record.tracks.map(_albumId).toSet();
     final tracks = record.tracks
         .skip(trackPage.offset)
@@ -305,6 +347,7 @@ class PluginLocalLibrary {
     ];
     return {
       'artist': _artist(record.name),
+      'detailRevision': detailRevision,
       'tracks': tracks,
       'trackTotal': record.tracks.length,
       'trackMore': record.tracks.length > trackPage.offset + tracks.length,

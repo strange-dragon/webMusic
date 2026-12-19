@@ -4,8 +4,10 @@ import '../data.dart';
 import '../cache/requests.dart';
 import '../l10n/l10n.dart';
 import '../menus.dart';
+
 import 'package:ypm_core/ypm_core.dart' as m;
 import 'package:ypm_core/ypm_core.dart' hide Album, LyricLine, Track;
+
 import '../shell.dart' show MiniPlayer;
 import '../state.dart';
 import '../theme.dart';
@@ -21,8 +23,9 @@ Color get _faint =>
     P.dark ? wa(133 / 255) : ba(1 - 113 / 255); // #85858F / #71717A
 
 class AlbumPage extends StatelessWidget {
-  const AlbumPage({super.key, required this.id});
+  const AlbumPage({super.key, required this.id, this.continuation});
   final String id;
+  final Widget? continuation;
 
   @override
   Widget build(BuildContext context) {
@@ -49,7 +52,8 @@ class AlbumPage extends StatelessWidget {
     final rows = shown != null
         ? [for (final (t, play) in shown) (t, '', play)]
         : [
-            for (final (i, t) in (app.albumTracks(al.id) ?? const <Track>[]).indexed)
+            for (final (i, t)
+                in (app.albumTracks(al.id) ?? const <Track>[]).indexed)
               (t, '', i),
           ];
     final owned = rows.where((r) => r.$3 >= 0).toList();
@@ -216,7 +220,10 @@ class AlbumPage extends StatelessWidget {
                               top: 12,
                               bottom: 200,
                             ),
-                            itemCount: rows.length + 1,
+                            itemCount:
+                                rows.length +
+                                1 +
+                                (continuation == null ? 0 : 1),
                             itemBuilder: (_, i) => i < rows.length
                                 ? Padding(
                                     padding: const EdgeInsets.only(bottom: 2),
@@ -231,6 +238,8 @@ class AlbumPage extends StatelessWidget {
                                       ),
                                     ),
                                   )
+                                : i == rows.length && continuation != null
+                                ? continuation!
                                 : Padding(
                                     padding: const EdgeInsets.only(top: 22),
                                     child: tx(
@@ -395,7 +404,9 @@ class _AlbumTrackRow extends StatelessWidget {
                   ),
                 ),
                 const SizedBox(width: 10),
-                Expanded(child: tx(track.title, 15, w: w700, c: _faint)),
+                Expanded(
+                  child: tx(track.title, 15, w: w700, c: _faint),
+                ),
                 tx(
                   track.seconds > 0 ? track.dur : '',
                   13,

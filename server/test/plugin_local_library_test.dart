@@ -122,9 +122,23 @@ void main() {
       final tail = library.album(albumId, plugin, {
         'trackOffset': 500,
         'trackLimit': 10,
+        'detailRevision': first['detailRevision'],
       });
       expect((tail['tracks'] as List).single['name'], 'Track 500');
       expect(tail['trackMore'], false);
+      expect(tail['detailRevision'], first['detailRevision']);
+      expect(
+        library.album(albumId, plugin, {'trackOffset': 500})['tracks'],
+        hasLength(1),
+        reason: 'the published offset-only API remains supported',
+      );
+      expect(
+        () => library.album(albumId, plugin, {
+          'trackOffset': 500,
+          'detailRevision': first['detailRevision'],
+        }, 'other account or grant'),
+        throwsStateError,
+      );
       expect(
         () => library.album(albumId, plugin, {'trackLimit': 501}),
         throwsStateError,
@@ -145,6 +159,7 @@ void main() {
       final last = library.artist(artistId, plugin, {
         'trackOffset': 702,
         'albumOffset': 200,
+        'detailRevision': artist['detailRevision'],
       });
       expect(last['albums'], hasLength(2));
       expect(last['albumMore'], false);
@@ -160,6 +175,37 @@ void main() {
       expect(
         library.page({'kind': 'albums', 'query': 'Outside'}, plugin)['total'],
         0,
+      );
+      expect(DetailWindow.read(first, 'track'), isNull);
+      final window = DetailWindow.read({
+        ...first,
+        'detailPaging': true,
+      }, 'track')!;
+      final next = DetailWindow.read({...tail, 'detailPaging': true}, 'track');
+      expect(window.accepts(next, 500, 1, 10), true);
+      expect(window.accepts(next, 499, 1, 10), false);
+      expect(window.accepts(null, 500, 1, 10), false);
+      expect(
+        DetailWindow.read({'trackMore': true, 'trackTotal': 501}, 'track'),
+        isNull,
+      );
+      await source.hydrate([entry(root, 0, 'Longest')]);
+      expect(
+        () => library.album(albumId, plugin, {
+          'trackOffset': 500,
+          'detailRevision': first['detailRevision'],
+        }),
+        throwsA(
+          isA<StateError>().having(
+            (e) => e.message,
+            'message',
+            contains('local-detail-stale'),
+          ),
+        ),
+      );
+      expect(
+        library.album(albumId, plugin)['detailRevision'],
+        isNot(first['detailRevision']),
       );
     },
   );
@@ -200,7 +246,7 @@ void main() {
         return (await host.localLibrary.available()) ? host.localLibrary.page(args) : {tracks: []};
       }
       export async function search(args) { return host.localLibrary.page(args); }
-      export async function album({id, options}) { return host.localLibrary.album(id, options); }
+      export async function album({id, ...options}) { return host.localLibrary.album(id, options); }
       export async function artist({id}) { return host.localLibrary.artist(id); }
       export async function stream({id}) {
         return host.localLibrary.stream(id);
@@ -381,12 +427,36 @@ void main() {
       )['tracks'].single['id'],
       row['id'],
     );
+    if (actual != null &&
+        Platform.environment['YPM_TEST_DETAIL_CONTINUATION'] == '1') {
+      final firstPage = datum(
+        await ask(userCookie, 'album', {'id': album['id']}),
+      );
+      expect(DetailWindow.read(firstPage, 'track'), isNotNull);
+      final next = datum(
+        await ask(userCookie, 'album', {
+          'id': album['id'],
+          'trackOffset': 1,
+          'trackLimit': 1,
+          'detailRevision': firstPage['detailRevision'],
+        }),
+      );
+      expect(next['tracks'], isEmpty);
+      expect(next['trackMore'], false);
+      expect(next['detailRevision'], firstPage['detailRevision']);
+      expect(next['detailPaging'], true);
+    }
     // The repo-independent fixture verifies paging and search without any provider.
     if (actual == null) {
+      final firstPage = datum(
+        await ask(userCookie, 'album', {'id': album['id']}),
+      );
       final end = datum(
         await ask(userCookie, 'album', {
           'id': album['id'],
-          'options': {'trackOffset': 1, 'trackLimit': 1},
+          'trackOffset': 1,
+          'trackLimit': 1,
+          'detailRevision': firstPage['detailRevision'],
         }),
       );
       expect(end['trackTotal'], 1);

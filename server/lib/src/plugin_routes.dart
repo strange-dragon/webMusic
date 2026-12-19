@@ -67,6 +67,9 @@ class PluginRoutes {
   static const _pluginLanguageKey = 'pluginLanguage';
   static const _localLibraryKey = 'pluginLocalLibraryPermissions';
   PluginLocalLibrary? _localLibrary;
+  final _libraryGrantGeneration = <String, int>{};
+  final _libraryRuntimeGeneration = Expando<int>();
+  int _nextLibraryRuntime = 0;
   final PluginInteractionService interactions = PluginInteractionService();
   // Runtime state is keyed by plugin ID + account ID. Installation and
   // permission changes still coordinate all instances of a plugin.
@@ -103,9 +106,9 @@ class PluginRoutes {
         case 'localLibrary.page':
           return library.page(args, plugin.manifest.id);
         case 'localLibrary.album':
-          return library.album(id, plugin.manifest.id, args);
+          return library.album(id, plugin.manifest.id, args, _detailScope(plugin));
         case 'localLibrary.artist':
-          return library.artist(id, plugin.manifest.id, args);
+          return library.artist(id, plugin.manifest.id, args, _detailScope(plugin));
         case 'localLibrary.stream':
           final stream = await library.stream(id);
           return {'url': stream.url, 'type': stream.type,
@@ -177,6 +180,12 @@ class PluginRoutes {
   }
 
   void _invalidateStreamCache() => streams.invalidate();
+
+  String _detailScope(PluginSource plugin) => jsonEncode([
+    plugin.userId,
+    _libraryGrantGeneration[plugin.manifest.id] ?? 0,
+    _libraryRuntimeGeneration[plugin] ??= ++_nextLibraryRuntime,
+  ]);
 
   bool _libraryAllowed(PluginSource plugin) =>
       _localLibrary != null &&
@@ -437,8 +446,9 @@ class PluginRoutes {
             return jsonError(400, '该插件没有声明 NAS 本地曲库权限');
           }
           final grants = _permissions(_localLibraryKey);
-          enabled ? grants.add(id) : grants.remove(id);
+          final changed = enabled ? grants.add(id) : grants.remove(id);
           db.writeMeta(_localLibraryKey, jsonEncode(grants.toList()..sort()));
+          if (changed) _libraryGrantGeneration.update(id, (n) => n + 1, ifAbsent: () => 1);
           _invalidateStreamCache();
           return json({'enabled': enabled});
         });

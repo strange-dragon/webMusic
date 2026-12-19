@@ -10,10 +10,15 @@ import 'package:flutter/widgets.dart';
 import '../data.dart';
 import '../l10n/l10n.dart';
 import '../menus.dart';
+import '../plugin/plugin_source.dart';
+
 import 'package:ypm_core/ypm_core.dart' as m;
+
 import '../cache/requests.dart';
+
 import 'package:ypm_core/ypm_core.dart'
     hide Album, LyricLine, Track, AlbumPage, ArtistPage;
+
 import '../state.dart';
 import '../theme.dart';
 import '../ui.dart';
@@ -1122,6 +1127,157 @@ class _RemoteSearchPageState extends State<RemoteSearchPage> {
 
 // ───── Album, artist, playlist ─────
 
+/// Only the visible detail owns appended rows; the cache and play queue are untouched.
+class _DetailContinuation<T> extends StatefulWidget {
+  const _DetailContinuation({
+    super.key,
+    required this.source,
+    required this.op,
+    required this.id,
+    required this.section,
+    required this.initialCount,
+    required this.window,
+    required this.decode,
+    required this.render,
+    required this.restart,
+  });
+
+  final PluginSource source;
+  final String op, id, section;
+  final int initialCount;
+  final m.DetailWindow window;
+  final (m.DetailWindow?, List<T>) Function(m.Json) decode;
+  final Widget Function(BuildContext, List<T>) render;
+  final VoidCallback restart;
+
+  @override
+  State<_DetailContinuation<T>> createState() => _DetailContinuationState<T>();
+}
+
+class _DetailContinuationState<T> extends State<_DetailContinuation<T>>
+    with AutomaticKeepAliveClientMixin<_DetailContinuation<T>> {
+  @override
+  bool get wantKeepAlive => true;
+
+  final _items = <T>[];
+  bool _busy = false, _ended = false, _stale = false;
+
+  Future<void> _more() async {
+    if (_busy || _ended || _stale) return;
+    final captured = widget;
+    final app = context.appRead;
+    final space = app.cacheSpace(captured.source.id);
+    final path = app.path;
+    final navigation = app.navSerial;
+    final offset = captured.initialCount + _items.length;
+    final limit = captured.section == 'track' ? 100 : 50;
+    bool stillHere() =>
+        mounted &&
+        app.path == path &&
+        app.navSerial == navigation &&
+        app.cacheSpace(captured.source.id) == space &&
+        identical(app.sources[captured.source.id], captured.source) &&
+        widget.window.revision == captured.window.revision &&
+        widget.initialCount == captured.initialCount;
+    setState(() => _busy = true);
+    try {
+      final raw = await captured.source.invoke(captured.op, {
+        'id': captured.id,
+        'detailRevision': captured.window.revision,
+        '${captured.section}Offset': offset,
+        '${captured.section}Limit': limit,
+        if (captured.op == Op.artist)
+          (captured.section == 'track' ? 'albumLimit' : 'trackLimit'): 1,
+      });
+      if (!stillHere()) return;
+      if (raw is! Map) throw StateError('local-detail-stale');
+      final (next, items) = captured.decode(raw.cast<String, dynamic>());
+      if (!captured.window.accepts(next, offset, items.length, limit)) {
+        throw StateError('local-detail-stale');
+      }
+      setState(() {
+        _items.addAll(items);
+        _ended = !next!.more;
+        _busy = false;
+      });
+    } catch (_) {
+      if (!stillHere()) return;
+      setState(() {
+        _items.clear();
+        _busy = false;
+        _stale = true;
+      });
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    super.build(context);
+    final l = context.l10n;
+    return Padding(
+      padding: const EdgeInsets.only(top: 16),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          if (_items.isNotEmpty) widget.render(context, _items),
+          if (!_ended)
+            Btn(
+              label: _busy
+                  ? l.stateLoadingShort
+                  : (_stale ? l.actionRetry : l.actionLoadMore),
+              size: BtnSize.m,
+              kind: BtnKind.secondary,
+              enabled: !_busy,
+              onTap: _stale ? widget.restart : () => unawaited(_more()),
+            ),
+        ],
+      ),
+    );
+  }
+}
+
+Widget? _detailMore<T>(
+  BuildContext context, {
+  required Source source,
+  required String op,
+  required String id,
+  required String section,
+  required int initialCount,
+  required m.DetailWindow? window,
+  required (m.DetailWindow?, List<T>) Function(m.Json) decode,
+  required Widget Function(BuildContext, List<T>) render,
+  required VoidCallback restart,
+}) {
+  if (source is! PluginSource ||
+      window == null ||
+      !window.more ||
+      initialCount >= window.total ||
+      initialCount <= 0) {
+    return null;
+  }
+  return _DetailContinuation<T>(
+    key: ValueKey((
+      source,
+      context.app.cacheSpace(source.id),
+      context.app.navSerial,
+      op,
+      id,
+      section,
+      window.revision,
+      initialCount,
+    )),
+    source: source,
+    op: op,
+    id: id,
+    section: section,
+    initialCount: initialCount,
+    window: window,
+    decode: decode,
+    render: render,
+    restart: restart,
+  );
+}
+
 class RemoteAlbumPage extends StatelessWidget {
   const RemoteAlbumPage({super.key, required this.source, required this.id});
   final String source, id;
@@ -1143,7 +1299,28 @@ class RemoteAlbumPage extends StatelessWidget {
       // Remember the converted UI Album; AlbumPage looks it up by id
       onData: (p) => app.putAlbum(source, p),
       placeholder: const AlbumSkeleton(),
-      builder: (_, p) => AlbumPage(id: '@$source/${p.album.id}'),
+      builder: (context, p) => AlbumPage(
+        id: '@$source/${p.album.id}',
+        continuation: _detailMore<m.Track>(
+          context,
+          source: s,
+          op: Op.album,
+          id: id,
+          section: 'track',
+          initialCount: p.tracks.length,
+          window: p.trackWindow,
+          decode: (json) {
+            final next = m.AlbumPage.fromJson(json);
+            return (
+              next.album.id == p.album.id ? next.trackWindow : null,
+              next.tracks,
+            );
+          },
+          render: (_, added) =>
+              TrackList(_tracks(added, source), name: p.album.name),
+          restart: () => app.dropData(DataReq.album(source, id)),
+        ),
+      ),
     );
   }
 }
@@ -1171,7 +1348,61 @@ class RemoteArtistPage extends StatelessWidget {
       placeholder: const ArtistSkeleton(),
       builder: (context, page) => ArtistPage(
         key: ValueKey('$source/artist/$id'),
-        data: _artistData(context.l10n, s, page),
+        data: _artistData(
+          context.l10n,
+          s,
+          page,
+          trackContinuation: _detailMore<m.Track>(
+            context,
+            source: s,
+            op: Op.artist,
+            id: id,
+            section: 'track',
+            initialCount: page.tracks.length,
+            window: page.trackWindow,
+            decode: (json) {
+              final next = m.ArtistPage.fromJson(json);
+              return (
+                next.artist.id == page.artist.id ? next.trackWindow : null,
+                next.tracks,
+              );
+            },
+            render: (_, added) =>
+                TrackList(_tracks(added, source), name: page.artist.name),
+            restart: () => app.dropData(DataReq.artist(source, id)),
+          ),
+          albumContinuation: _detailMore<m.Album>(
+            context,
+            source: s,
+            op: Op.artist,
+            id: id,
+            section: 'album',
+            initialCount: page.albums.length,
+            window: page.albumWindow,
+            decode: (json) {
+              final next = m.ArtistPage.fromJson(json);
+              return (
+                next.artist.id == page.artist.id ? next.albumWindow : null,
+                next.albums,
+              );
+            },
+            render: (context, added) => Wrap(
+              spacing: 8,
+              runSpacing: 8,
+              children: [
+                for (final album in added)
+                  Btn(
+                    label: album.name,
+                    kind: BtnKind.secondary,
+                    size: BtnSize.m,
+                    onTap: () =>
+                        app.go(AppState.remoteRoute('album', source, album.id)),
+                  ),
+              ],
+            ),
+            restart: () => app.dropData(DataReq.artist(source, id)),
+          ),
+        ),
       ),
     );
   }
@@ -1192,7 +1423,13 @@ String _localDate(AppLocalizations l, String iso) {
   return l.dateYearMonthDay(p[0]!, p[1]!, p[2]!);
 }
 
-ArtistData _artistData(AppLocalizations l, Source s, m.ArtistPage page) {
+ArtistData _artistData(
+  AppLocalizations l,
+  Source s,
+  m.ArtistPage page, {
+  Widget? trackContinuation,
+  Widget? albumContinuation,
+}) {
   final a = page.artist;
   final src = s.id;
   Future<void> playAlbum(AppState app, m.Album al) async {
@@ -1233,6 +1470,8 @@ ArtistData _artistData(AppLocalizations l, Source s, m.ArtistPage page) {
     following: a.following,
     follow: s.can(Op.followArtist) ? (on) => s.followArtist(a.id, on) : null,
     hot: _tracks(page.tracks, src),
+    trackContinuation: trackContinuation,
+    albumContinuation: albumContinuation,
     latest: albums.isEmpty ? null : disc(albums.first),
     tabs: [(l.tabAlbums, full), (l.artistSinglesAndEps, singles)],
     similar: [

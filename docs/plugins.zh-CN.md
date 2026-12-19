@@ -592,7 +592,7 @@ throw e;
 
 - `await host.localLibrary.available()`：检查当前插件是否获授权。
 - `await host.localLibrary.page({kind, offset, limit, query})`：分页读取已索引的 `tracks`、`albums` 或 `artists`；`limit` 允许 1–200，默认 30；不传 `query` 则浏览全部。返回对应分类以及 `total`、`more`。
-- `await host.localLibrary.album(id, options)`、`artist(id, options)`：传入列表返回的不透明 ID，不传文件路径。曲目分页可选 `trackOffset`（默认 0）和 `trackLimit`（1–500，默认 500），返回 `trackTotal` 与 `trackMore`。歌手详情还支持 `albumOffset`、`albumLimit`（1–200，默认 200），返回 `albumTotal` 与 `albumMore`。旧版单参数调用仍返回相同的第一页。
+- `await host.localLibrary.album(id, options)`、`artist(id, options)`：传入列表返回的不透明 ID，不传文件路径。曲目分页可选 `trackOffset`（默认 0）和 `trackLimit`（1–500，默认 500），返回 `trackTotal` 与 `trackMore`。歌手详情还支持 `albumOffset`、`albumLimit`（1–200，默认 200），返回 `albumTotal` 与 `albumMore`。旧版单参数调用仍返回相同的第一页。 需要安全追加时，原样传回第一页返回的不透明 `detailRevision`；失效的版本会被拒绝。旧的仅偏移调用仍可用，但不可合并不同版本的结果。支持转发续页参数并校验版本的插件可随元数据返回 `detailPaging: true`，让播放器显示继续加载控件。
 - `await host.localLibrary.stream(trackId)`：将 AudioStream 原样用作插件的 `stream` 返回值。其内部引用不是可抓取的 URL，由 webMusic 原有的同源、鉴权及支持 Range 的媒体接口解析。
 
 已索引封面的歌曲和专辑会返回同源 `imageUrl`。图片接口只识别不透明 ID，并检查登录状态和该插件的授权；没有封面则显示占位。

@@ -273,14 +273,60 @@ class Playlist {
   );
 }
 
+/// Optional continuation metadata exposed only by sources with stable snapshots.
+class DetailWindow {
+  const DetailWindow({
+    required this.revision,
+    required this.total,
+    required this.more,
+  });
+  final String revision;
+  final int total;
+  final bool more;
+
+  static DetailWindow? read(Json json, String prefix) {
+    final revision = json['detailRevision'];
+    final total = json['${prefix}Total'];
+    final more = json['${prefix}More'];
+    if (json['detailPaging'] != true ||
+        revision is! String ||
+        revision.isEmpty ||
+        revision.length > 128 ||
+        total is! int ||
+        total < 0 ||
+        more is! bool) {
+      return null;
+    }
+    return DetailWindow(revision: revision, total: total, more: more);
+  }
+
+  /// Continuation must describe exactly this snapshot and make progress.
+  bool accepts(DetailWindow? next, int offset, int count, int limit) =>
+      next != null &&
+      next.revision == revision &&
+      next.total == total &&
+      count > 0 &&
+      count <= limit &&
+      offset < total &&
+      count <= total - offset &&
+      (!next.more || count == limit) &&
+      next.more == (offset + count < total);
+}
+
 class AlbumPage {
-  const AlbumPage({required this.album, this.tracks = const []});
+  const AlbumPage({
+    required this.album,
+    this.tracks = const [],
+    this.trackWindow,
+  });
   final Album album;
   final List<Track> tracks;
+  final DetailWindow? trackWindow;
 
   factory AlbumPage.fromJson(Json j) => AlbumPage(
     album: Album.fromJson(_map(j['album'])),
     tracks: _list(j['tracks'], Track.fromJson),
+    trackWindow: DetailWindow.read(j, 'track'),
   );
 }
 
@@ -290,10 +336,13 @@ class ArtistPage {
     this.tracks = const [],
     this.albums = const [],
     this.related = const [],
+    this.trackWindow,
+    this.albumWindow,
   });
   final Artist artist;
   final List<Track> tracks;
   final List<Album> albums;
+  final DetailWindow? trackWindow, albumWindow;
 
   /// Similar artists.
   final List<Artist> related;
@@ -303,6 +352,8 @@ class ArtistPage {
     tracks: _list(j['tracks'], Track.fromJson),
     albums: _list(j['albums'], Album.fromJson),
     related: _list(j['related'], Artist.fromJson),
+    trackWindow: DetailWindow.read(j, 'track'),
+    albumWindow: DetailWindow.read(j, 'album'),
   );
 }
 
