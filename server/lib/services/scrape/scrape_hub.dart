@@ -105,7 +105,48 @@ class ScrapeHub {
       return c != 0 ? c : a.$1.compareTo(b.$1);
     });
     // Several sources each return up to 20-30 hits; the best 20 are enough.
-    return [for (final e in indexed.take(20)) e.$2];
+    return _withKugouCoverPreviews([for (final e in indexed.take(20)) e.$2]);
+  }
+
+  Future<List<ScrapedTrack>> _withKugouCoverPreviews(
+    List<ScrapedTrack> rows,
+  ) async {
+    // Kugou's song response has no artwork. Look up only the two highest
+    // ranked distinct albums already present in this manual search page.
+    final ids = <String>{};
+    for (final row in rows) {
+      final id = row.albumId;
+      if (row.source != KugouProvider.sourceId ||
+          row.coverUrl?.isNotEmpty == true ||
+          id == null ||
+          !KugouProvider.isAlbumId(id)) {
+        continue;
+      }
+      ids.add(id);
+      if (ids.length == 2) break;
+    }
+    if (ids.isEmpty) return rows;
+
+    // Separate short request deadlines retain a successful cover when the
+    // other exact ID is slow. No retries, additional searches or track lists.
+    const timeout = Duration(milliseconds: 1500);
+    final resolved = <String, String>{};
+    await Future.wait([
+      for (final id in ids)
+        () async {
+          final url = await _kugou.albumArtwork(id, timeout: timeout);
+          if (url != null) resolved[id] = url;
+        }(),
+    ]);
+    return [
+      for (final row in rows)
+        if (row.source == KugouProvider.sourceId &&
+            row.coverUrl?.isNotEmpty != true &&
+            resolved.containsKey(row.albumId))
+          row.withCoverUrl(resolved[row.albumId]!)
+        else
+          row,
+    ];
   }
 
   Future<List<ScrapedAlbum>> searchAlbums(String artist, String album) async {

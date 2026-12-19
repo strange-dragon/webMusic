@@ -27,11 +27,15 @@ class KugouProvider {
         '(KHTML, like Gecko) Chrome/124.0 Safari/537.36',
   };
 
-  Future<Map<String, dynamic>?> _json(String path, Map<String, String> query) async {
+  Future<Map<String, dynamic>?> _json(
+    String path,
+    Map<String, String> query, {
+    Duration timeout = const Duration(seconds: 12),
+  }) async {
     try {
       final res = await _client
           .get(Uri.http('mobilecdn.kugou.com', path, query), headers: _headers)
-          .timeout(const Duration(seconds: 12));
+          .timeout(timeout);
       if (res.statusCode != 200) return null;
       final j = jsonDecode(utf8.decode(res.bodyBytes));
       return j is Map<String, dynamic> ? j : null;
@@ -56,6 +60,11 @@ class KugouProvider {
   static bool isAlbumId(Object? value) =>
       value != null && RegExp(r'^[1-9][0-9]{0,18}$').hasMatch('$value');
 
+  static final _placeholderImage = RegExp(
+    r'^(?:(?:default|placeholder|no|missing)[_-]?(?:album|cover|image|pic)?|(?:album|cover|image|pic)[_-]?(?:default|placeholder|empty))$',
+    caseSensitive: false,
+  );
+
   /// Album metadata is served over HTTP. Only use an official album image
   /// from the observed CDN path, and always fetch the image over HTTPS.
   static String? albumCoverUrl(Object? value) {
@@ -67,6 +76,9 @@ class KugouProvider {
         uri.userInfo.isNotEmpty || uri.hasPort || uri.hasQuery || uri.hasFragment ||
         !RegExp(r'^/stdmusic/[0-9]+/[0-9]{8}/[A-Za-z0-9_-]+[.](jpg|jpeg|png|webp)$',
             caseSensitive: false).hasMatch(uri.path)) return null;
+    if (_placeholderImage.hasMatch(uri.pathSegments.last.split('.').first)) {
+      return null;
+    }
     return uri.replace(scheme: 'https').toString();
   }
 
@@ -123,12 +135,37 @@ class KugouProvider {
     return out.where((a) => a.id.isNotEmpty && a.title.isNotEmpty).toList();
   }
 
+  Future<Map<String, dynamic>?> _albumMetadata(
+    String albumId, {
+    Duration timeout = const Duration(seconds: 12),
+  }) async {
+    if (!isAlbumId(albumId)) return null;
+    final info = await _json(
+      '/api/v3/album/info',
+      {'albumid': albumId},
+      timeout: timeout,
+    );
+    final data = info?['data'];
+    return data is Map<String, dynamic> ? data : null;
+  }
+
+  static String? _exactAlbumCover(Map<String, dynamic>? data, String albumId) =>
+      '${data?['albumid']}' == albumId ? albumCoverUrl(data?['imgurl']) : null;
+
+  /// Preview only: no retries, catalog guesses or album track-list request.
+  Future<String?> albumArtwork(
+    String albumId, {
+    required Duration timeout,
+  }) async => _exactAlbumCover(
+    await _albumMetadata(albumId, timeout: timeout),
+    albumId,
+  );
+
   /// Introduction and track list of an album.
   Future<AlbumInfo> albumInfo(String albumId) async {
     if (!isAlbumId(albumId)) return const AlbumInfo();
-    final info = await _json('/api/v3/album/info', {'albumid': albumId});
-    final data = info?['data'];
-    final description = data is Map ? '${data['intro'] ?? ''}'.trim() : '';
+    final data = await _albumMetadata(albumId);
+    final description = '${data?['intro'] ?? ''}'.trim();
     final songs = await _json('/api/v3/album/song', {
       'albumid': albumId,
       'page': '1',
@@ -158,9 +195,7 @@ class KugouProvider {
     }
     return AlbumInfo(
       description: description, tracks: tracks,
-      coverUrl: data is Map && '${data['albumid']}' == albumId
-          ? albumCoverUrl(data['imgurl'])
-          : null,
+      coverUrl: _exactAlbumCover(data, albumId),
     );
   }
 

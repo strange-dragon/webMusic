@@ -176,8 +176,23 @@ class ScrapedTrack {
   final int? year;
   final int? trackNumber;
   final int? discNumber;
-  final String? coverUrl; // CoverArt Archive front cover URL
+  final String? coverUrl; // This provider's cover URL.
   final String? musicBrainzId; // Same as id, for clarity
+
+  ScrapedTrack withCoverUrl(String url) => ScrapedTrack(
+    id: id,
+    title: title,
+    artist: artist,
+    artistId: artistId,
+    album: album,
+    albumId: albumId,
+    year: year,
+    trackNumber: trackNumber,
+    discNumber: discNumber,
+    coverUrl: url,
+    musicBrainzId: musicBrainzId,
+    source: source,
+  );
 
   Map<String, Object?> toJson() => {
     'id': id,
