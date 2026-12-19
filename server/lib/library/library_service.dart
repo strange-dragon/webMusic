@@ -17,6 +17,9 @@ import 'package:ypm_core/ypm_core.dart';
 import '../library/local_index.dart';
 import '../library/local_source.dart';
 import '../services/cover_art_service.dart';
+import '../services/enrich_service.dart' show AlbumInfo;
+import '../services/scrape/kuwo_provider.dart';
+import '../services/scrape/kugou_provider.dart';
 import '../services/musicbrainz_service.dart';
 import '../services/acoustid_service.dart';
 import '../services/scrape/lyrics.dart';
@@ -714,13 +717,15 @@ class LibraryService {
     required String sourceArtistId,
     required String artistName,
     required Iterable<LocalEntry> entries,
+    AlbumInfo? prefetchedAlbum,
   }) async {
     final hub = ScrapeHub();
     final covers = CoverArtService(cacheDirectory: config.coverCacheDir);
     try {
       if (sourceAlbumId.isNotEmpty && albumId.isNotEmpty) {
         try {
-          final info = await hub.albumInfo(source, sourceAlbumId);
+          final info =
+              prefetchedAlbum ?? await hub.albumInfo(source, sourceAlbumId);
           ScrapeMetaStore.merge(meta.albums.putIfAbsent(albumId, () => {}), {
             'source': source,
             'mbid': sourceAlbumId,
@@ -773,6 +778,7 @@ class LibraryService {
     required String sourceArtistId,
     required String artistName,
     required Iterable<LocalEntry> entries,
+    AlbumInfo? prefetchedAlbum,
   }) async {
     final work = _enrich(
       source: source,
@@ -781,6 +787,7 @@ class LibraryService {
       sourceArtistId: sourceArtistId,
       artistName: artistName,
       entries: entries,
+      prefetchedAlbum: prefetchedAlbum,
     );
     try {
       await work.timeout(const Duration(seconds: 25));
@@ -817,19 +824,54 @@ class LibraryService {
     if (entry == null) {
       throw const LibraryServiceException(404, '找不到对应的本地曲目');
     }
-    // Download the cover of the result the user picked.
+    // An exact Kuwo or Kugou album may supply art missing from the chosen row.
+    // Only a manual apply may fetch it, and enrichment will reuse that lookup.
+    final isKuwo = metadata.source == KuwoProvider.sourceId;
+    final isKugou = metadata.source == KugouProvider.sourceId;
+    final sourceAlbumId = (isKuwo && !KuwoProvider.isAlbumId(metadata.albumId)) ||
+            (isKugou && !KugouProvider.isAlbumId(metadata.albumId))
+        ? ''
+        : metadata.albumId ?? '';
+    AlbumInfo? prefetchedAlbum;
+    var trackCoverUrl = isKuwo
+        ? KuwoProvider.albumCoverUrl(metadata.coverUrl)
+        : isKugou ? KugouProvider.albumCoverUrl(metadata.coverUrl) : metadata.coverUrl;
+    if ((isKuwo || isKugou) &&
+        fetchExtras &&
+        trackCoverUrl == null &&
+        sourceAlbumId.isNotEmpty) {
+      final kuwo = isKuwo ? KuwoProvider() : null;
+      final kugou = isKugou ? KugouProvider() : null;
+      var lookedUpAlbum = const AlbumInfo();
+      try {
+        final lookup = kuwo != null ? kuwo.albumInfo(sourceAlbumId, retry: false)
+            : kugou!.albumInfo(sourceAlbumId);
+        lookedUpAlbum = await lookup.timeout(
+              const Duration(seconds: 8),
+              onTimeout: () => const AlbumInfo(),
+            );
+      } on Exception {
+        // The user may still apply the metadata without any cover.
+      } finally {
+        kuwo?.dispose();
+        kugou?.dispose();
+      }
+      prefetchedAlbum = lookedUpAlbum;
+      trackCoverUrl = lookedUpAlbum.coverUrl;
+    }
     String? coverPath = entry.cover;
-    final trackCoverUrl = metadata.coverUrl;
     if (trackCoverUrl != null && trackCoverUrl.isNotEmpty) {
       final coverService = CoverArtService(
         cacheDirectory: config.coverCacheDir,
       );
       try {
-        coverPath = await coverService.fetchScrapedCover(
-          trackCoverUrl,
-          artist: metadata.artist,
-          album: metadata.album ?? '',
-        );
+        coverPath = (isKuwo || isKugou)
+            ? await coverService.fetchAndCacheFromUrl(trackCoverUrl)
+            : await coverService.fetchScrapedCover(
+                trackCoverUrl,
+                artist: metadata.artist,
+                album: metadata.album ?? '',
+              );
       } finally {
         coverService.dispose();
       }
@@ -913,10 +955,11 @@ class LibraryService {
       albumId: updatedEntry.album.isEmpty
           ? ''
           : LocalSource.albumId(updatedEntry),
-      sourceAlbumId: metadata.albumId ?? '',
+      sourceAlbumId: sourceAlbumId,
       sourceArtistId: metadata.artistId ?? '',
       artistName: resultArtists.isEmpty ? '' : resultArtists.first,
       entries: [updatedEntry],
+      prefetchedAlbum: prefetchedAlbum,
     );
     return true;
   }
@@ -970,17 +1013,22 @@ class LibraryService {
     }
     // Download the cover of the result the user picked.
     String? coverPath;
-    final albumCoverUrl = metadata.coverUrl;
+    final isKuwo = metadata.source == KuwoProvider.sourceId;
+    final albumCoverUrl = isKuwo
+        ? KuwoProvider.albumCoverUrl(metadata.coverUrl)
+        : metadata.coverUrl;
     if (albumCoverUrl != null && albumCoverUrl.isNotEmpty) {
       final coverService = CoverArtService(
         cacheDirectory: config.coverCacheDir,
       );
       try {
-        coverPath = await coverService.fetchScrapedCover(
-          albumCoverUrl,
-          artist: metadata.artist,
-          album: metadata.title,
-        );
+        coverPath = isKuwo
+            ? await coverService.fetchAndCacheFromUrl(albumCoverUrl)
+            : await coverService.fetchScrapedCover(
+                albumCoverUrl,
+                artist: metadata.artist,
+                album: metadata.title,
+              );
       } finally {
         coverService.dispose();
       }

@@ -27,9 +27,10 @@ class KuwoProvider {
         '(KHTML, like Gecko) Chrome/124.0 Safari/537.36',
   };
 
-  Future<String?> _get(Uri uri) async {
-    // Kuwo now and then drops or delays a request; ask once more.
-    for (var attempt = 1; attempt <= 2; attempt++) {
+  Future<String?> _get(Uri uri, {bool retry = true}) async {
+    // Normal metadata operations may retry. A selected-cover fallback doesn't.
+    final attempts = retry ? 2 : 1;
+    for (var attempt = 1; attempt <= attempts; attempt++) {
       try {
         final res = await _client
             .get(uri, headers: _headers)
@@ -41,7 +42,7 @@ class KuwoProvider {
       } on Exception catch (e) {
         _log.warning('Kuwo request $uri failed: $e');
       }
-      if (attempt == 1) {
+      if (attempt < attempts) {
         await Future<void>.delayed(const Duration(milliseconds: 600));
       }
     }
@@ -80,7 +81,9 @@ class KuwoProvider {
         depth--;
         if (depth == 0 && objectStart >= 0) {
           final fields = <String, String>{};
-          for (final f in _field.allMatches(body.substring(objectStart, i + 1))) {
+          for (final f in _field.allMatches(
+            body.substring(objectStart, i + 1),
+          )) {
             fields[f.group(1)!] = _clean(f.group(2)!);
           }
           if (fields.isNotEmpty) out.add(fields);
@@ -107,20 +110,63 @@ class KuwoProvider {
       .replaceAll(r'\\', r'\')
       .trim();
 
-  Uri _search(String query, String type, int count) => Uri.https(
-    'search.kuwo.cn',
-    '/r.s',
-    {
-      'all': query,
-      'ft': type,
-      'itemset': 'web_2013',
-      'client': 'kt',
-      'pn': '0',
-      'rn': '$count',
-      'rformat': 'json',
-      'encoding': 'utf8',
-    },
+  Uri _search(String query, String type, int count) =>
+      Uri.https('search.kuwo.cn', '/r.s', {
+        'all': query,
+        'ft': type,
+        'itemset': 'web_2013',
+        'client': 'kt',
+        'pn': '0',
+        'rn': '$count',
+        'rformat': 'json',
+        'encoding': 'utf8',
+      });
+
+  static final _albumId = RegExp(r'^[1-9][0-9]{0,14}$');
+  static final _imageHost = RegExp(
+    r'^img[1-9](?:[0-9])?(?:\.sycdn)?\.kuwo\.cn$',
   );
+  static final _albumImagePath = RegExp(
+    r'^[0-9]{2,4}/(?:[a-zA-Z0-9]+/){1,5}[a-zA-Z0-9_-]+\.(?:jpe?g|png|webp)$',
+    caseSensitive: false,
+  );
+  static const _albumImageBase = '/star/albumcover/';
+
+  static bool isAlbumId(String? id) => id != null && _albumId.hasMatch(id);
+
+  /// Only album artwork already supplied by Kuwo. Relative artwork uses the
+  /// official album-cover base, not the music or artist image directory.
+  static String? albumCoverUrl(String? value) {
+    final raw = value?.trim();
+    if (raw == null || raw.isEmpty || raw.length > 512) return null;
+    final uri = Uri.tryParse(raw.startsWith('//') ? 'https:$raw' : raw);
+    if (uri == null ||
+        uri.hasQuery ||
+        uri.hasFragment ||
+        uri.hasPort ||
+        uri.userInfo.isNotEmpty)
+      return null;
+    if (!uri.hasAuthority &&
+        !uri.hasScheme &&
+        _albumImagePath.hasMatch(uri.path)) {
+      return Uri.https(
+        'img4.kuwo.cn',
+        '$_albumImageBase${uri.path}',
+      ).toString();
+    }
+    if ((uri.scheme != 'http' && uri.scheme != 'https') ||
+        !_imageHost.hasMatch(uri.host) ||
+        !uri.path.startsWith(_albumImageBase) ||
+        !_albumImagePath.hasMatch(uri.path.substring(_albumImageBase.length))) {
+      return null;
+    }
+    return uri.replace(scheme: 'https').toString();
+  }
+
+  static String? _coverFromAlbumFields(Map<String, String> fields) =>
+      albumCoverUrl(fields['hts_img']) ??
+      albumCoverUrl(fields['pic']) ??
+      albumCoverUrl(fields['img']);
 
   static int? _year(String? s) {
     final m = RegExp(r'^(\d{4})').firstMatch(s ?? '');
@@ -143,7 +189,8 @@ class KuwoProvider {
           artist: (s['ARTIST'] ?? '').replaceAll(';', ' / '),
           artistId: s['ARTISTID'],
           album: (s['ALBUM'] ?? '').isEmpty ? null : s['ALBUM'],
-          albumId: (s['ALBUMID'] ?? '0') == '0' ? null : s['ALBUMID'],
+          albumId: isAlbumId(s['ALBUMID']) ? s['ALBUMID'] : null,
+          coverUrl: albumCoverUrl(s['web_albumpic_short']),
           source: sourceId,
         ),
       );
@@ -156,7 +203,6 @@ class KuwoProvider {
     if (body == null) return const [];
     final out = <ScrapedAlbum>[];
     for (final a in parseObjects(body, 'albumlist')) {
-      final pic = a['hts_img'] ?? a['img'] ?? '';
       out.add(
         ScrapedAlbum(
           id: a['albumid'] ?? a['id'] ?? '',
@@ -164,7 +210,7 @@ class KuwoProvider {
           artist: a['artist'] ?? '',
           artistId: a['artistid'],
           year: _year(a['pub']),
-          coverUrl: pic.isEmpty ? null : pic.replaceFirst('http://', 'https://'),
+          coverUrl: _coverFromAlbumFields(a),
           trackCount: int.tryParse(a['musiccnt'] ?? ''),
           source: sourceId,
         ),
@@ -174,7 +220,8 @@ class KuwoProvider {
   }
 
   /// Introduction (and, when the answer has one, the track list) of an album.
-  Future<AlbumInfo> albumInfo(String albumId) async {
+  Future<AlbumInfo> albumInfo(String albumId, {bool retry = true}) async {
+    if (!isAlbumId(albumId)) return const AlbumInfo();
     final body = await _get(
       Uri.https('search.kuwo.cn', '/r.s', {
         'stype': 'albuminfo',
@@ -182,11 +229,20 @@ class KuwoProvider {
         'rformat': 'json',
         'encoding': 'utf8',
       }),
+      retry: retry,
     );
     if (body == null) return const AlbumInfo();
-    // The album's own `info` comes first; songs carry their own fields later.
-    final m = _field.allMatches(body).where((f) => f.group(1) == 'info').firstOrNull;
-    final description = m == null ? '' : _clean(m.group(2)!);
+    // Song entries have their own images (including MV images); only read the
+    // matching album header for the album cover.
+    final header = body.split("'musiclist':").first;
+    final album = <String, String>{
+      for (final f in _field.allMatches(header))
+        f.group(1)!: _clean(f.group(2)!),
+    };
+    final description = album['info'] ?? '';
+    final coverUrl = album['albumid'] == albumId
+        ? _coverFromAlbumFields(album)
+        : null;
     final tracks = <Map<String, Object?>>[];
     final songs = parseObjects(body, 'musiclist');
     for (var i = 0; i < songs.length; i++) {
@@ -197,10 +253,15 @@ class KuwoProvider {
         'disc': 1,
         'number': int.tryParse(s['track'] ?? '') ?? i + 1,
         'title': name,
-        'durationMs': (int.tryParse(s['duration'] ?? s['DURATION'] ?? '') ?? 0) * 1000,
+        'durationMs':
+            (int.tryParse(s['duration'] ?? s['DURATION'] ?? '') ?? 0) * 1000,
       });
     }
-    return AlbumInfo(description: description, tracks: tracks);
+    return AlbumInfo(
+      description: description,
+      tracks: tracks,
+      coverUrl: coverUrl,
+    );
   }
 
   /// Time-stamped lyrics of the song with this Kuwo id.
@@ -213,7 +274,8 @@ class KuwoProvider {
     if (body == null) return const ScrapedLyrics();
     try {
       final j = jsonDecode(body.trim());
-      final list = (((j as Map)['data'] as Map?)?['lrclist'] as List?) ?? const [];
+      final list =
+          (((j as Map)['data'] as Map?)?['lrclist'] as List?) ?? const [];
       final lines = <(double, String)>[];
       for (final l in list) {
         if (l is! Map) continue;

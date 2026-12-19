@@ -129,9 +129,10 @@ class MediaRoutes {
       return jsonError(403, '图片地址不能指向本机或保留地址');
     }
     final cached = imageCache.fileFor(target);
-    if (await cached.exists()) {
-      return _immutable(cached, await imageCache.contentTypeOf(cached));
-    }
+    // A rejected legacy cache entry is a miss; replace it only if a valid
+    // response arrives, so an upstream outage cannot evict sound artwork.
+    final cachedType = await imageCache.readableContentType(cached);
+    if (cachedType != null) return _immutable(cached, cachedType);
 
     final client = HttpClient()
       ..connectionTimeout = const Duration(seconds: 15)
@@ -169,13 +170,19 @@ class MediaRoutes {
       }
       final res = response;
       if (res == null) return jsonError(502, '图片源没有响应');
-      if (res.statusCode >= 400) {
+      if (res.statusCode != HttpStatus.ok ||
+          res.headers[HttpHeaders.contentRangeHeader] != null) {
         await res.drain<void>();
         return jsonError(502, '图片源返回 ${res.statusCode}');
       }
       final bytes = await _collect(res, ImageCacheService.maxImageBytes);
-      final type = res.headers.contentType?.mimeType ??
-          ImageCacheService.contentTypeFromPath(current.path) ?? 'image/jpeg';
+      final type = ImageCacheService.responseContentType(
+        bytes,
+        status: res.statusCode,
+        hint: res.headers.contentType?.mimeType ??
+            ImageCacheService.contentTypeFromPath(current.path),
+      );
+      if (type == null) return jsonError(502, '图片源没有返回可识别的图片');
       await imageCache.store(cached, bytes, type);
       return Response.ok(bytes, headers: {
         'content-type': type,

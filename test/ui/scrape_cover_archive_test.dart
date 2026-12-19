@@ -84,6 +84,7 @@ void main() {
       expect(original.unavailable, isNotNull);
       expect(coverUri(thumbnail.id).path, '/api/img');
       expect(coverUri(thumbnail.id).queryParameters['u'], '$caa-250');
+      expect(coverUri(thumbnail.id).queryParameters['v'], '2');
       expect(applied, isFalse);
     },
   );

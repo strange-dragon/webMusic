@@ -53,6 +53,23 @@ class KugouProvider {
     return u.replaceAll('{size}', '$size').replaceFirst('http://', 'https://');
   }
 
+  static bool isAlbumId(Object? value) =>
+      value != null && RegExp(r'^[1-9][0-9]{0,18}$').hasMatch('$value');
+
+  /// Album metadata is served over HTTP. Only use an official album image
+  /// from the observed CDN path, and always fetch the image over HTTPS.
+  static String? albumCoverUrl(Object? value) {
+    if (value is! String) return null;
+    final uri = Uri.tryParse(value.trim().replaceAll('{size}', '400'));
+    if (uri == null ||
+        (uri.scheme != 'https' && uri.scheme != 'http') ||
+        uri.host != 'imge.kugou.com' ||
+        uri.userInfo.isNotEmpty || uri.hasPort || uri.hasQuery || uri.hasFragment ||
+        !RegExp(r'^/stdmusic/[0-9]+/[0-9]{8}/[A-Za-z0-9_-]+[.](jpg|jpeg|png|webp)$',
+            caseSensitive: false).hasMatch(uri.path)) return null;
+    return uri.replace(scheme: 'https').toString();
+  }
+
   Future<List<ScrapedTrack>> searchTracks(String artist, String title) async {
     final j = await _json('/api/v3/search/song', {
       'format': 'json',
@@ -71,7 +88,7 @@ class KugouProvider {
           title: '${s['songname'] ?? ''}',
           artist: '${s['singername'] ?? ''}',
           album: '${s['album_name'] ?? ''}'.isEmpty ? null : '${s['album_name']}',
-          albumId: albumId.isEmpty || albumId == '0' ? null : albumId,
+          albumId: isAlbumId(albumId) ? albumId : null,
           source: sourceId,
         ),
       );
@@ -108,6 +125,7 @@ class KugouProvider {
 
   /// Introduction and track list of an album.
   Future<AlbumInfo> albumInfo(String albumId) async {
+    if (!isAlbumId(albumId)) return const AlbumInfo();
     final info = await _json('/api/v3/album/info', {'albumid': albumId});
     final data = info?['data'];
     final description = data is Map ? '${data['intro'] ?? ''}'.trim() : '';
@@ -138,7 +156,12 @@ class KugouProvider {
             (((s['duration'] ?? s['timelength']) as num?)?.toInt() ?? 0) * 1000,
       });
     }
-    return AlbumInfo(description: description, tracks: tracks);
+    return AlbumInfo(
+      description: description, tracks: tracks,
+      coverUrl: data is Map && '${data['albumid']}' == albumId
+          ? albumCoverUrl(data['imgurl'])
+          : null,
+    );
   }
 
   void dispose() => _client.close();

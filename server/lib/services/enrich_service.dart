@@ -9,9 +9,14 @@ import 'package:http/http.dart' as http;
 import 'package:logging/logging.dart';
 
 class AlbumInfo {
-  const AlbumInfo({this.description = '', this.tracks = const []});
+  const AlbumInfo({
+    this.description = '',
+    this.tracks = const [],
+    this.coverUrl,
+  });
 
   final String description;
+  final String? coverUrl;
 
   /// [{disc, number, title, durationMs}] in album order.
   final List<Map<String, Object?>> tracks;
@@ -52,7 +57,8 @@ class EnrichService {
               headers: {'User-Agent': _userAgent, 'Accept': 'application/json'},
             )
             .timeout(const Duration(seconds: 20));
-        if (res.statusCode == 200) return jsonDecode(utf8.decode(res.bodyBytes));
+        if (res.statusCode == 200)
+          return jsonDecode(utf8.decode(res.bodyBytes));
         if (res.statusCode == 503 || res.statusCode == 429) {
           await Future.delayed(Duration(seconds: attempt * 2));
           continue;
@@ -73,15 +79,15 @@ class EnrichService {
   /// Track list and introduction for a MusicBrainz release group.
   Future<AlbumInfo> albumInfo(String releaseGroupId) async {
     final rg = await _getJson(
-      Uri.parse('$_mb/release-group/$releaseGroupId').replace(
-        queryParameters: {'inc': 'releases+url-rels', 'fmt': 'json'},
-      ),
+      Uri.parse(
+        '$_mb/release-group/$releaseGroupId',
+      ).replace(queryParameters: {'inc': 'releases+url-rels', 'fmt': 'json'}),
       musicBrainz: true,
     );
     if (rg is! Map) return const AlbumInfo();
 
-    final description =
-        (await _wikipedia(_relations(rg['relations']))).description;
+    final description = (await _wikipedia(_relations(rg['relations'])))
+        .description;
 
     final releases = [
       for (final r in (rg['releases'] as List? ?? const []))
@@ -102,9 +108,8 @@ class EnrichService {
     });
 
     final release = await _getJson(
-      Uri.parse('$_mb/release/${releases.first['id']}').replace(
-        queryParameters: {'inc': 'recordings', 'fmt': 'json'},
-      ),
+      Uri.parse('$_mb/release/${releases.first['id']}')
+          .replace(queryParameters: {'inc': 'recordings', 'fmt': 'json'}),
       musicBrainz: true,
     );
     final tracks = <Map<String, Object?>>[];
@@ -139,9 +144,8 @@ class EnrichService {
     var image = '';
     if (mbid.isNotEmpty) {
       final a = await _getJson(
-        Uri.parse('$_mb/artist/$mbid').replace(
-          queryParameters: {'inc': 'url-rels', 'fmt': 'json'},
-        ),
+        Uri.parse('$_mb/artist/$mbid')
+            .replace(queryParameters: {'inc': 'url-rels', 'fmt': 'json'}),
         musicBrainz: true,
       );
       if (a is Map) {

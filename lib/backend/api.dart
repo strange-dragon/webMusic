@@ -815,7 +815,9 @@ class Api {
   /// Cover proxy URL. [size] asks for a thumbnail so lists don't pull 3000px art.
   String imageUrl(String source, {int size = 0}) {
     if (source.isEmpty) return '';
-    final q = <String, String>{'u': source};
+    // Older proxies may have cached a non-image with immutable headers.
+    // Version the browser URL without dropping valid server-side cache files.
+    final q = <String, String>{'u': source, 'v': '2'};
     if (size > 0) q['w'] = '$size';
     return uri('/api/img', q).toString();
   }
