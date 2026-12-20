@@ -144,7 +144,11 @@ class PluginStreamService {
     );
     // Check current grants, configured roots and file existence on every local
     // media request; only upstream URLs are allowed to reuse cached origins.
-    if (uri.scheme == PluginLocalLibrary.streamScheme) return prepared;
+    // Both local schemes must re-check the current grant/root and file
+    // existence on every request. Cache only remote signed URLs.
+    if (uri.scheme == PluginLocalLibrary.streamScheme || uri.scheme == 'file') {
+      return prepared;
+    }
     _cache.removeWhere((_, item) => !item.expiresAt.isAfter(DateTime.now()));
     if (_cache.length >= maxCachedStreams) {
       _cache.remove(_cache.keys.first);
