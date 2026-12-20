@@ -451,14 +451,20 @@ class PluginLocalLibrary {
   /// Resolves a plugin-provided file URL without ever leaving configured
   /// music roots. The symbolic link target is checked, not just the spelling
   /// of the requested path, so a link inside a root cannot escape it.
-  Future<FileOrigin?> resolveFilePath(String path) async {
+  /// Resolves a plugin-provided file URL only inside the configured music
+  /// roots or the explicitly supplied plugin-owned data root. Every root and
+  /// target is canonicalised before the containment check, so a symlink or
+  /// traversal cannot escape either boundary.
+  Future<FileOrigin?> resolveFilePath(
+    String path, {
+    Iterable<String> extraRoots = const [],
+  }) async {
     final type = audioTypes[p.extension(path).toLowerCase()];
     if (type == null) return null;
     try {
       final actual = await File(path).resolveSymbolicLinks();
-      // Don't include the host's cover cache or any other path the ordinary
-      // built-in library may be allowed to read.
-      for (final root in config.musicDirs) {
+      final roots = <String>[...config.musicDirs, ...extraRoots];
+      for (final root in roots) {
         if (!await Directory(root).exists()) continue;
         final realRoot = await Directory(root).resolveSymbolicLinks();
         if (p.isWithin(realRoot, actual) && await File(actual).exists()) {

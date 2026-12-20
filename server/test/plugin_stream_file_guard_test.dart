@@ -47,6 +47,47 @@ void main() {
     expect(result.type, 'mp3');
   });
 
+  test('allows a plugin-owned data file but rejects other host paths', () async {
+    final data = await Directory(p.join(tmp.path, 'plugin-data', 'users', '7', 'demo')).create(recursive: true);
+    final owned = await File(p.join(data.path, 'cache.mp3')).writeAsBytes([1, 2, 3]);
+    expect(
+      await library.resolveFilePath(owned.path, extraRoots: [data.path]),
+      isNotNull,
+    );
+
+    final outside = await File(
+      p.join(tmp.path, 'outside.mp3'),
+    ).writeAsBytes([1, 2, 3]);
+    expect(await library.resolveFilePath(outside.path, extraRoots: [data.path]), isNull);
+    expect(
+      await library.resolveFilePath(
+        p.join(data.path, '..', '..', '..', '..', 'outside.mp3'),
+        extraRoots: [data.path],
+      ),
+      isNull,
+    );
+    // Supplying a sibling user's data directory must not grant access to it.
+    final other = await Directory(
+      p.join(tmp.path, 'plugin-data', 'users', '8', 'demo'),
+    ).create(recursive: true);
+    final sibling = await File(p.join(other.path, 'song.mp3')).writeAsBytes([1, 2, 3]);
+    expect(await library.resolveFilePath(sibling.path, extraRoots: [data.path]), isNull);
+  });
+
+  test('rejects a plugin-data symlink that points outside', () async {
+    final data = await Directory(p.join(tmp.path, 'plugin-data', 'users', '7', 'demo')).create(recursive: true);
+    final outside = await File(
+      p.join(tmp.path, 'outside.mp3'),
+    ).writeAsBytes([1, 2, 3]);
+    final link = Link(p.join(data.path, 'link.mp3'));
+    try {
+      await link.create(outside.path);
+    } on FileSystemException {
+      return;
+    }
+    expect(await library.resolveFilePath(link.path, extraRoots: [data.path]), isNull);
+  });
+
   test('rejects outside files and path traversal', () async {
     final outside = await File(
       p.join(tmp.path, 'outside.mp3'),
