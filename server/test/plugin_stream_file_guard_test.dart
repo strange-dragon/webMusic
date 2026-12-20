@@ -51,9 +51,26 @@ void main() {
     final data = await Directory(p.join(tmp.path, 'plugin-data', 'users', '7', 'demo')).create(recursive: true);
     final owned = await File(p.join(data.path, 'cache.mp3')).writeAsBytes([1, 2, 3]);
     expect(
-      await library.resolveFilePath(owned.path, extraRoots: [data.path]),
+      await library.resolveFilePath(
+        owned.path,
+        extraRoots: [data.path],
+        includeMusicRoots: false,
+      ),
       isNotNull,
     );
+    final musicSong = await File(
+      p.join(music.path, 'shared.mp3'),
+    ).writeAsBytes([1, 2, 3]);
+    expect(
+      await library.resolveFilePath(
+        musicSong.path,
+        extraRoots: [data.path],
+        includeMusicRoots: false,
+      ),
+      isNull,
+      reason: 'music roots need the explicit localLibrary grant',
+    );
+    expect(await library.resolveFilePath(musicSong.path), isNotNull);
 
     final outside = await File(
       p.join(tmp.path, 'outside.mp3'),

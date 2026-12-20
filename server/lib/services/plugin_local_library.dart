@@ -458,12 +458,16 @@ class PluginLocalLibrary {
   Future<FileOrigin?> resolveFilePath(
     String path, {
     Iterable<String> extraRoots = const [],
+    bool includeMusicRoots = true,
   }) async {
     final type = audioTypes[p.extension(path).toLowerCase()];
     if (type == null) return null;
     try {
       final actual = await File(path).resolveSymbolicLinks();
-      final roots = <String>[...config.musicDirs, ...extraRoots];
+      final roots = <String>[
+        if (includeMusicRoots) ...config.musicDirs,
+        ...extraRoots,
+      ];
       for (final root in roots) {
         if (!await Directory(root).exists()) continue;
         final realRoot = await Directory(root).resolveSymbolicLinks();

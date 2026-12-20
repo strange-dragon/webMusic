@@ -88,15 +88,26 @@ class PluginRoutes {
     findPlugin: _find,
     resolveLocal: (plugin, id) async =>
         _libraryAllowed(plugin) ? _localLibrary!.resolve(id) : null,
-    resolveFile: (plugin, path) async => _libraryAllowed(plugin)
-        ? _localLibrary!.resolveFilePath(
-            path,
-            // A plugin may stream only its own per-user data files in addition
-            // to the explicitly granted NAS music roots. The resolver
-            // canonicalises both roots and the target before containment.
-            extraRoots: [plugin.dataDir],
-          )
-        : null,
+    resolveFile: (plugin, path) async {
+      // host.files is a per-user capability and does not require the
+      // administrator's NAS-library grant. Keep its data root separate from
+      // musicDirs so a plugin cannot use this path to bypass that grant.
+      if (_localLibrary != null &&
+          runtimes.isCurrent(plugin) &&
+          plugin.stopped == null) {
+        final owned = await _localLibrary!.resolveFilePath(
+          path,
+          extraRoots: [plugin.dataDir],
+          includeMusicRoots: false,
+        );
+        if (owned != null) return owned;
+      }
+      // Reading the shared NAS music roots still requires the explicit
+      // localLibrary permission and administrator grant.
+      return _libraryAllowed(plugin)
+          ? _localLibrary!.resolveFilePath(path)
+          : null;
+    },
   );
   late final PluginInvocationService invocations = PluginInvocationService(
     interactions: interactions,
