@@ -88,6 +88,8 @@ class PluginRoutes {
     findPlugin: _find,
     resolveLocal: (plugin, id) async =>
         _libraryAllowed(plugin) ? _localLibrary!.resolve(id) : null,
+    resolveFile: (plugin, path) async =>
+        _libraryAllowed(plugin) ? _localLibrary!.resolveFilePath(path) : null,
   );
   late final PluginInvocationService invocations = PluginInvocationService(
     interactions: interactions,

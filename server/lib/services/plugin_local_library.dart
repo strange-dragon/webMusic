@@ -445,12 +445,19 @@ class PluginLocalLibrary {
     _refresh();
     final entry = _tracks[id];
     if (entry == null) return null;
-    final type = audioTypes[p.extension(entry.path).toLowerCase()];
+    return resolveFilePath(entry.path);
+  }
+
+  /// Resolves a plugin-provided file URL without ever leaving configured
+  /// music roots. The symbolic link target is checked, not just the spelling
+  /// of the requested path, so a link inside a root cannot escape it.
+  Future<FileOrigin?> resolveFilePath(String path) async {
+    final type = audioTypes[p.extension(path).toLowerCase()];
     if (type == null) return null;
     try {
-      final actual = await File(entry.path).resolveSymbolicLinks();
+      final actual = await File(path).resolveSymbolicLinks();
       // Don't include the host's cover cache or any other path the ordinary
-      // built-in library may be allowed to read. No path comes from the plugin.
+      // built-in library may be allowed to read.
       for (final root in config.musicDirs) {
         if (!await Directory(root).exists()) continue;
         final realRoot = await Directory(root).resolveSymbolicLinks();

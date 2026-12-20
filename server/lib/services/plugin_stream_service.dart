@@ -28,6 +28,7 @@ class PluginStreamService {
     required this.runtimes,
     required this.findPlugin,
     this.resolveLocal,
+    this.resolveFile,
     this.cacheTtl = const Duration(minutes: 1),
     this.maxCachedStreams = 512,
   });
@@ -35,6 +36,8 @@ class PluginStreamService {
   final PluginRuntimeRegistry runtimes;
   final PluginLookup findPlugin;
   final Future<FileOrigin?> Function(PluginSource, String)? resolveLocal;
+  /// Resolves a plugin-provided file URL under the caller's granted roots.
+  final Future<FileOrigin?> Function(PluginSource, String)? resolveFile;
   final Duration cacheTtl;
   final int maxCachedStreams;
 
@@ -109,9 +112,14 @@ class PluginStreamService {
       if (file == null) throw StateError('本地曲目不可用或插件没有曲库权限');
       origin = file;
     } else if (uri.scheme == 'file') {
-      final file = File(uri.toFilePath());
-      if (!await file.exists()) throw StateError('插件音源文件不存在');
-      origin = FileOrigin(file, stream.type);
+      // Never trust a file URL from a plugin. The resolver re-checks the
+      // symbolic-link target against configured music roots and the plugin's
+      // NAS-library grant before returning a FileOrigin.
+      final file = await resolveFile?.call(plugin, uri.toFilePath());
+      if (file == null) {
+        throw StateError('插件音源文件不存在或没有曲库权限');
+      }
+      origin = file;
     } else {
       if (!plugin.allowsStreamTarget(uri)) {
         throw StateError('插件音源地址不在声明的网络权限内');
