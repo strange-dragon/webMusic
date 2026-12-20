@@ -359,6 +359,12 @@ void main() {
       datum(await ask(userCookie, 'library', {'kind': 'tracks'}))['tracks'],
       isEmpty,
     );
+    // host.files is the plugin's own per-user capability and must work before
+    // the administrator grants access to the shared NAS music roots.
+    final ownBeforeGrant = datum(
+      await ask(userCookie, 'stream', {'id': 'own'}),
+    );
+    expect(ownBeforeGrant['url'], startsWith('/api/stream/$pluginId/'));
     final grant = '/api/plugins/$pluginId/local-library-permission';
     expect((await post(grant, userCookie, {'enabled': true})).statusCode, 403);
     expect((await post(grant, adminCookie, {'enabled': true})).statusCode, 200);
