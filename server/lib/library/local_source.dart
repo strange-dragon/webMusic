@@ -62,6 +62,37 @@ class LocalSource extends Source {
   final String cacheDir;
   CoverArtService? _coverArtService;
 
+  /// Bounds automatic online artwork work started by a scan. A large library
+  /// is handled in small jobs instead of keeping a scan alive indefinitely.
+  static const maxMissingCoverLookups = 64;
+  static const missingCoverBudget = Duration(minutes: 2);
+  Future<int>? _missingCoverJob;
+
+  /// Whether an indexed album still needs artwork.
+  bool get hasMissingCovers => _entries.any(
+    (entry) => entry.album.isNotEmpty && entry.cover.isEmpty,
+  );
+
+  /// Starts at most one bounded lookup job. It is deliberately separate from
+  /// [scan] so tag indexing and playback stay responsive.
+  Future<int> startMissingCoverFetch({
+    int maxAlbums = maxMissingCoverLookups,
+    Duration budget = missingCoverBudget,
+  }) {
+    final existing = _missingCoverJob;
+    if (existing != null) return existing;
+    final job = _fetchMissingCovers(
+      maxAlbums: maxAlbums,
+      budget: budget,
+    );
+    late final Future<int> tracked;
+    tracked = job.whenComplete(() {
+      if (identical(_missingCoverJob, tracked)) _missingCoverJob = null;
+    });
+    _missingCoverJob = tracked;
+    return tracked;
+  }
+
   @override
   SourceInfo get info => SourceInfo(
     id: 'local',
@@ -135,7 +166,6 @@ class LocalSource extends Source {
     }
     _fillAlbumArtists(list);
     _index(list);
-    await _fetchMissingCovers();
   }
 
   /// Synchronous album list sorted by name, for fast shelf hydration.
@@ -285,7 +315,11 @@ class LocalSource extends Source {
     };
   }
 
-  Future<void> _fetchMissingCovers() async {
+  Future<int> _fetchMissingCovers({
+    required int maxAlbums,
+    required Duration budget,
+  }) async {
+    if (maxAlbums <= 0 || budget <= Duration.zero) return 0;
     _coverArtService ??= CoverArtService(cacheDirectory: cacheDir);
 
     // Build map of albums without covers
@@ -300,9 +334,14 @@ class LocalSource extends Source {
       }
     }
 
-    if (albumsNeedingCover.isEmpty) return;
+    if (albumsNeedingCover.isEmpty) return 0;
 
+    final deadline = DateTime.now().add(budget);
+    var attempted = 0;
+    var updated = 0;
     for (final entry in albumsNeedingCover.entries) {
+      if (attempted >= maxAlbums || DateTime.now().isAfter(deadline)) break;
+      attempted++;
       final key = entry.key;
       final (artist, album) = entry.value;
       try {
@@ -316,6 +355,7 @@ class LocalSource extends Source {
                 final idx = _entries.indexWhere((x) => x.path == e.path);
                 if (idx >= 0) {
                   _entries[idx] = _cloneEntry(e, cover: coverPath);
+                  updated++;
                 }
               }
             }
@@ -326,8 +366,10 @@ class LocalSource extends Source {
       }
     }
 
-    // Rebuild indexes with new covers
-    _rebuildIndexes();
+    // Rebuild indexes with new covers only when a cover was applied. This
+    // avoids unnecessary allocation for a job that found nothing.
+    if (updated > 0) _rebuildIndexes();
+    return updated;
   }
 
   /// Manually triggers cover lookup for a specific album by its albumId.

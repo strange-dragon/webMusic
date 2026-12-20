@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:io';
 
 import 'package:test/test.dart';
@@ -12,6 +13,7 @@ void main() {
   late ServerConfig config;
   late Db db;
   late LibraryService library;
+  late _CoverSource source;
 
   setUp(() async {
     tmp = await Directory.systemTemp.createTemp('webmusic_library_service_');
@@ -27,7 +29,7 @@ void main() {
     );
     await config.prepare();
     db = Db.open(config);
-    final source = LocalSource(
+    source = _CoverSource(
       folders: [tmp.path],
       cacheDir: config.coverCacheDir,
     );
@@ -50,6 +52,23 @@ void main() {
     expect(result['albums'], isEmpty);
     expect(result['artists'], isEmpty);
     expect(result['total'], 0);
+  });
+
+  test('a completed scan starts one bounded cover job and exposes its refresh state', () async {
+    source.forceCoverJob = true;
+    source.coverJob = Completer<int>();
+
+    final result = await library.scan();
+
+    expect(result['scanning'], isTrue);
+    expect(result['coverPending'], isTrue);
+    expect(source.coverStarts, 1);
+
+    source.coverJob!.complete(1);
+    await Future<void>.delayed(const Duration(milliseconds: 1));
+
+    expect(library.scanStatus()['scanning'], isFalse);
+    expect(library.libraryPayload()['coverPending'], isFalse);
   });
 
   test('filesystem operations enforce the service boundary', () async {
@@ -90,4 +109,30 @@ void main() {
       isNull,
     );
   });
+}
+
+
+class _CoverSource extends LocalSource {
+  _CoverSource({required super.folders, required super.cacheDir});
+
+  bool forceCoverJob = false;
+  Completer<int>? coverJob;
+  int coverStarts = 0;
+
+  @override
+  bool get hasMissingCovers => forceCoverJob || super.hasMissingCovers;
+
+  @override
+  Future<int> startMissingCoverFetch({
+    int maxAlbums = LocalSource.maxMissingCoverLookups,
+    Duration budget = LocalSource.missingCoverBudget,
+  }) {
+    coverStarts++;
+    final pending = coverJob;
+    if (pending != null) return pending.future;
+    return super.startMissingCoverFetch(
+      maxAlbums: maxAlbums,
+      budget: budget,
+    );
+  }
 }

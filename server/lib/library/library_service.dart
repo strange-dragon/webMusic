@@ -69,6 +69,7 @@ class LibraryService {
   );
 
   _ScanJob? _job;
+  Future<int>? _coverJob;
   var _folderRevision = 0;
   var _scanId = 0;
   var _stopping = false;
@@ -83,7 +84,7 @@ class LibraryService {
   static const _scanRequestCooldown = Duration(seconds: 30);
 
   int get trackCount => source.trackCount;
-  bool get scanning => _job?.outcome == 'running';
+  bool get scanning => _job?.outcome == 'running' || _coverJob != null;
 
   /// Resume folder changes interrupted by a restart, even with a cached index.
   bool get foldersNeedScan =>
@@ -114,6 +115,7 @@ class LibraryService {
     try {
       _scannedAt = File(config.indexPath).lastModifiedSync();
     } catch (_) {}
+    _startMissingCoverJob();
     return source.trackCount;
   }
 
@@ -125,6 +127,7 @@ class LibraryService {
     'unreadable': _unreadable,
     'scannedAt': _scannedAt?.toIso8601String() ?? '',
     'scanning': scanning,
+    'coverPending': _coverJob != null,
     'scanId': _job?.id ?? 0,
     'outcome': _job?.outcome ?? 'idle',
     if (_job?.outcome == 'failed') 'error': '曲库扫描失败，请查看服务端日志',
@@ -133,6 +136,7 @@ class LibraryService {
 
   Map<String, Object?> scanStatus() => {
     'scanning': scanning,
+    'coverPending': _coverJob != null,
     'scanId': _job?.id ?? 0,
     'outcome': _job?.outcome ?? 'idle',
     if (_job?.outcome == 'failed') 'error': '曲库扫描失败，请查看服务端日志',
@@ -216,6 +220,7 @@ class LibraryService {
           }
           _unreadable = source.unreadable;
           _scannedAt = DateTime.now();
+          _startMissingCoverJob();
         }
         job.full = true;
       } while (job.repeatFull && !_stopping);
@@ -234,6 +239,31 @@ class LibraryService {
       throw const LibraryServiceException(500, '曲库扫描失败，请查看服务端日志');
     }
     return libraryPayload()..['cancelled'] = job.outcome == 'cancelled';
+  }
+
+  void _startMissingCoverJob() {
+    if (_stopping || _coverJob != null || !source.hasMissingCovers) return;
+    final job = source.startMissingCoverFetch();
+    _coverJob = job;
+    unawaited(_finishMissingCoverJob(job));
+  }
+
+  Future<void> _finishMissingCoverJob(Future<int> job) async {
+    try {
+      final updated = await job;
+      if (updated > 0) {
+        try {
+          // Keep the downloaded artwork across restarts. The in-memory index
+          // remains available even when the data directory is read-only.
+          saveLocalIndex(config.indexPath, source.entries);
+        } catch (_) {}
+        _scannedAt = DateTime.now();
+      }
+    } catch (error, stackTrace) {
+      _log.warning('Missing cover lookup failed', error, stackTrace);
+    } finally {
+      if (identical(_coverJob, job)) _coverJob = null;
+    }
   }
 
   Map<String, Object?> cancelScan({int? id}) {
