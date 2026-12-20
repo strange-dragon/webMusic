@@ -282,9 +282,10 @@ class LibraryService {
 
   Future<void> stopScan() async {
     _stopping = true;
-    if (scanning) {
+    final job = _job;
+    if (job != null && job.outcome == 'running') {
       source.cancelScan();
-      await _job!.done.future;
+      await job.done.future;
     }
   }
 
