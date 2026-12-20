@@ -267,9 +267,14 @@ class LibraryService {
   }
 
   Map<String, Object?> cancelScan({int? id}) {
-    if (scanning && (id == null || _job!.id == id)) {
+    // A cover lookup keeps [scanning] true for readers, but it is not an
+    // administrator-requested folder scan and has no scan id to cancel.
+    final job = _job;
+    if (job != null &&
+        job.outcome == 'running' &&
+        (id == null || job.id == id)) {
       // A pending folder edit must still be indexed, even when stopping this walk.
-      if (foldersNeedScan) _job!.repeatFull = true;
+      if (foldersNeedScan) job.repeatFull = true;
       source.cancelScan();
     }
     return {'ok': true, ...scanStatus()};
