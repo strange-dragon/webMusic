@@ -180,10 +180,10 @@ class LibraryService {
     if (_stopping) {
       throw const LibraryServiceException(503, '服务正在停止');
     }
-    if (scanning) {
-      final job = _job!;
-      job.repeatFull |= foldersChanged || (full && !job.full);
-      return job;
+    final active = _job;
+    if (active != null && active.outcome == 'running') {
+      active.repeatFull |= foldersChanged || (full && !active.full);
+      return active;
     }
     final job = _job = _ScanJob(++_scanId);
     unawaited(_runScan(job, full: full));
