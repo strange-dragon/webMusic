@@ -46,7 +46,9 @@ void main() {
         .stream(r.tracks.single, quality: 'lossless');
     expect(st.url, endsWith('/bin?q=lossless'));
     await expectLater(s.stream('bad'), sourceError(SourceErrorKind.failed));
-    expect((await s.stream('own')).url, endsWith('/fixture/index.js'));
+    final owned = await s.stream('own');
+    expect(owned.url, startsWith('file:'));
+    expect(owned.url, endsWith('/stream.mp3'));
     await expectLater(s.lyrics('1'), sourceError(SourceErrorKind.signIn));
 
     await s.close();

@@ -136,7 +136,7 @@ export function lyrics({ id }) {
   throw e;
 }
 export function stream({ id, quality }) {
-  return { url: id === "bad" ? "file:///etc/hosts" : id === "own" ? `file://${host.dir}/index.js` : host.setting("server") + "/bin?q=" + quality };
+  return { url: id === "bad" ? "file:///etc/hosts" : id === "own" ? host.files.write("stream.mp3", new Uint8Array([0, 1, 2])) : host.setting("server") + "/bin?q=" + quality };
 }
 export function escape() { return import("../../outside.js"); }
 export function nowPlaying({ track }) { host.storage.set("k", ["now", track]); }
