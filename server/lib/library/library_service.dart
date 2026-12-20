@@ -70,6 +70,7 @@ class LibraryService {
 
   _ScanJob? _job;
   Future<int>? _coverJob;
+  bool _coverJobQueued = false;
   var _folderRevision = 0;
   var _scanId = 0;
   var _stopping = false;
@@ -242,7 +243,13 @@ class LibraryService {
   }
 
   void _startMissingCoverJob() {
-    if (_stopping || _coverJob != null || !source.hasMissingCovers) return;
+    if (_stopping || !source.hasMissingCovers) return;
+    if (_coverJob != null) {
+      // A rescan may have replaced the index while the previous bounded job
+      // was still downloading. Queue one follow-up, never two concurrent jobs.
+      _coverJobQueued = true;
+      return;
+    }
     final job = source.startMissingCoverFetch();
     _coverJob = job;
     unawaited(_finishMissingCoverJob(job));
@@ -262,7 +269,13 @@ class LibraryService {
     } catch (error, stackTrace) {
       _log.warning('Missing cover lookup failed', error, stackTrace);
     } finally {
-      if (identical(_coverJob, job)) _coverJob = null;
+      if (identical(_coverJob, job)) {
+        _coverJob = null;
+        if (_coverJobQueued && !_stopping) {
+          _coverJobQueued = false;
+          _startMissingCoverJob();
+        }
+      }
     }
   }
 
