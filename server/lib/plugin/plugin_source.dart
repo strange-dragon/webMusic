@@ -949,7 +949,9 @@ class PluginSource extends Source {
     final ok = switch (u?.scheme) {
       'http' || 'https' => true,
       'webmusic-local' => manifest.localLibrary,
-      // Audio bundled with or downloaded by the plugin is allowed; other local files aren't.
+      // Only files in this user's isolated plugin data directory are
+      // accepted here. NAS music roots are resolved by the server transport;
+      // arbitrary plugin-directory/host paths are never accepted as streams.
       'file' => _ownsFile(u!.toFilePath()),
       _ => false,
     };
@@ -965,10 +967,12 @@ class PluginSource extends Source {
   bool _ownsFile(String path) {
     try {
       final real = File(path).resolveSymbolicLinksSync();
-      return [dir, dataDir].any((d) {
-        final r = Directory(d);
-        return r.existsSync() && p.isWithin(r.resolveSymbolicLinksSync(), real);
-      });
+      // [dataDir] is per plugin *and* per user. Keep the same realpath
+      // boundary in desktop and NAS builds so a file:// URL cannot escape
+      // that isolated area through a symlink.
+      final root = Directory(dataDir);
+      return root.existsSync() &&
+          p.isWithin(root.resolveSymbolicLinksSync(), real);
     } on FileSystemException {
       return false;
     }
