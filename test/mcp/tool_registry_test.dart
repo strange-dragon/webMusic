@@ -3,6 +3,7 @@ import 'package:ypm_core/ypm_core.dart';
 import 'package:yesplaymusic/mcp/tool_registry.dart';
 import 'package:yesplaymusic/mcp/tools_core.dart';
 import 'package:yesplaymusic/mcp/tools_source.dart';
+import 'package:yesplaymusic/data.dart' as app_data;
 
 void main() {
   final tools = [...buildCoreTools(), ...buildLazyTools()];
@@ -77,3 +78,15 @@ void main() {
     expect(isBlockedByReadOnly(byName['ypm_call_tool']!, readOnly), isFalse);
   });
 }
+
+
+  test('serializes optional artwork for now-playing consumers', () {
+    final track = app_data.Track(
+      title: 'Artwork song',
+      artist: 'Artist',
+      cover: 'https://music.example.test/api/img?u=https%3A%2F%2Fcdn.example.test%2Fcover.jpg',
+      seconds: 180,
+    );
+    final encoded = serializeTrack(track);
+    expect(encoded['image_url'], contains('/api/img'));
+  });
