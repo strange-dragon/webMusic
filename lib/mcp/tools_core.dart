@@ -14,6 +14,9 @@ Map<String, Object?> serializeTrack(Track t, {int? duration}) => {
   'title': t.title,
   'artist': t.artist,
   if (t.album.isNotEmpty) 'album': t.album,
+  // Keep artwork optional and bounded; NAS Panel can render this through the
+  // configured webMusic image proxy without changing playback semantics.
+  if (t.cover.isNotEmpty) 'image_url': t.cover,
   'duration': duration ?? t.seconds,
   if (t.ref != null) 'source': t.ref!.source,
   if (t.ref != null) 'id': t.ref!.id,
