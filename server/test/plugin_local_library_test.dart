@@ -250,6 +250,14 @@ void main() {
       export async function album({id, ...options}) { return host.localLibrary.album(id, options); }
       export async function artist({id}) { return host.localLibrary.artist(id); }
       export async function stream({id}) {
+        if (id === 'own') {
+          return {
+            url: host.files.write(
+              'stream.mp3',
+              new Uint8Array([0, 1, 2]),
+            ),
+          };
+        }
         return host.localLibrary.stream(id);
       }
     ''';

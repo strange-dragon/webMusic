@@ -14,6 +14,9 @@ Map<String, Object?> serializeTrack(Track t, {int? duration}) => {
   'title': t.title,
   'artist': t.artist,
   if (t.album.isNotEmpty) 'album': t.album,
+  // Consumers request image bytes via get_now_playing(includeArtwork: true).
+  // Never expose plugin paths, signed URLs, or other cover locators in summaries.
+  if (t.cover.isNotEmpty) 'hasArtwork': true,
   'duration': duration ?? t.seconds,
   if (t.ref != null) 'source': t.ref!.source,
   if (t.ref != null) 'id': t.ref!.id,
