@@ -86,7 +86,9 @@ void main() {
       seconds: 180,
     );
     final encoded = serializeTrack(track);
-    expect(encoded['image_url'], contains('/api/img'));
+    expect(encoded['hasArtwork'], isTrue);
+    expect(encoded.values, isNot(contains(track.cover)));
+    expect(encoded.containsKey('image_url'), isFalse);
   });
 
 }
