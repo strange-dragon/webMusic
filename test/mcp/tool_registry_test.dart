@@ -77,8 +77,6 @@ void main() {
     expect(isBlockedByReadOnly(byName['control_playback']!, readOnly), isFalse);
     expect(isBlockedByReadOnly(byName['ypm_call_tool']!, readOnly), isFalse);
   });
-}
-
 
   test('serializes optional artwork for now-playing consumers', () {
     final track = app_data.Track(
@@ -90,3 +88,5 @@ void main() {
     final encoded = serializeTrack(track);
     expect(encoded['image_url'], contains('/api/img'));
   });
+
+}
