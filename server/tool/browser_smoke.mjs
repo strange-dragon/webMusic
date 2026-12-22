@@ -375,7 +375,8 @@ for (const target of targets) {
     const passiveHeartbeat = ownsHeartbeat(otherTab, false);
     await otherTab.goto(baseUrl + '/', { waitUntil: 'domcontentloaded' });
     const passive = await passiveHeartbeat;
-    assert.equal(owner.url(), passive.url(), 'tabs must share the registered browser device');
+    assert.equal(new URL(owner.url()).pathname, new URL(passive.url()).pathname,
+      'tabs must share the registered browser device');
     const { ['x-ypm-playback-instance']: ownerId, ['x-ypm-account']: account } =
       await owner.request().allHeaders();
     const otherId = (await passive.request().allHeaders())['x-ypm-playback-instance'];
@@ -390,7 +391,10 @@ for (const target of targets) {
     // claim without waiting for the previous engine's lease to expire.
     await otherTab.close();
     await page.close();
-    const released = await context.request.post(owner.url().replace(/heartbeat$/, 'release'), {
+    const releaseUrl = new URL(owner.url());
+    releaseUrl.pathname = releaseUrl.pathname.replace(/heartbeat$/, 'release');
+    releaseUrl.search = '';
+    const released = await context.request.post(releaseUrl.toString(), {
       headers: { 'x-ypm-account': account, 'x-ypm-playback-instance': ownerId },
     });
     assert.equal(released.status(), 200, 'release the browser test lease');
