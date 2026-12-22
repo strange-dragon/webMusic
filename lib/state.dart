@@ -2147,10 +2147,31 @@ class AppState extends ChangeNotifier {
     final payload = rawPayload is Map
         ? rawPayload.cast<String, Object?>()
         : const <String, Object?>{};
-    if (payload['controlVersion'] == 1) {
-      dispatchAbsolutePlayback(command:command, active:_playbackSync?.active==true,clockTick:Api.controlTick,
-        source:track.ref?.source,trackId:track.ref?.id,index:_playbackSnapshot().index,
-        durationSeconds:playbackDuration.toDouble(),playing:playing,play:play,pause:pause,seek:seekTo);
+    if ({1, 2, 3}.contains(payload['controlVersion'])) {
+      final remote = [for (var i=0; i<queue.length; i++) if(queue[i].ref != null) i];
+      dispatchAbsolutePlayback(
+        queue:[for(final i in remote) queue[i].ref!],
+        selectQueue:(i)=>playQueueAt(remote[i]),
+        command: command,
+        active: _playbackSync?.active == true,
+        clockTick: Api.controlTick,
+        source: track.ref?.source,
+        trackId: track.ref?.id,
+        index: _playbackSnapshot().index,
+        durationSeconds: playbackDuration.toDouble(),
+        playing: playing,
+        play: play,
+        pause: pause,
+        seek: seekTo,
+        volume: setVolume,
+        repeat: (mode) => setLoopMode(
+          mode == 'off'
+              ? LoopMode.off
+              : mode == 'one'
+              ? LoopMode.one
+              : LoopMode.all,
+        ),
+      );
       return;
     }
     if (type == 'play') {
@@ -4487,7 +4508,10 @@ class AppState extends ChangeNotifier {
     _mcpConfigSaving = true;
     notifyListeners();
     try {
-      final actual = await mcp.applyConfig(normalized, panelConsent: panelConsent);
+      final actual = await mcp.applyConfig(
+        normalized,
+        panelConsent: panelConsent,
+      );
       if (identical(mcpConfig, previous) && actual != null) {
         mcpConfig = normalized.copyWith(allowPanelPlayback: actual);
         _savePrefs({'mcp': mcpConfig.toJson()});

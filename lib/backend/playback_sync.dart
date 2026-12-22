@@ -273,15 +273,23 @@ class PlaybackSyncService {
         if (!active || generation != _leaseGeneration) break;
         final id = command['id'];
         if (id is! String || id.isEmpty) continue;
-        final payload=command['payload'];
-        final v1=payload is Map && payload['controlVersion']==1;
+        final payload = command['payload'];
+        final v1 = payload is Map && {1, 2, 3}.contains(payload['controlVersion']);
         Map<String, Object?> result;
         try {
           await onCommand(command);
-          result = v1 ? const {'controlOutcome':'accepted_by_player'} : const {'ok': true};
+          result = v1
+              ? const {'controlOutcome': 'accepted_by_player'}
+              : const {'ok': true};
           scheduleSnapshot();
         } catch (e) {
-          result = v1 ? {'controlOutcome':e is PlaybackControlRejected ? 'rejected':'unknown'} : {'ok': false, 'error': '$e'};
+          result = v1
+              ? {
+                  'controlOutcome': e is PlaybackControlRejected
+                      ? 'rejected'
+                      : 'unknown',
+                }
+              : {'ok': false, 'error': '$e'};
         }
         if (!active || generation != _leaseGeneration) break;
         await api.completePlaybackCommand(

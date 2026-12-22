@@ -13,9 +13,11 @@ class PlaybackRoutes {
   void install(Router router, ApiRouter api) {
     router.get(
       '/api/playback/devices',
-      api.authed((req, user) async => json({
-        'devices': [for (final d in service.listDevices(user.id)) d.toJson()],
-      })),
+      api.authed(
+        (req, user) async => json({
+          'devices': [for (final d in service.listDevices(user.id)) d.toJson()],
+        }),
+      ),
     );
 
     router.post(
@@ -108,9 +110,10 @@ class PlaybackRoutes {
 
     router.get(
       '/api/playback/session',
-      api.authed((req, user) async => json({
-        'session': service.readSession(user.id).toJson(),
-      })),
+      api.authed(
+        (req, user) async =>
+            json({'session': service.readSession(user.id).toJson()}),
+      ),
     );
 
     router.put(
@@ -120,9 +123,7 @@ class PlaybackRoutes {
         final deviceId = '${body['deviceId'] ?? ''}';
         final expected = body['expectedRevision'];
         final rawSnapshot = body['snapshot'];
-        if (deviceId.isEmpty ||
-            expected is! num ||
-            rawSnapshot is! Map) {
+        if (deviceId.isEmpty || expected is! num || rawSnapshot is! Map) {
           return jsonError(400, '缺少 deviceId、expectedRevision 或 snapshot');
         }
         try {
@@ -137,6 +138,9 @@ class PlaybackRoutes {
                   snapshot,
                   expectedRevision: expected.toInt(),
                   controlV1: body['controlVersion'] == 1,
+                  controlExtended:
+                      { 'volume,repeat', 'volume,repeat,adjacent' }.contains(body['controlCapabilities']),
+                  controlAdjacent: body['controlCapabilities']=='volume,repeat' && body['controlAdjacent']==1,
                   instance: _instance(req),
                 )
                 .toJson(),
@@ -174,21 +178,28 @@ class PlaybackRoutes {
     router.get(
       '/api/playback/devices/<id>/commands',
       api.authed((req, user) async {
-        final limit = int.tryParse(req.url.queryParameters['limit'] ?? '') ?? 20;
+        final limit =
+            int.tryParse(req.url.queryParameters['limit'] ?? '') ?? 20;
         try {
-          return json({
-            'serverTimeMs':DateTime.now().millisecondsSinceEpoch,
-            'commands': [
-              for (final item in service.claimCommands(
-                user.id,
-                req.params['id']!,
-                limit: limit,
-                controlV1: req.url.queryParameters['controlVersion'] == '1',
-                instance: _instance(req),
-              ))
-                item.toJson(),
-            ],
-          }, headers:{'cache-control':'no-store'});
+          return json(
+            {
+              'serverTimeMs': DateTime.now().millisecondsSinceEpoch,
+              'commands': [
+                for (final item in service.claimCommands(
+                  user.id,
+                  req.params['id']!,
+                  limit: limit,
+                  controlV1: req.url.queryParameters['controlVersion'] == '1',
+                  controlExtended:
+                      { 'volume,repeat', 'volume,repeat,adjacent' }.contains(req.url.queryParameters['controlCapabilities']),
+                  controlAdjacent: req.url.queryParameters['controlCapabilities']=='volume,repeat' && req.url.queryParameters['controlAdjacent']=='1',
+                  instance: _instance(req),
+                ))
+                  item.toJson(),
+              ],
+            },
+            headers: {'cache-control': 'no-store'},
+          );
         } on PlaybackSessionError catch (e) {
           return _error(e);
         }

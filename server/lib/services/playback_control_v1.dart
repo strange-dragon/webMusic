@@ -7,6 +7,7 @@ extension PlaybackControlV1 on PlaybackSessionService {
 
   void setControlGrant(int userId, int? revision) {
     db.run('DELETE FROM playback_control_grants WHERE user_id=?', [userId]);
+    db.run("UPDATE playback_commands SET status='unknown' WHERE user_id=? AND control_intent IS NOT NULL AND status='claimed' AND command IN ('selectPrevious','selectNext')",[userId]);
     if (revision != null) {
       db.run(
         'INSERT INTO playback_control_grants(user_id,config_revision) VALUES(?,?)',
@@ -34,7 +35,13 @@ extension PlaybackControlV1 on PlaybackSessionService {
     return grant.isNotEmpty ? config.revision : null;
   }
 
-  void _setControlTrack(int userId, PlaybackQueueSnapshot s, bool supported) {
+  void _setControlTrack(
+    int userId,
+    PlaybackQueueSnapshot s,
+    bool supported, {
+    bool extended = false,
+    bool adjacent = false,
+  }) {
     final t = s.currentTrack;
     final track =
         !supported ||
@@ -44,7 +51,7 @@ extension PlaybackControlV1 on PlaybackSessionService {
             t.id.length > 256 ||
             t.source.length > 120
         ? null
-        : jsonEncode([t.source, t.id, s.index]);
+        : jsonEncode([t.source, t.id, s.index, if (adjacent) 3 else if (extended) 2, if (adjacent) _neighbor(s, -1), if (adjacent) _neighbor(s, 1)]);
     final previous = db.query(
       'SELECT control_track FROM playback_sessions WHERE user_id=?',
       [userId],
@@ -56,6 +63,26 @@ extension PlaybackControlV1 on PlaybackSessionService {
     );
   }
 
+  List<Object?>? _neighbor(PlaybackQueueSnapshot s, int offset) {
+    final i = s.index + offset;
+    if (i < 0 || i >= s.tracks.length) return null;
+    final t = s.tracks[i];
+    if (t.source.trim().isEmpty || t.id.trim().isEmpty ||
+        t.source.length > 120 || t.id.length > 256) return null;
+    return [t.source, t.id, i];
+  }
+
+  bool _adjacent(dynamic target) {
+    final ref = jsonDecode(target['control_track'] as String);
+    return ref is List && ref.length == 6 && ref[3] == 3;
+  }
+
+  dynamic _neighborRef(dynamic target, String action) {
+    if (!_adjacent(target)) return null;
+    final ref = jsonDecode(target['control_track'] as String) as List;
+    return ref[action == 'selectPrevious' ? 4 : 5];
+  }
+
   dynamic _targetRow(int uid) {
     final rows = db.query(
       'SELECT s.*,d.name AS device_name FROM playback_sessions s JOIN playback_devices d ON '
@@ -65,7 +92,12 @@ extension PlaybackControlV1 on PlaybackSessionService {
     return rows.isEmpty ? null : rows.single;
   }
 
-  Map<String, Object?> controlTarget(int uid) {
+  bool _extended(dynamic target) {
+    final ref = jsonDecode(target['control_track'] as String);
+    return _adjacent(target) || (ref is List && ref.length == 4 && ref[3] == 2);
+  }
+
+  Map<String, Object?> controlTarget(int uid, {bool extended = false, bool adjacent = false}) {
     if (_grant(uid) == null)
       throw const PlaybackSessionError(
         'control_disabled',
@@ -85,7 +117,14 @@ extension PlaybackControlV1 on PlaybackSessionService {
       'target': target['control_context'],
       'player': target['device_name'],
       'serverTimeMs': _now(),
-      'actions': ['play', 'pause', if (duration > 0) 'seekTo'],
+      'actions': [
+        'play',
+        'pause',
+        if (duration > 0) 'seekTo',
+        if (extended && _extended(target)) ...['setVolume', 'setRepeat'],
+        if (adjacent && _neighborRef(target, 'selectPrevious') != null) 'selectPrevious',
+        if (adjacent && _neighborRef(target, 'selectNext') != null) 'selectNext',
+      ],
       if (duration > 0) 'durationMs': duration,
     };
   }
@@ -100,19 +139,26 @@ extension PlaybackControlV1 on PlaybackSessionService {
     final id = body['intentId'],
         ctx = body['target'],
         act = body['action'],
-        pos = body['positionMs'];
+        pos = body['positionMs'],
+        volume = body['volumePercent'],
+        repeat = body['repeatMode'];
     if (id is! String ||
         !_intent.hasMatch(id) ||
         ctx is! String ||
         !RegExp(r'^[A-Za-z0-9_-]{32}$').hasMatch(ctx) ||
-        !{'play', 'pause', 'seekTo'}.contains(act) ||
+        !{'play', 'pause', 'seekTo', 'setVolume', 'setRepeat', 'selectPrevious', 'selectNext'}.contains(act) ||
         (act == 'seekTo' && (pos is! int || pos < 0 || pos > 604800000)) ||
+        (act == 'setVolume' &&
+            (volume is! int || volume < 0 || volume > 100)) ||
+        (act == 'setRepeat' && !{'off', 'one', 'all'}.contains(repeat)) ||
         body.keys.any(
           (k) => !{
             'intentId',
             'target',
             'action',
             if (act == 'seekTo') 'positionMs',
+            if (act == 'setVolume') 'volumePercent',
+            if (act == 'setRepeat') 'repeatMode',
           }.contains(k),
         )) {
       throw const PlaybackSessionError(
@@ -138,7 +184,9 @@ extension PlaybackControlV1 on PlaybackSessionService {
         if (prev['control_grant'] != grant ||
             prev['control_context'] != ctx ||
             prev['command'] != act ||
-            payload['positionMs'] != pos) {
+            payload['positionMs'] != pos ||
+            payload['volumePercent'] != volume ||
+            payload['repeatMode'] != repeat) {
           throw const PlaybackSessionError(
             'intent_conflict',
             'Intent already used',
@@ -159,6 +207,18 @@ extension PlaybackControlV1 on PlaybackSessionService {
           'target_changed',
           'Player or current track changed',
         );
+      final extendedAction = act == 'setVolume' || act == 'setRepeat';
+      final adjacentAction = act == 'selectPrevious' || act == 'selectNext';
+      final destination = adjacentAction ? _neighborRef(target, act as String) : null;
+      if (adjacentAction && destination == null) {
+        throw const PlaybackSessionError('invalid_control', 'Adjacent queue target unavailable');
+      }
+      if (extendedAction && !_extended(target)) {
+        throw const PlaybackSessionError(
+          'invalid_control',
+          'Active player does not support this action',
+        );
+      }
       final duration = readSession(uid).snapshot.currentTrack?.duration ?? 0;
       if (act == 'seekTo' && (duration <= 0 || (pos as int) > duration))
         throw const PlaybackSessionError(
@@ -185,10 +245,15 @@ extension PlaybackControlV1 on PlaybackSessionService {
       }
       final deadline = min(now + 10000, target['lease_expires_at'] as int);
       final payload = <String, Object?>{
-        'controlVersion': 1,
-        'track': jsonDecode(target['control_track'] as String),
+        'controlVersion': adjacentAction ? 3 : extendedAction ? 2 : 1,
+        if (adjacentAction) 'destination': destination,
+        'track': (jsonDecode(target['control_track'] as String) as List)
+            .take(3)
+            .toList(),
         'deadlineMs': deadline,
         if (act == 'seekTo') 'positionMs': pos,
+        if (act == 'setVolume') 'volumePercent': volume,
+        if (act == 'setRepeat') 'repeatMode': repeat,
       };
       db.run(
         'INSERT INTO playback_commands(id,user_id,target_device_id,target_instance,command,payload_json,status,created_at,expires_at,control_intent,control_context,control_grant) '
@@ -229,12 +294,20 @@ extension PlaybackControlV1 on PlaybackSessionService {
     if (row['target_device_id'] != device ||
         row['target_instance'] != instance ||
         row['control_grant'] != _grant(uid) ||
-        !_claimableV1(uid, row))
+        (!(row['command'] == 'selectPrevious' || row['command'] == 'selectNext') && !_claimableV1(uid, row)) )
       return false;
     final outcome = result['controlOutcome'];
     if (!{'accepted_by_player', 'rejected', 'unknown'}.contains(outcome))
       return false;
     if (row['status'] == outcome) return true;
+    if ((row['command'] == 'selectPrevious' || row['command'] == 'selectNext') &&
+        outcome == 'accepted_by_player' && !_claimableV1(uid,row)) {
+      final target = _targetRow(uid);
+      if (target == null || !_adjacent(target)) return false;
+      final actual = (jsonDecode(target['control_track'] as String) as List).take(3).toList();
+      final destination = (jsonDecode(row['payload_json'] as String) as Map)['destination'];
+      if (jsonEncode(actual) != jsonEncode(destination)) return false;
+    }
     if (row['status'] != 'claimed' ||
         _now() > (row['expires_at'] as int) + 30000)
       return false;

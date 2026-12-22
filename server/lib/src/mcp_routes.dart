@@ -239,7 +239,7 @@ class McpRoutes {
         final user = _userForToken(req, unique: true);
         if (user==null) return jsonError(401,'Invalid MCP Bearer token');
         final Map<String,Object?>? data=switch(op){
-          'target'=>_playback.controlTarget(user.id),
+          'target'=>_playback.controlTarget(user.id,extended:{'volume,repeat','volume,repeat,adjacent'}.contains(req.url.queryParameters['controlCapabilities']),adjacent:req.url.queryParameters['controlCapabilities']=='volume,repeat'&&req.url.queryParameters['controlAdjacent']=='1'),
           'submit'=>_playback.submitControl(user.id,body),
           _=>_playback.controlReceipt(user.id,req.params['intent']!),
         };

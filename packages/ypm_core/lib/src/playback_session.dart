@@ -44,9 +44,7 @@ class PlaybackQueueSnapshot {
         for (final value in json['tracks'] as List)
           if (value is Map) Track.fromJson(value.cast<String, dynamic>()),
     ];
-    final rawIndex = json['index'] is num
-        ? (json['index'] as num).toInt()
-        : 0;
+    final rawIndex = json['index'] is num ? (json['index'] as num).toInt() : 0;
     final rawPosition = json['positionMs'] is num
         ? (json['positionMs'] as num).toInt()
         : 0;
@@ -69,9 +67,7 @@ class PlaybackQueueSnapshot {
     }
     return PlaybackQueueSnapshot(
       tracks: tracks,
-      index: tracks.isEmpty
-          ? 0
-          : rawIndex.clamp(0, tracks.length - 1).toInt(),
+      index: tracks.isEmpty ? 0 : rawIndex.clamp(0, tracks.length - 1).toInt(),
       positionMs: rawPosition < 0 ? 0 : rawPosition,
       playing: json['playing'] == true,
       from: json['from'] is String ? json['from'] as String : '',
@@ -128,27 +124,81 @@ class PlaybackControlRejected implements Exception {
 /// Only call after the authenticated server has claimed the intent for the
 /// active device. Completion means accepted by AppState, not audible output.
 void dispatchAbsolutePlayback({
-  required Map<String,Object?> command, required bool active, required int clockTick,
-  required String? source, required String? trackId, required int index,
-  required double durationSeconds, required bool playing,
-  required void Function() play, required void Function() pause, required void Function(double) seek,
+  required Map<String, Object?> command,
+  required bool active,
+  required int clockTick,
+  required String? source,
+  required String? trackId,
+  required int index,
+  required double durationSeconds,
+  required bool playing,
+  required void Function() play,
+  required void Function() pause,
+  required void Function(double) seek,
+  void Function(double)? volume,
+  void Function(String)? repeat,
+  List<Track>? queue,
+  void Function(int)? selectQueue,
 }) {
   final raw = command['payload'], deadline = command['_controlDeadlineTick'];
   final ref = raw is Map ? raw['track'] : null;
-  if (!active || raw is! Map || raw['controlVersion'] != 1 || deadline is! int || clockTick >= deadline ||
-      source == null || trackId == null || ref is! List || ref.length != 3 ||
-      ref[0] != source || ref[1] != trackId || ref[2] != index) {
+  if (!active ||
+      raw is! Map ||
+      !{1, 2, 3}.contains(raw['controlVersion']) ||
+      deadline is! int ||
+      clockTick >= deadline ||
+      source == null ||
+      trackId == null ||
+      ref is! List ||
+      ref.length != 3 ||
+      ref[0] != source ||
+      ref[1] != trackId ||
+      ref[2] != index) {
     throw const PlaybackControlRejected();
   }
-  switch(command['command']) {
-    case 'play': if (!playing) play();
-    case 'pause': if (playing) pause();
+  switch (command['command']) {
+    case 'play':
+      if (!playing) play();
+    case 'pause':
+      if (playing) pause();
     case 'seekTo':
-      final ms=raw['positionMs'];
-      if (ms is! int || ms<0 || !durationSeconds.isFinite || durationSeconds<=0 || ms>durationSeconds*1000) {
+      final ms = raw['positionMs'];
+      if (ms is! int ||
+          ms < 0 ||
+          !durationSeconds.isFinite ||
+          durationSeconds <= 0 ||
+          ms > durationSeconds * 1000) {
         throw const PlaybackControlRejected();
       }
-      seek(ms/1000);
-    default: throw const PlaybackControlRejected();
+      seek(ms / 1000);
+    case 'setVolume':
+      final value = raw['volumePercent'];
+      if (raw['controlVersion'] != 2 ||
+          volume == null ||
+          value is! int ||
+          value < 0 ||
+          value > 100)
+        throw const PlaybackControlRejected();
+      volume(value / 100);
+    case 'setRepeat':
+      final value = raw['repeatMode'];
+      if (raw['controlVersion'] != 2 ||
+          repeat == null ||
+          value is! String ||
+          !{'off', 'one', 'all'}.contains(value))
+        throw const PlaybackControlRejected();
+      repeat(value);
+    case 'selectPrevious':
+    case 'selectNext':
+      final dest = raw['destination'];
+      final i = index + (command['command'] == 'selectPrevious' ? -1 : 1);
+      if (raw['controlVersion'] != 3 || queue == null || selectQueue == null ||
+          dest is! List || dest.length != 3 || dest[2] != i || i < 0 ||
+          i >= queue.length || dest[0] != queue[i].source || dest[1] != queue[i].id) {
+        throw const PlaybackControlRejected();
+      }
+      selectQueue(i);
+    default:
+      throw const PlaybackControlRejected();
   }
 }

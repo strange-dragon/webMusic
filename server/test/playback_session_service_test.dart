@@ -54,9 +54,9 @@ void main() {
       db.writeState(uid,'mcpConfig',{'enabled':true,'requireAuth':true,'readOnly':false});
       playback.setControlGrant(uid,db.readStateVersion(uid,'mcpConfig').revision);
     }
-    void publish({Track t=track,bool v1=true,String page=instance}) {
+    void publish({Track t=track,bool v1=true,bool extended=false,String page=instance}) {
       playback.writeSnapshot(userId,device,PlaybackQueueSnapshot(tracks:[t]),
-        expectedRevision:playback.readSession(userId).revision,instance:page,controlV1:v1);
+        expectedRevision:playback.readSession(userId).revision,instance:page,controlV1:v1,controlExtended:extended);
     }
     setUp((){
       num=0;grant(userId);grant(otherUserId);
@@ -137,6 +137,150 @@ void main() {
         expect(f,throwsA(isA<PlaybackControlRejected>()));
       }
       expect(calls,3);
+    });
+    test('extended volume and repeat are negotiated, scoped and not advertised to legacy callers', () {
+      final oldTarget = target;
+      final volume = {...body(intent(), 'setVolume'), 'volumePercent': 35};
+      expect(
+        () => playback.submitControl(userId, volume),
+        code('invalid_control'),
+      );
+      publish(extended: true);
+      final legacy = playback.controlTarget(userId);
+      final extended = playback.controlTarget(userId, extended: true);
+      expect(legacy['actions'], ['play', 'pause', 'seekTo']);
+      expect(extended['actions'], [
+        'play',
+        'pause',
+        'seekTo',
+        'setVolume',
+        'setRepeat',
+      ]);
+      target = extended['target'] as String;
+      expect(target, isNot(oldTarget));
+      final req = {...body(intent(), 'setVolume'), 'volumePercent': 35};
+      expect(playback.submitControl(userId, req)['status'], 'pending');
+      expect(
+        () => playback.submitControl(userId, {...req, 'volumePercent': 40}),
+        code('intent_conflict'),
+      );
+      final command = playback
+          .claimCommands(
+            userId,
+            device,
+            instance: instance,
+            controlV1: true,
+            controlExtended: true,
+          )
+          .single;
+      expect(command.payload['track'], ['music', 'a', 0]);
+      expect(command.payload['controlVersion'], 2);
+      double? volumeValue;
+      dispatchAbsolutePlayback(
+        command: {
+          '_controlDeadlineTick': 5,
+          'command': command.command,
+          'payload': command.payload,
+        },
+        active: true,
+        clockTick: 1,
+        source: 'music',
+        trackId: 'a',
+        index: 0,
+        durationSeconds: 120,
+        playing: true,
+        play: () {},
+        pause: () {},
+        seek: (_) {},
+        volume: (v) => volumeValue = v,
+      );
+      expect(volumeValue, 0.35);
+      expect(
+        playback.completeCommand(
+          userId,
+          device,
+          command.id,
+          instance: instance,
+          result: {'controlOutcome': 'accepted_by_player'},
+        ),
+        isTrue,
+      );
+      final repeat = {...body(intent(), 'setRepeat'), 'repeatMode': 'one'};
+      playback.submitControl(userId, repeat);
+      expect(
+        playback.claimCommands(
+          userId,
+          device,
+          instance: instance,
+          controlV1: true,
+        ),
+        isEmpty,
+      );
+      expect(
+        playback.controlReceipt(
+          userId,
+          repeat['intentId'] as String,
+        )?['status'],
+        'rejected',
+      );
+      expect(
+        () => playback.submitControl(userId, {
+          ...body(intent(), 'setVolume'),
+          'volumePercent': 101,
+        }),
+        code('invalid_control'),
+      );
+      expect(
+        () => playback.submitControl(userId, {
+          ...body(intent(), 'setRepeat'),
+          'repeatMode': 'bad',
+        }),
+        code('invalid_control'),
+      );
+      publish(extended: false);
+      expect(playback.controlTarget(userId, extended: true)['actions'], [
+        'play',
+        'pause',
+        'seekTo',
+      ]);
+    });
+    test('adjacent selection binds source and destination, acknowledges after track moves, rejects reacquired lease', (){
+      const b=Track(id:'b',name:'B',source:'music');
+      const c=Track(id:'c',name:'C',source:'music');
+      void queueAt(int i,{List<Track> tracks=const [track,b,c]}) {
+        playback.writeSnapshot(userId,device,PlaybackQueueSnapshot(tracks:tracks,index:i),
+          expectedRevision:playback.readSession(userId).revision,instance:instance,controlV1:true,controlExtended:true,controlAdjacent:true);
+      }
+      queueAt(0);
+      final discovered=playback.controlTarget(userId,extended:true,adjacent:true);
+      expect(discovered['actions'],contains('selectNext'));
+      expect(discovered['actions'],isNot(contains('selectPrevious')));
+      expect(playback.controlTarget(userId,extended:true)['actions'],isNot(contains('selectNext')));
+      target=discovered['target'] as String;
+      final id=intent();
+      final q=body(id,'selectNext');
+      playback.submitControl(userId,q);
+      final command=playback.claimCommands(userId,device,instance:instance,controlV1:true,controlExtended:true,controlAdjacent:true).single;
+      expect(command.payload['destination'],['music','b',1]);
+      final envelope={'_controlDeadlineTick':5,'command':command.command,'payload':command.payload};
+      int selected=-1;
+      void run(List<Track> tracks) => dispatchAbsolutePlayback(
+        command:envelope,active:true,clockTick:1,source:'music',trackId:'a',index:0,durationSeconds:100,playing:true,
+        play:(){},pause:(){},seek:(_){},queue:tracks,selectQueue:(i)=>selected=i);
+      expect(()=>run([track,c,b]),throwsA(isA<PlaybackControlRejected>()));
+      expect(selected,-1);run([track,b,c]);expect(selected,1);
+      // The post-action snapshot may reach the server before the receipt.
+      queueAt(1);
+      expect(playback.completeCommand(userId,device,command.id,instance:instance,result:{'controlOutcome':'accepted_by_player'}),isTrue);
+      expect(playback.submitControl(userId,q)['status'],'accepted_by_player');
+      target=playback.controlTarget(userId,adjacent:true)['target'] as String;
+      final second=intent();playback.submitControl(userId,body(second,'selectNext'));
+      final claimed=playback.claimCommands(userId,device,instance:instance,controlV1:true,controlAdjacent:true).single;
+      playback.releasePlayback(userId,device,instance:instance);
+      playback.claimPlayback(userId,device,instance:instance);
+      queueAt(2);
+      expect(playback.completeCommand(userId,device,claimed.id,instance:instance,result:{'controlOutcome':'accepted_by_player'}),isFalse);
+      expect(playback.controlReceipt(userId,second)?['status'],'unknown');
     });
     test('relative and ambiguous actions, malformed seek, arbitrary payload all rejected',(){
       for(final q in <Map<String,Object?>>[body(intent(),'next'),body(intent(),'togglePlay'),
