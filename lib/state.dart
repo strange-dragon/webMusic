@@ -2172,10 +2172,12 @@ class AppState extends ChangeNotifier {
         _seeking != 0 ||
         _pendingAdvance != null ||
         _playbackSync?.active != true ||
-        track.ref == null)
+        track.ref == null) {
       return null;
-    if (_failedKey == track.key)
+    }
+    if (_failedKey == track.key) {
       return (positionMs: _outputPositionMs, playing: false);
+    }
     if (!_engineOnTrack || _openingKey != null) return null;
     return (positionMs: _outputPositionMs, playing: _outputPlaying);
   }
@@ -2230,10 +2232,11 @@ class AppState extends ChangeNotifier {
         transition['engineAlreadyAdvanced'] == true &&
         _pendingAdvance == track.key;
     if (action == 'station') _stationRequest = false;
-    if (action == 'prev' && oldIndex != index)
+    if (action == 'prev' && oldIndex != index) {
       _cameBackTo = track.key;
-    else if (changed)
+    } else if (changed) {
       _cameBackTo = null;
+    }
     playing = value.playing && !activation;
     if (changed || seek || activation || recover || advanced || queue.isEmpty) {
       _scrubbing = false;
@@ -2646,8 +2649,9 @@ class AppState extends ChangeNotifier {
       if (!_engineOnTrack ||
           _pendingAdvance != null ||
           _scrubbing ||
-          _seeking > 0)
+          _seeking > 0) {
         return;
+      }
       // mpv reports the position many times a second; 10 per second is enough for the UI, with immediate updates on seek.
       final v = d.inMilliseconds / 1000;
       _outputPositionMs = d.inMilliseconds;
@@ -2703,8 +2707,9 @@ class AppState extends ChangeNotifier {
     e.onPlaying = (value) {
       if (_disposed ||
           _pendingAdvance != null ||
-          (!_engineOnTrack && _openingKey != track.key))
+          (!_engineOnTrack && _openingKey != track.key)) {
         return;
+      }
       _outputPlaying = value;
       if (_playbackSync?.authoritative == true) {
         _playbackSync?.scheduleSnapshot();
@@ -3045,8 +3050,9 @@ class AppState extends ChangeNotifier {
           if (_playbackSync?.renderedRevision == revision &&
               track.key == old &&
               at == index &&
-              _pendingAdvance == key)
+              _pendingAdvance == key) {
             return true;
+          }
           if (_pendingAdvance == key) {
             _pendingAdvance = null;
             _stopEngine();
@@ -3293,8 +3299,9 @@ class AppState extends ChangeNotifier {
       // call play on the preceding audio element while resolving a new URL.
       if (_playbackSync?.authoritative == true &&
           !_engineOnTrack &&
-          _openingKey == null)
+          _openingKey == null) {
         return;
+      }
       playing ? await _eng.play() : await _eng.pause();
       if (playing) _schedulePreloadNext();
       return;
@@ -3393,8 +3400,11 @@ class AppState extends ChangeNotifier {
           _cachingAudioKey = audioKey;
           audioCache.cache(audioKey, s).ignore();
         }
-        if (_playbackSync?.authoritative == true && !playing && _outputPlaying)
+        if (_playbackSync?.authoritative == true &&
+            !playing &&
+            _outputPlaying) {
           await engine.pause();
+        }
         if (playing) _schedulePreloadNext();
       }
     } on SourceError catch (e) {
@@ -3468,8 +3478,9 @@ class AppState extends ChangeNotifier {
       {'positionMs': (seconds.clamp(0.0, total) * 1000).round()},
       () => seekTo(seconds),
       stillValid: () => track.key == key && index == at,
-    ))
+    )) {
       return;
+    }
     position = seconds.clamp(0.0, total);
     _playbackSoon(force: true);
     if (_engineOnTrack) {
@@ -3557,8 +3568,9 @@ class AppState extends ChangeNotifier {
       buildPayload: () => {
         'positionMs': (position * 1000).round().clamp(0, 2147483647),
       },
-    ))
+    )) {
       return;
+    }
     if (queue.isEmpty) return;
     // Pressing prev while paused also starts playing right away
     if (position > 3 || index == 0) {
@@ -3583,8 +3595,9 @@ class AppState extends ChangeNotifier {
 
   /// Plays a song: jumps to it if it's in the queue, otherwise inserts it after the current one.
   void playTrack(Track t) {
-    if (_intent('playTrack', {'track': t.ref?.toJson()}, () => playTrack(t)))
+    if (_intent('playTrack', {'track': t.ref?.toJson()}, () => playTrack(t))) {
       return;
+    }
     checkLiked([t]);
     final i = queue.indexWhere((q) => q.key == t.key);
     if (i >= 0) {
@@ -3639,7 +3652,7 @@ class AppState extends ChangeNotifier {
         'start': start.clamp(0, ts.length - 1),
         'from': from,
         'name': name,
-        if (shuffled != null) 'shuffled': shuffled,
+        'shuffled': ?shuffled,
       },
       () => playList(
         ts,
@@ -3648,8 +3661,9 @@ class AppState extends ChangeNotifier {
         name: name,
         shuffled: shuffled,
       ),
-    ))
+    )) {
       return;
+    }
     queueFrom = from;
     _queueName = name;
     queue = List.of(ts);
@@ -3682,8 +3696,9 @@ class AppState extends ChangeNotifier {
       {'index': i},
       () => playQueueAt(i),
       stillValid: () => i < queue.length && identical(queue[i], entry),
-    ))
+    )) {
       return;
+    }
     if (queue.isEmpty) return;
     final previous = index;
     index = i.clamp(0, queue.length - 1);
@@ -3703,8 +3718,9 @@ class AppState extends ChangeNotifier {
   }
 
   void addNext(Track t) {
-    if (_intent('addNext', {'track': t.ref?.toJson()}, () => addNext(t)))
+    if (_intent('addNext', {'track': t.ref?.toJson()}, () => addNext(t))) {
       return;
+    }
     final entry = _newQueueEntry(t);
     queue.isEmpty ? queue.add(entry) : queue.insert(index + 1, entry);
     notifyListeners();
@@ -3712,8 +3728,11 @@ class AppState extends ChangeNotifier {
   }
 
   void addToQueue(Track t) {
-    if (_intent('addToQueue', {'track': t.ref?.toJson()}, () => addToQueue(t)))
+    if (_intent('addToQueue', {
+      'track': t.ref?.toJson(),
+    }, () => addToQueue(t))) {
       return;
+    }
     queue.add(_newQueueEntry(t));
     notifyListeners();
     if (playing) _schedulePreloadNext();
@@ -3738,8 +3757,9 @@ class AppState extends ChangeNotifier {
       {'index': i},
       () => removeQueueAt(i),
       stillValid: () => i < queue.length && identical(queue[i], entry),
-    ))
+    )) {
       return;
+    }
     if (i < 0 || i >= queue.length) return;
     if (queue.length == 1) {
       clearQueue();
@@ -3786,8 +3806,9 @@ class AppState extends ChangeNotifier {
       const {},
       toggleShuffle,
       buildPayload: () => {'enabled': !shuffle},
-    ))
+    )) {
       return;
+    }
     shuffle = !shuffle;
     if (shuffle) {
       _unshuffled = List.of(queue);
@@ -3859,9 +3880,10 @@ class AppState extends ChangeNotifier {
           'source': source,
           'station': id,
           'name': name,
-          if (seed != null) 'seed': seed,
-        }, () => unawaited(playStation(source, id, name, seed: seed))))
+          'seed': ?seed,
+        }, () => unawaited(playStation(source, id, name, seed: seed)))) {
       return;
+    }
     try {
       final cur = track.ref;
       final ts =
@@ -4110,8 +4132,9 @@ class AppState extends ChangeNotifier {
       notifyListeners();
     }
 
-    if (!_intent('dislikeQueued', {'key': t.key}, legacyQueueEdit))
+    if (!_intent('dislikeQueued', {'key': t.key}, legacyQueueEdit)) {
       legacyQueueEdit();
+    }
     try {
       await s.dislike(
         ref.id,
@@ -4187,8 +4210,9 @@ class AppState extends ChangeNotifier {
   }
 
   void setLoopMode(LoopMode mode) {
-    if (_intent('setRepeat', {'mode': mode.name}, () => setLoopMode(mode)))
+    if (_intent('setRepeat', {'mode': mode.name}, () => setLoopMode(mode))) {
       return;
+    }
     if (repeatMode == mode) return;
     repeatMode = mode;
     notifyListeners();
@@ -4210,8 +4234,9 @@ class AppState extends ChangeNotifier {
       const {},
       toggleRepeat,
       buildPayload: () => {'mode': _nextRepeat.name},
-    ))
+    )) {
       return;
+    }
     setLoopMode(_nextRepeat);
   }
 
@@ -4357,8 +4382,9 @@ class AppState extends ChangeNotifier {
     if (!v.isFinite) return;
     if (_intent('setVolume', {
       'volumePercent': (v.clamp(0.0, 1.0) * 100).round(),
-    }, () => setVolume(v)))
+    }, () => setVolume(v))) {
       return;
+    }
     volume = v.clamp(0.0, 1.0);
     muted = volume == 0;
     _engine?.setVolume(effectiveVolume);
@@ -4377,8 +4403,9 @@ class AppState extends ChangeNotifier {
         final base = muted && volume == 0 ? 0.1 : volume;
         return {'volumePercent': ((base + d).clamp(0, 1) * 100).round()};
       },
-    ))
+    )) {
       return;
+    }
     if (muted) {
       muted = false;
       if (volume == 0) volume = 0.1;
@@ -4392,8 +4419,9 @@ class AppState extends ChangeNotifier {
       const {},
       toggleMute,
       buildPayload: () => {'muted': !muted},
-    ))
+    )) {
       return;
+    }
     muted = !muted;
     _engine?.setVolume(effectiveVolume);
     _saveVolumeSoon();

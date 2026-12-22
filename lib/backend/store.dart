@@ -135,8 +135,9 @@ class Store {
   );
 
   String? read(String key) {
-    if (key == playerKey && _canonicalPlayer)
+    if (key == playerKey && _canonicalPlayer) {
       return _raw(_projectionKey(userId));
+    }
     final pending = _draft(userId, key);
     return pending == null ? readLocal(key) : pending.value;
   }
@@ -208,16 +209,18 @@ class Store {
 
   Future<void> _restoreOne(int account, int generation, String key) async {
     if (!_current(account, generation) ||
-        (key != playerKey && _draft(account, key) != null))
+        (key != playerKey && _draft(account, key) != null)) {
       return;
+    }
     try {
       final remote = await _api.readStateDocument(account, key);
       if (!_current(account, generation)) return;
       if (key == playerKey) {
         if (remote.playbackManaged) {
           final value = remote.value;
-          if (value is Map<String, Object?>)
+          if (value is Map<String, Object?>) {
             _cachePlaybackProjection(account, value);
+          }
           return;
         }
         // The server may have rolled back to a pre-v2 database; in that case
@@ -398,8 +401,9 @@ class Store {
       if (error.code != 'state_conflict') rethrow;
       if (!current() || !unchanged()) return;
       final fresh = await _api.readStateDocument(account, key);
-      if (current() && unchanged() && _eligible(key))
+      if (current() && unchanged() && _eligible(key)) {
         _handleConflict(account, key, draft, fresh);
+      }
     }
   }
 

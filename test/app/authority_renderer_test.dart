@@ -52,11 +52,12 @@ void main() {
       }
       if (path.endsWith('/claim')) owner = true;
       if (path.endsWith('/release')) owner = false;
-      if (path.endsWith('/commands'))
+      if (path.endsWith('/commands')) {
         return reply({
           'commands': [],
           'serverTimeMs': DateTime.now().millisecondsSinceEpoch,
         });
+      }
       if (path.endsWith('/intent')) {
         final body = jsonDecode(req.body) as Map;
         expect(req.headers['x-ypm-account'], '$account');

@@ -65,7 +65,7 @@ class PlaybackSyncService {
     final result = _tail.then((_) async {
       if (_alive) await run();
     });
-    _tail = result.then<void>((_) {}, onError: (Object _, StackTrace __) {});
+    _tail = result.then<void>((_) {}, onError: (Object _, StackTrace _) {});
     return result;
   }
 
@@ -103,8 +103,9 @@ class PlaybackSyncService {
     _revision = revision;
     _knownV2 = _negotiated = true;
     _needsRead = false;
-    if (!activate && _rendered == revision && transition['recover'] != true)
+    if (!activate && _rendered == revision && transition['recover'] != true) {
       return;
+    }
     final state = PlaybackQueueSnapshot.fromJson(raw);
     _lastObserved = null;
     store.adoptPlaybackProjection(_account, state.toPlayerDocument());
@@ -146,8 +147,9 @@ class PlaybackSyncService {
     final intentId = _randomId();
     unawaited(
       _serial(() async {
-        if (slider != null && identical(slider, _queuedVolume))
+        if (slider != null && identical(slider, _queuedVolume)) {
           _queuedVolume = null;
+        }
         if (_needsRead) await _refreshLease();
         if (!active ||
             !_negotiated ||
@@ -412,8 +414,10 @@ class PlaybackSyncService {
         if (!_leaseMatches(generation)) return;
         if (_knownV2 ||
             !(e.status == 405 ||
-                (e.status == 404 && (e.code == null || e.code == 'not_found'))))
+                (e.status == 404 &&
+                    (e.code == null || e.code == 'not_found')))) {
           rethrow;
+        }
         _legacy = true;
       }
     } else if (_knownV2) {
@@ -500,8 +504,9 @@ class PlaybackSyncService {
         if (observed == null ||
             observed == _lastObserved ||
             _needsRead ||
-            !_leaseMatches(generation))
+            !_leaseMatches(generation)) {
           return;
+        }
         final reply = await api.playbackAuthority(
           'observe',
           deviceId: id,
@@ -562,8 +567,9 @@ class PlaybackSyncService {
 
   Future<void> _pollCommands() async {
     final device = _deviceId;
-    if (!active || !_negotiated || _needsRead || _polling || device == null)
+    if (!active || !_negotiated || _needsRead || _polling || device == null) {
       return;
+    }
     _polling = true;
     final generation = _leaseGeneration;
     try {
@@ -585,11 +591,13 @@ class PlaybackSyncService {
           if (_knownV2) {
             if (payload is! Map ||
                 payload['authorityVersion'] != 2 ||
-                payload['transition'] is! Map)
+                payload['transition'] is! Map) {
               throw const PlaybackControlRejected();
+            }
             final deadline = command['_controlDeadlineTick'];
-            if (deadline is! int || Api.controlTick >= deadline)
+            if (deadline is! int || Api.controlTick >= deadline) {
               throw const PlaybackControlRejected();
+            }
             _accept(payload['session'], {
               'action': command['command'],
               ...(payload['transition'] as Map).cast<String, Object?>(),

@@ -20,7 +20,7 @@ void main() {
         final first = Completer<void>(), resume = Completer<void>();
         final observed = Completer<void>();
         const uid = 7453;
-        final session = () => {
+        Map<String, Object?> session() => {
           'revision': revision,
           'activeDeviceId': active ? 'dev' : null,
           'ownsLease': active,
@@ -62,11 +62,12 @@ void main() {
             active = false;
             return json({'session': session()});
           }
-          if (path.endsWith('/commands'))
+          if (path.endsWith('/commands')) {
             return json({
               'commands': [],
               'serverTimeMs': DateTime.now().millisecondsSinceEpoch,
             });
+          }
           expect(r.headers['x-ypm-account'], '$uid');
           expect(r.headers['x-ypm-playback-instance'], isNotEmpty);
           final b = jsonDecode(r.body) as Map;
@@ -103,8 +104,9 @@ void main() {
             await resume.future;
           }
           revision++;
-          if (mode == 'ambiguous' && commands.length == 1)
+          if (mode == 'ambiguous' && commands.length == 1) {
             throw Exception('response lost');
+          }
           return json({
             'session': session(),
             'transition': {'restart': false, 'seek': false},

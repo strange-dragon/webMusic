@@ -226,8 +226,9 @@ class AudioEngine implements PlaybackEngine {
     el.addEventListener(
       'playing',
       ((web.Event _) {
-        if (_current(el) && _wantsPlay && !el.paused && !el.ended)
+        if (_current(el) && _wantsPlay && !el.paused && !el.ended) {
           _setPlaying(true);
+        }
       }).toJS,
     );
     el.addEventListener(
