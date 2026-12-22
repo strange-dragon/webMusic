@@ -387,6 +387,23 @@ for (const target of targets) {
     );
     assert.equal(passivePolls, 0, 'passive page must not consume commands');
 
+    // The backend deliberately persists queues after renderer release. Clear
+    // our synthetic queue through the same authenticated API and wait for the
+    // owner to render the empty projection before the next engine starts.
+    const beforeCleanup = await getSession();
+    const cleanup = await page.request.post(baseUrl + '/api/v1/playback/authority/intent', {
+      headers,
+      data: { intentId: randomUUID(), expectedRevision: beforeCleanup.revision,
+        action: 'clearQueue', payload: {} },
+    });
+    assert.equal(cleanup.status(), 200, 'clear browser test fixture queue: ' + await cleanup.text());
+    await waitSession(s => !s.snapshot.playing && s.snapshot.tracks.length === 0,
+      'backend persisted an empty queue');
+    await page.waitForFunction(() =>
+      document.querySelector('iframe[title="mini player preview"]')?.contentDocument?.title === 'webMusic',
+      null, { timeout: 30000 });
+    assert.equal(passivePolls, 0, 'passive page cannot consume the cleanup command');
+
     // Release only after both pages are gone, so the next browser engine can
     // claim without waiting for the previous engine's lease to expire.
     await otherTab.close();
