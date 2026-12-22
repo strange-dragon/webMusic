@@ -5,6 +5,7 @@
 
 import 'dart:async';
 
+import 'package:flutter/services.dart' show LogicalKeyboardKey;
 import 'package:flutter/widgets.dart';
 
 import '../data.dart';
@@ -1033,7 +1034,27 @@ class RemoteSearchPage extends StatefulWidget {
 
 class _RemoteSearchPageState extends State<RemoteSearchPage> {
   late final _ctl = TextEditingController(text: _lastQuery);
-  final _focus = FocusNode();
+  Future<List<m.HotSearch>>? _hot;
+  late final _focus = FocusNode(
+    onKeyEvent: (_, event) {
+      if (_hot != null && event.logicalKey == LogicalKeyboardKey.escape) {
+        _dismissHot();
+        return KeyEventResult.handled;
+      }
+      return KeyEventResult.ignored;
+    },
+  );
+
+  void _dismissHot() {
+    if (_hot != null) setState(() => _hot = null);
+  }
+
+  @override
+  void didUpdateWidget(RemoteSearchPage oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (oldWidget.source != widget.source) _hot = null;
+  }
+
   Timer? _debounce;
 
   /// The term whose results are shown; search history when empty.
@@ -1042,7 +1063,11 @@ class _RemoteSearchPageState extends State<RemoteSearchPage> {
   @override
   void initState() {
     super.initState();
-    _focus.addListener(() => setState(() {}));
+    _focus.addListener(() {
+      setState(() {
+        if (!_focus.hasFocus) _hot = null;
+      });
+    });
     _ctl.addListener(_valueChanged);
   }
 
@@ -1069,6 +1094,7 @@ class _RemoteSearchPageState extends State<RemoteSearchPage> {
 
   void _valueChanged() {
     final v = _ctl.value;
+    if (v.text != _typed || v.composing.isValid) _dismissHot();
     if (v.composing.isValid) return _debounce?.cancel();
     if (v.text == _typed) return;
     _typed = v.text;
@@ -1097,21 +1123,33 @@ class _RemoteSearchPageState extends State<RemoteSearchPage> {
         children: [
           // Search is a top-level sidebar page, so no back button; keep the original height so the search field doesn't jump
           const SizedBox(height: 64),
-          SearchFieldBar(
-            controller: _ctl,
-            focusNode: _focus,
-            autofocus: true,
-            placeholder: context.l10n.searchPlaceholder,
-            onSubmitted: (_) {
-              app.rememberQuery(_ctl.text);
-              _search();
-              _focus.requestFocus();
-            },
-            onClear: () {
-              _ctl.clear();
-              _search();
-              _focus.requestFocus();
-            },
+          TapRegion(
+            groupId: _focus,
+            onTapOutside: (_) => _dismissHot(),
+            child: Listener(
+              onPointerDown: (_) {
+                if (_ctl.text.isEmpty && s != null && s.can(Op.hotSearches)) {
+                  setState(() => _hot = app.hotSearches(widget.source));
+                }
+              },
+              child: SearchFieldBar(
+                controller: _ctl,
+                focusNode: _focus,
+                autofocus: true,
+                placeholder: context.l10n.searchPlaceholder,
+                onSubmitted: (_) {
+                  _dismissHot();
+                  app.rememberQuery(_ctl.text);
+                  _search();
+                  _focus.requestFocus();
+                },
+                onClear: () {
+                  _ctl.clear();
+                  _search();
+                  _focus.requestFocus();
+                },
+              ),
+            ),
           ),
           Expanded(
             child: s == null
@@ -1119,7 +1157,21 @@ class _RemoteSearchPageState extends State<RemoteSearchPage> {
                 : !s.can(Op.search)
                 ? Notice(context.l10n.searchUnsupported)
                 : _shown.isEmpty
-                ? SearchIdle(source: widget.source, onWord: _word)
+                ? FutureBuilder<List<m.HotSearch>>(
+                    future: _hot,
+                    builder: (_, snap) {
+                      final hot = snap.data;
+                      if (_hot == null || hot == null || hot.isEmpty) {
+                        return SearchIdle(onWord: _word);
+                      }
+                      return TapRegion(
+                        groupId: _focus,
+                        child: TextFieldTapRegion(
+                          child: HotSearchDropdown(hot: hot, onWord: _word),
+                        ),
+                      );
+                    },
+                  )
                 : SearchResults(
                     key: ValueKey('${widget.source}|$_shown'),
                     source: widget.source,
@@ -1205,6 +1257,9 @@ class _DetailContinuationState<T> extends State<_DetailContinuation<T>>
       final (next, items) = captured.decode(raw.cast<String, dynamic>());
       if (!captured.window.accepts(next, offset, items.length, limit)) {
         throw StateError('local-detail-stale');
+      }
+      if (captured.section == 'track') {
+        app.checkLiked(_tracks(items.whereType<m.Track>().toList(), captured.source.id));
       }
       setState(() {
         _items.addAll(items);
@@ -1360,6 +1415,7 @@ class RemoteArtistPage extends StatelessWidget {
       builder: (context, page) => ArtistPage(
         key: ValueKey('$source/artist/$id'),
         data: _artistData(
+          app,
           context.l10n,
           s,
           page,
@@ -1435,6 +1491,7 @@ String _localDate(AppLocalizations l, String iso) {
 }
 
 ArtistData _artistData(
+  AppState app,
   AppLocalizations l,
   Source s,
   m.ArtistPage page, {
@@ -1479,7 +1536,9 @@ ArtistData _artistData(
     avatar: a.imageUrl,
     bio: a.description,
     following: a.following,
-    follow: s.can(Op.followArtist) ? (on) => s.followArtist(a.id, on) : null,
+    follow: s.can(Op.followArtist) && !a.id.startsWith('local-artist:')
+        ? (on) => app.followArtist(s, a.id, on)
+        : null,
     hot: _tracks(page.tracks, src),
     trackContinuation: trackContinuation,
     albumContinuation: albumContinuation,

@@ -1,5 +1,6 @@
 import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:ypm_core/ypm_core.dart' as m;
 import 'package:yesplaymusic/data.dart';
 import 'package:yesplaymusic/pages/playlist.dart';
 import 'package:yesplaymusic/state.dart';
@@ -14,8 +15,64 @@ Track _track(String title, String album) => Track(
   seconds: 180,
 );
 
+class _Editable extends m.Source {
+  @override
+  final info = const m.SourceInfo(id: 'demo', name: 'Demo');
+
+  @override
+  Set<String> get ops => {m.Op.movePlaylistTrack};
+
+  (String, int, int)? moved;
+
+  @override
+  Future<void> movePlaylistTrack(String id, int from, int to) async {
+    moved = (id, from, to);
+  }
+}
+
 void main() {
   setUpAll(prepareEnv);
+
+  testWidgets('only complete editable playlists can persist order', (t) async {
+    t.view.physicalSize = const Size(1440, 900);
+    t.view.devicePixelRatio = 1;
+    addTearDown(t.view.reset);
+    final app = AppState();
+    addTearDown(app.dispose);
+    final source = _Editable();
+    app.sources.add(source);
+    Future<void> show(String editable, int count) async {
+      final data = PlaylistData(
+        name: 'List',
+        owner: 'Tester',
+        description: '',
+        cover: '',
+        editable: editable,
+        count: count,
+        rows: [
+          for (final id in ['1', '2', '3'])
+            (
+              track: Track.of(m.Track(source: 'demo', id: id, name: 'S$id')),
+              added: '',
+            ),
+        ],
+      );
+      await t.pumpWidget(appFor(app, child: PlaylistPage(data: data)));
+      await t.pump(const Duration(milliseconds: 500));
+    }
+
+    final handles = find.byType(ReorderableDragStartListener);
+    await show('', 3);
+    expect(handles, findsNothing);
+    await show('10', 4);
+    expect(handles, findsNothing);
+    await show('10', 3);
+    expect(handles, findsNWidgets(3));
+    final list = t.widget<ReorderableList>(find.byType(ReorderableList));
+    list.onReorderItem!(0, 2);
+    await t.pump();
+    expect(source.moved, ('10', 0, 2));
+  });
 
   testWidgets('playlist Title A–Z and Album A–Z sort Chinese by Pinyin', (
     tester,

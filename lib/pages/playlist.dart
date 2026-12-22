@@ -66,6 +66,7 @@ class _PlaylistPageState extends State<PlaylistPage> {
   final _filter = TextEditingController();
   final _focus = FocusNode();
   int _sort = 0;
+  bool _moving = false;
 
   @override
   void initState() {
@@ -121,6 +122,50 @@ class _PlaylistPageState extends State<PlaylistPage> {
     final app = context.app;
     final l = context.l10n;
     final rows = _rows;
+    final source = rows.firstOrNull?.track.ref?.source ?? '';
+    final draggable = _data.editable.isNotEmpty &&
+        _sort == 0 &&
+        _filter.text.trim().isEmpty &&
+        rows.length > 1 &&
+        rows.length == _data.total &&
+        (app.sources[source]?.can(Op.movePlaylistTrack) ?? false) &&
+        rows.every((r) => r.track.ref?.source == source) &&
+        rows.map((r) => r.track.key).toSet().length == rows.length;
+
+    Future<void> move(int from, int to) async {
+      if (_moving || from == to || !draggable) return;
+      setState(() => _moving = true);
+      try {
+        await app.reorderPlaylist(
+          source,
+          _data.editable,
+          [for (final row in rows) row.track.ref!.id],
+          from,
+          to,
+        );
+      } finally {
+        if (mounted) setState(() => _moving = false);
+      }
+    }
+
+    Widget row(BuildContext context, int i) => Padding(
+      key: ValueKey(draggable ? rows[i].track.key : '${rows[i].track.key}-$i-$_sort'),
+      padding: const EdgeInsets.only(bottom: 4),
+      child: FadeIn(
+        delay: math.min(i, 20) * 20,
+        child: _PlRowView(
+          i: i,
+          draggable: draggable && !_moving,
+          track: rows[i].track,
+          added: rows[i].added,
+          onPlay: () => _play(rows[i].track),
+          playlist: _data.editable,
+          onRemoved: () => setState(() => _removed.add(rows[i].track.key)),
+        ),
+      ),
+    );
+
+    const padding = EdgeInsets.only(top: 11, bottom: 200);
     return Stack(
       children: [
         Positioned(left: 40, top: 20, child: BackBtn(onTap: app.back)),
@@ -240,30 +285,18 @@ class _PlaylistPageState extends State<PlaylistPage> {
                           )
                         : ScrollEdgeFade(
                             fadeStart: false,
-                            child: ListView.builder(
-                              padding: const EdgeInsets.only(
-                                top: 11,
-                                bottom: 200,
-                              ),
-                              itemCount: rows.length,
-                              itemBuilder: (_, i) => Padding(
-                                key: ValueKey('${rows[i].track.key}-$i-$_sort'),
-                                padding: const EdgeInsets.only(bottom: 4),
-                                child: FadeIn(
-                                  delay: math.min(i, 20) * 20,
-                                  child: _PlRowView(
-                                    i: i,
-                                    track: rows[i].track,
-                                    added: rows[i].added,
-                                    onPlay: () => _play(rows[i].track),
-                                    playlist: _data.editable,
-                                    onRemoved: () => setState(
-                                      () => _removed.add(rows[i].track.key),
-                                    ),
+                            child: draggable
+                                ? ReorderableList(
+                                    padding: padding,
+                                    itemCount: rows.length,
+                                    itemBuilder: row,
+                                    onReorderItem: move,
+                                  )
+                                : ListView.builder(
+                                    padding: padding,
+                                    itemCount: rows.length,
+                                    itemBuilder: row,
                                   ),
-                                ),
-                              ),
-                            ),
                           ),
                   ),
                 ),
@@ -523,6 +556,7 @@ class _Description extends StatelessWidget {
 class _PlRowView extends StatelessWidget {
   const _PlRowView({
     required this.i,
+    required this.draggable,
     required this.track,
     required this.added,
     required this.onPlay,
@@ -530,6 +564,7 @@ class _PlRowView extends StatelessWidget {
     this.onRemoved,
   });
   final int i;
+  final bool draggable;
   final Track track;
   final String added;
   final VoidCallback onPlay;
@@ -562,13 +597,36 @@ class _PlRowView extends StatelessWidget {
       builder: (_, h, _) => AnimatedContainer(
         duration: fast,
         height: 52,
-        padding: const EdgeInsets.symmetric(horizontal: 20),
+        padding: EdgeInsets.only(left: draggable ? 0 : 20, right: 20),
         decoration: squircle(
           12,
           color: current || h ? P.surface : P.surface.withValues(alpha: 0),
         ),
         child: Row(
           children: [
+            if (draggable)
+              ReorderableDragStartListener(
+                index: i,
+                child: MouseRegion(
+                  cursor: SystemMouseCursors.grab,
+                  child: SizedBox(
+                    width: 20,
+                    height: 48,
+                    child: Column(
+                      mainAxisAlignment: MainAxisAlignment.center,
+                      children: [
+                        for (var line = 0; line < 3; line++)
+                          Container(
+                            width: 10,
+                            height: 2,
+                            margin: const EdgeInsets.symmetric(vertical: 1),
+                            color: h ? P.ink : P.faint,
+                          ),
+                      ],
+                    ),
+                  ),
+                ),
+              ),
             RowIndex(
               n: i + 1,
               hover: h && !off,

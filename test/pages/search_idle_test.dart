@@ -61,7 +61,7 @@ void main() {
     return app;
   }
 
-  testWidgets('recent search hits do not overlap hot searches section', (
+  testWidgets('history stays visible until the field is clicked', (
     t,
   ) async {
     final hits = [
@@ -117,18 +117,7 @@ void main() {
     expect(t.takeException(), isNull);
     expect(find.text('最近搜索'), findsOneWidget);
     expect(find.text('最近搜索结果'), findsOneWidget);
-    expect(find.text('热门搜索'), findsOneWidget);
-
-    final hotTitleRect = t.getRect(find.text('热门搜索'));
-    for (final h in hits) {
-      final hitRect = t.getRect(find.text(h.title));
-      expect(
-        hitRect.bottom,
-        lessThan(hotTitleRect.top),
-        reason:
-            'Hit "${h.title}" ($hitRect) should sit above "热门搜索" ($hotTitleRect)',
-      );
-    }
+    expect(find.text('热门搜索'), findsNothing);
 
     // Left column items (0, 1) should not overlap each other vertically,
     // and right column items (2, 3) should sit to the right of left column.
@@ -175,6 +164,9 @@ void main() {
   testWidgets('hot search two-column list has full layout height', (t) async {
     final hot = [for (var i = 0; i < 6; i++) m.HotSearch('榜单词 $i', '简介 $i')];
     await boot(t, hot: hot);
+    expect(find.text('热门搜索'), findsNothing);
+    await t.tap(find.byType(EditableText).first);
+    await _frames(t);
 
     expect(t.takeException(), isNull);
     expect(find.text('热门搜索'), findsOneWidget);
@@ -192,6 +184,9 @@ void main() {
     final r3 = t.getRect(find.text('榜单词 3'));
     expect(r0.bottom, lessThan(r1.top));
     expect(r0.right, lessThan(r3.left));
+    await t.tapAt(const Offset(4, 4));
+    await _frames(t);
+    expect(find.text('热门搜索'), findsNothing);
   });
 
   testWidgets('recent search tags wrap cleanly without overlapping', (t) async {

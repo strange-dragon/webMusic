@@ -1280,6 +1280,7 @@ class AppState extends ChangeNotifier {
     _libraries.remove(source);
     _editable.remove(source);
     savedPlaylists.removeWhere((k) => k.startsWith('$source/'));
+    savedAlbums.removeWhere((k) => k.startsWith('@$source/'));
     if (hasQueue) {
       checkLiked(queue.where((t) => t.ref?.source == source));
     }
@@ -1456,7 +1457,9 @@ class AppState extends ChangeNotifier {
         if (!t.unavailable)
           Track.of(t.source.isEmpty ? t.withSource(source) : t),
     ];
-    a.saved ? savedAlbums.add(id) : savedAlbums.remove(id);
+    if (!_savingAlbums.contains(id)) {
+      a.saved ? savedAlbums.add(id) : savedAlbums.remove(id);
+    }
     checkLiked(_albumTracks[id]!);
     return id;
   }
@@ -4085,6 +4088,37 @@ class AppState extends ChangeNotifier {
     }
   }
 
+  Future<void> reorderPlaylist(
+    String source,
+    String id,
+    List<String> expected,
+    int from,
+    int to,
+  ) async {
+    final s = sources[source];
+    if (s == null || !s.can(Op.movePlaylistTrack) || from == to) return;
+    final space = cacheSpace(source);
+    try {
+      if (s is PluginSource) {
+        await s.invoke(Op.movePlaylistTrack, {
+          'id': id,
+          'from': from,
+          'to': to,
+          'expected': expected,
+        });
+      } else {
+        await s.movePlaylistTrack(id, from, to);
+      }
+      if (space != cacheSpace(source)) return;
+      _playlistChanged(source, id);
+    } catch (e) {
+      if (space != cacheSpace(source)) return;
+      dropData(DataReq.playlist(source, id));
+      showToast(_why(e, L.toastActionFailed(L.tabPlaylists)));
+    }
+    notifyListeners();
+  }
+
   /// Removes this song from playlist [playlist]. Returns true on success.
   Future<bool> removeFromPlaylist(Track t, String playlist) async {
     final r = t.ref;
@@ -4921,16 +4955,19 @@ class AppState extends ChangeNotifier {
     if (s == null || !s.can(Op.savePlaylist)) return;
     final k = playlistKey(source, pl.id);
     if (!_savingPlaylists.add(k)) return;
+    final space = cacheSpace(source);
     final on = !savedPlaylists.contains(k);
     void set(bool v) => v ? savedPlaylists.add(k) : savedPlaylists.remove(k);
     set(on);
     notifyListeners();
     try {
       await s.savePlaylist(pl.id, on);
+      if (space != cacheSpace(source)) return;
       _libraryPlaylist(s, pl, on);
       dropData(DataReq.playlist(source, pl.id));
       cache.invalidate('${cacheSpace(source)}/library/playlists');
     } catch (e) {
+      if (space != cacheSpace(source)) return;
       set(!on);
       notifyListeners();
       showToast(
@@ -4945,10 +4982,24 @@ class AppState extends ChangeNotifier {
     showToast(on ? L.toastPlaylistSaved(pl.name) : L.toastPlaylistUnsaved);
   }
 
+  Future<void> followArtist(Source s, String id, bool on) async {
+    final space = cacheSpace(s.id);
+    await s.followArtist(id, on);
+    if (space != cacheSpace(s.id)) return;
+    dropData(DataReq.artist(s.id, id));
+    cache.invalidate('$space/library/artists');
+    _libraries.remove(s.id);
+    notifyListeners();
+  }
+
   /// Saves / unsaves an album; plugin albums sync to the source and revert if the source errors.
   Future<void> toggleSaveAlbum(Album al) async {
     final i = al.id.indexOf('/');
-    final remote = al.id.startsWith('@') && i > 1;
+    final remote = al.id.startsWith('@') &&
+        i > 1 &&
+        !al.id.substring(i + 1).startsWith('local-album:');
+    final source = remote ? al.id.substring(1, i) : '';
+    final space = cacheSpace(source);
     if (remote && !_savingAlbums.add(al.id)) return;
     final on = !savedAlbums.contains(al.id);
     void set(bool v) => v ? savedAlbums.add(al.id) : savedAlbums.remove(al.id);
@@ -4956,13 +5007,23 @@ class AppState extends ChangeNotifier {
     notifyListeners();
     try {
       if (remote) {
-        final s = sources[al.id.substring(1, i)];
+        final s = sources[source];
         if (s != null && s.can(Op.saveAlbum)) {
-          await s.saveAlbum(al.id.substring(i + 1), on);
-          _libraryAlbum(s, al, on);
+          final id = al.id.substring(i + 1);
+          await s.saveAlbum(id, on);
+          if (space != cacheSpace(source)) return;
+          dropData(DataReq.album(source, id));
+          cache.invalidate('$space/library/albums');
+          if (s.can(Op.library)) {
+            _libraries.remove(source);
+            notifyListeners();
+          } else {
+            _libraryAlbum(s, al, on);
+          }
         }
       }
     } catch (e) {
+      if (space != cacheSpace(source)) return;
       set(!on);
       notifyListeners();
       showToast(

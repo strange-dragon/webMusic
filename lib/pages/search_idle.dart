@@ -8,12 +8,9 @@ import '../state.dart';
 import '../theme.dart';
 import '../ui.dart';
 
-/// Content while the search box is empty (final "搜索 · 未输入", two variants):
-/// with history, recent searches and recent results, plus trending search tags;
-/// without history, only the trending search chart. That block is hidden if the source gives no trending searches.
+/// Recent searches and results while the field is empty.
 class SearchIdle extends StatelessWidget {
-  const SearchIdle({super.key, required this.source, required this.onWord});
-  final String source;
+  const SearchIdle({super.key, required this.onWord});
 
   /// A term was tapped: fill it into the search box and search.
   final ValueChanged<String> onWord;
@@ -23,48 +20,66 @@ class SearchIdle extends StatelessWidget {
     final app = context.app;
     final words = app.searchQueries;
     final hits = app.searchHits;
-    final history = words.isNotEmpty || hits.isNotEmpty;
-    return FutureBuilder<List<m.HotSearch>>(
-      future: app.hotSearches(source),
-      builder: (context, snap) {
-        final hot = snap.data ?? const <m.HotSearch>[];
-        return ScrollEdgeFade(
-          child: SingleChildScrollView(
-            padding: const EdgeInsets.only(top: 40, bottom: 200),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                if (words.isNotEmpty) ...[
-                  _Title(
-                    context.l10n.searchRecent,
-                    action: context.l10n.actionClearShort,
-                    onAction: app.clearSearchQueries,
-                  ),
-                  const SizedBox(height: 14),
-                  _Tags([for (final w in words) w], onWord),
-                  const SizedBox(height: 36),
-                ],
-                if (hits.isNotEmpty) ...[
-                  _Title(context.l10n.searchRecentResults),
-                  const SizedBox(height: 10),
-                  _Hits(hits),
-                  const SizedBox(height: 32),
-                ],
-                if (hot.isNotEmpty) ...[
-                  _Title(context.l10n.searchHot),
-                  const SizedBox(height: 14),
-                  if (history)
-                    _Tags([for (final h in hot.take(10)) h.word], onWord)
-                  else
-                    _HotList(hot.take(10).toList(), onWord),
-                ],
-              ],
-            ),
-          ),
-        );
-      },
+    return ScrollEdgeFade(
+      child: SingleChildScrollView(
+        padding: const EdgeInsets.only(top: 40, bottom: 200),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            if (words.isNotEmpty) ...[
+              _Title(
+                context.l10n.searchRecent,
+                action: context.l10n.actionClearShort,
+                onAction: app.clearSearchQueries,
+              ),
+              const SizedBox(height: 14),
+              _Tags([for (final w in words) w], onWord),
+              const SizedBox(height: 36),
+            ],
+            if (hits.isNotEmpty) ...[
+              _Title(context.l10n.searchRecentResults),
+              const SizedBox(height: 10),
+              _Hits(hits),
+              const SizedBox(height: 32),
+            ],
+          ],
+        ),
+      ),
     );
   }
+}
+
+class HotSearchDropdown extends StatelessWidget {
+  const HotSearchDropdown({
+    super.key,
+    required this.hot,
+    required this.onWord,
+  });
+
+  final List<m.HotSearch> hot;
+  final ValueChanged<String> onWord;
+
+  @override
+  Widget build(BuildContext context) => Align(
+    alignment: Alignment.topCenter,
+    child: Container(
+      margin: const EdgeInsets.only(top: 8),
+      constraints: const BoxConstraints(maxHeight: 408),
+      decoration: squircle(18, color: P.raised),
+      child: SingleChildScrollView(
+        padding: const EdgeInsets.all(20),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            _Title(context.l10n.searchHot),
+            const SizedBox(height: 14),
+            _HotList(hot, onWord),
+          ],
+        ),
+      ),
+    ),
+  );
 }
 
 class _Title extends StatelessWidget {

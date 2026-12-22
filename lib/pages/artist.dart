@@ -88,6 +88,7 @@ class _ArtistPageState extends State<ArtistPage> {
 
   /// Follow state: changes on tap first, then tells the source. null means follow the data.
   bool? _following;
+  bool _pendingFollow = false;
 
   @override
   void initState() {
@@ -116,14 +117,20 @@ class _ArtistPageState extends State<ArtistPage> {
     final following = _following ?? d.following;
     final follow = d.follow == null
         ? null
-        : () {
+        : () async {
+            if (_pendingFollow) return;
+            _pendingFollow = true;
             final on = !following;
             setState(() => _following = on);
-            showToast(on ? L.artistFollowed(d.name) : L.artistUnfollowed);
-            d.follow!(on).catchError((Object _) {
-              if (mounted) setState(() => _following = !on);
+            try {
+              await d.follow!(on);
+              showToast(on ? L.artistFollowed(d.name) : L.artistUnfollowed);
+            } catch (_) {
+              if (mounted) setState(() => _following = null);
               showToast(on ? L.artistFollowFailed : L.artistUnfollowFailed);
-            });
+            } finally {
+              _pendingFollow = false;
+            }
           };
     Widget actions(double h) =>
         _Actions(h: h, data: d, following: following, onFollow: follow);
