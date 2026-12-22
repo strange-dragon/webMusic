@@ -43,6 +43,31 @@ for (const target of targets) {
       }
     }
     const page = await context.newPage();
+    // The actual player uses detached media elements; collect only state
+    // diagnostics (never media URLs) to distinguish decode, output-clock,
+    // autoplay and application projection failures.
+    await page.addInitScript(() => {
+      const entries = [];
+      const create = AudioContext.prototype.createMediaElementSource;
+      AudioContext.prototype.createMediaElementSource = function (element) {
+        const node = create.call(this, element);
+        entries.push({ element, context: this });
+        if (entries.length > 8) entries.shift();
+        return node;
+      };
+      window.__webMusicAudioDiagnostics = () => ({
+        visibility: document.visibilityState,
+        userActivation: navigator.userActivation?.hasBeenActive ?? null,
+        elements: entries.filter(({ element }) => !element.src.startsWith('blob:')).map(({element, context}) => ({
+          contextState: context.state, contextTime: context.currentTime,
+          paused: element.paused, ended: element.ended, currentTime: element.currentTime,
+          readyState: element.readyState, networkState: element.networkState,
+          errorCode: element.error?.code ?? null,
+          duration: Number.isFinite(element.duration) ? element.duration : null,
+          seekableRanges: element.seekable.length,
+        })),
+      });
+    });
     const pageErrors = [];
     const badAssets = [];
     const canvasKitLoads = [];
@@ -106,6 +131,73 @@ for (const target of targets) {
     });
     assert.equal(session.status, 200, 'session cookie must persist in the browser');
     assert.equal(session.body.user?.name, 'admin');
+
+    // Verify the runner's live audio device and HTTP stream independently of
+    // the application. OfflineAudioContext alone cannot detect a missing
+    // audio sink. The temporary page is closed before the real renderer test.
+    const preflight = await context.newPage();
+    try {
+      await preflight.goto(baseUrl + '/api/health', { waitUntil: 'domcontentloaded' });
+      await preflight.bringToFront();
+      await preflight.mouse.click(12, 12);
+      const clock = await preflight.evaluate(async () => {
+        const url = '/api/stream/local/' + encodeURIComponent('/music/Authority Fixture A.wav');
+        const bounded = (promise, label) => Promise.race([
+          promise, new Promise((_, reject) => setTimeout(() => reject(new Error(label)), 7000)),
+        ]);
+        const progress = (element, label) => bounded(new Promise(resolve => {
+          const timer = setInterval(() => {
+            if (element.currentTime > 0.08) { clearInterval(timer); resolve(); }
+          }, 25);
+          setTimeout(() => clearInterval(timer), 6900);
+        }), label);
+        const direct = document.createElement('audio');
+        direct.src = url;
+        try {
+          await bounded(direct.play(), 'direct native audio play did not resolve');
+          await progress(direct, 'direct native audio clock did not progress');
+        } catch (error) {
+          throw new Error(JSON.stringify({ phase: 'native', error: String(error),
+            ready: direct.readyState, paused: direct.paused, errorCode: direct.error?.code,
+            position: direct.currentTime }));
+        } finally {
+          direct.pause(); direct.removeAttribute('src'); direct.load();
+        }
+        const context = new AudioContext();
+        const element = document.createElement('audio');
+        element.src = url;
+        const source = context.createMediaElementSource(element);
+        const analyser = context.createAnalyser();
+        const gain = context.createGain();
+        gain.gain.value = 0;
+        source.connect(analyser);
+        analyser.connect(gain);
+        gain.connect(context.destination);
+        try {
+          await bounded(context.resume(), 'live AudioContext did not resume');
+          const start = context.currentTime;
+          await bounded(element.play(), 'WebAudio-routed media play did not resolve');
+          await progress(element, 'routed audio clock did not progress');
+          const samples = new Float32Array(analyser.fftSize);
+          analyser.getFloatTimeDomainData(samples);
+          const peak = samples.reduce((p, x) => Math.max(p, Math.abs(x)), 0);
+          return { contextTime: context.currentTime - start, mediaTime: element.currentTime, peak };
+        } catch (error) {
+          throw new Error(JSON.stringify({ phase: 'webaudio', error: String(error),
+            contextState: context.state, contextTime: context.currentTime,
+            ready: element.readyState, paused: element.paused, errorCode: element.error?.code,
+            position: element.currentTime }));
+        } finally {
+          element.pause(); element.removeAttribute('src'); element.load(); await context.close();
+        }
+      });
+      assert.ok(clock.contextTime > 0 && clock.mediaTime > 0.08 && clock.peak > 0,
+        'live browser audio clock and waveform must progress: ' + JSON.stringify(clock));
+      console.log('  PASS real native/WebAudio output against isolated runner audio sink');
+    } finally {
+      await preflight.close();
+      await page.bringToFront();
+    }
 
     // The preview exercises the same mini-player DOM and rendering path in
     // both engines without requiring a real OS-level PiP window.
@@ -262,6 +354,7 @@ for (const target of targets) {
     assert.ok(audioResult.decodedDuration > 0);
     assert.ok(audioResult.peak > 0, 'offline Web Audio graph must render samples');
     assert.equal(audioResult.gain, 0, 'media element graph remains silent');
+
     const mediaSessionResult = await page.evaluate(() => {
       if (!navigator.mediaSession || typeof MediaMetadata !== 'function') {
         return null;
@@ -319,7 +412,8 @@ for (const target of targets) {
         if (predicate(result)) return result;
         await new Promise(resolve => setTimeout(resolve, 300));
       }
-      assert.fail(label + ': ' + JSON.stringify(result));
+      const diagnostics = await page.evaluate(() => window.__webMusicAudioDiagnostics?.() ?? null);
+      assert.fail(label + ': ' + JSON.stringify({ session: result, audio: diagnostics }));
     };
     const activated = await waitSession(s => s.authorityVersion === 2,
       'active browser negotiated backend control');
