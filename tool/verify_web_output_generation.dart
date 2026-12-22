@@ -25,10 +25,14 @@ Future<void> main() async {
   final checks = <String>[];
   final unlocks = <Completer<JSAny?>>[], plays = <Completer<JSAny?>>[];
   // A controlled browser autoplay gate reproduces the race deterministically.
+  var running = false;
   defineProperty(
     audioProto,
     'state'.toJS,
-    {'get': (() => 'suspended'.toJS).toJS, 'configurable': true}.jsify()
+    {
+          'get': (() => (running ? 'running' : 'suspended').toJS).toJS,
+          'configurable': true,
+        }.jsify()
         as JSObject,
   );
   audioProto.setProperty(
@@ -87,6 +91,7 @@ Future<void> main() async {
       'pause while unlocking prevents autoplay',
     );
     final started = e.play();
+    running = true;
     unlocks.last.complete(null);
     await yieldAsync();
     check(
@@ -103,6 +108,7 @@ Future<void> main() async {
       'superseded element play rejection is not a new-track failure',
     );
     await e.queueNext(stream('d'), key: 'd');
+    running = false;
     final old = e.play();
     final beforeStop = unlocks.last;
     await e.stop();

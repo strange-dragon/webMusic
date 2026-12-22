@@ -74,6 +74,14 @@ jobs:
       - name: Build QuickJS native library
         working-directory: server
         run: ./native/build.sh
+      - name: Ensure test audio tools
+        run: |
+          if ! command -v ffmpeg >/dev/null || ! command -v ffprobe >/dev/null; then
+            sudo apt-get update
+            sudo apt-get install -y --no-install-recommends ffmpeg
+          fi
+          echo "YPM_TEST_FFMPEG=$(command -v ffmpeg)" >> "$GITHUB_ENV"
+          echo "YPM_TEST_FFPROBE=$(command -v ffprobe)" >> "$GITHUB_ENV"
       - name: Test server
         working-directory: server
         run: dart test --concurrency=1 --reporter expanded
@@ -114,6 +122,15 @@ jobs:
                   out.setframerate(8000)
                   second = b"".join(struct.pack("<h", int(300 * math.sin(2 * math.pi * hz * n / 8000))) for n in range(8000))
                   out.writeframes(second * 60)
+          # AIFF/24bit is not natively playable in some browser builds.
+          # Produce a real, nonzero, seekable synthetic track without external media.
+          rate, seconds = 48000, 20
+          samples = b"".join((int(30000 * math.sin(2 * math.pi * 330 * n / rate)) & 0xffffff).to_bytes(3, "big") for n in range(rate)) * seconds
+          sample_rate = struct.pack(">HQ", 16383 + 15, rate << (63 - 15))
+          comm = struct.pack(">HIH", 1, rate * seconds, 24) + sample_rate
+          ssnd = struct.pack(">II", 0, 0) + samples
+          body = b"AIFF" + b"COMM" + struct.pack(">I", len(comm)) + comm + b"SSND" + struct.pack(">I", len(ssnd)) + ssnd
+          (root / "Compatibility Fixture.aiff").write_bytes(b"FORM" + struct.pack(">I", len(body)) + body)
           PYTHON
       - name: Start container
         run: |

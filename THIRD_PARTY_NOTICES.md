@@ -29,6 +29,10 @@ listed below, which remain under their own licenses.
 
 The full dependency list with exact versions is in [pubspec.lock](pubspec.lock).
 
+## Bundled in the container (on-demand audio only)
+
+- [FFmpeg](https://ffmpeg.org/) 7.1.6, audio-only build, LGPL-2.1-or-later. No network protocols or GPL/nonfree build options are enabled. The signed upstream source release, its license texts, and the build script are included under `/app/bin/ffmpeg-licenses/` in the container. The build uses the pinned release checksum and the source is also available at [FFmpeg releases](https://ffmpeg.org/releases/).
+
 ## Trademarks
 
 webMusic does not include any music service. Names of third-party music

@@ -24,7 +24,10 @@ import 'dart:typed_data';
 import 'package:web/web.dart' as web;
 import 'package:ypm_core/ypm_core.dart';
 
+import 'browser_audio_compat.dart';
 import 'live_spectrum.dart';
+import 'playback_gesture.dart';
+import 'replay_gain.dart';
 
 /// The playback engine the app uses; tests swap in a fake.
 abstract interface class PlaybackEngine {
@@ -62,7 +65,23 @@ abstract interface class PlaybackEngine {
   Future<void> dispose();
 }
 
-class AudioEngine implements PlaybackEngine {
+class _MediaSource {
+  _MediaSource(this.original);
+  final String original;
+  bool usedCompatibility = false;
+  bool requestedOutput = false;
+  bool terminal = false;
+  web.AbortController? probe;
+  Future<void>? recovery;
+
+  void cancelProbe() {
+    probe?.abort();
+    probe = null;
+    recovery = null;
+  }
+}
+
+class AudioEngine implements PlaybackEngine, PlaybackGestureGate {
   AudioEngine();
 
   /// Install capture-phase listeners before Flutter handles the first click.
@@ -77,10 +96,13 @@ class AudioEngine implements PlaybackEngine {
 
   static Future<void> init() {
     if (_gestureListener != null) return Future<void>.value();
-    final listener = ((web.Event _) => _primeFromGesture()).toJS;
+    final listener = ((web.Event event) {
+      if (event.isTrusted) _primeFromGesture();
+    }).toJS;
     _gestureListener = listener;
-    web.window.addEventListener('pointerdown', listener, true.toJS);
-    web.window.addEventListener('keydown', listener, true.toJS);
+    for (final name in ['pointerdown', 'pointerup', 'click', 'keydown']) {
+      web.window.addEventListener(name, listener, true.toJS);
+    }
     return Future<void>.value();
   }
 
@@ -130,6 +152,7 @@ class AudioEngine implements PlaybackEngine {
 
   Duration _duration = Duration.zero;
   String? _currentKey;
+  _MediaSource? _media, _queuedMedia;
   String? _queuedKey;
   bool _playing = false;
   double _volume = 1;
@@ -142,6 +165,11 @@ class AudioEngine implements PlaybackEngine {
   // Invalidate outstanding unlock/play promises on every new output decision.
   int _outputGeneration = 0;
   bool _wantsPlay = false;
+  @override
+  bool waitingForPlaybackGesture = false;
+  static const _unlockLimit = Duration(seconds: 2);
+  static const _openHandoffLimit = Duration(seconds: 5);
+  static const _autoplayHint = '浏览器阻止了自动播放，请点击播放按钮';
   bool _live(int generation, web.HTMLAudioElement el) =>
       !_disposed &&
       _currentKey != null &&
@@ -244,8 +272,9 @@ class AudioEngine implements PlaybackEngine {
       'error',
       ((web.Event _) {
         if (!_current(el) || el.error == null) return;
-        onError?.call(_errorText(el.error!.code));
-        _setPlaying(false);
+        final source = _media;
+        if (source == null || !_wantsPlay) return;
+        unawaited(_mediaFailure(el, source, _outputGeneration, el.error!.code));
       }).toJS,
     );
     // `waiting` is a buffering state, not a user pause. Keep playback state
@@ -267,6 +296,88 @@ class AudioEngine implements PlaybackEngine {
     4 => '音频格式不受支持或地址失效',
     _ => '播放失败',
   };
+
+  Future<void> _mediaFailure(
+    web.HTMLAudioElement el,
+    _MediaSource source,
+    int generation,
+    int code,
+  ) async {
+    if (!_live(generation, el) ||
+        !identical(_media, source) ||
+        source.terminal) {
+      return;
+    }
+    // Report actual silence immediately; recovery does not cancel desired play.
+    _setPlaying(false);
+    if (!_live(generation, el)) return;
+    if (!source.requestedOutput || _ctx?.state != 'running') return;
+    final gate = (code == 3 || code == 4) && !source.usedCompatibility
+        ? BrowserAudioCompat.gate(source.original)
+        : null;
+    if (gate == null) {
+      _failOutput(source, _errorText(code));
+      return;
+    }
+    final pending = source.recovery;
+    if (pending != null) {
+      await pending;
+      return;
+    }
+    final controller = web.AbortController();
+    source.probe = controller;
+    // Preserve a seek requested before failure or during the probe.
+    final at = el.currentTime;
+    if (_pendingSeek == null && at.isFinite && at > 0) {
+      _pendingSeek = Duration(milliseconds: (at * 1000).round());
+    }
+    bool valid() =>
+        _live(generation, el) &&
+        identical(_media, source) &&
+        identical(source.probe, controller);
+    Future<void> recover() async {
+      Uri? compat;
+      final timer = Timer(
+        const Duration(seconds: 14),
+        () => controller.abort(),
+      );
+      try {
+        compat = await BrowserAudioCompat.negotiate(gate, controller.signal);
+      } catch (_) {
+        // HEAD on a stale session, blocked request or old server fails closed.
+      } finally {
+        timer.cancel();
+      }
+      if (!valid()) return;
+      if (compat == null) {
+        _failOutput(source, _errorText(code));
+        return;
+      }
+      source.usedCompatibility = true;
+      el.src = compat.toString();
+      el.load();
+      await _playBounded(generation, el);
+    }
+
+    final work = recover();
+    source.recovery = work;
+    try {
+      await work;
+    } finally {
+      if (identical(source.probe, controller)) {
+        source.probe = null;
+        source.recovery = null;
+      }
+    }
+  }
+
+  void _failOutput(_MediaSource source, String message) {
+    if (!identical(source, _media) || source.terminal) return;
+    source.terminal = true;
+    _wantsPlay = false;
+    _setPlaying(false);
+    onError?.call(message);
+  }
 
   void _setPlaying(bool on) {
     if (_playing == on) return;
@@ -331,7 +442,10 @@ class AudioEngine implements PlaybackEngine {
     if (_disposed) return;
     final generation = ++_outputGeneration;
     _wantsPlay = play;
+    waitingForPlaybackGesture = false;
     _ensureGraph();
+    _media?.cancelProbe();
+    _media = _MediaSource(s.url);
     _currentKey = key;
     // Load synchronously, even while locked. Only starting audible output
     // needs an unlock. A late resume must never replace a newer media URL.
@@ -345,7 +459,7 @@ class AudioEngine implements PlaybackEngine {
     _pendingSeek = (start != null && start > Duration.zero) ? start : null;
     _cur.src = s.url;
     _cur.load();
-    _rgLinear = _replayGainLinear(s, rg: rg, gainDb: gainDb);
+    _rgLinear = effectiveGainLinear(rg, gainDb);
     _applyGain();
     LiveSpectrum.instance.reset(hold: true);
     if (play) await this.play();
@@ -371,14 +485,28 @@ class AudioEngine implements PlaybackEngine {
     }
   }
 
-  Future<void> _unlock() async {
+  Future<bool> _unlock() async {
     final ctx = _ctx;
-    if (ctx == null) return;
-    if (ctx.state != 'running') {
-      try {
-        await ctx.resume().toDart;
-      } catch (_) {}
+    if (ctx == null) return false;
+    if (ctx.state == 'running') return true;
+    try {
+      // Firefox may leave this promise pending, rather than reject it, until
+      // the user activates the page. Never hold the renderer lease on it.
+      await ctx.resume().toDart.timeout(_unlockLimit);
+      return ctx.state == 'running';
+    } catch (_) {
+      return false;
     }
+  }
+
+  void _gestureBlocked(_MediaSource source) {
+    if (!identical(source, _media)) return;
+    waitingForPlaybackGesture = true;
+    _wantsPlay = false;
+    // Do not let a later context unlock play a stale advancing element.
+    if (_graphReady) _cur.pause();
+    _setPlaying(false);
+    onError?.call(_autoplayHint);
   }
 
   @override
@@ -391,7 +519,8 @@ class AudioEngine implements PlaybackEngine {
     if (_disposed || _currentKey == null) return;
     _ensureGraph();
     _queuedKey = key;
-    _nextRgLinear = _replayGainLinear(s, rg: rg, gainDb: gainDb);
+    _queuedMedia = _MediaSource(s.url);
+    _nextRgLinear = effectiveGainLinear(rg, gainDb);
     _next.src = s.url;
     _next.load();
   }
@@ -399,6 +528,7 @@ class AudioEngine implements PlaybackEngine {
   @override
   Future<void> dropQueued() async {
     _queuedKey = null;
+    _queuedMedia = null;
     _nextRgLinear = 1;
     if (!_graphReady) return;
     _next.pause();
@@ -419,13 +549,17 @@ class AudioEngine implements PlaybackEngine {
       _nextSrc = src;
       _queuedKey = null;
       _currentKey = key;
+      _media?.cancelProbe();
+      _media = _queuedMedia;
+      _queuedMedia = null;
+      _pendingSeek = null;
       _rgLinear = _nextRgLinear;
       _nextRgLinear = 1;
       _applyGain();
       _duration = Duration.zero;
       _readElementDuration(_cur);
       final generation = ++_outputGeneration, current = _cur;
-      unawaited(_playElement(generation, current, advanced: true));
+      unawaited(_playBounded(generation, current));
       onAdvanced?.call(key);
       return;
     }
@@ -441,29 +575,93 @@ class AudioEngine implements PlaybackEngine {
   Future<void> play() async {
     if (_disposed || _currentKey == null) return;
     _ensureGraph();
+    // A duplicate play while negotiating joins the same output request.
+    final pending = _media?.recovery;
+    if (_wantsPlay && pending != null) {
+      await pending.timeout(_openHandoffLimit, onTimeout: () {});
+      return;
+    }
+    final previous = _media;
+    if (previous != null && previous.terminal) {
+      // Only a new explicit play may retry a terminal failure. Recheck the
+      // original and its authorization rather than recycling a failed URL.
+      previous.cancelProbe();
+      _media = _MediaSource(previous.original);
+      _cur.src = previous.original;
+      _cur.load();
+    }
     final generation = ++_outputGeneration, el = _cur;
     _wantsPlay = true;
-    await _unlock();
+    final unlocked = await _unlock();
     if (!_live(generation, el)) return;
+    if (!unlocked) {
+      final source = _media;
+      if (source != null) _gestureBlocked(source);
+      return;
+    }
+    waitingForPlaybackGesture = false;
     _applyPendingSeek(el);
-    await _playElement(generation, el);
+    await _playBounded(generation, el);
   }
 
-  Future<void> _playElement(
-    int generation,
-    web.HTMLAudioElement el, {
-    bool advanced = false,
-  }) async {
+  Future<void> _playBounded(int generation, web.HTMLAudioElement el) async {
+    // A slow media request may still legitimately be buffering. The open
+    // handoff is bounded, not the audio load: real completion/error callbacks
+    // retain their generation fence, and a deadline is never a codec error.
+    await _playElement(generation, el).timeout(
+      _openHandoffLimit,
+      onTimeout: () {
+        if (!_live(generation, el) || _playing) return;
+        final source = _media;
+        if (source != null &&
+            (source.recovery == null || source.usedCompatibility) &&
+            el.error == null &&
+            el.paused &&
+            el.readyState >= 3) {
+          // Decoded data is available but this browser never started output.
+          // Require an explicit retry, just as for an autoplay rejection.
+          _gestureBlocked(source);
+        } else {
+          onPlaying?.call(false);
+        }
+      },
+    );
+  }
+
+  Future<void> _playElement(int generation, web.HTMLAudioElement el) async {
     if (!_live(generation, el)) return;
+    final source = _media;
+    if (source == null) return;
+    final url = el.src;
+    source.requestedOutput = true;
     try {
       await el.play().toDart;
-    } catch (_) {
-      if (!_live(generation, el)) return;
-      // A failed, superseded play (e.g. AbortError after pause/load) must
-      // not reset state or display an autoplay error on a new track.
-      _wantsPlay = false;
-      _setPlaying(false);
-      onError?.call(advanced ? '浏览器无法继续播放下一首' : '浏览器阻止了自动播放，请点击播放按钮');
+    } catch (failure) {
+      // Some engines reject play() before dispatching the media error event.
+      // Give it one event turn, then distinguish codec failures from autoplay.
+      await Future<void>.delayed(Duration.zero);
+      if (!_live(generation, el) ||
+          !identical(source, _media) ||
+          url != el.src) {
+        return;
+      }
+      String name = '';
+      try {
+        if ((failure as JSAny).isA<web.DOMException>()) {
+          name = (failure as web.DOMException).name;
+        }
+      } catch (_) {
+        // A non-DOM exception still uses the element's actual media state.
+      }
+      if (name == 'NotAllowedError') {
+        _gestureBlocked(source);
+      } else if (name == 'AbortError') {
+        _failOutput(source, _errorText(1));
+      } else if (el.error case final error?) {
+        await _mediaFailure(el, source, generation, error.code);
+      } else {
+        _gestureBlocked(source);
+      }
       return;
     }
     if (!_live(generation, el) || el.paused || el.ended) return;
@@ -473,6 +671,8 @@ class AudioEngine implements PlaybackEngine {
 
   @override
   Future<void> pause() async {
+    waitingForPlaybackGesture = false;
+    _media?.cancelProbe();
     _outputGeneration++;
     _wantsPlay = false;
     if (!_graphReady) return;
@@ -483,6 +683,15 @@ class AudioEngine implements PlaybackEngine {
   @override
   Future<void> seek(Duration d) async {
     if (!_graphReady) return;
+    if (_media?.recovery != null || _cur.readyState < 1) {
+      _pendingSeek = d;
+      // When probing, currentTime still belongs to the failed original.
+      if (_media?.probe == null || _media?.usedCompatibility == true) {
+        _applyPendingSeek(_cur);
+      }
+      onPosition?.call(d);
+      return;
+    }
     try {
       _cur.currentTime = d.inMilliseconds / 1000;
     } catch (_) {}
@@ -510,18 +719,8 @@ class AudioEngine implements PlaybackEngine {
 
   @override
   Future<void> setReplayGain(String rg, double gainDb) async {
-    _rgLinear = rg == 'no' ? 1 : math.pow(10, gainDb / 20).toDouble();
+    _rgLinear = effectiveGainLinear(rg, gainDb);
     if (_graphReady) _applyGain();
-  }
-
-  static double _replayGainLinear(
-    AudioStream s, {
-    String rg = 'no',
-    double gainDb = 0,
-  }) {
-    if (rg == 'no') return 1;
-    final db = gainDb != 0 ? gainDb : (rg == 'track' ? s.gain : s.albumGain);
-    return db == 0 ? 1 : math.pow(10, db / 20).toDouble();
   }
 
   @override
@@ -537,7 +736,11 @@ class AudioEngine implements PlaybackEngine {
 
   @override
   Future<void> stop() async {
+    waitingForPlaybackGesture = false;
     _outputGeneration++;
+    _media?.cancelProbe();
+    _media = null;
+    _queuedMedia = null;
     _currentKey = null;
     _wantsPlay = false;
     if (!_graphReady) return;
@@ -553,8 +756,12 @@ class AudioEngine implements PlaybackEngine {
 
   @override
   Future<void> dispose() async {
+    waitingForPlaybackGesture = false;
     if (_disposed) return;
     _outputGeneration++;
+    _media?.cancelProbe();
+    _media = null;
+    _queuedMedia = null;
     _currentKey = null;
     _wantsPlay = false;
     _disposed = true;

@@ -74,6 +74,12 @@ class ServerConfig {
   String get pluginDir => p.join(dataDir, 'plugins');
   String get pluginDataDir => p.join(dataDir, 'plugin-data');
   String get cacheDir => p.join(dataDir, 'cache');
+  // This reserved hidden directory contains per-account audio. Even a music
+  // mount spanning the entire data directory must not expose it as a library.
+  static const privatePlaybackCacheName = '.webmusic-lossless-v1';
+  String get privatePlaybackCacheDir => p.join(dataDir, privatePlaybackCacheName);
+  static bool isPrivatePlaybackPath(String path) =>
+      p.split(p.normalize(path)).contains(privatePlaybackCacheName);
   /// Legacy folder retained so older audio-cache data can still be inspected
   /// or cleared.
   String get audioCacheDir => p.join(cacheDir, 'audio');
@@ -94,6 +100,7 @@ class ServerConfig {
       if (await FileSystemEntity.type(path, followLinks: true) !=
           FileSystemEntityType.file) return false;
       final target = await File(path).resolveSymbolicLinks();
+      if (isPrivatePlaybackPath(target)) return false;
       for (final root in [...musicDirs, coverCacheDir]) {
         if (await FileSystemEntity.type(root, followLinks: true) !=
             FileSystemEntityType.directory) continue;

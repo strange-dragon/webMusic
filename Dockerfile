@@ -25,7 +25,7 @@ RUN dart pub get
 # libc headers + a C compiler for QuickJS; sqlite is copied into the minimal
 # runtime because the server opens it through sqlite3's FFI.
 RUN apt-get update \
-    && apt-get install -y --no-install-recommends build-essential libsqlite3-0 curl ca-certificates \
+    && apt-get install -y --no-install-recommends build-essential libsqlite3-0 curl ca-certificates xz-utils nasm \
     && rm -rf /var/lib/apt/lists/* \
     && ./native/build.sh \
     && multiarch="$(gcc -print-multiarch)" \
@@ -46,6 +46,10 @@ RUN mkdir -p /out/bin \
          && cp /tmp/chromaprint-fpcalc-1.5.1-linux-x86_64/fpcalc /out/bin/fpcalc \
          && chmod 755 /out/bin/fpcalc; \
        fi
+
+# On-demand lossless audio compatibility, built from the pinned signed FFmpeg
+# source release. No network protocols or device/video encoders are included.
+RUN ./native/build-audio-ffmpeg.sh /out/bin
 
 RUN test -s /src/web/main.dart.js \
     && mkdir -p /out \

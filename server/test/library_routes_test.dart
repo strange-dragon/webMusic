@@ -198,7 +198,17 @@ void main() {
         body: jsonEncode({'path': second.path, 'remove': true}),
       );
       expect(response.statusCode, 202);
-      await library.scan();
+      // The asynchronous folder edit has already started its full scan.
+      // Calling scan() is not a read: if the task finished before this
+      // response arrived, it would legitimately start another pass.
+      final deadline = DateTime.now().add(const Duration(seconds: 5));
+      var current = await status(memberCookie);
+      while (current['scanning'] == true && DateTime.now().isBefore(deadline)) {
+        await Future<void>.delayed(const Duration(milliseconds: 10));
+        current = await status(memberCookie);
+      }
+      expect(current, containsPair('scanning', false));
+      expect(current, containsPair('outcome', 'complete'));
       expect(await index(memberCookie), containsPair('count', 1));
       expect(source.runs, [false, true, true]);
     },

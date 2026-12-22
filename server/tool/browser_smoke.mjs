@@ -14,12 +14,16 @@ if (!password) {
 
 const targets = [
   { name: 'Chrome for Testing', type: chromium },
-  { name: 'Firefox', type: firefox },
+  // Remote backend commands are autoplay, not a direct media click. Test
+  // real Firefox decoding/renderer behavior with autoplay allowed in this
+  // disposable profile only; Firefox's default can block that same request.
+  { name: 'Firefox', type: firefox, launch: { firefoxUserPrefs: { 'media.autoplay.default': 0 } } },
 ];
 
 for (const target of targets) {
   console.log('\n' + target.name);
-  const browser = await target.type.launch({ headless: true });
+  const browser = await target.type.launch({ headless: true, ...target.launch });
+  if (target.launch) console.log('  isolated test profile: autoplay allowed');
   try {
     const context = await browser.newContext({
       viewport: { width: 1440, height: 900 },
@@ -321,6 +325,7 @@ for (const target of targets) {
       'active browser negotiated backend control');
     // User gesture enables the actual page audio renderer. Seed the queue via the
     // same account API used by non-browser clients, rather than mutating the UI.
+    await page.bringToFront();
     await page.mouse.click(5, 5);
     const scanDeadline = Date.now() + 30000;
     let tracks = [];
@@ -364,6 +369,50 @@ for (const target of targets) {
     await pauseIntent;
     await waitSession(s => !s.snapshot.playing && s.observedPlaying === false,
       'pause from mini-player observed by backend');
+
+    // Exercise the real application's on-demand compatibility path. The
+    // original input is integer 24-bit/48 kHz AIFF. Browsers that decode it
+    // natively should keep that original stream; those that cannot must use
+    // the server's lossless fallback and report actual renderer progress.
+    const searched = await page.request.get(baseUrl +
+      '/api/v1/library/search?q=Compatibility%20Fixture&kind=tracks', { headers });
+    assert.equal(searched.status(), 200);
+    const compatTrack = (await searched.json()).tracks.find(t =>
+      t.source === 'local' && t.name === 'Compatibility Fixture');
+    assert.ok(compatTrack, 'AIFF compatibility fixture indexed');
+    const streamPath = '/api/stream/local/' + encodeURIComponent(compatTrack.id);
+    const sourceRequests = [];
+    page.on('request', request => {
+      const url = new URL(request.url());
+      if (request.method() === 'GET' &&
+          decodeURIComponent(url.pathname) === decodeURIComponent(streamPath)) {
+        sourceRequests.push(url.searchParams.get('compat') || 'original');
+      }
+    });
+    const compatStart = await getSession();
+    const queuedCompat = await page.request.post(baseUrl + '/api/v1/playback/authority/intent', {
+      headers,
+      data: { intentId: randomUUID(), expectedRevision: compatStart.revision,
+        action: 'replaceQueue', payload: { tracks: [compatTrack], start: 0, shuffled: false } },
+    });
+    assert.equal(queuedCompat.status(), 200, 'queue actual AIFF: ' + await queuedCompat.text());
+    await waitSession(s => s.snapshot.tracks[0]?.id === compatTrack.id &&
+      s.snapshot.playing && s.observedPlaying === true && s.snapshot.positionMs > 0,
+      'actual browser renders the AIFF source or its lossless compatibility result', 60000);
+    assert.ok(sourceRequests.includes('original'), 'original source is tried first');
+    // Browser builds and operating systems differ; actual successful output
+    // decides whether native playback was sufficient, not canPlayType alone.
+    console.log('  AIFF playback path: ' +
+      (sourceRequests.includes('lossless') ? 'lossless fallback' : 'native'));
+    const capability = await page.request.head(baseUrl + streamPath, { headers });
+    assert.equal(capability.headers()['x-webmusic-compatibility'], 'lossless');
+    const ranged = await page.request.get(baseUrl + streamPath + '?compat=lossless&profiles=flac', {
+      headers: { ...headers, Range: 'bytes=0-31' },
+    });
+    assert.equal(ranged.status(), 206, 'compatibility output is seekable');
+    assert.match(ranged.headers()['content-type'] || '', /^audio\/flac\b/);
+    assert.equal((await ranged.body()).subarray(0, 4).toString('ascii'), 'fLaC');
+    console.log('  PASS actual AIFF audio output, lossless FLAC and Range');
 
     const otherTab = await context.newPage();
     let passivePolls = 0;

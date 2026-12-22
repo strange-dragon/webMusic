@@ -27,6 +27,10 @@ webMusic 按 GNU 通用公共许可证第 3 版发布（见 [LICENSE](LICENSE)�
 
 完整的依赖列表及确切版本见 [pubspec.lock](pubspec.lock)。
 
+## 容器内置组件（仅按需音频处理）
+
+- [FFmpeg](https://ffmpeg.org/) 7.1.6，仅音频构建，LGPL-2.1-or-later。未启用网络协议、GPL 或 nonfree 构建选项。容器 `/app/bin/ffmpeg-licenses/` 包含签名的上游源码归档、许可证文本和构建脚本；构建校验固定源码摘要，上游源码也可从 [FFmpeg releases](https://ffmpeg.org/releases/) 获得。
+
 ## 商标
 
 webMusic 不内置任何音乐服务。本仓库或插件中提到的第三方音乐服务名称是其各自所有者的商标，仅用于说明兼容性。

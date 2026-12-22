@@ -4,6 +4,9 @@
 
 ## [Unreleased]
 
+- 音频格式与音质：原始音源优先直出，保留插件音质设置；按需无损封装或转换不受支持的音频，保留采样率、精度和声道，并修复 ReplayGain 防削顶及 Firefox 启动等待。
+- Audio format and quality: keep the original stream and explicit plugin quality preference; on-demand lossless compatibility preserves decoded sampling rate, sample precision and channels, with ReplayGain peak protection and Firefox playback-start recovery.
+
 - 播放器控制统一为服务端权威会话：队列、选曲、循环/随机及控制动作由后端决定；浏览器保留原界面和本机音频输出，旧面板控制协议保持兼容。
 - Playback controls now use a server-authoritative session for queue, track selection, repeat/shuffle and intents. The browser retains the existing UI and local audio output; the panel control contract remains compatible.
 

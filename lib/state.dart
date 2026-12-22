@@ -29,6 +29,8 @@ import 'package:ypm_core/ypm_core.dart' as m;
 import 'package:ypm_core/ypm_core.dart' hide Album, LyricLine, Track;
 
 import 'music/player.dart';
+import 'music/output_quality.dart';
+import 'music/playback_gesture.dart';
 import 'music/native_playback_controls.dart';
 import 'music/replay_gain.dart';
 import 'music/scrobble.dart';
@@ -1006,14 +1008,20 @@ class AppState extends ChangeNotifier {
     Map<String, String> values,
   ) async {
     var changed = false;
-    for (final e in values.entries) {
-      if (s.setting(e.key) != e.value) {
-        await s.setSetting(e.key, e.value);
-        changed = true;
+    try {
+      for (final e in values.entries) {
+        if (s.setting(e.key) != e.value) {
+          if (!changed) {
+            _outputGenerations[s.id] = (_outputGenerations[s.id] ?? 0) + 1;
+          }
+          changed = true;
+          await s.setSetting(e.key, e.value);
+        }
       }
+    } finally {
+      if (changed) _dropCache(s.id);
     }
     if (!changed) return;
-    _dropCache(s.id);
     _libraries.remove(s.id);
     if (s.can(Op.account)) {
       await _refreshAccount(s);
@@ -1263,6 +1271,7 @@ class AppState extends ChangeNotifier {
     final id = a?.id ?? '';
     if ((_accountIds[source] ?? '') == id) return;
     id.isEmpty ? _accountIds.remove(source) : _accountIds[source] = id;
+    _outputGenerations[source] = (_outputGenerations[source] ?? 0) + 1;
     _savePrefs({'accountIds': _accountIds});
   }
 
@@ -1356,8 +1365,16 @@ class AppState extends ChangeNotifier {
     _direct.remove('${r.source}/${r.path}');
   }
 
+  final _outputGenerations = <String, int>{};
+  OutputProfile _outputProfile(String source) => (
+    space: cacheSpace(source),
+    quality: preferredStreamQuality(sources[source]),
+    generation: _outputGenerations[source] ?? 0,
+  );
+
   /// Clears a source's caches for all accounts (plugin settings changed, e.g. a different server address or audio quality).
   void _dropCache(String id) {
+    _outputGenerations[id] = (_outputGenerations[id] ?? 0) + 1;
     cache.invalidate('$id@');
     audioCache.invalidate('$id@');
     if (_preloadedStream?.source == id) _preloadedStream = null;
@@ -2182,6 +2199,11 @@ class AppState extends ChangeNotifier {
     if (_failedKey == track.key) {
       return (positionMs: _outputPositionMs, playing: false);
     }
+    if (_openingKey == track.key) {
+      // The selection is bound but the renderer is still unlocking/buffering.
+      // This is a real not-yet-playing observation, not a missing renderer.
+      return (positionMs: _outputPositionMs, playing: false);
+    }
     if (!_engineOnTrack || _openingKey != null) return null;
     return (positionMs: _outputPositionMs, playing: _outputPlaying);
   }
@@ -2715,6 +2737,7 @@ class AppState extends ChangeNotifier {
         return;
       }
       _outputPlaying = value;
+      if (value && _failedKey == track.key) _failedKey = null;
       if (_playbackSync?.authoritative == true) {
         _playbackSync?.scheduleSnapshot();
         return;
@@ -2770,8 +2793,7 @@ class AppState extends ChangeNotifier {
   static const _prefetchMetaCount = 5;
   String? _preloadKey;
   String? _preloadingAudioKey;
-  ({String key, String source, m.AudioStream stream, DateTime at})?
-  _preloadedStream;
+  WarmedOutput? _preloadedStream;
   static const _preloadStreamTtl = Duration(minutes: 10);
 
   Track? get _nextTrack {
@@ -2866,12 +2888,12 @@ class AppState extends ChangeNotifier {
     _preloadingAudioKey = null;
   }
 
-  m.AudioStream? _takePreloadedStream(String key) {
+  m.AudioStream? _takePreloadedStream(String key, OutputProfile profile) {
     final p = _preloadedStream;
     if (p == null) return null;
     if (p.key != key) return null;
     _preloadedStream = null;
-    if (DateTime.now().difference(p.at) >= _preloadStreamTtl) return null;
+    if (!p.usable(key, profile, DateTime.now(), _preloadStreamTtl)) return null;
     return p.stream;
   }
 
@@ -2914,23 +2936,28 @@ class AppState extends ChangeNotifier {
 
     // 2. Preload audio: check the disk cache first; if absent, fetch the playback URL early and cache the audio file in the background
     if (ref.source == 'local') return;
-    final audioKey = '${cacheSpace(ref.source)}/${ref.id}';
+    final profile = _outputProfile(ref.source);
+    final audioKey = outputCacheKey(profile, ref.id);
     if (await audioCache.get(audioKey) != null) return;
     if (_preloadKey != t.key || _nextTrack?.key != t.key) return;
 
     final existing = _preloadedStream;
-    if (existing != null &&
-        existing.key == t.key &&
-        DateTime.now().difference(existing.at) < _preloadStreamTtl) {
+    if (existing?.usable(t.key, profile, DateTime.now(), _preloadStreamTtl) ==
+        true) {
       return;
     }
 
     try {
-      final s = await sources.stream(ref);
-      if (_preloadKey != t.key || _nextTrack?.key != t.key) return;
+      final s = await sources.stream(ref, quality: profile.quality);
+      if (_preloadKey != t.key ||
+          _nextTrack?.key != t.key ||
+          _outputProfile(ref.source) != profile) {
+        return;
+      }
       _preloadedStream = (
         key: t.key,
         source: ref.source,
+        profile: profile,
         stream: s,
         at: DateTime.now(),
       );
@@ -3000,7 +3027,7 @@ class AppState extends ChangeNotifier {
     final e = _engine;
     if (e == null || !_engineOnTrack) return;
     final n = _gaplessNext;
-    final sig = n == null ? null : '${n.key}|$_rg';
+    final sig = n == null ? null : _gaplessSignature(n);
     if (e.queuedKey != null && sig != _armedSig) {
       _armedSig = null;
       e.dropQueued().ignore();
@@ -3019,20 +3046,24 @@ class AppState extends ChangeNotifier {
     _armNext(n, sig!).whenComplete(() => _arming = false);
   }
 
+  String _gaplessSignature(Track t) =>
+      '${t.key}|$_rg|${_outputProfile(t.ref!.source)}';
+
   Future<void> _armNext(Track t, String sig) async {
     final ref = t.ref!;
+    final profile = _outputProfile(ref.source);
     try {
       // Only queue local files: no headers or expiring URLs, and mpv prefetches them fast
       final m.AudioStream? s = ref.source == 'local'
-          ? await sources.stream(ref)
-          : await audioCache.get('${cacheSpace(ref.source)}/${ref.id}');
+          ? await sources.stream(ref, quality: profile.quality)
+          : await audioCache.get(outputCacheKey(profile, ref.id));
       if (s == null || !s.url.startsWith('file:')) {
         _armMissSig = sig;
         _armMissAt = DateTime.now();
         return;
       }
       final n = _gaplessNext;
-      if (!_engineOnTrack || n == null || '${n.key}|$_rg' != sig) return;
+      if (!_engineOnTrack || n == null || _gaplessSignature(n) != sig) return;
       final rg = _rg;
       await _eng.queueNext(s, key: t.key, rg: rg, gainDb: streamGainDb(s, rg));
       _armedSig = sig;
@@ -3333,9 +3364,19 @@ class AppState extends ChangeNotifier {
       _engineKey = null;
       _engine?.stop();
     }
+    final profile = _outputProfile(ref.source);
     final audioKey = ref.source == 'local'
         ? null
-        : '${cacheSpace(ref.source)}/${ref.id}';
+        : outputCacheKey(profile, ref.id);
+    bool profileChanged() {
+      if (_outputProfile(ref.source) == profile) return false;
+      if (currentLoad()) {
+        _loadedKey = null;
+        unawaited(_sync());
+      }
+      return true;
+    }
+
     if (_cachingAudioKey != null && _cachingAudioKey != audioKey) {
       audioCache.cancel(_cachingAudioKey!);
       _cachingAudioKey = null;
@@ -3356,7 +3397,9 @@ class AppState extends ChangeNotifier {
       cached = await audioCache.get(audioKey);
       if (!currentLoad()) return;
     }
-    final preloaded = cached == null ? _takePreloadedStream(t.key) : null;
+    final preloaded = cached == null
+        ? _takePreloadedStream(t.key, profile)
+        : null;
     // When skipping through songs quickly, only ask the plugin for the URL and lyrics of the song that's settled on; preloaded ones start right away.
     if (ref.source != 'local' && cached == null && preloaded == null) {
       await Future<void>.delayed(const Duration(milliseconds: 300));
@@ -3364,9 +3407,13 @@ class AppState extends ChangeNotifier {
     }
     _loadLyrics(t);
     try {
-      final s = cached ?? preloaded ?? await sources.stream(ref);
-      // Switched to another song while fetching the URL
-      if (!currentLoad()) return;
+      if (profileChanged()) return;
+      final s =
+          cached ??
+          preloaded ??
+          await sources.stream(ref, quality: profile.quality);
+      // A plugin setting or account may also have changed during resolution.
+      if (!currentLoad() || profileChanged()) return;
       final at = position;
       final rg = _rg;
       _engineSeconds = 0;
@@ -3385,6 +3432,7 @@ class AppState extends ChangeNotifier {
       _failedKey = null;
       _outputPlaying = false;
       _outputPositionMs = (at * 1000).round();
+      _playbackSync?.scheduleSnapshot();
       await engine.open(
         s,
         key: t.key,
@@ -3442,6 +3490,12 @@ class AppState extends ChangeNotifier {
   }
 
   void togglePlay() {
+    if (_engine case PlaybackGestureGate(waitingForPlaybackGesture: true)) {
+      // Local autoplay policy did not cancel the backend's desired state.
+      // A real user retry must request play, not invert it into pause.
+      play();
+      return;
+    }
     if (_intent('togglePlay', const {}, togglePlay)) return;
     playing = !playing;
     notifyListeners();

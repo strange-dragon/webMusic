@@ -45,3 +45,10 @@ double streamGainDb(AudioStream s, String rg) {
   // Keep the peak after gain at most 1 (0 dBFS)
   return math.min(gain, -20 * math.log(peak) / math.ln10);
 }
+
+/// The caller already applied the track/album peak ceiling. Zero dB is a
+/// valid result, not an instruction to re-read the unbounded original tag.
+double effectiveGainLinear(String mode, double effectiveDb) =>
+    mode == 'no' || !effectiveDb.isFinite || effectiveDb == 0
+    ? 1.0
+    : math.pow(10, effectiveDb / 20).toDouble();

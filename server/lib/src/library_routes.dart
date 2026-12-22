@@ -51,7 +51,7 @@ class LibraryRoutes {
     final file = await service.resolveFile(name, id);
     if (file == null) return null;
     final ext = p.extension(file.path).toLowerCase();
-    return FileOrigin(file, audioTypes[ext] ?? 'mp3');
+    return FileOrigin(file, audioTypes[ext] ?? '');
   }
 
   void install(

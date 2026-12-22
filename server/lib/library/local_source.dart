@@ -16,6 +16,7 @@ import 'package:crypto/crypto.dart';
 import 'package:path/path.dart' as p;
 
 import '../l10n/l10n.dart';
+import '../src/config.dart' show ServerConfig;
 import '../services/cover_art_service.dart';
 import 'package:ypm_core/ypm_core.dart';
 import 'mp3_info.dart';
@@ -34,6 +35,10 @@ const audioTypes = {
   '.aiff': 'aiff',
   '.aifc': 'aiff',
   '.ape': 'ape',
+  '.wv': 'wv',
+  '.tta': 'tta',
+  '.wma': 'wma',
+  '.oga': 'ogg',
 };
 
 /// Images in a folder treated as the album cover (case-insensitive).
@@ -821,6 +826,7 @@ void _walk(
 }) {
   final List<FileSystemEntity> items;
   try {
+    if (isRoot && ServerConfig.isPrivatePlaybackPath(dir.resolveSymbolicLinksSync())) return;
     items = dir.listSync(followLinks: false);
   } on FileSystemException {
     if (isRoot) rethrow;

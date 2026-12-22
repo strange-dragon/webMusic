@@ -464,6 +464,7 @@ class PluginLocalLibrary {
     if (type == null) return null;
     try {
       final actual = await File(path).resolveSymbolicLinks();
+      if (ServerConfig.isPrivatePlaybackPath(actual)) return null;
       final roots = <String>[
         if (includeMusicRoots) ...config.musicDirs,
         ...extraRoots,
