@@ -49,7 +49,7 @@ class McpServer {
     if (resetSessions) _sessions.clear();
     _disposed = false;
     try {
-      final j = await Api.instance.postJson('/api/mcp/config', {...config.toJson(),if(panelConsent != null) 'panelControlConsent':panelConsent});
+      final j = await Api.instance.postJson('/api/mcp/config', {...config.toJson(),'panelControlConsent': ?panelConsent});
       final saved=j['config'];
       if (saved is Map) _lastConfig={..._lastConfig,'allowPanelPlayback':saved['allowPanelPlayback']==true};
       status = '${j['status'] ?? ''}';
