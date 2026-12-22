@@ -1,11 +1,13 @@
 import 'dart:convert';
 import 'dart:math';
 
+import 'package:crypto/crypto.dart';
 import 'package:ypm_core/ypm_core.dart';
 
 import '../src/db.dart';
 
 part 'playback_control_v1.dart';
+part 'playback_authority_service.dart';
 
 class PlaybackSessionError implements Exception {
   const PlaybackSessionError(this.code, this.message);
@@ -56,6 +58,8 @@ class PlaybackSessionState {
     required this.revision,
     required this.updatedAt,
     required this.snapshot,
+    this.authorityVersion = 1,
+    this.observedPlaying,
   });
 
   final String? activeDeviceId;
@@ -63,6 +67,8 @@ class PlaybackSessionState {
   final int revision;
   final int updatedAt;
   final PlaybackQueueSnapshot snapshot;
+  final int authorityVersion;
+  final bool? observedPlaying;
 
   Map<String, Object?> toJson() => {
     'activeDeviceId': activeDeviceId,
@@ -70,6 +76,18 @@ class PlaybackSessionState {
     'revision': revision,
     'updatedAt': updatedAt,
     'snapshot': snapshot.toJson(),
+    'authorityVersion': authorityVersion,
+    if (authorityVersion == 2)
+      'nextIndex':
+          snapshot.repeat == PlaybackRepeatMode.one ||
+              snapshot.tracks.length < 2
+          ? null
+          : snapshot.index + 1 < snapshot.tracks.length
+          ? snapshot.index + 1
+          : snapshot.repeat == PlaybackRepeatMode.all
+          ? 0
+          : null,
+    if (observedPlaying != null) 'observedPlaying': observedPlaying,
   };
 }
 
@@ -227,9 +245,10 @@ class PlaybackSessionService {
   }
 
   PlaybackSessionState readSession(int userId) {
-    final rows = db.query('SELECT * FROM playback_sessions WHERE user_id = ?', [
-      userId,
-    ]);
+    final rows = db.query(
+      'SELECT s.*,c.position_ms AS clock_position,c.observed_playing FROM playback_sessions s LEFT JOIN playback_authority_clock c ON c.user_id=s.user_id AND c.revision=s.revision WHERE s.user_id = ?',
+      [userId],
+    );
     if (rows.isEmpty) {
       return PlaybackSessionState(
         activeDeviceId: null,
@@ -243,6 +262,8 @@ class PlaybackSessionService {
     PlaybackQueueSnapshot snapshot;
     try {
       final decoded = jsonDecode(row['snapshot_json'] as String);
+      if (decoded is Map && row['clock_position'] != null)
+        decoded['positionMs'] = row['clock_position'];
       snapshot = decoded is Map
           ? PlaybackQueueSnapshot.fromJson(decoded.cast<String, Object?>())
           : const PlaybackQueueSnapshot();
@@ -255,6 +276,11 @@ class PlaybackSessionService {
       revision: row['revision'] as int,
       updatedAt: row['updated_at'] as int,
       snapshot: snapshot,
+      authorityVersion: row['authority_version'] as int,
+      observedPlaying:
+          row['authority_version'] != 2 || row['observed_playing'] == null
+          ? null
+          : row['observed_playing'] == 1,
     );
   }
 
@@ -302,11 +328,15 @@ class PlaybackSessionService {
         }
       }
       if (!renew) {
+        this._invalidateAuthorityCommands(userId);
         // A claimed track-switch receipt cannot be completed after losing the lease,
         // even if the same page instance later reacquires it.
-        db.run("UPDATE playback_commands SET status='unknown' WHERE user_id=? AND control_intent IS NOT NULL AND status='claimed' AND command IN ('selectPrevious','selectNext')",[userId]);
         db.run(
-          'UPDATE playback_sessions SET control_context=NULL,control_track=NULL WHERE user_id=?',
+          "UPDATE playback_commands SET status='unknown' WHERE user_id=? AND control_intent IS NOT NULL AND status='claimed' AND command IN ('selectPrevious','selectNext')",
+          [userId],
+        );
+        db.run(
+          'UPDATE playback_sessions SET control_context=NULL,control_track=NULL,authority_version=1 WHERE user_id=?',
           [userId],
         );
       }
@@ -339,6 +369,45 @@ class PlaybackSessionService {
     String deviceId, {
     String instance = '',
   }) {
+    _renewHeartbeat(userId, deviceId, instance);
+    return readSession(userId);
+  }
+
+  Map<String, Object?> negotiatedHeartbeat(
+    int userId,
+    String deviceId, {
+    required String instance,
+    required int knownRevision,
+  }) {
+    _renewHeartbeat(userId, deviceId, instance);
+    final rows = db.query(
+      'SELECT authority_version,active_device_id,lease_instance,lease_expires_at,revision,updated_at FROM playback_sessions WHERE user_id=?',
+      [userId],
+    );
+    if (rows.isNotEmpty &&
+        rows.single['authority_version'] == 2 &&
+        rows.single['revision'] == knownRevision) {
+      final r = rows.single;
+      return {
+        'revision': knownRevision,
+        'authorityVersion': 2,
+        'unchanged': true,
+        'activeDeviceId': r['active_device_id'],
+        'leaseExpiresAt': r['lease_expires_at'],
+        'updatedAt': r['updated_at'],
+        'ownsLease':
+            r['active_device_id'] == deviceId &&
+            r['lease_instance'] == instance &&
+            (r['lease_expires_at'] as int) > _now(),
+      };
+    }
+    return {
+      ...readSession(userId).toJson(),
+      'ownsLease': ownsLease(userId, deviceId, instance),
+    };
+  }
+
+  void _renewHeartbeat(int userId, String deviceId, String instance) {
     _requireDevice(userId, deviceId);
     final now = _now();
     db.run(
@@ -357,7 +426,6 @@ class PlaybackSessionService {
         now,
       ],
     );
-    return readSession(userId);
   }
 
   PlaybackSessionState releasePlayback(
@@ -367,8 +435,10 @@ class PlaybackSessionService {
   }) {
     _requireDevice(userId, deviceId);
     final now = _now();
+    if (ownsLease(userId, deviceId, instance))
+      this._invalidateAuthorityCommands(userId);
     db.run(
-      "UPDATE playback_sessions SET active_device_id = NULL, lease_instance = '', lease_expires_at = 0, updated_at = ? "
+      "UPDATE playback_sessions SET authority_version=1,active_device_id = NULL, lease_instance = '', lease_expires_at = 0, updated_at = ? "
       'WHERE user_id = ? AND active_device_id = ? AND lease_instance = ?',
       [now, userId, deviceId, instance],
     );
@@ -389,6 +459,16 @@ class PlaybackSessionService {
     final now = _now();
     db.tx(() {
       _requireLease(userId, deviceId, instance);
+      if (db.query(
+            'SELECT canonical_player FROM playback_sessions WHERE user_id=?',
+            [userId],
+          ).single['canonical_player'] ==
+          1) {
+        throw const PlaybackSessionError(
+          'authority_required',
+          'Use playback intents',
+        );
+      }
       final revision =
           db.query('SELECT revision FROM playback_sessions WHERE user_id = ?', [
                 userId,
@@ -431,6 +511,21 @@ class PlaybackSessionService {
     String command, {
     Map<String, Object?> payload = const {},
   }) {
+    if (payload.keys.any(
+      {
+        'controlVersion',
+        'authorityVersion',
+        'transition',
+        'session',
+        'deadlineMs',
+        '_authorityProjection',
+      }.contains,
+    )) {
+      throw const PlaybackSessionError(
+        'invalid_command',
+        'Reserved playback metadata',
+      );
+    }
     if (!supportedCommands.contains(command)) {
       throw const PlaybackSessionError('unsupported_command', '不支持的播放命令');
     }
@@ -467,6 +562,12 @@ class PlaybackSessionService {
         item.expiresAt,
       ],
     );
+    if (session.authorityVersion == 2) {
+      db.run(
+        'UPDATE playback_commands SET authority_base_revision=? WHERE id=?',
+        [session.revision, item.id],
+      );
+    }
     return item;
   }
 
@@ -474,6 +575,7 @@ class PlaybackSessionService {
     int userId,
     String deviceId, {
     int limit = 20,
+    int authorityVersion = 1,
     String instance = '',
     bool controlV1 = false,
     bool controlExtended = false,
@@ -484,6 +586,22 @@ class PlaybackSessionService {
     final claimed = <PlaybackCommand>[];
     db.tx(() {
       _requireLease(userId, deviceId, instance);
+      final protocol = db.query(
+        'SELECT authority_version,canonical_player FROM playback_sessions WHERE user_id=?',
+        [userId],
+      ).single;
+      final v2 = protocol['authority_version'] == 2;
+      if (!v2 && protocol['canonical_player'] == 1)
+        throw const PlaybackSessionError(
+          'authority_required',
+          'Activate a modern renderer',
+        );
+      if (v2 && authorityVersion != 2)
+        throw const PlaybackSessionError(
+          'authority_required',
+          'Negotiate authorityVersion=2',
+        );
+      if (v2 && this._authorityInFlight(userId, now)) return;
       final rows = db.query(
         'SELECT * FROM playback_commands WHERE user_id = ? AND target_device_id = ? AND target_instance = ? '
         "AND status = 'pending' AND expires_at > ? AND (control_intent IS NULL OR ? = 1) ORDER BY created_at,rowid LIMIT ?",
@@ -503,10 +621,21 @@ class PlaybackSessionService {
                             as Map)['controlVersion'] ==
                         2 &&
                     !controlExtended) ||
-                ((jsonDecode(row['payload_json'] as String) as Map)['controlVersion'] == 3 && !controlAdjacent))) {
+                ((jsonDecode(row['payload_json'] as String)
+                            as Map)['controlVersion'] ==
+                        3 &&
+                    !controlAdjacent))) {
           db.run("UPDATE playback_commands SET status='rejected' WHERE id=?", [
             row['id'],
           ]);
+          continue;
+        }
+        if (v2) {
+          final projection = this._claimAuthorityCommand(userId, row);
+          if (projection != null) {
+            claimed.add(projection);
+            break;
+          }
           continue;
         }
         db.run(
@@ -544,6 +673,21 @@ class PlaybackSessionService {
     _requireDevice(userId, deviceId);
     final now = _now();
     _requireLease(userId, deviceId, instance);
+    final projections = db.query(
+      'SELECT authority_result_revision,status FROM playback_commands WHERE id=? AND user_id=? AND target_device_id=? AND target_instance=?',
+      [commandId, userId, deviceId, instance],
+    );
+    if (projections.isNotEmpty &&
+        projections.single['status'] == 'claimed' &&
+        projections.single['authority_result_revision'] != null &&
+        projections.single['authority_result_revision'] !=
+            readSession(userId).revision) {
+      db.run(
+        "UPDATE playback_commands SET status='unknown' WHERE id=? AND status='claimed'",
+        [commandId],
+      );
+      return false;
+    }
     final v1 = db.query(
       'SELECT * FROM playback_commands WHERE user_id=? AND id=? AND control_intent IS NOT NULL',
       [userId, commandId],

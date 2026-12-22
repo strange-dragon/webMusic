@@ -100,12 +100,28 @@ jobs:
         run: docker compose config --quiet
       - name: Build Docker image
         run: docker build --tag webmusic:ci .
+      - name: Generate local audio fixtures
+        run: |
+          python3 - <<'PYTHON'
+          import math, struct, wave
+          from pathlib import Path
+          root = Path(".ci-local-music")
+          root.mkdir(exist_ok=True)
+          for label, hz in (("A", 440), ("B", 330)):
+              with wave.open(str(root / f"Authority Fixture {label}.wav"), "wb") as out:
+                  out.setnchannels(1)
+                  out.setsampwidth(2)
+                  out.setframerate(8000)
+                  second = b"".join(struct.pack("<h", int(300 * math.sin(2 * math.pi * hz * n / 8000))) for n in range(8000))
+                  out.writeframes(second * 60)
+          PYTHON
       - name: Start container
         run: |
           docker run --detach --name webmusic-smoke \
             --publish 127.0.0.1:18080:7654 \
             --env YPM_DATA_DIR=/data \
             --env YPM_MUSIC_DIR=/music \
+            --mount type=bind,source="$PWD/.ci-local-music",target=/music,readonly \
             webmusic:ci
       - name: Wait for health endpoint
         run: |
@@ -133,6 +149,7 @@ jobs:
           npx playwright install --with-deps chromium firefox
       - name: Verify Firefox and Chromium runtime
         run: |
+          dart compile js tool/verify_web_output_generation.dart -o /tmp/ypm-renderer-regression.js
           ADMIN_PASSWORD="$(docker logs webmusic-smoke 2>&1 | awk '/密码：/ {print $NF; exit}')"
           if [ -z "$ADMIN_PASSWORD" ]; then
             echo "Could not read the generated first-admin password from container logs"
@@ -140,7 +157,7 @@ jobs:
             exit 1
           fi
           echo "::add-mask::$ADMIN_PASSWORD"
-          YPM_TEST_ADMIN_PASSWORD="$ADMIN_PASSWORD" node server/tool/browser_smoke.mjs http://127.0.0.1:18080
+          YPM_TEST_ADMIN_PASSWORD="$ADMIN_PASSWORD" YPM_TEST_RENDERER_JS=/tmp/ypm-renderer-regression.js node server/tool/browser_smoke.mjs http://127.0.0.1:18080
       - name: Export verified Docker image
         run: docker save webmusic:ci --output webmusic-image.tar
       - name: Upload verified Docker image

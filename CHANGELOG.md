@@ -4,6 +4,9 @@
 
 ## [Unreleased]
 
+- 播放器控制统一为服务端权威会话：队列、选曲、循环/随机及控制动作由后端决定；浏览器保留原界面和本机音频输出，旧面板控制协议保持兼容。
+- Playback controls now use a server-authoritative session for queue, track selection, repeat/shuffle and intents. The browser retains the existing UI and local audio output; the panel control contract remains compatible.
+
 ## [3.1.1-web] - 2026-12-02
 
 - 同步上游 YesPlayMusic 3.1.1 的兼容改进，并保留 webMusic 的 NAS 服务端、多用户隔离和 MCP 安全实现。

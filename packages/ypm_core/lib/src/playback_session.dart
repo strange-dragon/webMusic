@@ -20,6 +20,9 @@ class PlaybackQueueSnapshot {
     this.shuffle = false,
     this.repeat = PlaybackRepeatMode.all,
     this.unshuffled,
+    this.volumePercent,
+    this.muted,
+    this.stationStalled = false,
   });
 
   final List<Track> tracks;
@@ -33,6 +36,9 @@ class PlaybackQueueSnapshot {
 
   /// Original queue order as indices into [tracks], when shuffle is enabled.
   final List<int>? unshuffled;
+  final int? volumePercent;
+  final bool? muted;
+  final bool stationStalled;
 
   bool get hasQueue => tracks.isNotEmpty;
   Track? get currentTrack =>
@@ -75,6 +81,11 @@ class PlaybackQueueSnapshot {
       shuffle: json['shuffle'] == true,
       repeat: repeat,
       unshuffled: order,
+      volumePercent: json["volumePercent"] is int
+          ? (json["volumePercent"] as int).clamp(0, 100)
+          : null,
+      muted: json["muted"] is bool ? json["muted"] as bool : null,
+      stationStalled: json["stationStalled"] == true,
     );
   }
 
@@ -83,6 +94,9 @@ class PlaybackQueueSnapshot {
     'index': index,
     'positionMs': positionMs,
     'playing': playing,
+    if (volumePercent != null) 'volumePercent': volumePercent,
+    if (muted != null) 'muted': muted,
+    if (stationStalled) 'stationStalled': true,
     if (from.isNotEmpty) 'from': from,
     if (name.isNotEmpty) 'name': name,
     'shuffle': shuffle,
@@ -94,6 +108,8 @@ class PlaybackQueueSnapshot {
   factory PlaybackQueueSnapshot.fromPlayerDocument(Json json) {
     final apiJson = <String, Object?>{
       ...json,
+      if (json['repeat'] is bool)
+        'repeat': json['repeat'] == false ? 'off' : 'all',
       'positionMs': json['position'] is num
           ? ((json['position'] as num) * 1000).round()
           : 0,
@@ -192,9 +208,16 @@ void dispatchAbsolutePlayback({
     case 'selectNext':
       final dest = raw['destination'];
       final i = index + (command['command'] == 'selectPrevious' ? -1 : 1);
-      if (raw['controlVersion'] != 3 || queue == null || selectQueue == null ||
-          dest is! List || dest.length != 3 || dest[2] != i || i < 0 ||
-          i >= queue.length || dest[0] != queue[i].source || dest[1] != queue[i].id) {
+      if (raw['controlVersion'] != 3 ||
+          queue == null ||
+          selectQueue == null ||
+          dest is! List ||
+          dest.length != 3 ||
+          dest[2] != i ||
+          i < 0 ||
+          i >= queue.length ||
+          dest[0] != queue[i].source ||
+          dest[1] != queue[i].id) {
         throw const PlaybackControlRejected();
       }
       selectQueue(i);

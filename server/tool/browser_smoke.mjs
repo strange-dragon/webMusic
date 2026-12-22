@@ -3,6 +3,7 @@
 // Usage: YPM_TEST_ADMIN_PASSWORD=... node server/tool/browser_smoke.mjs [baseUrl]
 
 import assert from 'node:assert/strict';
+import { randomUUID } from 'node:crypto';
 import { chromium, firefox } from 'playwright';
 
 const baseUrl = new URL(process.argv[2] || 'http://127.0.0.1:18080').origin;
@@ -24,6 +25,19 @@ for (const target of targets) {
       viewport: { width: 1440, height: 900 },
       deviceScaleFactor: 1,
     });
+    if (target.type === chromium && process.env.YPM_TEST_RENDERER_JS) {
+      const regression = await context.newPage();
+      try {
+        await regression.goto('about:blank');
+        await regression.addScriptTag({ path: process.env.YPM_TEST_RENDERER_JS });
+        await regression.waitForFunction(() => ['PASS', 'FAIL'].includes(document.title),
+          null, { timeout: 30000 });
+        assert.equal(await regression.title(), 'PASS', await regression.locator('body').innerText());
+        console.log('  PASS renderer generation and shared AudioContext races');
+      } finally {
+        await regression.close();
+      }
+    }
     const page = await context.newPage();
     const pageErrors = [];
     const badAssets = [];
@@ -286,6 +300,71 @@ for (const target of targets) {
       return (await response.json()).session?.ownsLease === ownsLease;
     }, { timeout: 45000 });
     const owner = await ownsHeartbeat(page, true);
+    const { ['x-ypm-account']: playbackAccount } = await owner.request().allHeaders();
+    const headers = { 'x-ypm-account': playbackAccount };
+    const getSession = async () => {
+      const r = await page.request.get(baseUrl + '/api/v1/playback/session', { headers });
+      assert.equal(r.status(), 200);
+      return (await r.json()).session;
+    };
+    const waitSession = async (predicate, label, timeout = 35000) => {
+      const deadline = Date.now() + timeout;
+      let result;
+      while (Date.now() < deadline) {
+        result = await getSession();
+        if (predicate(result)) return result;
+        await new Promise(resolve => setTimeout(resolve, 300));
+      }
+      assert.fail(label + ': ' + JSON.stringify(result));
+    };
+    const activated = await waitSession(s => s.authorityVersion === 2,
+      'active browser negotiated backend control');
+    // User gesture enables the actual page audio renderer. Seed the queue via the
+    // same account API used by non-browser clients, rather than mutating the UI.
+    await page.mouse.click(5, 5);
+    const scanDeadline = Date.now() + 30000;
+    let tracks = [];
+    while (Date.now() < scanDeadline) {
+      const r = await page.request.get(baseUrl + '/api/v1/library/search?q=Authority%20Fixture&kind=tracks',
+        { headers });
+      assert.equal(r.status(), 200);
+      tracks = (await r.json()).tracks.filter(t => t.source === 'local' &&
+        /Authority Fixture [AB]/.test(t.name)).sort((a, b) => a.name.localeCompare(b.name));
+      if (tracks.length === 2) break;
+      await new Promise(resolve => setTimeout(resolve, 500));
+    }
+    assert.equal(tracks.length, 2, 'synthetic audio files must be indexed');
+    assert.ok(tracks.every(t => t.duration > 10000), 'fixtures have playable duration');
+    const seeded = await page.request.post(baseUrl + '/api/v1/playback/authority/intent', {
+      headers,
+      data: {
+        intentId: randomUUID(), expectedRevision: activated.revision,
+        action: 'replaceQueue', payload: { tracks, start: 0, shuffled: false },
+      },
+    });
+    assert.equal(seeded.status(), 200, 'same-account API controls the canonical queue: ' + await seeded.text());
+    await waitSession(s => s.snapshot.index === 0 &&
+      s.snapshot.tracks[0]?.id === tracks[0].id && s.snapshot.playing &&
+      s.observedPlaying === true && s.snapshot.positionMs > 0,
+      'actual browser observes first song playback');
+    // An existing mini-player event must round-trip through the backend, not
+    // implement a competing queue reducer in the UI.
+    const nextIntent = page.waitForResponse(response =>
+      response.ok() && response.url().endsWith('/api/v1/playback/authority/intent') &&
+      response.request().postDataJSON()?.action === 'next');
+    await preview.locator('[data-c="next"]').click();
+    await nextIntent;
+    await waitSession(s => s.snapshot.index === 1 &&
+      s.snapshot.tracks[1]?.id === tracks[1].id && s.observedPlaying === true,
+      'mini-player next changed the canonical index and renderer');
+    const pauseIntent = page.waitForResponse(response =>
+      response.ok() && response.url().endsWith('/api/v1/playback/authority/intent') &&
+      ['pause', 'togglePlay'].includes(response.request().postDataJSON()?.action));
+    await preview.locator('[data-c="toggle"]').click();
+    await pauseIntent;
+    await waitSession(s => !s.snapshot.playing && s.observedPlaying === false,
+      'pause from mini-player observed by backend');
+
     const otherTab = await context.newPage();
     let passivePolls = 0;
     otherTab.on('request', (request) => {
@@ -317,7 +396,7 @@ for (const target of targets) {
     assert.equal(released.status(), 200, 'release the browser test lease');
 
     console.log('  browser version: ' + browser.version());
-    console.log('  PASS app boot, authentication, PiP, WAV decoding, Web Audio graph, Media Session, two-tab lease');
+    console.log('  PASS app boot, authentication, PiP, WAV decoding, Web Audio graph, Media Session, backend playback authority, two-tab lease');
     console.log('  capabilities: ' + JSON.stringify(capabilities));
     await context.close();
   } finally {

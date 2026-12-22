@@ -2105,11 +2105,215 @@ class AppState extends ChangeNotifier {
     final sync = PlaybackSyncService(
       snapshot: _playbackSnapshot,
       onCommand: _applyPlaybackCommand,
+      outputSettings: () => {
+        'volumePercent': (volume * 100).round(),
+        'muted': muted,
+      },
+      observation: _outputObservation,
+      onProjection: _renderPlaybackProjection,
+      onLeaseLost: () {
+        _stationRequest = false;
+        _pendingAdvance = null;
+        _stopEngine();
+        playing = false;
+        _outputPlaying = false;
+        notifyListeners();
+      },
+      onUnavailable: () {
+        _stationRequest = false;
+        // A gapless handoff is physical: if its report was rejected, silence
+        // the unconfirmed element until the current session has been re-read.
+        if (_pendingAdvance != null) {
+          _pendingAdvance = null;
+          _stopEngine();
+        }
+        if (!_disposed) showToast(L.toastActionFailed(L.settingsPlayback));
+      },
     );
     _playbackSync = sync;
     Store.instance.playerAuthority = () => sync.stateAuthority;
     pos.addListener(sync.scheduleSnapshot);
     unawaited(sync.start());
+  }
+
+  bool _intent(
+    String action,
+    Map<String, Object?> payload,
+    void Function() legacy, {
+    bool Function()? stillValid,
+    Map<String, Object?> Function()? buildPayload,
+    bool station = false,
+    void Function()? onSettled,
+  }) {
+    if (_disposed || Store.instance.userId != _storeOwner) return true;
+    if (_playbackSync == null && Api.instance.signedIn) startPlaybackSync();
+    return _playbackSync?.submit(
+          action,
+          payload,
+          legacy: legacy,
+          stillValid: stillValid,
+          buildPayload: buildPayload,
+          station: station,
+          onSettled: onSettled,
+        ) ??
+        false;
+  }
+
+  bool _outputPlaying = false;
+  int _outputPositionMs = 0;
+  String? _openingKey, _failedKey, _pendingAdvance;
+  int _loadGeneration = 0;
+  int? _projectedNextIndex;
+  bool _stationRequest = false;
+
+  ({int positionMs, bool playing})? _outputObservation() {
+    if (_disposed ||
+        _scrubbing ||
+        _seeking != 0 ||
+        _pendingAdvance != null ||
+        _playbackSync?.active != true ||
+        track.ref == null)
+      return null;
+    if (_failedKey == track.key)
+      return (positionMs: _outputPositionMs, playing: false);
+    if (!_engineOnTrack || _openingKey != null) return null;
+    return (positionMs: _outputPositionMs, playing: _outputPlaying);
+  }
+
+  /// Render the canonical queue. The renderer resolves and plays media but
+  /// never chooses a successor, shuffles, or edits the authoritative queue.
+  void _renderPlaybackProjection(
+    PlaybackQueueSnapshot value,
+    Map<String, Object?> raw,
+    Map<String, Object?> transition,
+  ) {
+    if (_disposed || _playbackSync?.active != true) return;
+    final wasPlaying = playing, oldKey = track.key, oldIndex = index;
+    final entries = <String, List<Track>>{};
+    for (final t in queue.reversed) {
+      (entries[t.key] ??= []).add(t);
+    }
+    queue = [
+      for (final t in value.tracks)
+        if (entries[t.key] case final matches? when matches.isNotEmpty)
+          matches.removeLast()
+        else
+          Track.of(t),
+    ];
+    index = value.index;
+    final next = transition['nextIndex'];
+    _projectedNextIndex = next is int && next >= 0 && next < queue.length
+        ? next
+        : null;
+    queueFrom = value.from;
+    _queueName = value.name;
+    shuffle = value.shuffle;
+    _unshuffled = _restoreUnshuffled(value.unshuffled, queue);
+    repeatMode = _parseLoopMode(value.repeat.name);
+    _stationStalled = raw['stationStalled'] == true;
+    if (raw['volumePercent'] case final int pct when pct >= 0 && pct <= 100) {
+      final newMuted = raw['muted'] == true;
+      if (volume != pct / 100 || muted != newMuted) {
+        volume = pct / 100;
+        muted = newMuted;
+        _engine?.setVolume(effectiveVolume);
+        _saveVolumeSoon();
+      }
+    }
+
+    final activation = transition['activate'] == true;
+    final recover = transition['recover'] == true;
+    final action = transition['action'];
+    final changed = oldKey != track.key;
+    final seek = transition['seek'] == true || transition['restart'] == true;
+    final advanced =
+        transition['engineAlreadyAdvanced'] == true &&
+        _pendingAdvance == track.key;
+    if (action == 'station') _stationRequest = false;
+    if (action == 'prev' && oldIndex != index)
+      _cameBackTo = track.key;
+    else if (changed)
+      _cameBackTo = null;
+    playing = value.playing && !activation;
+    if (changed || seek || activation || recover || advanced || queue.isEmpty) {
+      _scrubbing = false;
+      position = value.positionMs / 1000;
+    }
+    if (queue.isEmpty || activation) {
+      _stopEngine();
+      _outputPlaying = false;
+      _outputPositionMs = value.positionMs;
+    } else if (advanced) {
+      _pendingAdvance = null;
+      _engineKey = _loadedKey = track.key;
+      _engineSeconds = 0;
+      _engineStream = _armedStream;
+      _armedStream = null;
+      _gaplessDurationPending = true;
+      _preloadedStream = null;
+      _outputPositionMs = 0;
+      _outputPlaying = playing;
+      _scrobbler.reset();
+      _playbackSoon(force: true);
+      if (!_applyCachedLyrics(track)) _loadLyrics(track);
+      if (playing) _schedulePreloadNext();
+    } else {
+      if ((_pendingAdvance != null && action == 'advanced') ||
+          recover && _pendingAdvance != null) {
+        _pendingAdvance = null;
+        _stopEngine();
+      }
+      if ((seek || recover) && !changed && _engineOnTrack) {
+        _seekEngine(Duration(milliseconds: value.positionMs));
+      }
+      if (changed ||
+          seek ||
+          wasPlaying != playing ||
+          (playing && _loadedKey != track.key) ||
+          (recover && playing) ||
+          action == 'play' ||
+          action == 'togglePlay') {
+        if (changed || transition['restart'] == true) _scrobbler.reset();
+        if (playing || _loadedKey == track.key) {
+          unawaited(_sync());
+        } else {
+          _stopEngine();
+        }
+      }
+      if (playing) {
+        _schedulePreloadNext();
+        _reconcileNext();
+      }
+    }
+    if (activation ||
+        changed ||
+        seek ||
+        action == 'station' ||
+        action == 'addNext' ||
+        action == 'addToQueue') {
+      checkLiked(queue);
+    }
+    notifyListeners();
+    if (!activation &&
+        action != 'station' &&
+        transition['needsStationBatch'] == true &&
+        !_stationRequest &&
+        station != null) {
+      _stationRequest = true;
+      final from = queueFrom;
+      _intent(
+        'station',
+        const {},
+        () {},
+        station: true,
+        onSettled: () => _stationRequest = false,
+        stillValid: () {
+          if (queueFrom == from) return true;
+          _stationRequest = false;
+          return false;
+        },
+      );
+    }
   }
 
   PlaybackQueueSnapshot _playbackSnapshot() {
@@ -2148,10 +2352,13 @@ class AppState extends ChangeNotifier {
         ? rawPayload.cast<String, Object?>()
         : const <String, Object?>{};
     if ({1, 2, 3}.contains(payload['controlVersion'])) {
-      final remote = [for (var i=0; i<queue.length; i++) if(queue[i].ref != null) i];
+      final remote = [
+        for (var i = 0; i < queue.length; i++)
+          if (queue[i].ref != null) i,
+      ];
       dispatchAbsolutePlayback(
-        queue:[for(final i in remote) queue[i].ref!],
-        selectQueue:(i)=>playQueueAt(remote[i]),
+        queue: [for (final i in remote) queue[i].ref!],
+        selectQueue: (i) => playQueueAt(remote[i]),
         command: command,
         active: _playbackSync?.active == true,
         clockTick: Api.controlTick,
@@ -2436,9 +2643,14 @@ class AppState extends ChangeNotifier {
   PlaybackEngine _makeEngine() {
     final e = engineFactory();
     e.onPosition = (d) {
-      if (!_engineOnTrack || _scrubbing || _seeking > 0) return;
+      if (!_engineOnTrack ||
+          _pendingAdvance != null ||
+          _scrubbing ||
+          _seeking > 0)
+        return;
       // mpv reports the position many times a second; 10 per second is enough for the UI, with immediate updates on seek.
       final v = d.inMilliseconds / 1000;
+      _outputPositionMs = d.inMilliseconds;
       if (v < position || v - position >= 0.1) position = v;
       if (_gaplessDurationPending && d > Duration.zero) {
         _gaplessDurationPending = false;
@@ -2453,6 +2665,21 @@ class AppState extends ChangeNotifier {
     e.onCompleted = () {
       if (!_engineOnTrack) return;
       _scrobbler.reset();
+      final key = track.key, at = index, stop = sleepAfterTrack;
+      final revision = _playbackSync?.renderedRevision;
+      if (_intent(
+        'completed',
+        {'play': !stop},
+        () => e.onCompleted?.call(),
+        stillValid: () =>
+            _playbackSync?.renderedRevision == revision &&
+            _engineOnTrack &&
+            track.key == key &&
+            index == at,
+      )) {
+        if (stop) _clearSleep();
+        return;
+      }
       // Sleep timer "after this track": stop at the start of the next one
       if (sleepAfterTrack) {
         _clearSleep();
@@ -2472,18 +2699,30 @@ class AppState extends ChangeNotifier {
       nativeControls.onRemotePause = pause;
       nativeControls.onRemoteNext = () => next();
       nativeControls.onRemotePrevious = prev;
-      e.onPlaying = (value) {
-        if (!_engineOnTrack || playing == value) return;
+    }
+    e.onPlaying = (value) {
+      if (_disposed ||
+          _pendingAdvance != null ||
+          (!_engineOnTrack && _openingKey != track.key))
+        return;
+      _outputPlaying = value;
+      if (_playbackSync?.authoritative == true) {
+        _playbackSync?.scheduleSnapshot();
+        return;
+      }
+      if (e is NativePlaybackControls && playing != value) {
         playing = value;
         notifyListeners();
         _playbackSoon(force: true);
-      };
-    }
+      }
+    };
     e.onError = (msg) {
       // A browser can reject play() or fail decoding after the stream URL was
       // resolved. Keep the app/Media Session state aligned with the audio
       // element instead of leaving the UI stuck in a playing state.
       if (_loadedKey != null && _loadedKey == track.key && playing) {
+        _failedKey = track.key;
+        _outputPlaying = false;
         playing = false;
         notifyListeners();
         _playbackSoon(force: true);
@@ -2496,11 +2735,15 @@ class AppState extends ChangeNotifier {
   }
 
   void _stopEngine() {
+    _loadGeneration++;
+    _openingKey = _failedKey = null;
+    _outputPlaying = false;
     _cancelPreload();
     _cancelMetaPrefetch();
     _armedSig = null;
     _gaplessDurationPending = false;
-    if (_loadedKey == null && _engineKey == null) return;
+    // A resolving/unlocking engine may still have pending work with neither
+    // key visible. Invalidate that output generation even in this state.
     _loadedKey = null;
     _engineKey = null;
     _engine?.stop();
@@ -2517,6 +2760,14 @@ class AppState extends ChangeNotifier {
   static const _preloadStreamTtl = Duration(minutes: 10);
 
   Track? get _nextTrack {
+    if (_playbackSync?.authoritative == true) {
+      final next = _projectedNextIndex;
+      return next != null &&
+              next < queue.length &&
+              _playbackSync?.active == true
+          ? queue[next]
+          : null;
+    }
     if (queue.isEmpty) return null;
     if (repeatMode == LoopMode.one) return null;
     if (index + 1 < queue.length) return queue[index + 1];
@@ -2780,6 +3031,32 @@ class AppState extends ChangeNotifier {
 
   /// mpv moved on to the queued track.
   void _onAdvanced(String key) {
+    if (_playbackSync?.authoritative == true) {
+      final old = track.key, at = index;
+      final revision = _playbackSync?.renderedRevision;
+      if (_pendingAdvance != null || _playbackSync?.active != true) return;
+      _pendingAdvance = key;
+      _armedSig = null;
+      _intent(
+        'advanced',
+        {'key': key},
+        () {},
+        stillValid: () {
+          if (_playbackSync?.renderedRevision == revision &&
+              track.key == old &&
+              at == index &&
+              _pendingAdvance == key)
+            return true;
+          if (_pendingAdvance == key) {
+            _pendingAdvance = null;
+            _stopEngine();
+            if (playing && _playbackSync?.active == true) unawaited(_sync());
+          }
+          return false;
+        },
+      );
+      return;
+    }
     _armedSig = null;
     _engineSeconds = 0;
     final s = _armedStream;
@@ -3012,10 +3289,22 @@ class AppState extends ChangeNotifier {
       return;
     }
     if (_loadedKey == t.key) {
+      // An open in progress will consume the latest desired state. Do not
+      // call play on the preceding audio element while resolving a new URL.
+      if (_playbackSync?.authoritative == true &&
+          !_engineOnTrack &&
+          _openingKey == null)
+        return;
       playing ? await _eng.play() : await _eng.pause();
       if (playing) _schedulePreloadNext();
       return;
     }
+    final load = ++_loadGeneration;
+    bool currentLoad() =>
+        !_disposed &&
+        _loadedKey == t.key &&
+        _loadGeneration == load &&
+        (_playbackSync?.authoritative != true || _playbackSync?.active == true);
     _loadedKey = t.key;
     _scrubbing = false;
     _armedSig = null;
@@ -3048,19 +3337,19 @@ class AppState extends ChangeNotifier {
     m.AudioStream? cached;
     if (audioKey != null) {
       cached = await audioCache.get(audioKey);
-      if (_loadedKey != t.key) return;
+      if (!currentLoad()) return;
     }
     final preloaded = cached == null ? _takePreloadedStream(t.key) : null;
     // When skipping through songs quickly, only ask the plugin for the URL and lyrics of the song that's settled on; preloaded ones start right away.
     if (ref.source != 'local' && cached == null && preloaded == null) {
       await Future<void>.delayed(const Duration(milliseconds: 300));
-      if (_loadedKey != t.key) return;
+      if (!currentLoad()) return;
     }
     _loadLyrics(t);
     try {
       final s = cached ?? preloaded ?? await sources.stream(ref);
       // Switched to another song while fetching the URL
-      if (_loadedKey != t.key) return;
+      if (!currentLoad()) return;
       final at = position;
       final rg = _rg;
       _engineSeconds = 0;
@@ -3075,6 +3364,10 @@ class AppState extends ChangeNotifier {
           duration: Duration(seconds: t.seconds),
         );
       }
+      _openingKey = t.key;
+      _failedKey = null;
+      _outputPlaying = false;
+      _outputPositionMs = (at * 1000).round();
       await engine.open(
         s,
         key: t.key,
@@ -3083,7 +3376,8 @@ class AppState extends ChangeNotifier {
         rg: rg,
         gainDb: streamGainDb(s, rg),
       );
-      if (_loadedKey == t.key) {
+      if (currentLoad()) {
+        _openingKey = null;
         _engineKey = t.key;
         _engineStream = s;
         // The duration event can arrive before open finishes.
@@ -3099,10 +3393,15 @@ class AppState extends ChangeNotifier {
           _cachingAudioKey = audioKey;
           audioCache.cache(audioKey, s).ignore();
         }
+        if (_playbackSync?.authoritative == true && !playing && _outputPlaying)
+          await engine.pause();
         if (playing) _schedulePreloadNext();
       }
     } on SourceError catch (e) {
-      if (_loadedKey != t.key) return;
+      if (!currentLoad()) return;
+      _openingKey = null;
+      _failedKey = t.key;
+      _outputPlaying = false;
       _loadedKey = null;
       playing = false;
       showToast(e.reason.isEmpty ? L.toastCannotPlayTrack(t.title) : e.reason);
@@ -3111,7 +3410,10 @@ class AppState extends ChangeNotifier {
       // Unexpected errors like the engine failing to open: drop this song too. Otherwise _loadedKey would stay on it,
       // and later pressing play would only play an empty engine, so this song could never play again; the error would also become uncaught.
       debugPrint('play: $e');
-      if (_loadedKey != t.key) return;
+      if (!currentLoad()) return;
+      _openingKey = null;
+      _failedKey = t.key;
+      _outputPlaying = false;
       _loadedKey = null;
       playing = false;
       showToast(L.toastCannotPlayTrack(t.title));
@@ -3120,18 +3422,21 @@ class AppState extends ChangeNotifier {
   }
 
   void togglePlay() {
+    if (_intent('togglePlay', const {}, togglePlay)) return;
     playing = !playing;
     notifyListeners();
     _sync();
   }
 
   void play() {
+    if (_intent('play', const {}, play)) return;
     playing = true;
     notifyListeners();
     _sync();
   }
 
   void pause() {
+    if (_intent('pause', const {}, pause)) return;
     if (!playing) return;
     playing = false;
     notifyListeners();
@@ -3156,7 +3461,15 @@ class AppState extends ChangeNotifier {
   void seekTo(double seconds) {
     _scrubbing = false;
     final total = playbackDuration;
-    if (total <= 0) return;
+    if (total <= 0 || !seconds.isFinite) return;
+    final key = track.key, at = index;
+    if (_intent(
+      'seekTo',
+      {'positionMs': (seconds.clamp(0.0, total) * 1000).round()},
+      () => seekTo(seconds),
+      stillValid: () => track.key == key && index == at,
+    ))
+      return;
     position = seconds.clamp(0.0, total);
     _playbackSoon(force: true);
     if (_engineOnTrack) {
@@ -3166,7 +3479,23 @@ class AppState extends ChangeNotifier {
 
   void _seekEngine(Duration to) {
     _seeking++;
-    _eng.seek(to).whenComplete(() => _seeking--);
+    final key = track.key, load = _loadGeneration;
+    unawaited(
+      _eng
+          .seek(to)
+          .then((_) {
+            if (!_disposed &&
+                _engineOnTrack &&
+                track.key == key &&
+                _loadGeneration == load) {
+              _outputPositionMs = to.inMilliseconds;
+            }
+          })
+          .whenComplete(() {
+            _seeking--;
+            _playbackSync?.scheduleSnapshot();
+          }),
+    );
   }
 
   /// Seeks forward / back [s] seconds.
@@ -3182,7 +3511,10 @@ class AppState extends ChangeNotifier {
   }
 
   /// Next track. With [play] false it only moves to it without playing (for the sleep timer).
-  void next({bool play = true}) => _next(play: play);
+  void next({bool play = true}) {
+    if (_intent('next', {'play': play}, () => next(play: play))) return;
+    _next(play: play);
+  }
 
   void _next({required bool play, bool completed = false}) {
     if (queue.isEmpty) return;
@@ -3218,6 +3550,15 @@ class AppState extends ChangeNotifier {
   }
 
   void prev() {
+    if (_intent(
+      'prev',
+      const {},
+      prev,
+      buildPayload: () => {
+        'positionMs': (position * 1000).round().clamp(0, 2147483647),
+      },
+    ))
+      return;
     if (queue.isEmpty) return;
     // Pressing prev while paused also starts playing right away
     if (position > 3 || index == 0) {
@@ -3242,6 +3583,8 @@ class AppState extends ChangeNotifier {
 
   /// Plays a song: jumps to it if it's in the queue, otherwise inserts it after the current one.
   void playTrack(Track t) {
+    if (_intent('playTrack', {'track': t.ref?.toJson()}, () => playTrack(t)))
+      return;
     checkLiked([t]);
     final i = queue.indexWhere((q) => q.key == t.key);
     if (i >= 0) {
@@ -3286,6 +3629,27 @@ class AppState extends ChangeNotifier {
     bool? shuffled,
   }) {
     if (ts.isEmpty) return;
+    if (_intent(
+      'replaceQueue',
+      {
+        'tracks': [
+          for (final t in ts)
+            if (t.ref != null) t.ref!.toJson(),
+        ],
+        'start': start.clamp(0, ts.length - 1),
+        'from': from,
+        'name': name,
+        if (shuffled != null) 'shuffled': shuffled,
+      },
+      () => playList(
+        ts,
+        start: start,
+        from: from,
+        name: name,
+        shuffled: shuffled,
+      ),
+    ))
+      return;
     queueFrom = from;
     _queueName = name;
     queue = List.of(ts);
@@ -3311,6 +3675,16 @@ class AppState extends ChangeNotifier {
 
   void playQueueAt(int i) {
     if (queue.isEmpty) return;
+    i = i.clamp(0, queue.length - 1);
+    final entry = queue[i];
+    if (_intent(
+      'playQueueAt',
+      {'index': i},
+      () => playQueueAt(i),
+      stillValid: () => i < queue.length && identical(queue[i], entry),
+    ))
+      return;
+    if (queue.isEmpty) return;
     final previous = index;
     index = i.clamp(0, queue.length - 1);
     position = 0;
@@ -3329,6 +3703,8 @@ class AppState extends ChangeNotifier {
   }
 
   void addNext(Track t) {
+    if (_intent('addNext', {'track': t.ref?.toJson()}, () => addNext(t)))
+      return;
     final entry = _newQueueEntry(t);
     queue.isEmpty ? queue.add(entry) : queue.insert(index + 1, entry);
     notifyListeners();
@@ -3336,6 +3712,8 @@ class AppState extends ChangeNotifier {
   }
 
   void addToQueue(Track t) {
+    if (_intent('addToQueue', {'track': t.ref?.toJson()}, () => addToQueue(t)))
+      return;
     queue.add(_newQueueEntry(t));
     notifyListeners();
     if (playing) _schedulePreloadNext();
@@ -3353,6 +3731,15 @@ class AppState extends ChangeNotifier {
   }
 
   void removeQueueAt(int i) {
+    if (i < 0 || i >= queue.length) return;
+    final entry = queue[i];
+    if (_intent(
+      'removeQueueAt',
+      {'index': i},
+      () => removeQueueAt(i),
+      stillValid: () => i < queue.length && identical(queue[i], entry),
+    ))
+      return;
     if (i < 0 || i >= queue.length) return;
     if (queue.length == 1) {
       clearQueue();
@@ -3375,6 +3762,7 @@ class AppState extends ChangeNotifier {
   }
 
   void clearQueue() {
+    if (_intent('clearQueue', const {}, clearQueue)) return;
     queue = [];
     index = 0;
     position = 0;
@@ -3393,6 +3781,13 @@ class AppState extends ChangeNotifier {
 
   /// Shuffle: shuffles the songs after the current one; turning it off restores the original order, keeping the current song.
   void toggleShuffle() {
+    if (_intent(
+      'setShuffle',
+      const {},
+      toggleShuffle,
+      buildPayload: () => {'enabled': !shuffle},
+    ))
+      return;
     shuffle = !shuffle;
     if (shuffle) {
       _unshuffled = List.of(queue);
@@ -3459,6 +3854,14 @@ class AppState extends ChangeNotifier {
     List<Track>? first,
     String? seed,
   }) async {
+    if (first == null &&
+        _intent('startStation', {
+          'source': source,
+          'station': id,
+          'name': name,
+          if (seed != null) 'seed': seed,
+        }, () => unawaited(playStation(source, id, name, seed: seed))))
+      return;
     try {
       final cur = track.ref;
       final ts =
@@ -3469,7 +3872,7 @@ class AppState extends ChangeNotifier {
             seed: seed ?? (cur != null && cur.source == source ? cur.id : ''),
           );
       if (ts.isEmpty) return showToast(L.toastStationEmpty(name));
-      _stationStalled = false;
+      if (_playbackSync?.authoritative != true) _stationStalled = false;
       playList(ts, from: 'station:$source/$id', name: name);
     } on SourceError catch (e) {
       showToast(e.reason.isEmpty ? L.toastStationOpenFailed(name) : e.reason);
@@ -3641,6 +4044,7 @@ class AppState extends ChangeNotifier {
   }
 
   void _topUpStation() {
+    if (_playbackSync?.authoritative == true) return;
     final st = station;
     if (st == null || _stationBusy || index < queue.length - 2) return;
     _stationBusy = true;
@@ -3691,18 +4095,23 @@ class AppState extends ChangeNotifier {
     final s = ref == null ? null : sources[ref.source];
     if (ref == null || s == null || !s.can(Op.dislike)) return;
     final st = station;
-    final i = queue.indexWhere((q) => q.key == t.key);
-    if (i >= 0 && i == index) {
-      next();
-      if (index == i + 1) {
+    void legacyQueueEdit() {
+      final i = queue.indexWhere((q) => q.key == t.key);
+      if (i >= 0 && i == index) {
+        next();
+        if (index == i + 1) {
+          _removeQueueEntryAt(i);
+          index--;
+        }
+      } else if (i >= 0) {
         _removeQueueEntryAt(i);
-        index--;
+        if (i < index) index--;
       }
-    } else if (i >= 0) {
-      _removeQueueEntryAt(i);
-      if (i < index) index--;
+      notifyListeners();
     }
-    notifyListeners();
+
+    if (!_intent('dislikeQueued', {'key': t.key}, legacyQueueEdit))
+      legacyQueueEdit();
     try {
       await s.dislike(
         ref.id,
@@ -3778,6 +4187,8 @@ class AppState extends ChangeNotifier {
   }
 
   void setLoopMode(LoopMode mode) {
+    if (_intent('setRepeat', {'mode': mode.name}, () => setLoopMode(mode)))
+      return;
     if (repeatMode == mode) return;
     repeatMode = mode;
     notifyListeners();
@@ -3787,11 +4198,22 @@ class AppState extends ChangeNotifier {
     }
   }
 
-  void toggleRepeat() => setLoopMode(switch (repeatMode) {
+  LoopMode get _nextRepeat => switch (repeatMode) {
     LoopMode.off => LoopMode.all,
     LoopMode.all => LoopMode.one,
     LoopMode.one => LoopMode.off,
-  });
+  };
+
+  void toggleRepeat() {
+    if (_intent(
+      'setRepeat',
+      const {},
+      toggleRepeat,
+      buildPayload: () => {'mode': _nextRepeat.name},
+    ))
+      return;
+    setLoopMode(_nextRepeat);
+  }
 
   /// Likes / unlikes a song. Songs from plugins sync to the source (e.g. the platform's "Liked Songs" playlist);
   /// the UI changes first and reverts if the source errors.
@@ -3932,6 +4354,11 @@ class AppState extends ChangeNotifier {
   }
 
   void setVolume(double v) {
+    if (!v.isFinite) return;
+    if (_intent('setVolume', {
+      'volumePercent': (v.clamp(0.0, 1.0) * 100).round(),
+    }, () => setVolume(v)))
+      return;
     volume = v.clamp(0.0, 1.0);
     muted = volume == 0;
     _engine?.setVolume(effectiveVolume);
@@ -3941,6 +4368,17 @@ class AppState extends ChangeNotifier {
 
   /// Changes volume by [d] (0–1); unmutes first if muted.
   void volumeBy(double d) {
+    if (!d.isFinite) return;
+    if (_intent(
+      'setVolume',
+      const {},
+      () => volumeBy(d),
+      buildPayload: () {
+        final base = muted && volume == 0 ? 0.1 : volume;
+        return {'volumePercent': ((base + d).clamp(0, 1) * 100).round()};
+      },
+    ))
+      return;
     if (muted) {
       muted = false;
       if (volume == 0) volume = 0.1;
@@ -3949,6 +4387,13 @@ class AppState extends ChangeNotifier {
   }
 
   void toggleMute() {
+    if (_intent(
+      'setMuted',
+      const {},
+      toggleMute,
+      buildPayload: () => {'muted': !muted},
+    ))
+      return;
     muted = !muted;
     _engine?.setVolume(effectiveVolume);
     _saveVolumeSoon();

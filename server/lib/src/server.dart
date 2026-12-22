@@ -17,6 +17,7 @@ import 'media.dart';
 import 'plugin_routes.dart';
 import 'playback_routes.dart';
 import '../services/playback_session_service.dart';
+import '../services/playback_station_service.dart';
 import 'mcp_routes.dart';
 import 'system_routes.dart';
 import 'web_static.dart';
@@ -91,7 +92,13 @@ class YpmServer {
       media: media,
       localCover: library.service.cover,
     );
-    PlaybackRoutes(PlaybackSessionService(db)).install(router, api);
+    final playback = PlaybackSessionService(db);
+    final stations = PlaybackStationService.forPlugins(
+      sessions: playback,
+      runtimes: plugins.runtimes,
+      invocations: plugins.invocations,
+    );
+    PlaybackRoutes(playback, stations: stations).install(router, api);
     final mcp = McpRoutes(db, publicUrl: config.publicUrl);
     mcp.install(router, api);
     FavoriteRoutes(db: db).install(router, api);

@@ -160,14 +160,46 @@ class Db {
       'target_instance',
       "TEXT NOT NULL DEFAULT ''",
     );
+    _ensureColumn(
+      'playback_sessions',
+      'authority_version',
+      'INTEGER NOT NULL DEFAULT 1',
+    );
+    _ensureColumn(
+      'playback_sessions',
+      'canonical_player',
+      'INTEGER NOT NULL DEFAULT 0',
+    );
+    _db.execute("""
+      CREATE TABLE IF NOT EXISTS playback_authority_clock(
+        user_id INTEGER PRIMARY KEY REFERENCES users(id) ON DELETE CASCADE,
+        revision INTEGER NOT NULL, position_ms INTEGER NOT NULL, observed_playing INTEGER,
+        desired_playing INTEGER NOT NULL, duration_ms INTEGER NOT NULL, has_queue INTEGER NOT NULL)
+    """);
+    _ensureColumn('playback_commands', 'authority_base_revision', 'INTEGER');
+    _ensureColumn('playback_commands', 'authority_result_revision', 'INTEGER');
+    _ensureColumn('playback_commands', 'authority_transition', 'TEXT');
+    _db.execute("""
+      CREATE TABLE IF NOT EXISTS playback_authority_intents(
+        user_id INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+        intent_id TEXT NOT NULL, fingerprint TEXT NOT NULL, result_revision INTEGER NOT NULL,
+        transition TEXT NOT NULL, created_at INTEGER NOT NULL, PRIMARY KEY(user_id,intent_id))
+    """);
+    _db.execute(
+      'CREATE INDEX IF NOT EXISTS playback_authority_intents_age ON playback_authority_intents(created_at)',
+    );
     // V1 commands reuse the native queue; old clients may never claim them.
     _ensureColumn('playback_sessions', 'control_context', 'TEXT');
     _ensureColumn('playback_sessions', 'control_track', 'TEXT');
     _ensureColumn('playback_commands', 'control_intent', 'TEXT');
     _ensureColumn('playback_commands', 'control_context', 'TEXT');
     _ensureColumn('playback_commands', 'control_grant', 'INTEGER');
-    _db.execute('CREATE UNIQUE INDEX IF NOT EXISTS control_intent_user ON playback_commands(user_id,control_intent) WHERE control_intent IS NOT NULL');
-    _db.execute('CREATE TABLE IF NOT EXISTS playback_control_grants(user_id INTEGER PRIMARY KEY REFERENCES users(id) ON DELETE CASCADE, config_revision INTEGER NOT NULL)');
+    _db.execute(
+      'CREATE UNIQUE INDEX IF NOT EXISTS control_intent_user ON playback_commands(user_id,control_intent) WHERE control_intent IS NOT NULL',
+    );
+    _db.execute(
+      'CREATE TABLE IF NOT EXISTS playback_control_grants(user_id INTEGER PRIMARY KEY REFERENCES users(id) ON DELETE CASCADE, config_revision INTEGER NOT NULL)',
+    );
     _ensureColumn('playback_devices', 'registration_key', 'TEXT');
     _db.execute(
       'CREATE UNIQUE INDEX IF NOT EXISTS playback_devices_registration '
@@ -334,13 +366,13 @@ class Db {
   }
 
   int favoriteCount(int userId) =>
-      query(
-            'SELECT COUNT(*) AS c FROM favorites WHERE user_id = ?',
-            [userId],
-          ).first['c']
+      query('SELECT COUNT(*) AS c FROM favorites WHERE user_id = ?', [
+            userId,
+          ]).first['c']
           as int;
 
-  String? readMeta(String key) {    final rows = query('SELECT value FROM meta WHERE key = ?', [key]);
+  String? readMeta(String key) {
+    final rows = query('SELECT value FROM meta WHERE key = ?', [key]);
     return rows.isEmpty ? null : rows.first['value'] as String;
   }
 

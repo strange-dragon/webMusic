@@ -26,7 +26,13 @@ class ApiException implements Exception {
 }
 
 class StateDocument {
-  const StateDocument(this.revision, this.present, this.value);
+  const StateDocument(
+    this.revision,
+    this.present,
+    this.value, {
+    this.playbackManaged = false,
+  });
+  final bool playbackManaged;
   final int revision;
   final bool present;
   final Object? value;
@@ -35,7 +41,12 @@ class StateDocument {
     final revision = json['revision'];
     final present = json['present'];
     if (revision is! int || present is! bool) throw ApiException(0, '状态版本不可用');
-    return StateDocument(revision, present, json['value']);
+    return StateDocument(
+      revision,
+      present,
+      json['value'],
+      playbackManaged: json['playbackManaged'] == true,
+    );
   }
 }
 
@@ -187,14 +198,15 @@ typedef NasScrapeTarget = ({
 });
 
 class Api {
-  Api._();
+  Api._() : _client = http.Client();
+  Api.withClient(this._client);
   static final Api instance = Api._();
 
   /// Empty = same origin. A reverse proxy under a sub-path sets it at build time.
   String base = '';
 
   static const _timeout = Duration(seconds: 30);
-  final _client = http.Client();
+  final http.Client _client;
 
   /// Optional native-client credential. Web builds leave this null and use the HttpOnly cookie.
   String? bearerToken;
@@ -308,11 +320,12 @@ class Api {
   Future<Map<String, Object?>> _postScoped(
     String path,
     Object? body,
-    Map<String, String> headers,
-  ) async {
+    Map<String, String> headers, {
+    Map<String, String>? query,
+  }) async {
     final r = await _send(
       () => _client.post(
-        uri(path),
+        uri(path, query),
         headers: {..._jsonHeaders, ...headers},
         body: body == null ? null : jsonEncode(body),
       ),
@@ -718,11 +731,15 @@ class Api {
     String id, {
     String? instance,
     int? account,
+    int? knownRevision,
   }) async {
     final j = await _postScoped(
       '/api/v1/playback/devices/${Uri.encodeComponent(id)}/heartbeat',
       null,
       _playbackHeaders(instance: instance, account: account),
+      query: knownRevision == null
+          ? null
+          : {'authorityVersion': '2', 'knownRevision': '$knownRevision'},
     );
     final session = j['session'];
     return session is Map ? session.cast<String, Object?>() : const {};
@@ -747,6 +764,21 @@ class Api {
     final session = j['session'];
     return session is Map ? session.cast<String, Object?>() : const {};
   }
+
+  /// V2 playback mutations are fenced by account, lease instance and revision.
+  /// Return the complete envelope: delivery instructions are not UI commands.
+  Future<Map<String, Object?>> playbackAuthority(
+    String operation, {
+    required String deviceId,
+    required String instance,
+    required int account,
+    required int expectedRevision,
+    Map<String, Object?> body = const {},
+  }) => _postScoped('/api/v1/playback/authority/$operation', {
+    ...body,
+    'deviceId': deviceId,
+    'expectedRevision': expectedRevision,
+  }, _playbackHeaders(instance: instance, account: account));
 
   Future<Map<String, Object?>> updatePlaybackSession({
     required String deviceId,
@@ -785,6 +817,7 @@ class Api {
   Future<List<Map<String, Object?>>> pollPlaybackCommands(
     String deviceId, {
     int limit = 20,
+    bool authority = false,
     String? instance,
     int? account,
   }) async {
@@ -793,6 +826,7 @@ class Api {
       '/api/v1/playback/devices/${Uri.encodeComponent(deviceId)}/commands',
       query: {
         'limit': '$limit',
+        if (authority) 'authorityVersion': '2',
         'controlVersion': '1',
         'controlCapabilities': 'volume,repeat',
         'controlAdjacent': '1',

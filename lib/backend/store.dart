@@ -38,6 +38,34 @@ class Store {
   int _userId = 0;
   int get userId => _userId;
   bool _enabled = false;
+  bool _canonicalPlayer = false;
+
+  /// Cache only the verified, paused-resume representation for this account.
+  /// After activation no sync journal may upload a second player document.
+  void adoptPlaybackProjection(
+    int account,
+    Map<String, Object?> playerDocument,
+  ) {
+    if (!_enabled || !_current(account, _generation)) return;
+    _cachePlaybackProjection(account, playerDocument);
+  }
+
+  String _projectionKey(int account) => _key(account, 'playback-resume-v2');
+
+  void _cachePlaybackProjection(int account, Map<String, Object?> doc) {
+    // A tab running an older client can still edit its own legacy localStorage
+    // key. Keep the verified projection in a separate account-scoped slot.
+    final key = _projectionKey(account);
+    final encoded = jsonEncode(doc);
+    if (_raw(key) != encoded) _save(key, encoded);
+    final pending = _draft(account, playerKey);
+    _canonicalPlayer = true;
+    if (pending != null) {
+      _saveDraft(account, playerKey, null);
+      if (pending.conflict != null) _changes.add(null);
+    }
+  }
+
   ({String device, String instance})? Function()? playerAuthority;
 
   Stream<void> get changes => _changes.stream;
@@ -107,6 +135,8 @@ class Store {
   );
 
   String? read(String key) {
+    if (key == playerKey && _canonicalPlayer)
+      return _raw(_projectionKey(userId));
     final pending = _draft(userId, key);
     return pending == null ? readLocal(key) : pending.value;
   }
@@ -120,6 +150,7 @@ class Store {
 
   void _edit(String key, String? value) {
     final account = userId;
+    if (key == playerKey && _canonicalPlayer) return;
     if (account <= 0 || !documentKeys.contains(key)) {
       _save(_key(account, key), value);
       return;
@@ -150,6 +181,7 @@ class Store {
 
   void deactivate() {
     _enabled = false;
+    _canonicalPlayer = false;
     _generation++;
     _timer?.cancel();
     playerAuthority = null;
@@ -161,6 +193,7 @@ class Store {
     deactivate();
     final generation = _generation;
     _userId = account;
+    _canonicalPlayer = _raw(_projectionKey(account)) != null;
     _sessionVersion = _api.sessionVersion;
     await Future.wait([
       for (final key in keys) _restoreOne(account, generation, key),
@@ -174,12 +207,27 @@ class Store {
   }
 
   Future<void> _restoreOne(int account, int generation, String key) async {
-    if (!_current(account, generation) || _draft(account, key) != null) return;
+    if (!_current(account, generation) ||
+        (key != playerKey && _draft(account, key) != null))
+      return;
     try {
       final remote = await _api.readStateDocument(account, key);
-      if (!_current(account, generation) || _draft(account, key) != null) {
-        return;
+      if (!_current(account, generation)) return;
+      if (key == playerKey) {
+        if (remote.playbackManaged) {
+          final value = remote.value;
+          if (value is Map<String, Object?>)
+            _cachePlaybackProjection(account, value);
+          return;
+        }
+        // The server may have rolled back to a pre-v2 database; in that case
+        // resume its ordinary legacy journal, not a projection from newer data.
+        if (_canonicalPlayer) {
+          _canonicalPlayer = false;
+          _save(_projectionKey(account), null);
+        }
       }
+      if (_draft(account, key) != null) return;
       final local = _raw(_key(account, key));
       if (!remote.present && remote.revision == 0 && local != null) {
         _saveDraft(
@@ -201,12 +249,15 @@ class Store {
 
   List<String> get conflicts => [
     for (final key in documentKeys)
-      if (_draft(userId, key)?.conflict != null) key,
+      if (!(key == playerKey && _canonicalPlayer) &&
+          _draft(userId, key)?.conflict != null)
+        key,
   ];
 
   /// User explicitly chose to keep the browser's draft over the known server
   /// version. If the remote changes again, the conflict is surfaced again.
   Future<void> keepLocal(String key) async {
+    if (key == playerKey && _canonicalPlayer) return;
     final account = userId;
     if (!_enabled || !_current(account, _generation)) return;
     final draft = _draft(account, key);
@@ -232,7 +283,8 @@ class Store {
   }
 
   bool _eligible(String key) =>
-      key != playerKey || playerAuthority?.call() != null;
+      key != playerKey ||
+      (!_canonicalPlayer && playerAuthority?.call() != null);
 
   Future<void> flush() async {
     final account = userId;
@@ -284,6 +336,12 @@ class Store {
     if (base == null) {
       final fresh = await _api.readStateDocument(account, key);
       if (!current() || !unchanged() || !_eligible(key)) return;
+      if (key == playerKey &&
+          fresh.playbackManaged &&
+          fresh.value is Map<String, Object?>) {
+        _cachePlaybackProjection(account, fresh.value as Map<String, Object?>);
+        return;
+      }
       if (fresh.revision > 0) {
         _handleConflict(account, key, draft, fresh);
         return;
@@ -300,7 +358,7 @@ class Store {
         draft: draft.value,
         playback: playback,
       );
-      if (!current()) return;
+      if (!current() || (key == playerKey && _canonicalPlayer)) return;
       final pending = _draft(account, key);
       if (pending == null) return;
       if (pending.id == draft.id) {
@@ -324,10 +382,24 @@ class Store {
         );
       }
     } on ApiException catch (error) {
+      if (key == playerKey && error.code == 'player_state_managed') {
+        final fresh = await _api.readStateDocument(account, key);
+        if (current() &&
+            !_canonicalPlayer &&
+            fresh.playbackManaged &&
+            fresh.value is Map<String, Object?>) {
+          _cachePlaybackProjection(
+            account,
+            fresh.value as Map<String, Object?>,
+          );
+        }
+        return;
+      }
       if (error.code != 'state_conflict') rethrow;
       if (!current() || !unchanged()) return;
       final fresh = await _api.readStateDocument(account, key);
-      if (current() && unchanged()) _handleConflict(account, key, draft, fresh);
+      if (current() && unchanged() && _eligible(key))
+        _handleConflict(account, key, draft, fresh);
     }
   }
 

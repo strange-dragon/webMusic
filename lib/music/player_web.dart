@@ -21,7 +21,6 @@ import 'dart:js_interop';
 import 'dart:math' as math;
 import 'dart:typed_data';
 
-import 'package:flutter/foundation.dart' show visibleForTesting;
 import 'package:web/web.dart' as web;
 import 'package:ypm_core/ypm_core.dart';
 
@@ -71,6 +70,9 @@ class AudioEngine implements PlaybackEngine {
   /// lookup, so prime the shared context while the original user gesture is
   /// still active.
   static web.AudioContext? _sharedContext;
+  // Account changes can overlap teardown with the next renderer acquiring
+  // the gesture-primed context. The last owner, not the oldest, closes it.
+  static final _contextOwners = <web.AudioContext, int>{};
   static JSFunction? _gestureListener;
 
   static Future<void> init() {
@@ -136,6 +138,18 @@ class AudioEngine implements PlaybackEngine {
   double _nextRgLinear = 1;
   EqSettings _eq = const EqSettings();
   bool _disposed = false;
+  // A key alone cannot fence the same song reopened on another output lease.
+  // Invalidate outstanding unlock/play promises on every new output decision.
+  int _outputGeneration = 0;
+  bool _wantsPlay = false;
+  bool _live(int generation, web.HTMLAudioElement el) =>
+      !_disposed &&
+      _currentKey != null &&
+      _wantsPlay &&
+      generation == _outputGeneration &&
+      el == _cur;
+  bool _current(web.HTMLAudioElement el) =>
+      !_disposed && _currentKey != null && el == _cur;
 
   final _freqBins = Uint8List(64);
 
@@ -193,6 +207,7 @@ class AudioEngine implements PlaybackEngine {
     _attach(_cur);
     _attach(_next);
     _graphReady = true;
+    _contextOwners[ctx] = (_contextOwners[ctx] ?? 0) + 1;
     // AppState applies its saved EQ before the first user gesture creates this
     // graph. Apply that snapshot now instead of silently starting flat.
     setEq(_eq);
@@ -203,25 +218,32 @@ class AudioEngine implements PlaybackEngine {
     el.addEventListener(
       'loadedmetadata',
       ((web.Event _) {
-        if (el != _cur) return;
+        if (!_current(el) || el.readyState < 1) return;
         _readElementDuration(el);
         _applyPendingSeek(el);
       }).toJS,
     );
-    el.addEventListener('playing', ((web.Event _) {
-      if (el == _cur) _setPlaying(true);
-    }).toJS);
-    el.addEventListener('pause', ((web.Event _) {
-      // A browser/OS audio interruption can pause an element independently
-      // of our controls. Do not let the idle preloaded element affect state.
-      if (el == _cur && !_cur.ended) _setPlaying(false);
-    }).toJS);
+    el.addEventListener(
+      'playing',
+      ((web.Event _) {
+        if (_current(el) && _wantsPlay && !el.paused && !el.ended)
+          _setPlaying(true);
+      }).toJS,
+    );
+    el.addEventListener(
+      'pause',
+      ((web.Event _) {
+        // A browser/OS audio interruption can pause an element independently
+        // of our controls. Do not let the idle preloaded element affect state.
+        if (_current(el) && el.paused && !el.ended) _setPlaying(false);
+      }).toJS,
+    );
     el.addEventListener('ended', ((web.Event _) => _onEnded(el)).toJS);
     el.addEventListener(
       'error',
       ((web.Event _) {
-        if (el != _cur) return;
-        onError?.call(_errorText(el.error?.code ?? 0));
+        if (!_current(el) || el.error == null) return;
+        onError?.call(_errorText(el.error!.code));
         _setPlaying(false);
       }).toJS,
     );
@@ -305,13 +327,20 @@ class AudioEngine implements PlaybackEngine {
     String rg = 'no',
     double gainDb = 0,
   }) async {
+    if (_disposed) return;
+    final generation = ++_outputGeneration;
+    _wantsPlay = play;
     _ensureGraph();
     _currentKey = key;
-    await _unlock();
+    // Load synchronously, even while locked. Only starting audible output
+    // needs an unlock. A late resume must never replace a newer media URL.
+    if (_queuedKey != null) unawaited(dropQueued());
     _cur.pause();
     _setPlaying(false);
+    if (_disposed || generation != _outputGeneration) return;
     _duration = Duration.zero;
     onDuration?.call(Duration.zero);
+    if (_disposed || generation != _outputGeneration) return;
     _pendingSeek = (start != null && start > Duration.zero) ? start : null;
     _cur.src = s.url;
     _cur.load();
@@ -358,6 +387,7 @@ class AudioEngine implements PlaybackEngine {
     String rg = 'no',
     double gainDb = 0,
   }) async {
+    if (_disposed || _currentKey == null) return;
     _ensureGraph();
     _queuedKey = key;
     _nextRgLinear = _replayGainLinear(s, rg: rg, gainDb: gainDb);
@@ -376,7 +406,7 @@ class AudioEngine implements PlaybackEngine {
   }
 
   void _onEnded(web.HTMLAudioElement el) {
-    if (!_graphReady || el != _cur) return;
+    if (!_graphReady || !_current(el) || !_wantsPlay || !el.ended) return;
     final key = _queuedKey;
     if (key != null) {
       // Swap: the buffered element becomes the current one, no reload needed.
@@ -393,15 +423,8 @@ class AudioEngine implements PlaybackEngine {
       _applyGain();
       _duration = Duration.zero;
       _readElementDuration(_cur);
-      unawaited(
-        _cur.play().toDart.then<void>(
-          (_) => _setPlaying(true),
-          onError: (Object _) {
-            _setPlaying(false);
-            onError?.call('浏览器无法继续播放下一首');
-          },
-        ),
-      );
+      final generation = ++_outputGeneration, current = _cur;
+      unawaited(_playElement(generation, current, advanced: true));
       onAdvanced?.call(key);
       return;
     }
@@ -415,23 +438,42 @@ class AudioEngine implements PlaybackEngine {
 
   @override
   Future<void> play() async {
+    if (_disposed || _currentKey == null) return;
     _ensureGraph();
+    final generation = ++_outputGeneration, el = _cur;
+    _wantsPlay = true;
     await _unlock();
-    _applyPendingSeek(_cur);
+    if (!_live(generation, el)) return;
+    _applyPendingSeek(el);
+    await _playElement(generation, el);
+  }
+
+  Future<void> _playElement(
+    int generation,
+    web.HTMLAudioElement el, {
+    bool advanced = false,
+  }) async {
+    if (!_live(generation, el)) return;
     try {
-      await _cur.play().toDart;
+      await el.play().toDart;
     } catch (_) {
-      // Autoplay policy: the browser wants a user gesture first.
+      if (!_live(generation, el)) return;
+      // A failed, superseded play (e.g. AbortError after pause/load) must
+      // not reset state or display an autoplay error on a new track.
+      _wantsPlay = false;
       _setPlaying(false);
-      onError?.call('浏览器阻止了自动播放，请点击播放按钮');
+      onError?.call(advanced ? '浏览器无法继续播放下一首' : '浏览器阻止了自动播放，请点击播放按钮');
       return;
     }
+    if (!_live(generation, el) || el.paused || el.ended) return;
     LiveSpectrum.instance.resume();
     _setPlaying(true);
   }
 
   @override
   Future<void> pause() async {
+    _outputGeneration++;
+    _wantsPlay = false;
     if (!_graphReady) return;
     _cur.pause();
     _setPlaying(false);
@@ -488,20 +530,21 @@ class AudioEngine implements PlaybackEngine {
     final active = s.active;
     final gains = s.gains;
     for (var i = 0; i < _filters.length; i++) {
-      _filters[i].gain.value = active
-          ? gains[i].clamp(-eqMaxDb, eqMaxDb)
-          : 0;
+      _filters[i].gain.value = active ? gains[i].clamp(-eqMaxDb, eqMaxDb) : 0;
     }
   }
 
   @override
   Future<void> stop() async {
+    _outputGeneration++;
+    _currentKey = null;
+    _wantsPlay = false;
     if (!_graphReady) return;
     _cur.pause();
     _pendingSeek = null;
-    try {
-      _cur.currentTime = 0;
-    } catch (_) {}
+    _cur.removeAttribute('src');
+    _cur.load();
+    if (_queuedKey != null) unawaited(dropQueued());
     _setPlaying(false);
     LiveSpectrum.instance.reset(hold: true);
     onPosition?.call(Duration.zero);
@@ -509,7 +552,12 @@ class AudioEngine implements PlaybackEngine {
 
   @override
   Future<void> dispose() async {
+    if (_disposed) return;
+    _outputGeneration++;
+    _currentKey = null;
+    _wantsPlay = false;
     _disposed = true;
+    _playing = false;
     _ticker?.cancel();
     _viz?.cancel();
     if (_graphReady) {
@@ -517,18 +565,37 @@ class AudioEngine implements PlaybackEngine {
       _next.pause();
       _cur.removeAttribute('src');
       _next.removeAttribute('src');
+      _cur.load();
+      _next.load();
+      _curSrc.disconnect();
+      _nextSrc.disconnect();
+      for (final filter in _filters) {
+        filter.disconnect();
+      }
+      _gainNode?.disconnect();
+      _analyser.disconnect();
     }
     final ctx = _ctx;
     _ctx = null;
-    if (identical(_sharedContext, ctx)) _sharedContext = null;
+    if (ctx == null) return;
+    final owners = (_contextOwners[ctx] ?? 1) - 1;
+    if (owners > 0) {
+      _contextOwners[ctx] = owners;
+      return;
+    }
+    _contextOwners.remove(ctx);
+    if (_sharedContext == ctx) _sharedContext = null;
     try {
-      await ctx?.close().toDart;
+      await ctx.close().toDart;
     } catch (_) {}
   }
 
   /// The track currently loaded, for tests and diagnostics.
-  @visibleForTesting
   String? get currentKey => _currentKey;
+
+  /// A local diagnostic; never include signed stream URLs in logs or receipts.
+  String? get loadedUrlForTesting =>
+      _graphReady ? _cur.getAttribute('src') : null;
 
   bool get isPlaying => _playing;
 }

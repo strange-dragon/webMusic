@@ -38,10 +38,10 @@ String _errorCode(int status) => switch (status) {
   _ => 'request_error',
 };
 
-Response jsonError(int status, String message, {String? code}) => json(
-  {'error': message, 'code': code ?? _errorCode(status)},
-  status: status,
-);
+Response jsonError(int status, String message, {String? code}) => json({
+  'error': message,
+  'code': code ?? _errorCode(status),
+}, status: status);
 
 Future<Map<String, Object?>> readJson(Request req) async {
   final raw = await req.readAsString();
@@ -108,7 +108,8 @@ class ApiRouter {
   int _loginRetryAfterSeconds(String name) {
     final failure = _loginFailures[name];
     if (failure == null) return loginLockoutSeconds;
-    final elapsed = (DateTime.now().millisecondsSinceEpoch - failure.lastAt) / 1000;
+    final elapsed =
+        (DateTime.now().millisecondsSinceEpoch - failure.lastAt) / 1000;
     final remain = loginLockoutSeconds - elapsed.ceil();
     return remain < 1 ? 1 : remain;
   }
@@ -116,8 +117,8 @@ class ApiRouter {
   void _recordLoginFailure(String name) {
     final now = DateTime.now().millisecondsSinceEpoch;
     final previous = _loginFailures[name];
-    final inWindow = previous != null &&
-        now - previous.lastAt <= loginLockoutSeconds * 1000;
+    final inWindow =
+        previous != null && now - previous.lastAt <= loginLockoutSeconds * 1000;
     _loginFailures[name] = (
       count: inWindow ? previous.count + 1 : 1,
       lastAt: now,
@@ -128,11 +129,8 @@ class ApiRouter {
     _loginFailures.remove(name);
   }
 
-
   /// Wraps a handler so it only runs for a signed-in user.
-  Handler authed(
-    Future<Response> Function(Request req, User user) handler,
-  ) {
+  Handler authed(Future<Response> Function(Request req, User user) handler) {
     return (Request req) async {
       final user = auth.userFor(req);
       if (user == null) return jsonError(401, '未登录或登录已过期');
@@ -192,14 +190,11 @@ class ApiRouter {
         return jsonError(400, '请输入用户名和密码');
       }
       if (_loginLocked(name)) {
-        return json(
-          {
-            'error': '失败次数过多，请稍后再试',
-            'code': 'rate_limited',
-            'retryAfterSeconds': _loginRetryAfterSeconds(name),
-          },
-          status: 429,
-        );
+        return json({
+          'error': '失败次数过多，请稍后再试',
+          'code': 'rate_limited',
+          'retryAfterSeconds': _loginRetryAfterSeconds(name),
+        }, status: 429);
       }
       final user = auth.verify(name, password);
       if (user == null) {
@@ -213,14 +208,21 @@ class ApiRouter {
       );
       return json(
         {'user': user.toJson()},
-        headers: {'set-cookie': auth.cookieFor(token, secure: _secureRequest(req))},
+        headers: {
+          'set-cookie': auth.cookieFor(token, secure: _secureRequest(req)),
+        },
       );
     });
 
     router.post('/api/logout', (Request req) async {
       final token = _sessionToken(req);
       if (token != null) auth.destroySession(token);
-      return json(const {'ok': true}, headers: {'set-cookie': auth.clearCookieFor(secure: _secureRequest(req))});
+      return json(
+        const {'ok': true},
+        headers: {
+          'set-cookie': auth.clearCookieFor(secure: _secureRequest(req)),
+        },
+      );
     });
 
     router.get(
@@ -231,9 +233,9 @@ class ApiRouter {
     // ── native API credentials (browser session only) ──
     router.get(
       '/api/tokens',
-      cookieAuthed((req, user) async => json({
-        'tokens': auth.apiTokens(user.id),
-      })),
+      cookieAuthed(
+        (req, user) async => json({'tokens': auth.apiTokens(user.id)}),
+      ),
     );
 
     router.post(
@@ -359,11 +361,12 @@ class ApiRouter {
   }
 
   Map<String, Object?> _stateVersion(int id, String key) {
-    final doc = db.readStateVersion(id, key);
+    final doc = state.readVersion(id, key);
     return {
       'value': doc.value,
       'revision': doc.revision,
       'present': doc.present,
+      if (doc.playbackManaged) 'playbackManaged': true,
     };
   }
 
@@ -383,35 +386,44 @@ class ApiRouter {
             req.headers['x-ypm-account'] == null)) {
       return jsonError(400, '需要账号和状态版本');
     }
-    if (versioned && req.url.pathSegments.last == 'doc:player.json') {
-      final devices = db.query(
-        'SELECT 1 FROM playback_sessions WHERE user_id = ? AND active_device_id = ? '
-        'AND lease_instance = ? AND lease_expires_at > ?',
-        [
-          id,
-          req.headers['x-ypm-playback-device'],
-          req.headers['x-ypm-playback-instance'],
-          DateTime.now().millisecondsSinceEpoch,
-        ],
-      );
-      if (devices.isEmpty) {
-        return jsonError(409, '当前页面没有有效的播放控制权', code: 'device_not_active');
-      }
-    }
-    var conflict = false;
-    db.tx(() {
-      if (versioned && db.readStateVersion(id, key).revision != expected) {
-        conflict = true;
-        return;
-      }
-      if (deleted) {
-        state.delete(id, key);
-      } else {
-        state.write(id, key, value);
-      }
-    });
-    if (conflict) return jsonError(409, '该文档已在其他设备上更新', code: 'state_conflict');
-    return json(versioned ? _stateVersion(id, key) : const {'ok': true});
+    final device = req.headers['x-ypm-playback-device'];
+    final instance = req.headers['x-ypm-playback-instance'];
+    final result = deleted
+        ? state.delete(
+            id,
+            key,
+            expectedRevision: versioned ? expected : null,
+            device: device,
+            instance: instance,
+          )
+        : state.write(
+            id,
+            key,
+            value,
+            expectedRevision: versioned ? expected : null,
+            device: device,
+            instance: instance,
+          );
+    return switch (result) {
+      StateWriteResult.saved => json(
+        versioned ? _stateVersion(id, key) : const {'ok': true},
+      ),
+      StateWriteResult.conflict => jsonError(
+        409,
+        '该文档已在其他设备上更新',
+        code: 'state_conflict',
+      ),
+      StateWriteResult.inactiveDevice => jsonError(
+        409,
+        '当前页面没有有效的播放控制权',
+        code: 'device_not_active',
+      ),
+      StateWriteResult.canonicalPlayer => jsonError(
+        409,
+        '播放状态由服务器统一管理，请使用播放接口',
+        code: 'player_state_managed',
+      ),
+    };
   }
 
   static bool _secureRequest(Request req) {
