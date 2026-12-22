@@ -10,12 +10,27 @@ import 'package:yesplaymusic/data.dart';
 import 'package:yesplaymusic/state.dart';
 import 'package:ypm_core/ypm_core.dart' as m;
 
+class _ArtistFixture extends m.Source {
+  @override
+  final info = const m.SourceInfo(id: 'artist-fixture', name: 'Fixture');
+  @override
+  final ops = {m.Op.artist};
+  @override
+  Future<m.ArtistPage> artist(String id) async => m.ArtistPage(
+    artist: m.Artist(id: id, name: 'Artist'),
+    tracks: [
+      for (var i = 1; i <= 6; i++) m.Track(id: 'song-$i', name: 'Song $i'),
+    ],
+  );
+}
+
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
   test('the UI waits for canonical queue decisions and never inserts a competing entry', () async {
     final invoked = Completer<void>(), answer = Completer<void>();
     const account = 7593;
     var revision = 1, owner = false;
+    var from = '', name = '';
     final delivered = <String>[];
     final tracks = <Map<String, Object?>>[];
     Map<String, Object?> session() => {
@@ -28,6 +43,8 @@ void main() {
           .millisecondsSinceEpoch,
       'snapshot': {
         'tracks': List.of(tracks),
+        'from': from,
+        'name': name,
         'index': 0,
         'positionMs': 0,
         'playing': false,
@@ -76,8 +93,26 @@ void main() {
               source: 'local',
             ).toJson(),
           );
+        } else if (body['action'] == 'replaceQueue') {
+          final payload = (body['payload'] as Map).cast<String, Object?>();
+          final original = (payload['tracks'] as List)
+              .cast<Map<String, Object?>>();
+          expect(original.map((e) => e['id']), [
+            for (var i = 1; i <= 6; i++) 'song-$i',
+          ]);
+          expect(payload['shuffleOnce'], true);
+          expect(payload.containsKey('shuffled'), false);
+          expect(payload['from'], 'artist:artist-fixture/a1');
+          expect(payload['name'], 'Artist');
+          from = payload['from'] as String;
+          name = payload['name'] as String;
+          // A deterministic server-selected order, without changing shuffle mode.
+          tracks
+            ..clear()
+            ..addAll(original.reversed);
         } else {
           expect(body['action'], 'clearQueue');
+          from = name = '';
           tracks.clear();
         }
         revision++;
@@ -121,9 +156,22 @@ void main() {
         await until(() => player.queue.isNotEmpty);
         expect(player.track.ref?.id, 'chosen');
         expect(player.playing, false);
+        player.sources.add(_ArtistFixture());
+        await player.playArtistShuffle(
+          'artist-fixture',
+          id: 'a1',
+          name: 'Artist',
+        );
+        await until(() => player.queue.length == 6);
+        expect(player.queue.map((t) => t.ref?.id), [
+          for (var i = 6; i >= 1; i--) 'song-$i',
+        ]);
+        expect(player.queueFrom, 'artist:artist-fixture/a1');
+        expect(player.queueName, 'Artist');
+        expect(player.shuffle, false);
         player.clearQueue();
         await until(() => player.queue.isEmpty);
-        expect(delivered, ['addNext', 'clearQueue']);
+        expect(delivered, ['addNext', 'replaceQueue', 'clearQueue']);
       } finally {
         if (!answer.isCompleted) answer.complete();
         player.dispose();

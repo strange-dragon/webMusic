@@ -1899,9 +1899,13 @@ class AppState extends ChangeNotifier {
       tracks = _libraryTracksForArtist(source, id: id, name: name);
     }
     if (tracks.isEmpty) return;
-    final shuffled = List.of(tracks)..shuffle();
     final key = id.isNotEmpty ? id : name.toLowerCase();
-    playList(shuffled, from: 'artist:$source/$key', name: name);
+    playList(
+      tracks,
+      shuffleOnce: true,
+      from: 'artist:$source/$key',
+      name: name,
+    );
   }
 
   List<Track> _libraryTracksForArtist(
@@ -2715,7 +2719,13 @@ class AppState extends ChangeNotifier {
         _playbackSync?.scheduleSnapshot();
         return;
       }
-      if (e is NativePlaybackControls && playing != value) {
+      // The native player can emit an initial paused state while binding a
+      // new source. Observe it, but only mirror an established output back
+      // into legacy UI state; loading must not cancel a user's play request.
+      if (e is NativePlaybackControls &&
+          _openingKey == null &&
+          _engineOnTrack &&
+          playing != value) {
         playing = value;
         notifyListeners();
         _playbackSoon(force: true);
@@ -3640,6 +3650,7 @@ class AppState extends ChangeNotifier {
     String from = '',
     String name = '',
     bool? shuffled,
+    bool shuffleOnce = false,
   }) {
     if (ts.isEmpty) return;
     if (_intent(
@@ -3653,6 +3664,7 @@ class AppState extends ChangeNotifier {
         'from': from,
         'name': name,
         'shuffled': ?shuffled,
+        if (shuffleOnce) 'shuffleOnce': true,
       },
       () => playList(
         ts,
@@ -3660,6 +3672,7 @@ class AppState extends ChangeNotifier {
         from: from,
         name: name,
         shuffled: shuffled,
+        shuffleOnce: shuffleOnce,
       ),
     )) {
       return;
@@ -3667,6 +3680,9 @@ class AppState extends ChangeNotifier {
     queueFrom = from;
     _queueName = name;
     queue = List.of(ts);
+    // Only older servers reach this path. A one-shot artist shuffle does
+    // not change the user's saved shuffle mode.
+    if (shuffleOnce) queue.shuffle();
     checkLiked(queue);
     index = start.clamp(0, ts.length - 1);
     _unshuffled = null;

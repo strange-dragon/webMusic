@@ -30,7 +30,9 @@ restricted MCP playback credential.
   application can submit normal control requests without a renderer lease.
   Device-only observations and transitions remain fenced. A retry must use
   the same intent ID and arguments, never synthesize a second action after an
-  uncertain response.
+  uncertain response. For artist-style one-shot random ordering, use
+  `replaceQueue` with `shuffleOnce: true` and the unshuffled source list;
+  this is different from changing the persistent global shuffle mode.
 - `POST /api/v1/playback/authority/observe`: active renderer, `deviceId`,
   `expectedRevision`, `positionMs`, `playing`. Actual progress and playing
   are observations, not a replacement queue or a new play/pause decision.

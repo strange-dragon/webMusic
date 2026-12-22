@@ -263,8 +263,16 @@ PlaybackProjection reducePlaybackIntent(
       jump(at);
       break;
     case 'replaceQueue':
-      keys({'tracks', 'start', 'from', 'name', 'shuffled'});
+      keys({'tracks', 'start', 'from', 'name', 'shuffled', 'shuffleOnce'});
+      final once = p['shuffleOnce'];
+      if (p.containsKey('shuffleOnce') &&
+          (once is! bool || p.containsKey('shuffled'))) {
+        _bad();
+      }
       final ts = tracks();
+      // Artist shuffle randomizes this list without changing the user's
+      // global shuffle setting or its subsequent restore semantics.
+      if (once == true) ts.shuffle(rng);
       if (ts.isEmpty) break;
       q = ts;
       original = null;

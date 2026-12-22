@@ -38,6 +38,37 @@ void main() {
     expect(go('seekTo', {'positionMs': 99999}).snapshot.positionMs, 90000);
   });
 
+  test('one-shot artist shuffle preserves global mode and restore order', () {
+    final ids = ['a', 'b', 'c', 'd', 'e', 'f'];
+    final ts = [for (final id in ids) t(id).toJson()];
+    final once = [...ids]..shuffle(Random(19));
+    PlaybackQueueSnapshot replace(bool global, Map<String, Object?> flags) =>
+        reducePlaybackIntent(
+          PlaybackQueueSnapshot(shuffle: global),
+          'replaceQueue',
+          {'tracks': ts, ...flags},
+          random: Random(19),
+        ).snapshot;
+    final off = replace(false, {'shuffleOnce': true});
+    expect(off.shuffle, false);
+    expect(off.tracks.map((v) => v.id), once);
+    expect(off.unshuffled, isNull);
+    final on = replace(true, {'shuffleOnce': true});
+    expect(on.shuffle, true);
+    expect(on.currentTrack!.id, once.first);
+    final restored = reducePlaybackIntent(on, 'setShuffle', {'enabled': false});
+    expect(restored.snapshot.tracks.map((v) => v.id), once);
+    expect(replace(false, {'shuffleOnce': false}).tracks.map((v) => v.id), ids);
+    expect(ts.map((v) => v['id']), ids);
+    for (final flags in [
+      {'shuffleOnce': null},
+      {'shuffleOnce': 1},
+      {'shuffleOnce': true, 'shuffled': false},
+    ]) {
+      expect(() => replace(false, flags), throwsFormatException);
+    }
+  });
+
   test('shuffle round trip tracks queue entries, not just song IDs', () {
     var s = const PlaybackQueueSnapshot();
     void go(String a, Map<String, Object?> p) {

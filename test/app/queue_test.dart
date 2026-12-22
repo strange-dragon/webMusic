@@ -8,6 +8,7 @@ import 'package:yesplaymusic/data.dart';
 import 'package:ypm_core/ypm_core.dart' hide Album, LyricLine, Track;
 import 'package:ypm_core/ypm_core.dart' as m;
 import 'package:yesplaymusic/music/player.dart';
+import 'package:yesplaymusic/music/native_playback_controls.dart';
 import 'package:yesplaymusic/state.dart';
 
 /// Fake local source so engine-backed playback tests never touch the network.
@@ -108,6 +109,41 @@ class _FakeEngine implements PlaybackEngine {
   Future<void> dispose() async {}
 }
 
+class _OpeningNativeEngine extends _FakeEngine
+    implements NativePlaybackControls {
+  final opening = Completer<void>();
+  final ready = Completer<void>();
+
+  @override
+  void Function()? onRemotePlay, onRemotePause, onRemoteNext, onRemotePrevious;
+
+  @override
+  void setMediaMetadata({
+    required String id,
+    required String title,
+    required String artist,
+    required String album,
+    required String artworkUrl,
+    required Duration duration,
+  }) {}
+
+  @override
+  Future<void> open(
+    m.AudioStream s, {
+    required String key,
+    bool play = true,
+    Duration? start,
+    String rg = 'no',
+    double gainDb = 0,
+  }) async {
+    opens.add((key: key, play: play));
+    // just_audio reports paused during setAudioSource, before play().
+    onPlaying?.call(false);
+    opening.complete();
+    await ready.future;
+  }
+}
+
 /// Songs with no matching source: _sync fails right away when fetching the URL, without creating a playback engine.
 Track _t(String id) => Track.of(
   m.Track(id: id, name: 'Song $id', source: 'nosrc', duration: 180000),
@@ -205,6 +241,33 @@ void main() {
     // response must not mark the current track's lyrics as loaded.
     expect(app.lyricsLoading, isTrue);
   });
+
+  test(
+    'native opening observation does not cancel requested playback',
+    () async {
+      final previous = AppState.engineFactory;
+      final engine = _OpeningNativeEngine();
+      AppState.engineFactory = () => engine;
+      addTearDown(() => AppState.engineFactory = previous);
+      app.sources.add(_FakeLocal());
+      final song = Track.of(
+        const m.Track(id: '1', name: 'One', source: 'local'),
+      );
+      app.playList([song], shuffled: true);
+      try {
+        await engine.opening.future.timeout(const Duration(seconds: 3));
+        expect(engine.opens, [(key: song.key, play: true)]);
+        expect(app.playing, isTrue);
+      } finally {
+        engine.ready.complete();
+      }
+      await pumpEventQueue();
+      // Once the requested source is established, a genuine pause still
+      // reaches the legacy UI. Do not ignore all native observations.
+      engine.onPlaying?.call(false);
+      expect(app.playing, isFalse);
+    },
+  );
 
   test('next / prev / repeat', () async {
     app.playList([for (final i in ids.take(3)) _t(i)]);
