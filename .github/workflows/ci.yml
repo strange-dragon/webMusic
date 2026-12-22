@@ -17,6 +17,8 @@ concurrency:
 
 jobs:
   flutter:
+    # One-time recovery of the already-tested source; the publish job verifies the sole workflow-only diff.
+    if: github.event_name != 'push' || github.event.before != '988e41d0ecccc4733b3182d9b16105f29c7f885e' || github.ref != 'refs/heads/main'
     name: Flutter analysis and tests
     runs-on: ubuntu-latest
     steps:
@@ -46,6 +48,8 @@ jobs:
           retention-days: 7
 
   server:
+    # One-time recovery of the already-tested source; the publish job verifies the sole workflow-only diff.
+    if: github.event_name != 'push' || github.event.before != '988e41d0ecccc4733b3182d9b16105f29c7f885e' || github.ref != 'refs/heads/main'
     name: Dart server analysis and tests
     runs-on: ubuntu-latest
     steps:
@@ -80,7 +84,6 @@ jobs:
     needs: [flutter, server]
     permissions:
       contents: read
-      packages: write
     steps:
       - name: Checkout
         uses: actions/checkout@v4
@@ -147,34 +150,105 @@ jobs:
           path: webmusic-image.tar
           if-no-files-found: error
           retention-days: 7
-      - name: Log in to GitHub Container Registry
-        if: github.event_name == 'push'
-        uses: docker/login-action@v3
-        with:
-          registry: ghcr.io
-          username: ${{ github.actor }}
-          password: ${{ secrets.GITHUB_TOKEN }}
-      - name: Publish image to GHCR
-        if: github.event_name == 'push'
-        env:
-          IMAGE: ghcr.io/strange-dragon/webmusic
-          SHA_TAG: sha-${{ github.sha }}
-        run: |
-          docker tag webmusic:ci "${IMAGE}:${SHA_TAG}"
-          docker push "${IMAGE}:${SHA_TAG}"
-          if [ "${GITHUB_REF}" = "refs/heads/main" ]; then
-            docker tag webmusic:ci "${IMAGE}:latest"
-            docker push "${IMAGE}:latest"
-          elif [[ "${GITHUB_REF}" == refs/tags/v* ]]; then
-            VERSION="${GITHUB_REF_NAME}"
-            docker tag webmusic:ci "${IMAGE}:${VERSION}"
-            docker push "${IMAGE}:${VERSION}"
-            docker tag webmusic:ci "${IMAGE}:latest"
-            docker push "${IMAGE}:latest"
-          fi
       - name: Show container logs on failure
         if: failure()
         run: docker logs webmusic-smoke || true
       - name: Remove container
         if: always()
         run: docker rm --force webmusic-smoke || true
+
+  publish:
+    name: Publish verified image to GHCR
+    needs: [docker]
+    if: always() && github.event_name == 'push' && (needs.docker.result == 'success' || (github.event.before == '988e41d0ecccc4733b3182d9b16105f29c7f885e' && github.ref == 'refs/heads/main'))
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: read
+      actions: read
+      packages: write
+    env:
+      IMAGE: ghcr.io/strange-dragon/webmusic
+      RECOVERY: ${{ github.event.before == '988e41d0ecccc4733b3182d9b16105f29c7f885e' && github.ref == 'refs/heads/main' && 'true' || 'false' }}
+      SOURCE_SHA: ${{ (github.event.before == '988e41d0ecccc4733b3182d9b16105f29c7f885e' && github.ref == 'refs/heads/main') && '988e41d0ecccc4733b3182d9b16105f29c7f885e' || github.sha }}
+    steps:
+      - name: Download verified image from this run
+        if: env.RECOVERY != 'true'
+        uses: actions/download-artifact@v4
+        with:
+          name: webmusic-docker-image
+      - name: Checkout workflow-only recovery
+        if: env.RECOVERY == 'true'
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 2
+          persist-credentials: false
+      - name: Verify exact previously tested source and artifact
+        if: env.RECOVERY == 'true'
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          set -euo pipefail
+          test "$(git rev-parse HEAD^)" = "$SOURCE_SHA"
+          test "$(git diff --name-only "$SOURCE_SHA" HEAD)" = ".github/workflows/ci.yml"
+          gh api "repos/$GITHUB_REPOSITORY/actions/runs/51041647170" > run.json
+          gh api "repos/$GITHUB_REPOSITORY/actions/runs/51041647170/jobs?filter=latest" > jobs.json
+          gh api "repos/$GITHUB_REPOSITORY/actions/artifacts/17541581847" > artifact.json
+          python - <<'PYVERIFY'
+          import json, os
+          source=os.environ["SOURCE_SHA"]
+          run=json.load(open("run.json"))
+          assert run["head_sha"]==source and run["event"]=="push" and run["head_branch"]=="main"
+          jobs={j["name"]:j for j in json.load(open("jobs.json"))["jobs"]}
+          for name in ("Flutter analysis and tests","Dart server analysis and tests"):
+              assert jobs[name]["conclusion"]=="success",name
+          docker=jobs["Docker build and runtime smoke test"]
+          assert docker["id"]==157600279274
+          steps={s["name"]:s["conclusion"] for s in docker["steps"]}
+          for key in ("Build Docker image","Start container","Wait for health endpoint",
+                      "Check browser entry point","Verify compressed browser assets and cache behavior",
+                      "Verify Firefox and Chromium runtime","Export verified Docker image","Upload verified Docker image"):
+              assert steps[key]=="success",key
+          assert steps["Publish image to GHCR"]=="failure"
+          artifact=json.load(open("artifact.json"))
+          assert artifact["id"]==17541581847 and not artifact["expired"]
+          assert artifact["name"]=="webmusic-docker-image"
+          assert artifact["workflow_run"]["id"]==run["id"] and artifact["workflow_run"]["head_sha"]==source
+          assert artifact["digest"]=="sha256:3f10f0bc95ce395219acee53ae1d8d0951d019a76a8acf27fc500b68f20f9f05"
+          PYVERIFY
+          curl --fail --silent --show-error --location --retry 2 \
+            -H "Authorization: Bearer $GH_TOKEN" \
+            "$GITHUB_API_URL/repos/$GITHUB_REPOSITORY/actions/artifacts/17541581847/zip" -o recovery.zip
+          echo '3f10f0bc95ce395219acee53ae1d8d0951d019a76a8acf27fc500b68f20f9f05  recovery.zip' | sha256sum -c -
+          unzip -p recovery.zip webmusic-image.tar > webmusic-image.tar
+          test -s webmusic-image.tar
+      - name: Publish and verify the tested image without rebuilding
+        env:
+          GHCR_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          set -euo pipefail
+          command -v skopeo
+          test -s webmusic-image.tar
+          docker load --input webmusic-image.tar
+          EXPECTED_CONFIG="$(docker image inspect webmusic:ci --format '{{.Id}}')"
+          AUTHFILE="$RUNNER_TEMP/ghcr-auth.json"
+          trap 'rm -f "$AUTHFILE"' EXIT
+          printf '%s' "$GHCR_TOKEN" | skopeo login --authfile "$AUTHFILE" --username "$GITHUB_ACTOR" --password-stdin ghcr.io
+          SHA_TAG="sha-$SOURCE_SHA"
+          # Upload using the runner's existing Skopeo registry transport instead of
+          # repeating Docker's push path, which returned unknown blob twice.
+          skopeo copy --dest-authfile "$AUTHFILE" --retry-times 2 "docker-archive:webmusic-image.tar" "docker://$IMAGE:$SHA_TAG"
+          skopeo inspect --authfile "$AUTHFILE" --raw "docker://$IMAGE:$SHA_TAG" > verified-manifest.json
+          test "$(jq -r '.config.digest' verified-manifest.json)" = "$EXPECTED_CONFIG"
+          DIGEST="$(skopeo inspect --authfile "$AUTHFILE" --format '{{.Digest}}' "docker://$IMAGE:$SHA_TAG")"
+          [[ "$DIGEST" =~ ^sha256:[a-f0-9]{64}$ ]]
+          promote() {
+            skopeo copy --authfile "$AUTHFILE" --preserve-digests "docker://$IMAGE@$DIGEST" "docker://$IMAGE:$1"
+            test "$(skopeo inspect --authfile "$AUTHFILE" --format '{{.Digest}}' "docker://$IMAGE:$1")" = "$DIGEST"
+          }
+          if [ "$GITHUB_REF" = "refs/heads/main" ]; then
+            promote latest
+          elif [[ "$GITHUB_REF" == refs/tags/v* ]]; then
+            promote "$GITHUB_REF_NAME"
+            promote latest
+          fi
+          echo "Verified source $SOURCE_SHA image $DIGEST"
