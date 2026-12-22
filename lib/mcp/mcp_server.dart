@@ -39,7 +39,7 @@ class McpServer {
 
   Map<String, Object?> _lastConfig = const {};
 
-  Future<void> applyConfig(McpConfig config) async {
+  Future<bool?> applyConfig(McpConfig config,{bool? panelConsent}) async {
     final previousConfig = _lastConfig;
     final resetSessions =
         previousConfig['token'] != config.token ||
@@ -49,7 +49,9 @@ class McpServer {
     if (resetSessions) _sessions.clear();
     _disposed = false;
     try {
-      final j = await Api.instance.postJson('/api/mcp/config', config.toJson());
+      final j = await Api.instance.postJson('/api/mcp/config', {...config.toJson(),if(panelConsent != null) 'panelControlConsent':panelConsent});
+      final saved=j['config'];
+      if (saved is Map) _lastConfig={..._lastConfig,'allowPanelPlayback':saved['allowPanelPlayback']==true};
       status = '${j['status'] ?? ''}';
       error = j['error'] is String ? j['error'] as String : null;
       endpoint = '${j['endpoint'] ?? ''}';
@@ -66,6 +68,7 @@ class McpServer {
       _stopPolling();
     }
     onStatusChanged?.call();
+    return error==null ? _lastConfig['allowPanelPlayback']==true : null;
   }
 
   void _startPolling() {

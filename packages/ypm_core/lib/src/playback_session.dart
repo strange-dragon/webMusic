@@ -120,3 +120,35 @@ class PlaybackQueueSnapshot {
     'repeat': repeat.name,
   };
 }
+
+class PlaybackControlRejected implements Exception {
+  const PlaybackControlRejected();
+}
+
+/// Only call after the authenticated server has claimed the intent for the
+/// active device. Completion means accepted by AppState, not audible output.
+void dispatchAbsolutePlayback({
+  required Map<String,Object?> command, required bool active, required int clockTick,
+  required String? source, required String? trackId, required int index,
+  required double durationSeconds, required bool playing,
+  required void Function() play, required void Function() pause, required void Function(double) seek,
+}) {
+  final raw = command['payload'], deadline = command['_controlDeadlineTick'];
+  final ref = raw is Map ? raw['track'] : null;
+  if (!active || raw is! Map || raw['controlVersion'] != 1 || deadline is! int || clockTick >= deadline ||
+      source == null || trackId == null || ref is! List || ref.length != 3 ||
+      ref[0] != source || ref[1] != trackId || ref[2] != index) {
+    throw const PlaybackControlRejected();
+  }
+  switch(command['command']) {
+    case 'play': if (!playing) play();
+    case 'pause': if (playing) pause();
+    case 'seekTo':
+      final ms=raw['positionMs'];
+      if (ms is! int || ms<0 || !durationSeconds.isFinite || durationSeconds<=0 || ms>durationSeconds*1000) {
+        throw const PlaybackControlRejected();
+      }
+      seek(ms/1000);
+    default: throw const PlaybackControlRejected();
+  }
+}

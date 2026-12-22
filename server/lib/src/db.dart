@@ -160,6 +160,14 @@ class Db {
       'target_instance',
       "TEXT NOT NULL DEFAULT ''",
     );
+    // V1 commands reuse the native queue; old clients may never claim them.
+    _ensureColumn('playback_sessions', 'control_context', 'TEXT');
+    _ensureColumn('playback_sessions', 'control_track', 'TEXT');
+    _ensureColumn('playback_commands', 'control_intent', 'TEXT');
+    _ensureColumn('playback_commands', 'control_context', 'TEXT');
+    _ensureColumn('playback_commands', 'control_grant', 'INTEGER');
+    _db.execute('CREATE UNIQUE INDEX IF NOT EXISTS control_intent_user ON playback_commands(user_id,control_intent) WHERE control_intent IS NOT NULL');
+    _db.execute('CREATE TABLE IF NOT EXISTS playback_control_grants(user_id INTEGER PRIMARY KEY REFERENCES users(id) ON DELETE CASCADE, config_revision INTEGER NOT NULL)');
     _ensureColumn('playback_devices', 'registration_key', 'TEXT');
     _db.execute(
       'CREATE UNIQUE INDEX IF NOT EXISTS playback_devices_registration '

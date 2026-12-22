@@ -759,6 +759,7 @@ class Api {
       'deviceId': deviceId,
       'expectedRevision': expectedRevision,
       'snapshot': snapshot.toJson(),
+      'controlVersion': 1,
     }, headers: _playbackHeaders(instance: instance, account: account));
     final session = j['session'];
     return session is Map ? session.cast<String, Object?>() : const {};
@@ -776,22 +777,28 @@ class Api {
     return value is Map ? value.cast<String, Object?>() : const {};
   }
 
+  static final _controlClock=Stopwatch()..start();
+  static int get controlTick=>_controlClock.elapsedMilliseconds;
+
   Future<List<Map<String, Object?>>> pollPlaybackCommands(
     String deviceId, {
     int limit = 20,
     String? instance,
     int? account,
   }) async {
+    final before=controlTick;
     final j = await getJson(
       '/api/v1/playback/devices/${Uri.encodeComponent(deviceId)}/commands',
-      query: {'limit': '$limit'},
+      query: {'limit': '$limit', 'controlVersion': '1'},
       headers: _playbackHeaders(instance: instance, account: account),
     );
-    final raw = j['commands'];
+    final raw = j['commands'], issued=j['serverTimeMs'];
     return [
       if (raw is List)
         for (final value in raw)
-          if (value is Map) value.cast<String, Object?>(),
+          if (value is Map) {...value.cast<String,Object?>(),
+            '_controlDeadlineTick': issued is int && value['expiresAt'] is int
+              ? before + ((value['expiresAt'] as int)-issued).clamp(0,10000).toInt() : null},
     ];
   }
 

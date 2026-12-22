@@ -5,6 +5,8 @@ import 'package:ypm_core/ypm_core.dart';
 
 import '../src/db.dart';
 
+part 'playback_control_v1.dart';
+
 class PlaybackSessionError implements Exception {
   const PlaybackSessionError(this.code, this.message);
 
@@ -282,6 +284,8 @@ class PlaybackSessionService {
         'SELECT active_device_id, lease_instance, lease_expires_at FROM playback_sessions WHERE user_id = ?',
         [userId],
       );
+      final renew = rows.isNotEmpty && rows.first['active_device_id'] == deviceId &&
+          rows.first['lease_instance'] == instance && (rows.first['lease_expires_at'] as int) > now;
       if (rows.isNotEmpty) {
         final active = rows.first['active_device_id'] as String?;
         final lease = rows.first['lease_expires_at'] as int;
@@ -295,6 +299,7 @@ class PlaybackSessionService {
           );
         }
       }
+      if (!renew) db.run('UPDATE playback_sessions SET control_context=NULL,control_track=NULL WHERE user_id=?', [userId]);
       db.run(
         'INSERT INTO playback_sessions(user_id,active_device_id,lease_instance,lease_expires_at,revision,snapshot_json,updated_at) '
         'VALUES(?,?,?,?,?,?,?) ON CONFLICT(user_id) DO UPDATE SET '
@@ -366,6 +371,7 @@ class PlaybackSessionService {
     PlaybackQueueSnapshot snapshot, {
     required int expectedRevision,
     String instance = '',
+    bool controlV1 = false,
   }) {
     _requireDevice(userId, deviceId);
     final now = _now();
@@ -382,6 +388,7 @@ class PlaybackSessionService {
           '播放状态已被其他请求更新，请先读取最新状态',
         );
       }
+      this._setControlTrack(userId, snapshot, controlV1 && validInstance(instance));
       db.run(
         'UPDATE playback_sessions SET snapshot_json = ?, revision = ?, updated_at = ?, '
         'lease_expires_at = ? WHERE user_id = ?',
@@ -453,6 +460,7 @@ class PlaybackSessionService {
     String deviceId, {
     int limit = 20,
     String instance = '',
+    bool controlV1 = false,
   }) {
     _requireDevice(userId, deviceId);
     final now = _now();
@@ -461,10 +469,14 @@ class PlaybackSessionService {
       _requireLease(userId, deviceId, instance);
       final rows = db.query(
         'SELECT * FROM playback_commands WHERE user_id = ? AND target_device_id = ? AND target_instance = ? '
-        "AND status = 'pending' AND expires_at > ? ORDER BY created_at LIMIT ?",
-        [userId, deviceId, instance, now, limit.clamp(1, 50).toInt()],
+        "AND status = 'pending' AND expires_at > ? AND (control_intent IS NULL OR ? = 1) ORDER BY created_at,rowid LIMIT ?",
+        [userId, deviceId, instance, now, controlV1 ? 1 : 0, limit.clamp(1, 50).toInt()],
       );
       for (final row in rows) {
+        if (row['control_intent'] != null && !this._claimableV1(userId, row)) {
+          db.run("UPDATE playback_commands SET status='rejected' WHERE id=?", [row['id']]);
+          continue;
+        }
         db.run(
           "UPDATE playback_commands SET status = 'claimed', claimed_at = ? WHERE id = ? AND status = 'pending'",
           [now, row['id']],
@@ -481,7 +493,7 @@ class PlaybackSessionService {
         ));
       }
       db.run(
-        "DELETE FROM playback_commands WHERE status = 'pending' AND expires_at <= ?",
+        "DELETE FROM playback_commands WHERE control_intent IS NULL AND status = 'pending' AND expires_at <= ?",
         [now],
       );
     });
@@ -498,6 +510,8 @@ class PlaybackSessionService {
     _requireDevice(userId, deviceId);
     final now = _now();
     _requireLease(userId, deviceId, instance);
+    final v1 = db.query('SELECT * FROM playback_commands WHERE user_id=? AND id=? AND control_intent IS NOT NULL', [userId, commandId]);
+    if (v1.isNotEmpty) return this._completeV1(userId, deviceId, instance, v1.single, result);
     final changed = db.query(
       "SELECT id FROM playback_commands WHERE id = ? AND user_id = ? AND target_device_id = ? "
       "AND target_instance = ? AND status = 'claimed'",

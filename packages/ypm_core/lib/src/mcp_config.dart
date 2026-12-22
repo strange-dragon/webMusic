@@ -8,6 +8,7 @@ class McpConfig {
     this.enabled = false,
     this.lazyLoading = true,
     this.readOnly = false,
+    this.allowPanelPlayback = false,
     this.token = '',
   });
 
@@ -20,6 +21,7 @@ class McpConfig {
 
   /// Read-only safe mode: blocks tools that modify remote/user data (editing or deleting playlists, posting comments, like/dislike, etc.).
   final bool readOnly;
+  final bool allowPanelPlayback;
 
   /// Per-user Bearer token issued by the NAS server.
   final String token;
@@ -28,11 +30,13 @@ class McpConfig {
     bool? enabled,
     bool? lazyLoading,
     bool? readOnly,
+    bool? allowPanelPlayback,
     String? token,
   }) => McpConfig(
     enabled: enabled ?? this.enabled,
     lazyLoading: lazyLoading ?? this.lazyLoading,
     readOnly: readOnly ?? this.readOnly,
+    allowPanelPlayback: allowPanelPlayback ?? this.allowPanelPlayback,
     token: token ?? this.token,
   );
 
@@ -42,6 +46,7 @@ class McpConfig {
       enabled: raw['enabled'] == true,
       lazyLoading: raw['lazyLoading'] != false,
       readOnly: raw['readOnly'] == true,
+      allowPanelPlayback: raw['allowPanelPlayback'] == true && raw['readOnly']!=true,
       token: raw['token'] is String ? raw['token'] as String : '',
     );
   }
@@ -50,6 +55,7 @@ class McpConfig {
     'enabled': enabled,
     'lazyLoading': lazyLoading,
     'readOnly': readOnly,
+    'allowPanelPlayback': allowPanelPlayback && !readOnly,
     'token': token,
   };
 
@@ -100,9 +106,10 @@ class McpConfig {
       other.enabled == enabled &&
       other.lazyLoading == lazyLoading &&
       other.readOnly == readOnly &&
+      other.allowPanelPlayback == allowPanelPlayback &&
       other.token == token;
 
   @override
   int get hashCode =>
-      Object.hash(enabled, lazyLoading, readOnly, token);
+      Object.hash(enabled, lazyLoading, readOnly, allowPanelPlayback, token);
 }

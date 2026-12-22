@@ -2147,6 +2147,12 @@ class AppState extends ChangeNotifier {
     final payload = rawPayload is Map
         ? rawPayload.cast<String, Object?>()
         : const <String, Object?>{};
+    if (payload['controlVersion'] == 1) {
+      dispatchAbsolutePlayback(command:command, active:_playbackSync?.active==true,clockTick:Api.controlTick,
+        source:track.ref?.source,trackId:track.ref?.id,index:_playbackSnapshot().index,
+        durationSeconds:playbackDuration.toDouble(),playing:playing,play:play,pause:pause,seek:seekTo);
+      return;
+    }
     if (type == 'play') {
       play();
     } else if (type == 'pause') {
@@ -4467,17 +4473,31 @@ class AppState extends ChangeNotifier {
     }
   }
 
-  Future<void> updateMcpConfig(McpConfig next) async {
-    // A NAS endpoint is reachable beyond localhost and must always be bound
-    // to one account. Unlike the desktop build, disabling Bearer auth here
-    // would make it impossible to select a user safely.
+  bool _mcpConfigSaving = false;
+  bool get mcpConfigSaving => _mcpConfigSaving;
+
+  Future<void> updateMcpConfig(McpConfig next, {bool? panelConsent}) async {
+    // Serialize config writes so a stale toggle or startup replay cannot race a
+    // user's explicit consent or revocation. Do not claim a failed write saved.
+    if (_mcpConfigSaving) return;
+    final previous = mcpConfig;
     final normalized = next.copyWith(
       token: next.token.isEmpty ? McpConfig.generateToken() : next.token,
     );
-    mcpConfig = normalized;
-    _savePrefs({'mcp': normalized.toJson()});
-    await mcp.applyConfig(normalized);
+    _mcpConfigSaving = true;
     notifyListeners();
+    try {
+      final actual = await mcp.applyConfig(normalized, panelConsent: panelConsent);
+      if (identical(mcpConfig, previous) && actual != null) {
+        mcpConfig = normalized.copyWith(allowPanelPlayback: actual);
+        _savePrefs({'mcp': mcpConfig.toJson()});
+      }
+      // If the server did not confirm, retain the last known setting and let
+      // the MCP status display the error; never show an unconfirmed grant or revoke.
+    } finally {
+      _mcpConfigSaving = false;
+      notifyListeners();
+    }
   }
 
   @override

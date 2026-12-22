@@ -39,6 +39,114 @@ void main() {
     await temp.delete(recursive: true);
   });
 
+  group('v1 absolute control', () {
+    const instance='page_instance_000001', secondPage='page_instance_000002';
+    late String device;
+    late String target;
+    late int num;
+    String intent([int? age]) =>
+      (DateTime.now().millisecondsSinceEpoch-(age??0)).toString()+'-'+(++num).toRadixString(16).padLeft(32,'0');
+    const track=Track(id:'a',name:'A',source:'music',duration:120000);
+    Map<String,Object?> body(String id,[String action='pause']) =>
+      {'intentId':id,'action':action,'target':target,if(action=='seekTo') 'positionMs':30000};
+    Matcher code(String c)=>throwsA(isA<PlaybackSessionError>().having((e)=>e.code,'code',c));
+    void grant(int uid) {
+      db.writeState(uid,'mcpConfig',{'enabled':true,'requireAuth':true,'readOnly':false});
+      playback.setControlGrant(uid,db.readStateVersion(uid,'mcpConfig').revision);
+    }
+    void publish({Track t=track,bool v1=true,String page=instance}) {
+      playback.writeSnapshot(userId,device,PlaybackQueueSnapshot(tracks:[t]),
+        expectedRevision:playback.readSession(userId).revision,instance:page,controlV1:v1);
+    }
+    setUp((){
+      num=0;grant(userId);grant(otherUserId);
+      device=playback.registerDevice(userId,name:'Synthetic browser',platform:'web').id;
+      playback.claimPlayback(userId,device,instance:instance);publish();
+      target=playback.controlTarget(userId)['target'] as String;
+    });
+    test('one click one durable command, same id other args or target rejected; correct scoped receipt',(){
+      final id=intent(), q=body(id,'seekTo');
+      expect(playback.submitControl(userId,q)['status'],'pending');
+      final conf=db.config; db.close(); db=Db.open(conf);
+      final restarted=PlaybackSessionService(db);
+      expect(restarted.submitControl(userId,q)['status'],'pending');
+      expect(db.query('SELECT count(*) AS n FROM playback_commands').single['n'],1);
+      expect(()=>restarted.submitControl(userId,{...q,'positionMs':42}),code('intent_conflict'));
+      expect(restarted.controlReceipt(otherUserId,id),isNull);
+      expect(restarted.claimCommands(userId,device,instance:instance),isEmpty);
+      final c=restarted.claimCommands(userId,device,instance:instance,controlV1:true).single;
+      expect(c.command,'seekTo'); expect(c.payload['positionMs'],30000);
+      expect(restarted.claimCommands(userId,device,instance:instance,controlV1:true),isEmpty);
+      expect(restarted.submitControl(userId,q)['status'],'claimed');
+      expect(restarted.completeCommand(userId,device,c.id,instance:instance,result:{'ok':true}),isFalse);
+      for(var i=0;i<2;i++) {
+        expect(restarted.completeCommand(userId,device,c.id,instance:instance,result:{'controlOutcome':'accepted_by_player'}),isTrue);
+      }
+      expect(restarted.completeCommand(userId,device,c.id,instance:instance,result:{'controlOutcome':'unknown'}),isFalse);
+      expect(restarted.controlReceipt(userId,id)?['status'],'accepted_by_player');
+    });
+    test('same page progress write preserves target; track and lease changes invalidate it',(){
+      final first=intent();playback.submitControl(userId,body(first));
+      publish();expect(playback.controlTarget(userId)['target'],target);
+      publish(t:const Track(id:'b',source:'music',name:'B'));
+      expect(playback.controlTarget(userId)['target'],isNot(target));
+      expect(playback.claimCommands(userId,device,instance:instance,controlV1:true),isEmpty);
+      expect(playback.controlReceipt(userId,first)?['status'],'rejected');
+      expect(()=>playback.submitControl(userId,body(intent())),code('target_changed'));
+      playback.claimPlayback(userId,device,instance:secondPage,takeover:true);
+      expect(playback.controlTarget(userId)['actions'],isEmpty);
+      publish(page:secondPage);expect(playback.controlTarget(userId)['target'],isNot(target));
+      playback.releasePlayback(userId,device,instance:secondPage);
+      expect(playback.controlTarget(userId)['actions'],isEmpty);
+    });
+    test('grant revocation, changed native config and legacy snapshots fail closed',(){
+      final id=intent();playback.submitControl(userId,body(id));
+      db.writeState(userId,'mcpConfig',{'enabled':true,'requireAuth':true,'readOnly':false});
+      expect(()=>playback.controlTarget(userId),code('control_disabled'));
+      expect(playback.claimCommands(userId,device,instance:instance,controlV1:true),isEmpty);
+      grant(userId);
+      expect(playback.controlReceipt(userId,id),isNull);
+      expect(()=>playback.submitControl(userId,body(id)),code('intent_conflict'));
+      publish(v1:false);
+      expect(playback.controlTarget(userId)['actions'],isEmpty);
+    });
+    test('unclaimed expiry vs claimed unknown, no automatic replay, and old intents are not reusable',(){
+      final a=intent(),b=intent();playback.submitControl(userId,body(a));
+      db.run('UPDATE playback_commands SET expires_at=0 WHERE control_intent=?',[a]);
+      expect(playback.controlReceipt(userId,a)?['status'],'expired_before_claim');
+      playback.submitControl(userId,body(b,'play'));
+      playback.claimCommands(userId,device,instance:instance,controlV1:true);
+      db.run('UPDATE playback_commands SET expires_at=0 WHERE control_intent=?',[b]);
+      expect(playback.controlReceipt(userId,b)?['status'],'unknown');
+      expect(playback.submitControl(userId,body(b,'play'))['status'],'unknown');
+      expect(playback.claimCommands(userId,device,instance:instance,controlV1:true),isEmpty);
+      expect(()=>playback.submitControl(userId,body(intent(60000))),code('intent_expired'));
+    });
+    test('actual consumer dispatch with fake engine: duplicate desired state, clock, stale track and bounds',(){
+      var calls=0; double? pos;
+      void apply(String act,{bool playing=false,bool active=true,int tick=1,String id='a',int ms=1200}) {
+        dispatchAbsolutePlayback(command:{'_controlDeadlineTick':5,'command':act,'payload':{
+          'controlVersion':1,'track':['music','a',0],'positionMs':ms}},active:active,clockTick:tick,
+          source:'music',trackId:id,index:0,durationSeconds:10,playing:playing,play:(){calls++;},
+          pause:(){calls++;},seek:(p){pos=p;calls++;});
+      }
+      apply('play');apply('play',playing:true);apply('pause');apply('pause',playing:true);apply('seekTo');
+      expect(calls,3);expect(pos,1.2);
+      for(final f in [()=>apply('play',tick:5),()=>apply('seekTo',ms:11000),()=>apply('play',id:'b'),
+        ()=>apply('play',active:false),()=>apply('next')]) {
+        expect(f,throwsA(isA<PlaybackControlRejected>()));
+      }
+      expect(calls,3);
+    });
+    test('relative and ambiguous actions, malformed seek, arbitrary payload all rejected',(){
+      for(final q in <Map<String,Object?>>[body(intent(),'next'),body(intent(),'togglePlay'),
+        {...body(intent()),'positionMs':null},{...body(intent(),'seekTo'),'positionMs':2.7},
+        {...body(intent(),'seekTo'),'positionMs':200000},{...body(intent()),'arbitrary':'no'}]) {
+        expect(()=>playback.submitControl(userId,q),code('invalid_control'));
+      }
+    });
+  });
+
   test('devices and playback leases are isolated by account', () {
     final device = playback.registerDevice(
       userId,

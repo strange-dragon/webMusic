@@ -10,6 +10,8 @@ import 'package:ypm_server/src/auth.dart';
 import 'package:ypm_server/src/config.dart';
 import 'package:ypm_server/src/db.dart';
 import 'package:ypm_server/src/mcp_routes.dart';
+import 'package:ypm_server/services/playback_session_service.dart';
+import 'package:ypm_core/ypm_core.dart' show Track, PlaybackQueueSnapshot;
 
 void main() {
   late Directory tmp;
@@ -53,6 +55,51 @@ void main() {
     mcp.close();
     db.close();
     await tmp.delete(recursive: true);
+  });
+
+  test('control requires explicit current per-user grant, verified target, and an active capable player',() async {
+    Future<http.Response> cfg(bool allow,{bool readOnly=false,Map<String,String>? h})=>client.post(base.resolve('/api/mcp/config'),
+      headers:h??{'cookie':cookie,'content-type':'application/json'},body:jsonEncode({'enabled':true,'readOnly':readOnly,
+        'allowPanelPlayback':allow,'panelControlConsent':allow,'token':'synthetic-aaaaaaaaaaaaaaaaaaaaaaaaaaaaaa'}));
+    final target=base.resolve('/api/mcp/playback/v1/target');
+    const bh={'authorization':'Bearer synthetic-aaaaaaaaaaaaaaaaaaaaaaaaaaaaaa'};
+    expect((await cfg(false)).statusCode,200);
+    expect((await client.get(target,headers:{'cookie':cookie})).statusCode,401);
+    expect((await client.get(target,headers:bh)).statusCode,403);
+    expect((await cfg(true,h:{'cookie':cookie,'content-type':'application/json','origin':'https://example.invalid'})).statusCode,403);
+    expect((await cfg(true)).statusCode,200);
+    final result=await client.get(target,headers:bh);
+    expect(result.statusCode,200);expect(jsonDecode(result.body)['actions'],isEmpty);
+    expect(result.headers['cache-control'],'no-store');
+    final url=base.resolve('/api/mcp/playback/v1/commands');
+    final response=await client.post(url,headers:{...bh,'content-type':'application/json'},
+      body:jsonEncode({'action':'next','intentId':'invalid'}));
+    expect(response.statusCode,400);
+    final svc=PlaybackSessionService(db), uid=db.query('SELECT id FROM users').single['id'] as int;
+    final d=svc.registerDevice(uid,name:'Simulated player',platform:'web');
+    const page='synthetic_page_00001';
+    svc.claimPlayback(uid,d.id,instance:page);
+    svc.writeSnapshot(uid,d.id,const PlaybackQueueSnapshot(tracks:[Track(id:'one',source:'local',name:'Demo',duration:10000)]),
+      expectedRevision:0,instance:page,controlV1:true);
+    final ready=jsonDecode((await client.get(target,headers:bh)).body);
+    final id=ready['serverTimeMs'].toString()+'-000000000000000000000000000000ab';
+    final body=jsonEncode({'intentId':id,'action':'pause','target':ready['target']});
+    final replies=await Future.wait(List.generate(2,(_)=>client.post(url,headers:{...bh,'content-type':'application/json'},body:body)));
+    for(final submitted in replies){
+      expect(submitted.statusCode,202);expect(jsonDecode(submitted.body)['intentId'],id);
+    }
+    expect(db.query('SELECT count(*) AS n FROM playback_commands').single['n'],1);
+    final read=await client.get(base.resolve('/api/mcp/playback/v1/commands/'+id),headers:bh);
+    expect(jsonDecode(read.body)['status'],'pending');
+    // Startup with stale cached preferences cannot reinstate an explicit revoke.
+    expect((await cfg(false)).statusCode,200);
+    final stale=await client.post(base.resolve('/api/mcp/config'),
+        headers:{'cookie':cookie,'content-type':'application/json'},body:jsonEncode({
+          'enabled':true,'allowPanelPlayback':true,'readOnly':false,'token':'synthetic-aaaaaaaaaaaaaaaaaaaaaaaaaaaaaa'}));
+    expect(stale.statusCode,200);expect(jsonDecode(stale.body)['config']['allowPanelPlayback'],false);
+    expect((await client.get(target,headers:bh)).statusCode,403);
+    expect((await cfg(true,readOnly:true)).statusCode,200);
+    expect((await client.get(target,headers:bh)).statusCode,403);
   });
 
   test('MCP config ignores the retired local listener port', () async {

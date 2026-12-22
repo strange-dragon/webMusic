@@ -136,6 +136,7 @@ class PlaybackRoutes {
                   deviceId,
                   snapshot,
                   expectedRevision: expected.toInt(),
+                  controlV1: body['controlVersion'] == 1,
                   instance: _instance(req),
                 )
                 .toJson(),
@@ -176,16 +177,18 @@ class PlaybackRoutes {
         final limit = int.tryParse(req.url.queryParameters['limit'] ?? '') ?? 20;
         try {
           return json({
+            'serverTimeMs':DateTime.now().millisecondsSinceEpoch,
             'commands': [
               for (final item in service.claimCommands(
                 user.id,
                 req.params['id']!,
                 limit: limit,
+                controlV1: req.url.queryParameters['controlVersion'] == '1',
                 instance: _instance(req),
               ))
                 item.toJson(),
             ],
-          });
+          }, headers:{'cache-control':'no-store'});
         } on PlaybackSessionError catch (e) {
           return _error(e);
         }

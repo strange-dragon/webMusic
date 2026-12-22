@@ -11,6 +11,7 @@ import 'dart:typed_data';
 import 'package:shelf/shelf.dart';
 import 'package:shelf_router/shelf_router.dart';
 
+import '../services/playback_session_service.dart';
 import 'api.dart';
 import 'auth.dart';
 import 'db.dart';
@@ -103,14 +104,14 @@ class _McpSession {
 
 class _McpBodyTooLarge implements Exception {}
 
-Future<String> _readMcpBody(Request req) async {
+Future<String> _readMcpBody(Request req, {int limit=_maxMcpBodyBytes}) async {
   final declaredLength = int.tryParse(req.headers['content-length'] ?? '');
-  if (declaredLength != null && declaredLength > _maxMcpBodyBytes) {
+  if (declaredLength != null && declaredLength > limit) {
     throw _McpBodyTooLarge();
   }
   final bytes = BytesBuilder(copy: false);
   await for (final chunk in req.read()) {
-    if (bytes.length + chunk.length > _maxMcpBodyBytes) {
+    if (bytes.length + chunk.length > limit) {
       throw _McpBodyTooLarge();
     }
     bytes.add(chunk);
@@ -118,8 +119,8 @@ Future<String> _readMcpBody(Request req) async {
   return utf8.decode(bytes.takeBytes());
 }
 
-Future<Map<String, Object?>> _readMcpJson(Request req) async {
-  final raw = await _readMcpBody(req);
+Future<Map<String, Object?>> _readMcpJson(Request req, {int limit=_maxMcpBodyBytes}) async {
+  final raw = await _readMcpBody(req,limit:limit);
   if (raw.trim().isEmpty) return const {};
   final decoded = jsonDecode(raw);
   if (decoded is! Map<String, Object?>) {
@@ -145,6 +146,7 @@ class McpRoutes {
   final String publicUrl;
 
   final Db db;
+  late final PlaybackSessionService _playback = PlaybackSessionService(db);
   late final Timer _cleanupTimer;
   final _random = Random.secure();
   final Map<int, List<_McpPending>> _pending = {};
@@ -170,14 +172,40 @@ class McpRoutes {
       var token = body['token'] is String ? (body['token'] as String).trim() : '';
       if (token.length < 32) token = _token();
       if (token.length > 256) return jsonError(400, 'MCP Token 长度无效');
+      final explicitly=body['panelControlConsent'];
+      final priorGrant=db.query('SELECT config_revision FROM playback_control_grants WHERE user_id=?',[user.id]);
+      final hadGrant=priorGrant.isNotEmpty && priorGrant.single['config_revision']==db.readStateVersion(user.id,'mcpConfig').revision;
+      // Startup replays cached preferences; it is not a new grant. A changed MCP
+      // credential always needs a new explicit grant before it can control audio.
+      final control=enabled && body['readOnly']!=true && (explicitly is bool ? explicitly : hadGrant && previous['token']==token);
+      if (explicitly is bool) {
+        final origin=req.headers['origin'];
+        if(api.auth.cookieUserFor(req)?.id!=user.id ||
+            req.headers['content-type']?.split(';').first.trim().toLowerCase()!='application/json' ||
+            (origin!=null && (publicUrl.isNotEmpty ? _originError(req)!=null :
+               origin!=req.requestedUri.origin))) {
+          return jsonError(403,'Same-origin browser consent required');
+        }
+      }
       final config = <String, Object?>{
         'enabled': enabled,
+        'allowPanelPlayback': control,
         'lazyLoading': body['lazyLoading'] != false,
         'readOnly': body['readOnly'] == true,
         'requireAuth': requireAuth,
         'token': token,
       };
-      db.writeState(user.id, 'mcpConfig', config);
+      // The browser applies its config at startup. An identical save must not
+      // invalidate receipts (or cancel another open tab's in-flight request).
+      final unchanged=config.length==previous.length && config.entries.every((e)=>previous[e.key]==e.value);
+      db.tx(() {
+        if(!unchanged) db.writeState(user.id, 'mcpConfig', config);
+        final revision=db.readStateVersion(user.id,'mcpConfig').revision;
+        final grant=db.query('SELECT config_revision FROM playback_control_grants WHERE user_id=?',[user.id]);
+        if(!unchanged || (control && (grant.isEmpty || grant.single['config_revision']!=revision)) || (!control && grant.isNotEmpty)) {
+          _playback.setControlGrant(user.id,control ? revision : null);
+        }
+      });
       if (!enabled ||
           (previous['token'] is String && previous['token'] != token) ||
           (previous['readOnly'] is bool &&
@@ -197,6 +225,36 @@ class McpRoutes {
         'config': config,
       });
     }));
+
+    Future<Response> control(Request req,String op) async {
+      final invalid = _originError(req);
+      if (invalid != null) return invalid;
+      try {
+        final Map<String,Object?> body;
+        if(op=='submit'){
+          if(_userForToken(req, unique:true)==null) return jsonError(401,'Invalid MCP Bearer token');
+          if(req.headers['content-type']?.split(';').first.trim().toLowerCase()!='application/json') return jsonError(415,'Expected JSON');
+          body=await _readMcpJson(req,limit:2048);
+        } else { body=const {}; }
+        final user = _userForToken(req, unique: true);
+        if (user==null) return jsonError(401,'Invalid MCP Bearer token');
+        final Map<String,Object?>? data=switch(op){
+          'target'=>_playback.controlTarget(user.id),
+          'submit'=>_playback.submitControl(user.id,body),
+          _=>_playback.controlReceipt(user.id,req.params['intent']!),
+        };
+        if(data==null) return jsonError(404,'Receipt unavailable');
+        return json(data,status:op=='submit' && data['status']=='pending'?202:200,headers:{'cache-control':'no-store'});
+      } on _McpBodyTooLarge { return jsonError(413,'Body too large'); }
+        on FormatException { return jsonError(400,'Invalid JSON'); }
+        on PlaybackSessionError catch(e) {
+          final status=switch(e.code){'control_disabled'=>403,'invalid_control'=>400,'control_busy'=>429,_=>409};
+          return jsonError(status,e.message,code:e.code);
+        }
+    }
+    router.get('/api/mcp/playback/v1/target',(Request req)=>control(req,'target'));
+    router.post('/api/mcp/playback/v1/commands',(Request req)=>control(req,'submit'));
+    router.get('/api/mcp/playback/v1/commands/<intent>',(Request req)=>control(req,'receipt'));
 
     router.get('/api/mcp/bridge/poll', api.authed((req, user) async {
       final bridgeId = req.url.queryParameters['bridgeId'] ?? '';
@@ -667,7 +725,8 @@ class McpRoutes {
     return Response(200);
   }
 
-  User? _userForToken(Request req) {
+  User? _userForToken(Request req, {bool unique = false}) {
+    User? match;
     final header = req.headers['authorization'] ?? '';
     if (!header.startsWith('Bearer ')) return null;
     final token = header.substring(7);
@@ -678,9 +737,13 @@ class McpRoutes {
       final cfg = raw.cast<String, Object?>();
       if (cfg['enabled'] != true || cfg['requireAuth'] != true) continue;
       final expected = cfg['token'];
-      if (expected is String && _constantTimeEquals(token, expected)) return user;
+      if (expected is String && _constantTimeEquals(token, expected)) {
+        if (!unique) return user;
+        if (match != null) return null;
+        match=user;
+      }
     }
-    return null;
+    return match;
   }
 
   Iterable<User> _users() {

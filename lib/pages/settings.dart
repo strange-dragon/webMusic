@@ -3100,7 +3100,9 @@ class _McpTabState extends State<_McpTab> {
         : srv.running
         ? const Color(0xFF30A46C)
         : P.faint;
-    final statusText = srv.error != null
+    final statusText = app.mcpConfigSaving
+        ? (Localizations.localeOf(context).languageCode == 'zh' ? '正在保存…' : 'Saving…')
+        : srv.error != null
         ? srv.error!
         : srv.running
         ? l.mcpRunning(srv.endpoint)
@@ -3130,7 +3132,7 @@ class _McpTabState extends State<_McpTab> {
                       l.mcpEnableLocal,
                       Toggle(
                         value: cfg.enabled,
-                        onChanged: (v) =>
+                        onChanged: app.mcpConfigSaving ? null : (v) =>
                             app.updateMcpConfig(cfg.copyWith(enabled: v)),
                       ),
                       hint: l.mcpEnableHint,
@@ -3170,7 +3172,7 @@ class _McpTabState extends State<_McpTab> {
                       l.mcpLazyMode,
                       Toggle(
                         value: cfg.lazyLoading,
-                        onChanged: (v) =>
+                        onChanged: app.mcpConfigSaving ? null : (v) =>
                             app.updateMcpConfig(cfg.copyWith(lazyLoading: v)),
                       ),
                       hint: cfg.lazyLoading
@@ -3183,11 +3185,23 @@ class _McpTabState extends State<_McpTab> {
                       l.mcpReadOnly,
                       Toggle(
                         value: cfg.readOnly,
-                        onChanged: (v) =>
+                        onChanged: app.mcpConfigSaving ? null : (v) =>
                             app.updateMcpConfig(cfg.copyWith(readOnly: v)),
                       ),
                       hint: l.mcpReadOnlyHint,
                     ),
+                    if (cfg.enabled && !cfg.readOnly) ...[
+                      _rule(),
+                      _row(
+                        72,
+                        Localizations.localeOf(context).languageCode == 'zh' ? '允许面板控制播放' : 'Allow panel playback control',
+                        Toggle(value: cfg.allowPanelPlayback,
+                          onChanged: app.mcpConfigSaving ? null : (v) => app.updateMcpConfig(cfg.copyWith(allowPanelPlayback: v), panelConsent: v)),
+                        hint: Localizations.localeOf(context).languageCode == 'zh'
+                          ? '允许持有此账号 MCP 凭据的面板播放、暂停或定位当前曲目。'
+                          : 'Allow this account’s MCP token to play, pause, or seek the current track.',
+                      ),
+                    ],
                   ],
                 ),
               ),
@@ -3229,6 +3243,7 @@ class _McpTabState extends State<_McpTab> {
                               label: l.actionReset,
                               size: BtnSize.s,
                               kind: BtnKind.secondary,
+                              enabled: !app.mcpConfigSaving,
                               onTap: () => app.updateMcpConfig(
                                 cfg.copyWith(token: McpConfig.generateToken()),
                               ),
