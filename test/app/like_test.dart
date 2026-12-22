@@ -94,4 +94,29 @@ void main() {
     src.pending.last.complete();
     await pumpEventQueue();
   });
+
+  test('missing replies remain retryable and refresh reflects unlikes', () async {
+    final first = app.checkLiked([t]);
+    src.pendingChecks.single.complete({});
+    await first;
+    final retry = app.checkLiked([t]);
+    expect(src.pendingChecks, hasLength(2));
+    src.pendingChecks.last.complete({'s1': true});
+    await retry;
+    expect(app.liked, contains(t.key));
+    final refresh = app.checkLiked([t], refresh: true);
+    src.pendingChecks.last.complete({'s1': false});
+    await refresh;
+    expect(app.liked, isNot(contains(t.key)));
+  });
+
+  test('a late refresh cannot undo a settled heart change', () async {
+    final check = app.checkLiked([t], refresh: true);
+    app.toggleLike(t);
+    src.pending.single.complete();
+    await pumpEventQueue();
+    src.pendingChecks.single.complete({'s1': false});
+    await check;
+    expect(app.liked, contains(t.key));
+  });
 }

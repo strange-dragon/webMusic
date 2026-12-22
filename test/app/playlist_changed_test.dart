@@ -101,6 +101,11 @@ void main() {
     return lib;
   }
 
+  test('liked library rows light up before playback', () async {
+    await loadLibrary();
+    expect(app.liked, contains(song.key));
+  });
+
   test(
     'addToPlaylist: refetches only the library playlists, not tracks or albums',
     () async {

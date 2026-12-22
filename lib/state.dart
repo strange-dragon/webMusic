@@ -654,6 +654,9 @@ class AppState extends ChangeNotifier {
     _direct.clear();
     _scheduleRefresh(const Duration(seconds: 1));
     _libraries.removeWhere((k, _) => k != 'local');
+    for (final plugin in list) {
+      _resetHearts(plugin.id);
+    }
     accounts.clear();
     notifyListeners();
     for (final s in list) {
@@ -1273,6 +1276,13 @@ class AppState extends ChangeNotifier {
     id.isEmpty ? _accountIds.remove(source) : _accountIds[source] = id;
     _outputGenerations[source] = (_outputGenerations[source] ?? 0) + 1;
     _savePrefs({'accountIds': _accountIds});
+    _resetHearts(source);
+    _libraries.remove(source);
+    _editable.remove(source);
+    savedPlaylists.removeWhere((k) => k.startsWith('$source/'));
+    if (hasQueue) {
+      checkLiked(queue.where((t) => t.ref?.source == source));
+    }
   }
 
   /// "source@account": the cache namespace.
@@ -1363,6 +1373,7 @@ class AppState extends ChangeNotifier {
   void dropData(DataReq<Object?> r) {
     cache.invalidate(_cacheKey(r));
     _direct.remove('${r.source}/${r.path}');
+    _directInflight.remove('${r.source}/${r.path}');
   }
 
   final _outputGenerations = <String, int>{};
@@ -1499,7 +1510,10 @@ class AppState extends ChangeNotifier {
   }
 
   /// The window came to the front.
-  void onAppResume() => _refreshLibraryIfShown();
+  void onAppResume() {
+    _refreshLibraryIfShown();
+    if (hasQueue) checkLiked([track], refresh: true);
+  }
 
   /// Reloads the current source's library.
   void reloadLibrary() {
@@ -1559,7 +1573,10 @@ class AppState extends ChangeNotifier {
             r.tracks.map((t) => Track.of(t.withSource(s.id))).toList(),
             r.more,
           );
-        }, (v) => lib.tracks = v);
+        }, (v) {
+          lib.tracks = v;
+          if (!whole) _markLikedTracks(v);
+        });
       }),
       part('albums', () async {
         if (s.id == 'local') {
@@ -1679,13 +1696,18 @@ class AppState extends ChangeNotifier {
           params: const {'kind': 'tracks'},
           field: 'tracks',
           show: (r) => lib.tracks = each(r, track),
-        )
+        ).then((_) {
+          if (!stale()) checkLiked(lib.tracks, refresh: true);
+        })
       else if (s.can(Op.liked))
         snap(
           'tracks',
           Op.liked,
           field: 'tracks',
-          show: (r) => lib.tracks = each(r, track),
+          show: (r) {
+            lib.tracks = each(r, track);
+            _markLikedTracks(lib.tracks);
+          },
         ),
       if (whole || s.can(Op.savedAlbums))
         snap(
@@ -1697,11 +1719,13 @@ class AppState extends ChangeNotifier {
         ).then((_) {
           if (!stale()) return _fillReleased(s, lib, stale);
         }),
-      if (s.can(Op.playlists))
+      if (s.can(Op.playlists) || whole)
         snap(
           'playlists',
-          Op.playlists,
-          paged: false,
+          s.can(Op.playlists) ? Op.playlists : Op.library,
+          paged: !s.can(Op.playlists),
+          params: s.can(Op.playlists) ? const {} : const {'kind': 'playlists'},
+          field: s.can(Op.playlists) ? null : 'playlists',
           show: (r) {
             lib.playlists = each(r, m.Playlist.fromJson);
             _syncLibraryPlaylists(s.id, lib.playlists);
@@ -4325,21 +4349,41 @@ class AppState extends ChangeNotifier {
     final ref = tr.ref;
     final s = ref == null ? null : sources[ref.source];
     if (ref == null || s == null || !s.can(Op.like)) return;
+    final epoch = _heartEpoch[s.id];
+    bool current() =>
+        !_disposed && sources[s.id] == s && epoch == _heartEpoch[s.id];
     _liking.add(k);
     s
         .like(ref.id, on)
         .then(
           (_) {
+            if (!current()) return;
             _advanceLikeRevision(k);
             _likeKnown.add(k);
             _libraryTrack(s, tr, on);
-            // The local source's "Liked Songs" playlist is built from these
-            // rows, so its cached page has to go.
-            if (ref.source == 'local') {
-              cache.invalidate('${cacheSpace(ref.source)}/playlist/liked');
+            final space = cacheSpace(s.id);
+            cache.invalidate('$space/library/tracks');
+            cache.invalidate('$space/library/playlists');
+            // A fixed playlist can have a numeric ID, and its cache key
+            // includes the current language. Local pages use _direct.
+            final lists = _libraries[s.id]?.playlists ?? const <m.Playlist>[];
+            for (final p in lists.where((p) => p.fixed)) {
+              dropData(DataReq.playlist(s.id, p.id));
             }
+            if (s.id == 'local') {
+              dropData(DataReq.playlist(s.id, LocalSource.likedPlaylistId));
+            }
+            if (s is PluginSource && s.can(Op.library)) {
+              // A hybrid source may mix local files and remote hearts. Let
+              // the source rebuild that list instead of deleting local rows.
+              _libraries.remove(s.id);
+            } else {
+              _refreshLibraryPlaylists(s.id);
+            }
+            notifyListeners();
           },
           onError: (Object e) {
+            if (!current()) return;
             _advanceLikeRevision(k);
             set(!on);
             notifyListeners();
@@ -4350,7 +4394,9 @@ class AppState extends ChangeNotifier {
             );
           },
         )
-        .whenComplete(() => _liking.remove(k));
+        .whenComplete(() {
+          if (current()) _liking.remove(k);
+        });
   }
 
   /// Songs (keys) whose like / unlike is being sent to the source.
@@ -4417,33 +4463,70 @@ class AppState extends ChangeNotifier {
   /// Songs (Track.key) already asked about at the source for liked status.
   final Set<String> _likeKnown = {};
 
-  /// Asks the source whether a batch of songs is liked and updates [liked]. Songs already asked aren't asked again; failures are ignored.
-  Future<void> checkLiked(Iterable<Track> ts) async {
-    final bySource = <String, Map<String, String>>{}; // source → song id → key
-    final revisions = <String, int>{};
+  final _heartEpoch = <String, int>{};
+
+  void _resetHearts(String source) {
+    _heartEpoch[source] = (_heartEpoch[source] ?? 0) + 1;
+    bool belongs(String k) => k.startsWith('$source:');
+    liked.removeWhere(belongs);
+    _likeKnown.removeWhere(belongs);
+    _liking.removeWhere(belongs);
+    _likeRevision.removeWhere((k, _) => belongs(k));
+  }
+
+  void _markLikedTracks(Iterable<Track> tracks) {
+    for (final t in tracks) {
+      if (_liking.contains(t.key)) continue;
+      liked.add(t.key);
+      _likeKnown.add(t.key);
+    }
+  }
+
+  /// Never mark missing sources, failed calls or partial replies as known.
+  Future<void> checkLiked(Iterable<Track> ts, {bool refresh = false}) async {
+    final bySource = <String, Map<String, String>>{};
     for (final t in ts) {
       final ref = t.ref;
-      if (ref == null || ref.id.isEmpty || !_likeKnown.add(t.key)) continue;
+      if (ref == null || ref.id.isEmpty || _liking.contains(t.key)) continue;
+      if (!refresh && _likeKnown.contains(t.key)) continue;
       (bySource[ref.source] ??= {})[ref.id] = t.key;
-      revisions[t.key] = _likeRevision[t.key] ?? 0;
     }
     for (final MapEntry(key: src, value: ids) in bySource.entries) {
       final s = sources[src];
       if (s == null || !s.can(Op.isLiked)) continue;
-      try {
-        final r = await s.isLiked(ids.keys.toList());
-        for (final MapEntry(key: id, value: on) in r.entries) {
-          final k = ids[id];
-          if (k == null ||
-              _liking.contains(k) ||
-              (_likeRevision[k] ?? 0) != revisions[k]) {
-            continue;
-          }
-          on ? liked.add(k) : liked.remove(k);
+      final epoch = _heartEpoch[src];
+      final keys = ids.keys.toList();
+      for (var start = 0; start < keys.length; start += 500) {
+        final batch = keys.sublist(start, math.min(start + 500, keys.length));
+        final revisions = <String, int>{};
+        for (final id in batch) {
+          final k = ids[id]!;
+          if (_liking.contains(k)) continue;
+          if (!refresh && _likeKnown.contains(k)) continue;
+          _advanceLikeRevision(k);
+          revisions[id] = _likeRevision[k]!;
+          _likeKnown.add(k);
         }
-        notifyListeners();
-      } catch (_) {
-        _likeKnown.removeAll(ids.values);
+        if (revisions.isEmpty) continue;
+        Map<String, bool> result;
+        try {
+          result = await s.isLiked(revisions.keys.toList());
+        } catch (_) {
+          result = const {};
+        }
+        if (_disposed || sources[src] != s || _heartEpoch[src] != epoch) break;
+        var changed = false;
+        for (final MapEntry(key: id, value: rev) in revisions.entries) {
+          final k = ids[id]!;
+          if (_liking.contains(k) || _likeRevision[k] != rev) continue;
+          final on = result[id];
+          if (on == null) {
+            _likeKnown.remove(k);
+          } else if (on ? liked.add(k) : liked.remove(k)) {
+            changed = true;
+          }
+        }
+        if (changed) notifyListeners();
       }
     }
   }
@@ -4845,7 +4928,7 @@ class AppState extends ChangeNotifier {
     try {
       await s.savePlaylist(pl.id, on);
       _libraryPlaylist(s, pl, on);
-      cache.invalidate('${cacheSpace(source)}/playlist/${pl.id}');
+      dropData(DataReq.playlist(source, pl.id));
       cache.invalidate('${cacheSpace(source)}/library/playlists');
     } catch (e) {
       set(!on);

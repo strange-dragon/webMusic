@@ -615,6 +615,12 @@ class RemoteHomePage extends StatelessWidget {
     if (discover) return _Discover(source: source, head: head);
     return Loaded<m.Browse>(
       req: DataReq.home(source),
+      onData: (b) => app.checkLiked([
+        for (final section in b.sections) ...[
+          ..._tracks(section.tracks, source),
+          for (final mode in section.modes) ..._tracks(mode.tracks, source),
+        ],
+      ]),
       placeholder: HomeSkeleton(head: head, layout: app.homeLayout(_key)),
       frame: (n) => _Scroll(children: [...head, n]),
       builder: (context, b) =>
@@ -1512,7 +1518,7 @@ class RemotePlaylistPage extends StatelessWidget {
       req: DataReq.playlist(source, id),
       onData: (p) {
         app.syncPlaylistSaved(source, id, p.saved);
-        app.checkLiked(_tracks(p.tracks, source));
+        app.checkLiked(_tracks(p.tracks, source), refresh: p.fixed);
       },
       placeholder: const PlaylistSkeleton(),
       builder: (_, p) {
