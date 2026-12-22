@@ -57,7 +57,13 @@ void main() {
             ),
         ],
       );
-      await t.pumpWidget(appFor(app, child: PlaylistPage(data: data)));
+      // appFor installs its child via Overlay.initialEntries.
+      await t.pumpWidget(
+        KeyedSubtree(
+          key: ValueKey((editable, count)),
+          child: appFor(app, child: PlaylistPage(data: data)),
+        ),
+      );
       await t.pump(const Duration(milliseconds: 500));
     }
 

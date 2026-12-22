@@ -1129,7 +1129,10 @@ class _RemoteSearchPageState extends State<RemoteSearchPage> {
             child: Listener(
               onPointerDown: (_) {
                 if (_ctl.text.isEmpty && s != null && s.can(Op.hotSearches)) {
-                  setState(() => _hot = app.hotSearches(widget.source));
+                  final request = app.hotSearches(widget.source);
+                  setState(() {
+                    _hot = request;
+                  });
                 }
               },
               child: SearchFieldBar(
