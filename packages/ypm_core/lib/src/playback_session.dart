@@ -23,6 +23,7 @@ class PlaybackQueueSnapshot {
     this.volumePercent,
     this.muted,
     this.stationStalled = false,
+    this.unavailableRemaining,
   });
 
   final List<Track> tracks;
@@ -39,6 +40,10 @@ class PlaybackQueueSnapshot {
   final int? volumePercent;
   final bool? muted;
   final bool stationStalled;
+
+  /// Remaining successors in this failed-source traversal. Null starts a new
+  /// traversal; a queue edit or a fresh play request may start another.
+  final int? unavailableRemaining;
 
   bool get hasQueue => tracks.isNotEmpty;
   Track? get currentTrack =>
@@ -86,6 +91,9 @@ class PlaybackQueueSnapshot {
           : null,
       muted: json["muted"] is bool ? json["muted"] as bool : null,
       stationStalled: json["stationStalled"] == true,
+      unavailableRemaining: json['unavailableRemaining'] is int
+          ? (json['unavailableRemaining'] as int).clamp(0, tracks.length)
+          : null,
     );
   }
 
@@ -97,6 +105,8 @@ class PlaybackQueueSnapshot {
     if (volumePercent != null) 'volumePercent': volumePercent,
     if (muted != null) 'muted': muted,
     if (stationStalled) 'stationStalled': true,
+    if (unavailableRemaining != null)
+      'unavailableRemaining': unavailableRemaining,
     if (from.isNotEmpty) 'from': from,
     if (name.isNotEmpty) 'name': name,
     'shuffle': shuffle,

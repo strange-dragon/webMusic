@@ -2,7 +2,7 @@
 // The browser and native API adapters can share this invocation path while the
 // existing Source/Op contract remains the single definition of plugin behavior.
 
-import 'package:ypm_core/ypm_core.dart' show Op, SourceError;
+import 'package:ypm_core/ypm_core.dart' show Op, SourceError, SourceErrorKind;
 
 import '../plugin/plugin_source.dart';
 import 'plugin_interaction_service.dart';
@@ -15,6 +15,7 @@ class PluginInvocationResult {
   const PluginInvocationResult({
     this.data,
     this.error,
+    this.errorKind,
     this.cacheInvalidations,
     this.uiToasts = const [],
     this.openUrls = const [],
@@ -24,6 +25,7 @@ class PluginInvocationResult {
 
   final Object? data;
   final String? error;
+  final SourceErrorKind? errorKind;
   final Map<String, Object?>? cacheInvalidations;
   final List<String> uiToasts;
   final List<String> openUrls;
@@ -33,6 +35,7 @@ class PluginInvocationResult {
   Map<String, Object?> toJson() => {
     if (error == null) 'data': data,
     if (error != null) 'error': error,
+    if (errorKind != null) 'errorKind': errorKind!.name,
     if (cacheInvalidations != null) 'cacheInvalidations': cacheInvalidations,
     if (uiToasts.isNotEmpty) 'uiToasts': uiToasts,
     if (openUrls.isNotEmpty) 'openUrls': openUrls,
@@ -101,6 +104,7 @@ class PluginInvocationService {
     } on SourceError catch (e) {
       return PluginInvocationResult(
         error: e.reason,
+        errorKind: e.kind,
         cacheInvalidations: cacheInvalidations,
         uiToasts: uiToasts,
         openUrls: openUrls,

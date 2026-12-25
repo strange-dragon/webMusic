@@ -136,6 +136,8 @@ export function lyrics({ id }) {
   throw e;
 }
 export function stream({ id, quality }) {
+  if (id === 'no-source') throw Object.assign(new Error('no playable source'), { code: 'unavailable' });
+  if (id === 'need-login') throw Object.assign(new Error('sign in first'), { code: 'signIn' });
   return { url: id === "bad" ? "file:///etc/hosts" : id === "own" ? host.files.write("stream.mp3", new Uint8Array([0, 1, 2])) : host.setting("server") + "/bin?q=" + quality };
 }
 export function escape() { return import("../../outside.js"); }

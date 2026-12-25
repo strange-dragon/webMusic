@@ -2194,6 +2194,21 @@ class AppState extends ChangeNotifier {
     void Function()? onSettled,
   }) {
     if (_disposed || Store.instance.userId != _storeOwner) return true;
+    if (const {
+      'play',
+      'togglePlay',
+      'pause',
+      'next',
+      'prev',
+      'playQueueAt',
+      'playTrack',
+      'replaceQueue',
+      'setShuffle',
+      'clearQueue',
+      'removeQueueAt',
+    }.contains(action)) {
+      _legacyUnavailableRemaining = null;
+    }
     if (_playbackSync == null && Api.instance.signedIn) startPlaybackSync();
     return _playbackSync?.submit(
           action,
@@ -2211,6 +2226,8 @@ class AppState extends ChangeNotifier {
   int _outputPositionMs = 0;
   String? _openingKey, _failedKey, _pendingAdvance;
   int _loadGeneration = 0;
+  int? _legacyUnavailableRemaining;
+  int? _resolvingIndex;
   int? _projectedNextIndex;
   bool _stationRequest = false;
 
@@ -2317,6 +2334,14 @@ class AppState extends ChangeNotifier {
       if ((_pendingAdvance != null && action == 'advanced') ||
           recover && _pendingAdvance != null) {
         _pendingAdvance = null;
+        _stopEngine();
+      }
+      if (!changed &&
+          _loadedKey != null &&
+          !_engineOnTrack &&
+          (transition['restart'] == true || action == 'play' || !playing)) {
+        // Same track key can mean a new selection, including duplicate queue
+        // entries. Never let the old asynchronous resolution own that entry.
         _stopEngine();
       }
       if ((seek || recover) && !changed && _engineOnTrack) {
@@ -3362,6 +3387,11 @@ class AppState extends ChangeNotifier {
       _stopEngine();
       return;
     }
+    if (_loadedKey == t.key && !_engineOnTrack && _resolvingIndex != index) {
+      // Duplicate entries have the same source key but not the same queue
+      // slot. A pending response for one must not skip another selection.
+      _loadedKey = null;
+    }
     if (_loadedKey == t.key) {
       // An open in progress will consume the latest desired state. Do not
       // call play on the preceding audio element while resolving a new URL.
@@ -3381,6 +3411,7 @@ class AppState extends ChangeNotifier {
         _loadGeneration == load &&
         (_playbackSync?.authoritative != true || _playbackSync?.active == true);
     _loadedKey = t.key;
+    _resolvingIndex = index;
     _scrubbing = false;
     _armedSig = null;
     _gaplessDurationPending = false;
@@ -3472,6 +3503,7 @@ class AppState extends ChangeNotifier {
         _openingKey = null;
         _engineKey = t.key;
         _engineStream = s;
+        _legacyUnavailableRemaining = null;
         // The duration event can arrive before open finishes.
         _setEngineDuration(_eng.duration);
         _playbackSoon(force: true);
@@ -3493,7 +3525,72 @@ class AppState extends ChangeNotifier {
         if (playing) _schedulePreloadNext();
       }
     } on SourceError catch (e) {
-      if (!currentLoad()) return;
+      if (!currentLoad() || profileChanged()) return;
+      if (e.kind == SourceErrorKind.unavailable && playing) {
+        final at = index;
+        final key = t.key;
+        bool valid() =>
+            currentLoad() && playing && index == at && track.key == key;
+        _openingKey = null;
+        _failedKey = key;
+        _outputPositionMs = (position * 1000).round();
+        _outputPlaying = false;
+        showToast(
+          e.reason.isEmpty ? L.toastCannotPlayTrack(t.title) : e.reason,
+        );
+        final sync = _playbackSync;
+        if (sync?.authoritative != true || sync!.supportsSourceUnavailable) {
+          void legacy() {
+            if (!valid()) return;
+            final next = unavailableSuccessor(
+              index: at,
+              length: queue.length,
+              wrap: repeatMode != LoopMode.off,
+              remaining: _legacyUnavailableRemaining,
+            );
+            _legacyUnavailableRemaining = next.remaining;
+            _loadedKey = null;
+            position = 0;
+            if (next.index case final int successor) {
+              index = successor;
+              _scrobbler.reset();
+              unawaited(_sync());
+            } else {
+              playing = false;
+            }
+            notifyListeners();
+            _playbackSoon(force: true);
+          }
+
+          // Hold the failed key until the server projects its decision. No
+          // local next() for V2, including if delivery or the lease is lost.
+          if (!_intent(
+            'sourceUnavailable',
+            {'index': at, 'key': key},
+            legacy,
+            stillValid: valid,
+            onSettled: () {
+              // A conflict or lost reply may reproject the same selection.
+              // Don't keep an unresolved key armed or retry an uncertain
+              // intent. A manual play can resolve the source again.
+              if (valid() && _failedKey == key) {
+                _loadedKey = null;
+                playing = false;
+                notifyListeners();
+              }
+            },
+          )) {
+            legacy();
+          }
+          return;
+        }
+        // Old V2 server: it cannot consume this observation; do not guess its
+        // next target or replay an unsupported intent on every recovery.
+        _loadedKey = null;
+        playing = false;
+        notifyListeners();
+        return;
+      }
       _openingKey = null;
       _failedKey = t.key;
       _outputPlaying = false;

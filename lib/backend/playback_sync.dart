@@ -59,6 +59,7 @@ class PlaybackSyncService {
   ({int positionMs, bool playing})? _lastObserved;
 
   bool get authoritative => _knownV2;
+  bool supportsSourceUnavailable = false;
   int? get renderedRevision => _rendered;
   int get generation => _leaseGeneration;
   Future<void> _serial(Future<void> Function() run) {
@@ -101,6 +102,7 @@ class PlaybackSyncService {
     if (value['snapshot'] is! Map) throw const PlaybackControlRejected();
     final raw = (value['snapshot'] as Map).cast<String, Object?>();
     _revision = revision;
+    supportsSourceUnavailable = value['supportsSourceUnavailable'] == true;
     _knownV2 = _negotiated = true;
     _needsRead = false;
     if (!activate && _rendered == revision && transition['recover'] != true) {

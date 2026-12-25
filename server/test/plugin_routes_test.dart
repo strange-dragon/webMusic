@@ -88,6 +88,31 @@ void main() {
   );
 
 
+  test(
+    'plugin stream errors keep the machine-readable failure classification',
+    () async {
+      await listPlugins(adminCookie);
+      for (final (id, kind) in [
+        ('no-source', 'unavailable'),
+        ('need-login', 'signIn'),
+      ]) {
+        final r = await client.post(
+          base.resolve('/api/plugins/fixture/invoke'),
+          headers: {'cookie': adminCookie, 'content-type': 'application/json'},
+          body: jsonEncode({
+            'op': 'stream',
+            'params': {'id': id},
+          }),
+        );
+        expect(r.statusCode, 200);
+        final error = jsonDecode(r.body) as Map;
+        expect(error['errorKind'], kind);
+        expect(error['error'], isNotEmpty);
+        expect(error.containsKey('data'), false);
+      }
+    },
+  );
+
   test('plugin stream resolution stays behind the media service boundary', () async {
     await listPlugins(adminCookie);
     upstream = await fixtureServer();

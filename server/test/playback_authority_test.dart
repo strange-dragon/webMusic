@@ -146,6 +146,63 @@ void main() {
     );
   });
 
+  for (final mode in PlaybackRepeatMode.values) {
+    test(
+      'unavailable pass uses the existing order exactly once: ${mode.name}',
+      () {
+        var s = PlaybackQueueSnapshot(
+          tracks: [t('a'), t('b'), t('b'), t('c')],
+          index: 2,
+          playing: true,
+          shuffle: true,
+          repeat: mode,
+          from: 'station:local/fixture',
+        );
+        final visited = <int>[];
+        while (s.playing && visited.length < 12) {
+          visited.add(s.index);
+          final r = reducePlaybackIntent(s, 'sourceUnavailable', {
+            'index': s.index,
+            'key': s.currentTrack!.key,
+          });
+          expect(r.needsStationBatch, false);
+          s = PlaybackQueueSnapshot.fromJson(r.snapshot.toJson());
+          s = reducePlaybackIntent(s, 'setMuted', {'muted': true}).snapshot;
+        }
+        expect(visited, mode == PlaybackRepeatMode.off ? [2, 3] : [2, 3, 0, 1]);
+        expect(s.playing, false);
+        expect(s.tracks.map((e) => e.id), ['a', 'b', 'b', 'c']);
+        expect(
+          reducePlaybackIntent(s, 'play', {}).snapshot.unavailableRemaining,
+          isNull,
+        );
+      },
+    );
+  }
+  test('in-flight station append cannot extend a no-source pass', () {
+    var s = PlaybackQueueSnapshot(
+      tracks: [t('a'), t('b')],
+      playing: true,
+      from: 'station:local/mock',
+    );
+    s = reducePlaybackIntent(s, 'sourceUnavailable', {
+      'index': 0,
+      'key': t('a').key,
+    }).snapshot;
+    s = reducePlaybackIntent(s, 'appendStationBatch', {
+      'from': s.from,
+      'seed': 'b',
+      'tracks': [t('c').toJson()],
+    }).snapshot;
+    expect(
+      reducePlaybackIntent(s, 'sourceUnavailable', {
+        'index': 1,
+        'key': t('b').key,
+      }).snapshot.playing,
+      false,
+    );
+  });
+
   late Directory dir;
   late Db db;
   late PlaybackSessionService p;
@@ -219,6 +276,46 @@ void main() {
     tearDown(() async {
       db.close();
       await dir.delete(recursive: true);
+    });
+    test('only active renderer can skip the exact failed selection; duplicates do not skip twice', () {
+      expect(activate().toJson()['supportsSourceUnavailable'], true);
+      send('play', {});
+      final revision = p.readSession(user).revision;
+      final failure = {'index': 0, 'key': t('x').key};
+      expect(
+        () => send('sourceUnavailable', failure, via: null),
+        throwsA(isA<PlaybackSessionError>()),
+      );
+      expect(
+        () => send('sourceUnavailable', failure, via: other),
+        throwsA(isA<PlaybackSessionError>()),
+      );
+      expect(
+        () => send('sourceUnavailable', {'index': 1, 'key': t('y').key}),
+        err('invalid_intent'),
+      );
+      final event = id();
+      send('sourceUnavailable', failure, token: event, rev: revision);
+      expect(
+        send(
+          'sourceUnavailable',
+          failure,
+          token: event,
+          rev: revision,
+        )['duplicate'],
+        true,
+      );
+      expect(
+        () => send('sourceUnavailable', failure, rev: revision),
+        err('revision_conflict'),
+      );
+      expect(p.readSession(user).snapshot.index, 1);
+      send('sourceUnavailable', {'index': 1, 'key': t('y').key});
+      expect(p.readSession(user).snapshot.playing, false);
+      expect(
+        () => send('sourceUnavailable', {'index': 1, 'key': t('y').key}),
+        err('invalid_intent'),
+      );
     });
     test('legacy encoded resume document beats stale raw spelling', () {
       db.writeState(user, 'doc:player.json', {

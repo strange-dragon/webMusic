@@ -77,6 +77,7 @@ class PlaybackSessionState {
     'updatedAt': updatedAt,
     'snapshot': snapshot.toJson(),
     'authorityVersion': authorityVersion,
+    if (authorityVersion == 2) 'supportsSourceUnavailable': true,
     if (authorityVersion == 2)
       'nextIndex':
           snapshot.repeat == PlaybackRepeatMode.one ||

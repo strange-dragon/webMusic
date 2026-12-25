@@ -24,6 +24,18 @@ class _FakeLocal extends Source {
       m.AudioStream(url: 'file:///music/$id.flac', type: 'flac');
 }
 
+class _SelectiveLocal extends _FakeLocal {
+  final blocked = <String>{};
+  final attempts = <String>[];
+
+  @override
+  Future<m.AudioStream> stream(String id, {String quality = 'high'}) async {
+    attempts.add(id);
+    if (blocked.contains(id)) throw const SourceError(SourceErrorKind.unavailable);
+    return super.stream(id, quality: quality);
+  }
+}
+
 /// Plugin source with a controllable lyrics response for restart-race tests.
 class _LyricsSource extends Source {
   _LyricsSource(this.pending);
@@ -185,6 +197,25 @@ void main() {
   });
 
   final ids = [for (var i = 0; i < 8; i++) '$i'];
+
+  test('legacy/offline: an unplayable single-entry loop stops, a user retry can play it', () async {
+    final old = AppState.engineFactory, output = _FakeEngine();
+    AppState.engineFactory = () => output;
+    addTearDown(() => AppState.engineFactory = old);
+    final source = _SelectiveLocal()..blocked.add('a');
+    app.sources.add(source);
+    final entry = Track.of(const m.Track(id: 'a', name: 'A', source: 'local'));
+    app.playList([entry]);
+    await _settle();
+    expect(app.playing, false);
+    expect(app.queue.length, 1);
+    expect(source.attempts, ['a']);
+    source.blocked.clear();
+    app.play();
+    await _settle();
+    expect(source.attempts, ['a', 'a']);
+    expect(output.opens.last, (key: 'local:a', play: true));
+  });
 
   test('playList 从指定位置开始，越界时夹紧', () {
     app.playList([for (final i in ids) _t(i)], start: 3);

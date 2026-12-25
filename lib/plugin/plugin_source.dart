@@ -254,7 +254,13 @@ class PluginSource extends Source {
         onOpenUrl?.call(this, url);
       }
     }
-    if (j['error'] is String) throw SourceError(SourceErrorKind.failed, '${j['error']}');
+    if (j['error'] case final String message) {
+      final kind = SourceErrorKind.values.firstWhere(
+        (kind) => kind.name == j['errorKind'],
+        orElse: () => SourceErrorKind.failed,
+      );
+      throw SourceError(kind, message);
+    }
     return _tag(j['data']);
   }
 

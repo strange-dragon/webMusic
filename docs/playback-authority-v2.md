@@ -42,6 +42,15 @@ restricted MCP playback credential.
   and checks the lease/revision again before applying the result.
   Arbitrary client-provided refill tracks are not a trusted station result.
 
+A renderer reporting a track that the source explicitly marks `unavailable`
+uses the fenced `sourceUnavailable` intent (current key and queue index).
+The server selects the next entry in the existing order; a repeat-one failure
+does not retry itself. Repeat-off stops at the end. With wrapping, the pass
+attempts at most one queue traversal and pauses if nothing plays. The queue
+is not deleted. A user can retry a track later. Failed background preloads,
+sign-in/setup, generic network errors, and browser autoplay denials are not
+track-unavailable reports.
+
 The same queue reducer handles the browser, external authenticated clients and
 the authorized MCP compatibility adapter. The browser does not maintain a second
 authoritative queue. Queue decisions have a revision fence; changing tracks or

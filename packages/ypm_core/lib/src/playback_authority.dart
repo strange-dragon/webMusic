@@ -96,6 +96,22 @@ Track authorityTrack(Object? raw) {
 
 const authorityMaxTracks = 10000;
 
+/// Current order is already shuffled if necessary. An unavailable entry
+/// cannot be repeated even in repeat-one. Bound a failure chain by its
+/// original queue length, including when a station appends songs meanwhile.
+({int? index, int remaining}) unavailableSuccessor({
+  required int index,
+  required int length,
+  required bool wrap,
+  required int? remaining,
+}) {
+  final budget = min(remaining ?? length - 1, length - 1);
+  if (budget <= 0 || (index + 1 >= length && !wrap)) {
+    return (index: null, remaining: 0);
+  }
+  return (index: (index + 1) % length, remaining: budget - 1);
+}
+
 PlaybackProjection reducePlaybackIntent(
   PlaybackQueueSnapshot s,
   String action,
@@ -115,6 +131,20 @@ PlaybackProjection reducePlaybackIntent(
       stalled = s.stationStalled;
   List<Track>? original = s.unshuffled?.map((n) => q[n]).toList();
   var seek = false, restart = false, advanced = false, checkStation = false;
+  // Unrelated output controls and an asynchronous station append are not
+  // proof that an entry played. Keep the original traversal budget.
+  int? remaining =
+      const {
+        'sourceUnavailable',
+        'setVolume',
+        'setMuted',
+        'stationFailed',
+        'appendStationBatch',
+        'addNext',
+        'addToQueue',
+      }.contains(action)
+      ? s.unavailableRemaining
+      : null;
   final rng = random ?? Random();
   void keys(Set<String> allowed) {
     if (p.keys.any((k) => !allowed.contains(k))) _bad();
@@ -184,6 +214,31 @@ PlaybackProjection reducePlaybackIntent(
           q.isNotEmpty &&
           (action == 'play' || (action == 'togglePlay' && !playing));
       if (!playing) stalled = false;
+      break;
+    case 'sourceUnavailable':
+      keys({'index', 'key'});
+      if (!playing ||
+          q.isEmpty ||
+          integer('index') != i ||
+          p['key'] != q[i].key) {
+        _bad();
+      }
+      final successor = unavailableSuccessor(
+        index: i,
+        length: q.length,
+        wrap: repeat != PlaybackRepeatMode.off,
+        remaining: remaining,
+      );
+      remaining = successor.remaining;
+      if (successor.index case final int next) {
+        jump(next);
+        // Do not turn a failed batch into an endless stream of station refills.
+        checkStation = false;
+      } else {
+        playing = false;
+        pos = 0;
+        stalled = false;
+      }
       break;
     case 'next':
     case 'completed':
@@ -432,6 +487,7 @@ PlaybackProjection reducePlaybackIntent(
     volumePercent: volume,
     muted: muted,
     stationStalled: stalled,
+    unavailableRemaining: remaining,
   );
   return PlaybackProjection(
     snap,

@@ -290,7 +290,7 @@ extension PlaybackAuthorityService on PlaybackSessionService {
                 deviceId == null ||
                 payload['seed'] is! String)) ||
         (deviceId == null &&
-            ({'advanced', 'completed'}.contains(action) ||
+            ({'advanced', 'completed', 'sourceUnavailable'}.contains(action) ||
                 action == 'prev' && payload.containsKey('positionMs'))))
       throw _invalidAuthority;
     late Map<String, Object?> out;
